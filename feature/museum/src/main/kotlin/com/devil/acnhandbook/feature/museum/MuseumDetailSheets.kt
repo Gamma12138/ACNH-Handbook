@@ -111,7 +111,7 @@ internal fun ArtworkDetailSheet(
                     color = if (artwork.isAlwaysGenuine) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.secondaryContainer
+                        MaterialTheme.colorScheme.errorContainer
                     },
                 ) {
                     Text(
@@ -120,7 +120,7 @@ internal fun ArtworkDetailSheet(
                         color = if (artwork.isAlwaysGenuine) {
                             MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
-                            MaterialTheme.colorScheme.onSecondaryContainer
+                            MaterialTheme.colorScheme.onErrorContainer
                         },
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )

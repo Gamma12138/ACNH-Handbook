@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -41,7 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
-import com.devil.acnhandbook.designsystem.AcnhHeroHeader
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
@@ -96,18 +96,10 @@ fun MuseumScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        if (!adaptive.isLandscape) {
-            MuseumProgressHeader(
-                selectedTab = state.filters.selectedTab,
-                progress = state.progress,
-                onSetHemisphere = onSetHemisphere,
-            )
-        }
-
         SingleChoiceSegmentedButtonRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             MuseumTab.entries.forEachIndexed { index, tab ->
                 val badgeCount = when (tab) {
@@ -149,6 +141,10 @@ fun MuseumScreen(
                     onStatusChange = onArtworkStatusChange,
                 )
                 if (state.artworks.isEmpty()) {
+                    ArtHeroHeader(
+                        progress = state.progress,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
                     AcnhEmptyState(
                         title = "没有匹配的艺术品",
                         subtitle = "调整搜索关键词或真伪/捐赠筛选条件试试看。",
@@ -164,6 +160,12 @@ fun MuseumScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        item(
+                            key = "art_hero",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            ArtHeroHeader(progress = state.progress)
+                        }
                         items(state.artworks, key = { it.id }) { artwork ->
                             ArtworkCard(
                                 artwork = artwork,
@@ -193,6 +195,11 @@ fun MuseumScreen(
                     onStatusChange = onCritterStatusChange,
                 )
                 if (state.critters.isEmpty()) {
+                    CritterHeroHeader(
+                        progress = state.progress,
+                        onSetHemisphere = onSetHemisphere,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
                     AcnhEmptyState(
                         title = "没有匹配的生物",
                         subtitle = "当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物。",
@@ -208,6 +215,15 @@ fun MuseumScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        item(
+                            key = "critter_hero",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            CritterHeroHeader(
+                                progress = state.progress,
+                                onSetHemisphere = onSetHemisphere,
+                            )
+                        }
                         items(state.critters, key = { it.id }) { critter ->
                             CritterCard(
                                 critter = critter,
@@ -237,6 +253,10 @@ fun MuseumScreen(
                     onSortChange = onFossilSortChange,
                 )
                 if (state.fossils.isEmpty()) {
+                    FossilHeroHeader(
+                        progress = state.progress,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
                     AcnhEmptyState(
                         title = "没有匹配的化石",
                         subtitle = "调整搜索关键词或捐赠状态筛选试试看。",
@@ -252,6 +272,12 @@ fun MuseumScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        item(
+                            key = "fossil_hero",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            FossilHeroHeader(progress = state.progress)
+                        }
                         items(state.fossils, key = { it.id }) { fossil ->
                             FossilCard(
                                 fossil = fossil,
@@ -326,80 +352,6 @@ fun MuseumScreen(
             onDismiss = { showCritterScheduleSheet = false },
         )
     }
-}
-
-@Composable
-private fun MuseumProgressHeader(
-    selectedTab: MuseumTab,
-    progress: MuseumProgressSummary,
-    onSetHemisphere: (Hemisphere) -> Unit,
-) {
-    val tabProgressRatio = when (selectedTab) {
-        MuseumTab.Artworks -> if (progress.artworksTotal > 0) progress.artworksDonated.toFloat() / progress.artworksTotal else 0f
-        MuseumTab.Critters -> if (progress.crittersTotal > 0) progress.crittersDonated.toFloat() / progress.crittersTotal else 0f
-        MuseumTab.Fossils -> if (progress.fossilsTotal > 0) progress.fossilsDonated.toFloat() / progress.fossilsTotal else 0f
-    }
-    val (eyebrow, title, subtitle, specAsset) = when (selectedTab) {
-        MuseumTab.Artworks -> listOf(
-            "REDD'S ART CATALOGUE",
-            "艺术品收集",
-            "比对正品与赝品细节，完善美术馆馆藏",
-            "artworks/art-2.webp",
-        )
-        MuseumTab.Critters -> listOf(
-            "ISLAND MUSEUM FIELD GUIDE",
-            "生物图鉴",
-            "按半球、月份与时段筛选全岛鱼虫与海洋生物",
-            "images/critters/fish-2215.webp",
-        )
-        MuseumTab.Fossils -> listOf(
-            "MUSEUM PALEONTOLOGY WING",
-            "化石收藏",
-            "鉴定岛上的远古化石，补全博物馆恐龙骨架",
-            "fossils/fossil-295.webp",
-        )
-    }
-    val progressBadge = when (selectedTab) {
-        MuseumTab.Artworks -> "艺术品 ${progress.artworksDonated}/${progress.artworksTotal} · 总馆藏 ${progress.totalDonated}/${progress.totalCount}"
-        MuseumTab.Critters -> "生物 ${progress.crittersDonated}/${progress.crittersTotal} · 总馆藏 ${progress.totalDonated}/${progress.totalCount}"
-        MuseumTab.Fossils -> "化石 ${progress.fossilsDonated}/${progress.fossilsTotal} · 总馆藏 ${progress.totalDonated}/${progress.totalCount}"
-    }
-
-    AcnhHeroHeader(
-        eyebrow = eyebrow,
-        title = title,
-        subtitle = subtitle,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-        progressText = progressBadge,
-        progressFraction = tabProgressRatio,
-        assetPath = specAsset,
-        action = {
-            Surface(
-                onClick = {
-                    val next = if (progress.hemisphere == Hemisphere.North) {
-                        Hemisphere.South
-                    } else {
-                        Hemisphere.North
-                    }
-                    onSetHemisphere(next)
-                },
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = if (progress.hemisphere == Hemisphere.North) "北半球" else "南半球",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-        },
-    )
 }
 
 @Composable
@@ -640,7 +592,7 @@ private fun ArtworkCard(
                     SmallTag(text = if (artwork.kind == "painting") "名画" else "雕塑")
                     SmallTag(
                         text = if (artwork.isAlwaysGenuine) "绝无赝品" else "有赝品",
-                        highlighted = !artwork.isAlwaysGenuine,
+                        tone = if (artwork.isAlwaysGenuine) TagTone.Positive else TagTone.Caution,
                     )
                 }
             }
@@ -736,10 +688,10 @@ private fun CritterCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     SmallTag(
                         text = if (monthSpec.isNotBlank()) "${currentMonth}月 $monthSpec" else "${currentMonth}月休眠",
-                        highlighted = availableNow,
+                        tone = if (availableNow) TagTone.Positive else TagTone.Neutral,
                     )
                     if (leavingSoon) {
-                        SmallTag(text = "下月离开", highlighted = true)
+                        SmallTag(text = "下月离开", tone = TagTone.Caution)
                     }
                 }
             }
@@ -814,27 +766,35 @@ private fun FossilCard(
     }
 }
 
+private enum class TagTone {
+    Neutral,
+    Positive,
+    Caution,
+}
+
 @Composable
 private fun SmallTag(
     text: String,
-    highlighted: Boolean = false,
+    tone: TagTone = TagTone.Neutral,
 ) {
+    val containerColor = when (tone) {
+        TagTone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHigh
+        TagTone.Positive -> MaterialTheme.colorScheme.primaryContainer
+        TagTone.Caution -> MaterialTheme.colorScheme.errorContainer
+    }
+    val contentColor = when (tone) {
+        TagTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+        TagTone.Positive -> MaterialTheme.colorScheme.onPrimaryContainer
+        TagTone.Caution -> MaterialTheme.colorScheme.onErrorContainer
+    }
     Surface(
         shape = MaterialTheme.shapes.extraSmall,
-        color = if (highlighted) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
+        color = containerColor,
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            color = if (highlighted) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+            color = contentColor,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

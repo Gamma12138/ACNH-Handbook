@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -296,9 +297,64 @@ fun AcnhErrorState(
     }
 }
 
+data class AcnhHeroPalette(
+    val container: androidx.compose.ui.graphics.Color,
+    val content: androidx.compose.ui.graphics.Color,
+    val pill: androidx.compose.ui.graphics.Color,
+)
+
+@Composable
+fun rememberAcnhHeroPalette(): AcnhHeroPalette {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val container = if (isDark) colorScheme.primaryContainer else colorScheme.primary
+    val content = if (isDark) colorScheme.onPrimaryContainer else colorScheme.onPrimary
+    return AcnhHeroPalette(
+        container = container,
+        content = content,
+        pill = content.copy(alpha = 0.16f),
+    )
+}
+
 /**
- * Brand deep-green Material 3 hero header inspired by the handbook's signature island banner,
- * derived strictly from `MaterialTheme.colorScheme` so light and dark themes stay consistent.
+ * Shared MD3 deep-green hero card container with radial concentric accents. Individual screens
+ * compose their own distinct header content inside [content].
+ */
+@Composable
+fun AcnhHeroSurface(
+    modifier: Modifier = Modifier,
+    palette: AcnhHeroPalette = rememberAcnhHeroPalette(),
+    content: @Composable BoxScope.(AcnhHeroPalette) -> Unit,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = palette.container,
+        contentColor = palette.content,
+        tonalElevation = 2.dp,
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val center = Offset(x = size.width * 0.86f, y = size.height * 0.52f)
+                drawCircle(
+                    color = palette.content.copy(alpha = 0.07f),
+                    radius = size.height * 0.85f,
+                    center = center,
+                )
+                drawCircle(
+                    color = palette.content.copy(alpha = 0.05f),
+                    radius = size.height * 0.55f,
+                    center = center,
+                )
+            }
+            content(palette)
+        }
+    }
+}
+
+/**
+ * Convenience hero header built on [AcnhHeroSurface] for pages with standard eyebrow, title,
+ * subtitle, progress indicator, and trailing asset.
  */
 @Composable
 fun AcnhHeroHeader(
@@ -312,152 +368,124 @@ fun AcnhHeroHeader(
     assetPath: String? = null,
     action: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
-    val isDark = colorScheme.surface.luminance() < 0.5f
-    val containerColor = if (isDark) colorScheme.primaryContainer else colorScheme.primary
-    val contentColor = if (isDark) colorScheme.onPrimaryContainer else colorScheme.onPrimary
-    val pillColor = contentColor.copy(alpha = 0.16f)
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = containerColor,
-        contentColor = contentColor,
-        tonalElevation = 2.dp,
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                val center = Offset(x = size.width * 0.88f, y = size.height * 0.52f)
-                drawCircle(
-                    color = contentColor.copy(alpha = 0.07f),
-                    radius = size.height * 0.85f,
-                    center = center,
-                )
-                drawCircle(
-                    color = contentColor.copy(alpha = 0.05f),
-                    radius = size.height * 0.55f,
-                    center = center,
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+    AcnhHeroSurface(modifier = modifier) { palette ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    Surface(
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = palette.pill,
                     ) {
+                        Text(
+                            text = eyebrow,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.content,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (badgeText != null) {
                         Surface(
                             shape = MaterialTheme.shapes.extraSmall,
-                            color = pillColor,
+                            color = palette.pill,
                         ) {
                             Text(
-                                text = eyebrow,
+                                text = badgeText,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = contentColor,
+                                color = palette.content,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        if (badgeText != null) {
-                            Surface(
-                                shape = MaterialTheme.shapes.extraSmall,
-                                color = pillColor,
-                            ) {
-                                Text(
-                                    text = badgeText,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = contentColor,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
-
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = contentColor,
-                    )
-
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = contentColor.copy(alpha = 0.88f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-
-                    if (progressText != null || action != null) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            if (progressText != null) {
-                                Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = pillColor,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                ) {
-                                    Text(
-                                        text = progressText,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = contentColor,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                            if (action != null) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    content = action,
-                                )
-                            }
-                        }
-                    }
-
-                    if (progressFraction != null) {
-                        LinearProgressIndicator(
-                            progress = { progressFraction.coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 2.dp),
-                            color = contentColor,
-                            trackColor = contentColor.copy(alpha = 0.24f),
-                        )
                     }
                 }
 
-                if (assetPath != null) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(pillColor),
-                        contentAlignment = Alignment.Center,
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.content,
+                )
+
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.content.copy(alpha = 0.88f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                if (progressText != null || action != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        AcnhAssetImage(
-                            assetPath = assetPath,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .padding(2.dp),
-                        )
+                        if (progressText != null) {
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = palette.pill,
+                                modifier = Modifier.weight(1f, fill = false),
+                            ) {
+                                Text(
+                                    text = progressText,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = palette.content,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (action != null) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                content = action,
+                            )
+                        }
                     }
+                }
+
+                if (progressFraction != null) {
+                    LinearProgressIndicator(
+                        progress = { progressFraction.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 2.dp),
+                        color = palette.content,
+                        trackColor = palette.content.copy(alpha = 0.24f),
+                    )
+                }
+            }
+
+            if (assetPath != null) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .background(palette.pill),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AcnhAssetImage(
+                        assetPath = assetPath,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .padding(2.dp),
+                    )
                 }
             }
         }

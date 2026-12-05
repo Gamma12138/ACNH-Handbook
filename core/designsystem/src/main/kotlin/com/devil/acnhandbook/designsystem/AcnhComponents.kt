@@ -468,7 +468,6 @@ fun AcnhHeroHeader(
     modifier: Modifier = Modifier,
     badgeText: String? = null,
     progressText: String? = null,
-    progressFraction: Float? = null,
     assetPath: String? = null,
     action: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -559,17 +558,6 @@ fun AcnhHeroHeader(
                             )
                         }
                     }
-                }
-
-                if (progressFraction != null) {
-                    AcnhProgressBar(
-                        progress = { progressFraction.coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 2.dp),
-                        color = palette.content,
-                        trackColor = palette.content.copy(alpha = 0.24f),
-                    )
                 }
             }
 

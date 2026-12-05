@@ -37,7 +37,6 @@ import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
-import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.domain.save.Hemisphere
 
 @Composable
@@ -45,7 +44,6 @@ internal fun ArtHeroHeader(
     progress: MuseumProgressSummary,
     modifier: Modifier = Modifier,
 ) {
-    val fraction = progressFraction(progress.artworksDonated, progress.artworksTotal)
     AcnhHeroSurface(modifier = modifier) { palette ->
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -89,8 +87,6 @@ internal fun ArtHeroHeader(
                     modifier = Modifier.size(96.dp),
                 )
             }
-
-            HeroProgressBar(fraction = fraction, palette = palette)
         }
     }
 }
@@ -101,7 +97,6 @@ internal fun CritterHeroHeader(
     onSetHemisphere: (Hemisphere) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val fraction = progressFraction(progress.crittersDonated, progress.crittersTotal)
     AcnhHeroSurface(modifier = modifier) { palette ->
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -183,8 +178,6 @@ internal fun CritterHeroHeader(
                     modifier = Modifier.weight(1f),
                 )
             }
-
-            HeroProgressBar(fraction = fraction, palette = palette)
         }
     }
 }
@@ -194,7 +187,6 @@ internal fun FossilHeroHeader(
     progress: MuseumProgressSummary,
     modifier: Modifier = Modifier,
 ) {
-    val fraction = progressFraction(progress.fossilsDonated, progress.fossilsTotal)
     AcnhHeroSurface(modifier = modifier) { palette ->
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -238,23 +230,8 @@ internal fun FossilHeroHeader(
                     modifier = Modifier.size(92.dp),
                 )
             }
-
-            HeroProgressBar(fraction = fraction, palette = palette)
         }
     }
-}
-
-@Composable
-private fun HeroProgressBar(
-    fraction: Float,
-    palette: AcnhHeroPalette,
-) {
-    AcnhProgressBar(
-        progress = { fraction.coerceIn(0f, 1f) },
-        modifier = Modifier.fillMaxWidth(),
-        color = palette.content,
-        trackColor = palette.content.copy(alpha = 0.24f),
-    )
 }
 
 @Composable
@@ -289,9 +266,6 @@ private fun CritterSpecimenBadge(
         }
     }
 }
-
-private fun progressFraction(donated: Int, total: Int): Float =
-    if (total > 0) donated.toFloat() / total.toFloat() else 0f
 
 @Composable
 private fun HemisphereToggleIconButton(

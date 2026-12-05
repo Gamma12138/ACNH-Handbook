@@ -12,5 +12,7 @@ dependencies {
     api(libs.androidx.compose.ui.graphics)
     api(libs.androidx.compose.material3)
     api(libs.androidx.compose.material.icons.core)
+    api(libs.androidx.compose.material3.adaptive.navigation.suite)
+    api(libs.coil.compose)
     debugApi(libs.androidx.compose.ui.tooling)
 }

@@ -1,0 +1,333 @@
+package com.devil.acnhandbook.designsystem
+
+import android.content.res.Configuration
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
+import coil3.compose.SubcomposeAsyncImage
+
+/** Adaptive width breakpoints following Material Design 3 window size classes. */
+enum class AcnhWidthClass {
+    Compact,
+    Medium,
+    Expanded,
+}
+
+data class AcnhAdaptiveLayout(
+    val widthClass: AcnhWidthClass,
+    val isLandscape: Boolean,
+    val navigationSuiteType: NavigationSuiteType,
+    val contentMaxWidth: Dp,
+)
+
+@Composable
+fun rememberAcnhAdaptiveLayout(): AcnhAdaptiveLayout {
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val sizeClass = adaptiveInfo.windowSizeClass
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    val widthClass = when {
+        sizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> AcnhWidthClass.Expanded
+        sizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND) -> AcnhWidthClass.Medium
+        else -> AcnhWidthClass.Compact
+    }
+
+    val navigationSuiteType = if (widthClass != AcnhWidthClass.Compact || isLandscape) {
+        NavigationSuiteType.NavigationRail
+    } else {
+        NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
+    }
+
+    val contentMaxWidth = when (widthClass) {
+        AcnhWidthClass.Compact -> Dp.Unspecified
+        AcnhWidthClass.Medium -> 760.dp
+        AcnhWidthClass.Expanded -> 1080.dp
+    }
+
+    return AcnhAdaptiveLayout(
+        widthClass = widthClass,
+        isLandscape = isLandscape,
+        navigationSuiteType = navigationSuiteType,
+        contentMaxWidth = contentMaxWidth,
+    )
+}
+
+/** Constrains page content on tablets and landscape screens so cards stay readable. */
+@Composable
+fun AcnhContentContainer(
+    modifier: Modifier = Modifier,
+    maxWidth: Dp = rememberAcnhAdaptiveLayout().contentMaxWidth,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        val constrainedModifier = if (maxWidth != Dp.Unspecified) {
+            Modifier.widthIn(max = maxWidth).fillMaxSize()
+        } else {
+            Modifier.fillMaxSize()
+        }
+        Box(modifier = constrainedModifier) {
+            content()
+        }
+    }
+}
+
+/** Standard Material 3 empty state for milestones and empty filter results. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AcnhEmptyState(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector = AcnhIcons.Info,
+    badgeText: String? = null,
+    highlights: List<String> = emptyList(),
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val horizontalPadding = if (maxWidth >= 600.dp) 32.dp else 24.dp
+        Surface(
+            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 1.dp,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding, vertical = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+
+                if (badgeText != null) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Text(
+                            text = badgeText,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+
+                if (highlights.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        highlights.forEach { item ->
+                            SuggestionChip(
+                                onClick = {},
+                                enabled = false,
+                                label = {
+                                    Text(
+                                        text = item,
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+
+                if (actionLabel != null && onAction != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Button(
+                        onClick = onAction,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(actionLabel)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AcnhLoadingState(
+    message: String = "正在加载图鉴数据…",
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CircularProgressIndicator()
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+fun AcnhErrorState(
+    message: String,
+    modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.errorContainer,
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "内容加载失败",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    textAlign = TextAlign.Center,
+                )
+                if (onRetry != null) {
+                    OutlinedButton(
+                        onClick = onRetry,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text("重试")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Loads a bundled WebP asset under `core/data/src/main/assets/` using Coil 3 without requiring
+ * network permissions.
+ */
+@Composable
+fun AcnhAssetImage(
+    assetPath: String,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Fit,
+) {
+    val normalized = assetPath.removePrefix("assets/").let {
+        if (it.startsWith("images/")) it else "images/$it"
+    }
+    SubcomposeAsyncImage(
+        model = "file:///android_asset/$normalized",
+        contentDescription = contentDescription,
+        modifier = modifier,
+        contentScale = contentScale,
+        loading = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            )
+        },
+        error = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = AcnhIcons.Flower,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        },
+    )
+}

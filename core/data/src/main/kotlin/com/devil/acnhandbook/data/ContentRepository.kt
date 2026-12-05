@@ -10,13 +10,18 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+interface ContentDataSource {
+    suspend fun loadCatalog(): ContentCatalog
+    suspend fun loadManifest(): ContentManifest
+}
+
 /**
  * Reads the bundled snapshot from APK assets and decodes it once. Content is immutable for the
  * lifetime of the process, so the decoded catalog is cached.
  */
 class ContentRepository(
     private val assets: AssetManager,
-) {
+) : ContentDataSource {
     private val mutex = Mutex()
 
     @Volatile
@@ -24,14 +29,15 @@ class ContentRepository(
 
     val catalog: Flow<ContentCatalog> = flow { emit(loadCatalog()) }
 
-    suspend fun loadCatalog(): ContentCatalog {
+    override suspend fun loadCatalog(): ContentCatalog {
         cachedCatalog?.let { return it }
         return mutex.withLock {
             cachedCatalog ?: ContentCodec.decodeCatalog(readContentFile).also { cachedCatalog = it }
         }
     }
 
-    suspend fun loadManifest(): ContentManifest = ContentCodec.decodeManifest(readAsset("${ContentFiles.DIRECTORY}/${ContentFiles.MANIFEST}"))
+    override suspend fun loadManifest(): ContentManifest =
+        ContentCodec.decodeManifest(readAsset("${ContentFiles.DIRECTORY}/${ContentFiles.MANIFEST}"))
 
     private val readContentFile: (String) -> String = { fileName -> readAsset("${ContentFiles.DIRECTORY}/$fileName") }
 

@@ -1,0 +1,51 @@
+package com.devil.acnhandbook.data.di
+
+import android.content.Context
+import com.devil.acnhandbook.data.ContentDataSource
+import com.devil.acnhandbook.data.ContentRepository
+import com.devil.acnhandbook.data.store.ProgressRepository
+import com.devil.acnhandbook.data.store.progressDataStore
+import com.devil.acnhandbook.domain.save.KnownIds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DataModule {
+    @Provides
+    @Singleton
+    fun provideContentRepository(
+        @ApplicationContext context: Context,
+    ): ContentRepository = ContentRepository(context.assets)
+
+    @Provides
+    @Singleton
+    fun provideContentDataSource(
+        repository: ContentRepository,
+    ): ContentDataSource = repository
+
+    @Provides
+    @Singleton
+    fun provideProgressRepository(
+        @ApplicationContext context: Context,
+        contentRepository: ContentDataSource,
+    ): ProgressRepository = ProgressRepository(
+        dataStore = context.progressDataStore,
+        knownIds = {
+            val catalog = contentRepository.loadCatalog()
+            KnownIds(
+                villagers = catalog.villagerIds,
+                npcs = catalog.npcIds,
+                archiveNpcs = catalog.archiveIds,
+                critters = catalog.critterIds,
+                artworks = catalog.artworkIds,
+                fossils = catalog.fossilIds,
+                songs = catalog.songIds,
+            )
+        },
+    )
+}

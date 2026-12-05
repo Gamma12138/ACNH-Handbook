@@ -1,0 +1,96 @@
+package com.devil.acnhandbook.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.devil.acnhandbook.data.store.ProgressKeys
+import com.devil.acnhandbook.data.store.ProgressRepository
+import com.devil.acnhandbook.domain.save.BirthdaySave
+import com.devil.acnhandbook.domain.save.Hemisphere
+import com.devil.acnhandbook.domain.save.KnownIds
+import com.devil.acnhandbook.domain.save.MuseumSave
+import com.devil.acnhandbook.domain.save.SaveFormatException
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+
+class ProgressRepositoryTest {
+    private val known = KnownIds(
+        villagers = emptySet(),
+        npcs = emptySet(),
+        archiveNpcs = emptySet(),
+        critters = setOf("fish-1"),
+        artworks = setOf("art-1"),
+        fossils = setOf("fossil-1"),
+        songs = setOf("song-1"),
+    )
+
+    @Test
+    fun `persists and exports museum and birthday saves`() = runTest {
+        val store = InMemoryPreferencesDataStore()
+        val repository = ProgressRepository(dataStore = store, knownIds = { known })
+
+        repository.saveMuseum(
+            MuseumSave(
+                hemisphere = Hemisphere.South,
+                critters = listOf("fish-1"),
+                artworks = listOf("art-1"),
+                fossils = listOf("fossil-1"),
+            ),
+        )
+        repository.saveBirthday(BirthdaySave(month = 12, day = 10))
+
+        val museum = repository.museum.first()
+        assertEquals(Hemisphere.South, museum.hemisphere)
+        assertEquals(listOf("fish-1"), museum.critters)
+        assertEquals(BirthdaySave(12, 10), repository.birthday.first())
+        assertEquals(
+            """{"version":3,"hemisphere":"south","donated":{"critters":["fish-1"],"artworks":["art-1"],"fossils":["fossil-1"]}}""",
+            repository.exportMuseum(),
+        )
+    }
+
+    @Test
+    fun `rejects invalid backup without overwriting stored progress`() = runTest {
+        val store = InMemoryPreferencesDataStore()
+        val repository = ProgressRepository(dataStore = store, knownIds = { known })
+
+        repository.importSongs("""{"version":1,"owned":["song-1"]}""")
+        assertFailsWith<SaveFormatException> {
+            repository.importSongs("""{"version":1,"owned":["unknown-song"]}""")
+        }
+        assertEquals(listOf("song-1"), repository.songs.first().owned)
+    }
+
+    @Test
+    fun `falls back to empty save when stored json is corrupted`() = runTest {
+        val store = InMemoryPreferencesDataStore(
+            mutablePreferencesOf(ProgressKeys.museum to "{broken json"),
+        )
+        val repository = ProgressRepository(dataStore = store, knownIds = { known })
+
+        assertEquals(MuseumSave.empty(), repository.museum.first())
+    }
+
+    private class InMemoryPreferencesDataStore(
+        initial: Preferences = emptyPreferences(),
+    ) : DataStore<Preferences> {
+        private val mutex = Mutex()
+        private val state = MutableStateFlow(initial)
+        override val data: Flow<Preferences> = state
+
+        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+            mutex.withLock {
+                val updated = transform(state.value)
+                state.value = updated
+                updated
+            }
+    }
+}

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,12 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
@@ -45,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
+import com.devil.acnhandbook.designsystem.AcnhHeroHeader
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
@@ -99,10 +96,13 @@ fun MuseumScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        MuseumProgressHeader(
-            progress = state.progress,
-            onSetHemisphere = onSetHemisphere,
-        )
+        if (!adaptive.isLandscape) {
+            MuseumProgressHeader(
+                selectedTab = state.filters.selectedTab,
+                progress = state.progress,
+                onSetHemisphere = onSetHemisphere,
+            )
+        }
 
         SingleChoiceSegmentedButtonRow(
             modifier = Modifier
@@ -330,74 +330,76 @@ fun MuseumScreen(
 
 @Composable
 private fun MuseumProgressHeader(
+    selectedTab: MuseumTab,
     progress: MuseumProgressSummary,
     onSetHemisphere: (Hemisphere) -> Unit,
 ) {
-    val ratio = if (progress.totalCount > 0) {
-        progress.totalDonated.toFloat() / progress.totalCount.toFloat()
-    } else {
-        0f
+    val tabProgressRatio = when (selectedTab) {
+        MuseumTab.Artworks -> if (progress.artworksTotal > 0) progress.artworksDonated.toFloat() / progress.artworksTotal else 0f
+        MuseumTab.Critters -> if (progress.crittersTotal > 0) progress.crittersDonated.toFloat() / progress.crittersTotal else 0f
+        MuseumTab.Fossils -> if (progress.fossilsTotal > 0) progress.fossilsDonated.toFloat() / progress.fossilsTotal else 0f
+    }
+    val (eyebrow, title, subtitle, specAsset) = when (selectedTab) {
+        MuseumTab.Artworks -> listOf(
+            "REDD'S ART CATALOGUE",
+            "艺术品收集",
+            "比对正品与赝品细节，完善美术馆馆藏",
+            "artworks/art-2.webp",
+        )
+        MuseumTab.Critters -> listOf(
+            "ISLAND MUSEUM FIELD GUIDE",
+            "生物图鉴",
+            "按半球、月份与时段筛选全岛鱼虫与海洋生物",
+            "images/critters/fish-2215.webp",
+        )
+        MuseumTab.Fossils -> listOf(
+            "MUSEUM PALEONTOLOGY WING",
+            "化石收藏",
+            "鉴定岛上的远古化石，补全博物馆恐龙骨架",
+            "fossils/fossil-295.webp",
+        )
+    }
+    val progressBadge = when (selectedTab) {
+        MuseumTab.Artworks -> "艺术品 ${progress.artworksDonated}/${progress.artworksTotal} · 总馆藏 ${progress.totalDonated}/${progress.totalCount}"
+        MuseumTab.Critters -> "生物 ${progress.crittersDonated}/${progress.crittersTotal} · 总馆藏 ${progress.totalDonated}/${progress.totalCount}"
+        MuseumTab.Fossils -> "化石 ${progress.fossilsDonated}/${progress.fossilsTotal} · 总馆藏 ${progress.totalDonated}/${progress.totalCount}"
     }
 
-    ElevatedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+    AcnhHeroHeader(
+        eyebrow = eyebrow,
+        title = title,
+        subtitle = subtitle,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        progressText = progressBadge,
+        progressFraction = tabProgressRatio,
+        assetPath = specAsset,
+        action = {
+            Surface(
+                onClick = {
+                    val next = if (progress.hemisphere == Hemisphere.North) {
+                        Hemisphere.South
+                    } else {
+                        Hemisphere.North
+                    }
+                    onSetHemisphere(next)
+                },
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "博物馆总进度 ${progress.totalDonated} / ${progress.totalCount}",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "艺术品 ${progress.artworksDonated}/${progress.artworksTotal} · 生物 ${progress.crittersDonated}/${progress.crittersTotal} · 化石 ${progress.fossilsDonated}/${progress.fossilsTotal}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = if (progress.hemisphere == Hemisphere.North) "北半球" else "南半球",
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
-
-                FilterChip(
-                    selected = progress.hemisphere == Hemisphere.North,
-                    onClick = {
-                        val next = if (progress.hemisphere == Hemisphere.North) {
-                            Hemisphere.South
-                        } else {
-                            Hemisphere.North
-                        }
-                        onSetHemisphere(next)
-                    },
-                    label = {
-                        Text(if (progress.hemisphere == Hemisphere.North) "北半球" else "南半球")
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                )
             }
-
-            LinearProgressIndicator(
-                progress = { ratio.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
+        },
+    )
 }
 
 @Composable

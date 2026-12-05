@@ -1,6 +1,7 @@
 package com.devil.acnhandbook.designsystem
 
 import android.content.res.Configuration
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -32,10 +36,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
@@ -281,6 +289,174 @@ fun AcnhErrorState(
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text("重试")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Brand deep-green Material 3 hero header inspired by the handbook's signature island banner,
+ * derived strictly from `MaterialTheme.colorScheme` so light and dark themes stay consistent.
+ */
+@Composable
+fun AcnhHeroHeader(
+    eyebrow: String,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    badgeText: String? = null,
+    progressText: String? = null,
+    progressFraction: Float? = null,
+    assetPath: String? = null,
+    action: (@Composable RowScope.() -> Unit)? = null,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val containerColor = if (isDark) colorScheme.primaryContainer else colorScheme.primary
+    val contentColor = if (isDark) colorScheme.onPrimaryContainer else colorScheme.onPrimary
+    val pillColor = contentColor.copy(alpha = 0.16f)
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = containerColor,
+        contentColor = contentColor,
+        tonalElevation = 2.dp,
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val center = Offset(x = size.width * 0.88f, y = size.height * 0.52f)
+                drawCircle(
+                    color = contentColor.copy(alpha = 0.07f),
+                    radius = size.height * 0.85f,
+                    center = center,
+                )
+                drawCircle(
+                    color = contentColor.copy(alpha = 0.05f),
+                    radius = size.height * 0.55f,
+                    center = center,
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = pillColor,
+                        ) {
+                            Text(
+                                text = eyebrow,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = contentColor,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (badgeText != null) {
+                            Surface(
+                                shape = MaterialTheme.shapes.extraSmall,
+                                color = pillColor,
+                            ) {
+                                Text(
+                                    text = badgeText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = contentColor,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = contentColor,
+                    )
+
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = contentColor.copy(alpha = 0.88f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+
+                    if (progressText != null || action != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (progressText != null) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = pillColor,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                ) {
+                                    Text(
+                                        text = progressText,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = contentColor,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            if (action != null) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    content = action,
+                                )
+                            }
+                        }
+                    }
+
+                    if (progressFraction != null) {
+                        LinearProgressIndicator(
+                            progress = { progressFraction.coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 2.dp),
+                            color = contentColor,
+                            trackColor = contentColor.copy(alpha = 0.24f),
+                        )
+                    }
+                }
+
+                if (assetPath != null) {
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .background(pillColor),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AcnhAssetImage(
+                            assetPath = assetPath,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .padding(2.dp),
+                        )
                     }
                 }
             }

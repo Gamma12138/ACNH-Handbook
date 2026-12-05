@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhHeroHeader
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
@@ -221,6 +222,19 @@ private fun RoutesTabContent(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item(key = "flowers_hero") {
+            val heroColor = state.selectedTargetColor.ifEmpty {
+                state.selectedSpecies.icon ?: "red"
+            }
+            AcnhHeroHeader(
+                eyebrow = "ISLAND BOTANICAL NOTES",
+                title = "花卉培育手册",
+                subtitle = "选好花种与目标花色，从商店种子开始逐代杂交或试算任意亲本概率",
+                badgeText = "${state.speciesOptions.size} 个花种",
+                assetPath = FlowersViewModel.flowerImageAsset(state.selectedSpeciesId, heroColor),
+            )
+        }
+
         item(key = "target_header") {
             Text(
                 text = "目标花色",

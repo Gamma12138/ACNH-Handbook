@@ -34,7 +34,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -45,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -67,6 +67,7 @@ enum class AcnhWidthClass {
 data class AcnhAdaptiveLayout(
     val widthClass: AcnhWidthClass,
     val isLandscape: Boolean,
+    val isCompactHeight: Boolean,
     val navigationSuiteType: NavigationSuiteType,
     val contentMaxWidth: Dp,
 )
@@ -77,6 +78,7 @@ fun rememberAcnhAdaptiveLayout(): AcnhAdaptiveLayout {
     val sizeClass = adaptiveInfo.windowSizeClass
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isCompactHeight = configuration.screenHeightDp < 520
 
     val widthClass = when {
         sizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> AcnhWidthClass.Expanded
@@ -99,6 +101,7 @@ fun rememberAcnhAdaptiveLayout(): AcnhAdaptiveLayout {
     return AcnhAdaptiveLayout(
         widthClass = widthClass,
         isLandscape = isLandscape,
+        isCompactHeight = isCompactHeight,
         navigationSuiteType = navigationSuiteType,
         contentMaxWidth = contentMaxWidth,
     )
@@ -205,18 +208,13 @@ fun AcnhEmptyState(
                 if (highlights.isNotEmpty()) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         highlights.forEach { item ->
-                            SuggestionChip(
-                                onClick = {},
-                                enabled = false,
-                                label = {
-                                    Text(
-                                        text = item,
-                                        style = MaterialTheme.typography.labelMedium,
-                                    )
-                                },
+                            AcnhStatusTag(
+                                text = item,
+                                tone = AcnhTagTone.Neutral,
+                                large = true,
                             )
                         }
                     }
@@ -386,11 +384,17 @@ fun AcnhHeroEyebrowPill(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (showAccentDot) {
+                val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+                val dotColor = if (isDark) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.tertiaryContainer
+                }
                 Box(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.tertiaryContainer),
+                        .background(dotColor),
                 )
             }
             Text(
@@ -558,7 +562,7 @@ fun AcnhHeroHeader(
                 }
 
                 if (progressFraction != null) {
-                    LinearProgressIndicator(
+                    AcnhProgressBar(
                         progress = { progressFraction.coerceIn(0f, 1f) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -632,3 +636,23 @@ fun rememberAcnhModalSheetState(): SheetState =
         initialValue = SheetValue.Hidden,
         setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
+
+/**
+ * Clean MD3 progress indicator without the default trailing stop-indicator dot or track gap.
+ */
+@Composable
+fun AcnhProgressBar(
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+) {
+    LinearProgressIndicator(
+        progress = progress,
+        modifier = modifier,
+        color = color,
+        trackColor = trackColor,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+    )
+}

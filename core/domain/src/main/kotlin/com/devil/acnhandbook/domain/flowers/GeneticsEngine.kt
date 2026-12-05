@@ -241,7 +241,8 @@ object GeneticsEngine {
                 detail = if (allColorGenes.size == 1) {
                     "唯一可能基因型 (${allColorGenes.first()})"
                 } else {
-                    "覆盖 ${allColorGenes.size} 种${colorLabel}基因型"
+                    val readableColor = if (colorLabel.endsWith("色")) colorLabel else "${colorLabel}色"
+                    "覆盖 ${allColorGenes.size} 种${readableColor}基因型"
                 },
                 formulaSummary = if (allColorGenes.size <= 3) {
                     allColorGenes.joinToString(" / ") { alleleFormula(it) }

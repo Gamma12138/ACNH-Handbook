@@ -1,8 +1,12 @@
 package com.devil.acnhandbook.feature.museum
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,6 +37,7 @@ import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
+import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.domain.save.Hemisphere
 
 @Composable
@@ -137,11 +141,18 @@ internal fun CritterHeroHeader(
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
-                Text(
-                    text = "按半球与季节寻找全岛生物",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.content.copy(alpha = 0.88f),
-                )
+                AnimatedContent(
+                    targetState = progress.hemisphere,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "critter_hemisphere_subtitle",
+                ) { hemisphere ->
+                    val hemiText = if (hemisphere == Hemisphere.North) "北半球" else "南半球"
+                    Text(
+                        text = "$hemiText · 按季节寻找全岛生物",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.content.copy(alpha = 0.88f),
+                    )
+                }
             }
 
             AcnhHeroEyebrowPill(
@@ -238,7 +249,7 @@ private fun HeroProgressBar(
     fraction: Float,
     palette: AcnhHeroPalette,
 ) {
-    LinearProgressIndicator(
+    AcnhProgressBar(
         progress = { fraction.coerceIn(0f, 1f) },
         modifier = Modifier.fillMaxWidth(),
         color = palette.content,

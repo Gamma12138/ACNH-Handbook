@@ -41,8 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
@@ -620,53 +622,80 @@ internal fun CritterScheduleSheet(
                 }
             }
 
-            Text(
-                text = "月份",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Text(
+                    text = "月份",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 FilterChip(
                     selected = selectedMonth == null,
                     onClick = { onSelectMonth(null) },
                     label = { Text("全年") },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
-                for (month in 1..12) {
-                    FilterChip(
-                        selected = selectedMonth == month,
-                        onClick = { onSelectMonth(month) },
-                        label = { Text("${month}月") },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (row in 0 until 3) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        for (col in 0 until 4) {
+                            val month = row * 4 + col + 1
+                            ScheduleGridCell(
+                                label = "${month}月",
+                                selected = selectedMonth == month,
+                                onClick = {
+                                    onSelectMonth(if (selectedMonth == month) null else month)
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
 
-            Text(
-                text = "小时",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Text(
+                    text = "小时",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 FilterChip(
                     selected = selectedHour == null,
                     onClick = { onSelectHour(null) },
                     label = { Text("全天") },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
-                for (hour in 0..23) {
-                    FilterChip(
-                        selected = selectedHour == hour,
-                        onClick = { onSelectHour(hour) },
-                        label = { Text("${hour.toString().padStart(2, '0')}:00") },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (row in 0 until 4) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        for (col in 0 until 6) {
+                            val hour = row * 6 + col
+                            ScheduleGridCell(
+                                label = hour.toString().padStart(2, '0'),
+                                selected = selectedHour == hour,
+                                monospace = true,
+                                onClick = {
+                                    onSelectHour(if (selectedHour == hour) null else hour)
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
 
@@ -678,6 +707,52 @@ internal fun CritterScheduleSheet(
             ) {
                 Text("完成")
             }
+        }
+    }
+}
+
+@Composable
+private fun ScheduleGridCell(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    monospace: Boolean = false,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = MaterialTheme.shapes.small,
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        border = if (selected) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+            )
         }
     }
 }

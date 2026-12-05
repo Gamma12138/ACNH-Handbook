@@ -17,9 +17,12 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -98,198 +101,236 @@ fun MuseumScreen(
     var showCritterScheduleSheet by rememberSaveable { mutableStateOf(false) }
 
     val adaptive = rememberAcnhAdaptiveLayout()
+    val compactHeight = adaptive.isCompactHeight
     val columns = when (adaptive.widthClass) {
         AcnhWidthClass.Compact -> GridCells.Fixed(1)
         AcnhWidthClass.Medium -> GridCells.Fixed(2)
         AcnhWidthClass.Expanded -> GridCells.Fixed(3)
     }
 
+    val searchQuery = when (state.filters.selectedTab) {
+        MuseumTab.Artworks -> state.filters.artworkQuery
+        MuseumTab.Critters -> state.filters.critterQuery
+        MuseumTab.Fossils -> state.filters.fossilQuery
+    }
+    val searchPlaceholder = when (state.filters.selectedTab) {
+        MuseumTab.Artworks -> "搜索名画、雕塑、原作或真伪线索"
+        MuseumTab.Critters -> "搜索生物名称、地点、鱼影或拉丁学名"
+        MuseumTab.Fossils -> "搜索化石名称或所属恐龙骨架组"
+    }
+    val onSearchChange: (String) -> Unit = when (state.filters.selectedTab) {
+        MuseumTab.Artworks -> onArtworkQueryChange
+        MuseumTab.Critters -> onCritterQueryChange
+        MuseumTab.Fossils -> onFossilQueryChange
+    }
+
+    val hasActiveArtworkFilters = state.filters.artworkQuery.isNotBlank() ||
+        state.filters.artworkKind != ArtworkKindFilter.All ||
+        state.filters.artworkForgery != ArtworkForgeryFilter.All ||
+        state.filters.artworkStatus != DonationFilter.All
+    val hasActiveCritterFilters = state.filters.critterQuery.isNotBlank() ||
+        state.filters.critterKind != CritterKindFilter.All ||
+        state.filters.critterMonth != null ||
+        state.filters.critterHour != null ||
+        state.filters.critterLeavingSoonOnly ||
+        state.filters.critterStatus != DonationFilter.All
+    val hasActiveFossilFilters = state.filters.fossilQuery.isNotBlank() ||
+        state.filters.fossilStatus != DonationFilter.All ||
+        state.filters.fossilSort != FossilSort.Number
+
+    val tabFiltersContent: @Composable () -> Unit = {
+        when (state.filters.selectedTab) {
+            MuseumTab.Artworks -> ArtworkFilterRow(
+                kind = state.filters.artworkKind,
+                forgery = state.filters.artworkForgery,
+                status = state.filters.artworkStatus,
+                hasActiveFilters = hasActiveArtworkFilters,
+                onKindChange = onArtworkKindChange,
+                onForgeryChange = onArtworkForgeryChange,
+                onStatusChange = onArtworkStatusChange,
+                onReset = onResetArtworkFilters,
+            )
+            MuseumTab.Critters -> CritterFilterRow(
+                filters = state.filters,
+                currentMonth = state.currentMonth,
+                currentHour = state.currentHour,
+                hasActiveFilters = hasActiveCritterFilters,
+                onKindChange = onCritterKindChange,
+                onApplyNowPreset = onApplyCritterNowPreset,
+                onOpenScheduleSheet = { showCritterScheduleSheet = true },
+                onLeavingSoonChange = onCritterLeavingSoonChange,
+                onStatusChange = onCritterStatusChange,
+                onReset = onResetCritterFilters,
+            )
+            MuseumTab.Fossils -> FossilFilterRow(
+                status = state.filters.fossilStatus,
+                sort = state.filters.fossilSort,
+                hasActiveFilters = hasActiveFossilFilters,
+                onStatusChange = onFossilStatusChange,
+                onSortChange = onFossilSortChange,
+                onReset = onResetFossilFilters,
+            )
+        }
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            MuseumTab.entries.forEachIndexed { index, tab ->
-                SegmentedButton(
-                    selected = state.filters.selectedTab == tab,
-                    onClick = { onSelectTab(tab) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = MuseumTab.entries.size,
-                    ),
-                    label = {
-                        Text(
-                            text = tab.label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+        if (compactHeight) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MuseumTabRow(
+                    selectedTab = state.filters.selectedTab,
+                    onSelectTab = onSelectTab,
+                    modifier = Modifier.weight(0.42f),
+                )
+                MuseumSearchField(
+                    value = searchQuery,
+                    placeholder = searchPlaceholder,
+                    onValueChange = onSearchChange,
+                    modifier = Modifier.weight(0.58f),
                 )
             }
+        } else {
+            MuseumTabRow(
+                selectedTab = state.filters.selectedTab,
+                onSelectTab = onSelectTab,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+            MuseumSearchField(
+                value = searchQuery,
+                placeholder = searchPlaceholder,
+                onValueChange = onSearchChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+            tabFiltersContent()
         }
 
-        when (state.filters.selectedTab) {
-            MuseumTab.Artworks -> {
-                MuseumSearchField(
-                    value = state.filters.artworkQuery,
-                    placeholder = "搜索名画、雕塑、原作或真伪线索",
-                    onValueChange = onArtworkQueryChange,
-                )
-                ArtworkFilterRow(
-                    kind = state.filters.artworkKind,
-                    forgery = state.filters.artworkForgery,
-                    status = state.filters.artworkStatus,
-                    onKindChange = onArtworkKindChange,
-                    onForgeryChange = onArtworkForgeryChange,
-                    onStatusChange = onArtworkStatusChange,
-                )
-                if (state.artworks.isEmpty()) {
-                    ArtHeroHeader(
-                        progress = state.progress,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
-                    AcnhEmptyState(
-                        title = "没有匹配的艺术品",
-                        subtitle = "调整搜索关键词或真伪/捐赠筛选条件试试看",
-                        icon = AcnhIcons.Museum,
-                        actionLabel = "清除筛选",
-                        onAction = onResetArtworkFilters,
-                    )
-                } else {
-                    LazyVerticalGrid(
-                        columns = columns,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        item(
-                            key = "art_hero",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            ArtHeroHeader(progress = state.progress)
-                        }
-                        items(state.artworks, key = { it.id }) { artwork ->
-                            ArtworkCard(
-                                artwork = artwork,
-                                isDonated = artwork.id in state.donatedArtworkIds,
-                                onClick = { selectedArtworkId = artwork.id },
-                                onToggleDonated = { onToggleArtworkDonated(artwork.id) },
-                            )
-                        }
+        val isTabEmpty = when (state.filters.selectedTab) {
+            MuseumTab.Artworks -> state.artworks.isEmpty()
+            MuseumTab.Critters -> state.critters.isEmpty()
+            MuseumTab.Fossils -> state.fossils.isEmpty()
+        }
+
+        if (isTabEmpty) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (compactHeight) {
+                    tabFiltersContent()
+                }
+                when (state.filters.selectedTab) {
+                    MuseumTab.Artworks -> {
+                        ArtHeroHeader(
+                            progress = state.progress,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                        AcnhEmptyState(
+                            title = "没有匹配的艺术品",
+                            subtitle = "调整搜索关键词或真伪/捐赠筛选条件试试看",
+                            icon = AcnhIcons.Museum,
+                            actionLabel = "清除筛选",
+                            onAction = onResetArtworkFilters,
+                        )
+                    }
+                    MuseumTab.Critters -> {
+                        CritterHeroHeader(
+                            progress = state.progress,
+                            onSetHemisphere = onSetHemisphere,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                        AcnhEmptyState(
+                            title = "没有匹配的生物",
+                            subtitle = "当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物",
+                            icon = AcnhIcons.Museum,
+                            actionLabel = "清除筛选",
+                            onAction = onResetCritterFilters,
+                        )
+                    }
+                    MuseumTab.Fossils -> {
+                        FossilHeroHeader(
+                            progress = state.progress,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                        AcnhEmptyState(
+                            title = "没有匹配的化石",
+                            subtitle = "调整搜索关键词或捐赠状态筛选试试看",
+                            icon = AcnhIcons.Museum,
+                            actionLabel = "清除筛选",
+                            onAction = onResetFossilFilters,
+                        )
                     }
                 }
             }
-
-            MuseumTab.Critters -> {
-                MuseumSearchField(
-                    value = state.filters.critterQuery,
-                    placeholder = "搜索生物名称、地点、鱼影或拉丁学名",
-                    onValueChange = onCritterQueryChange,
-                )
-                CritterFilterRow(
-                    filters = state.filters,
-                    currentMonth = state.currentMonth,
-                    currentHour = state.currentHour,
-                    onKindChange = onCritterKindChange,
-                    onApplyNowPreset = onApplyCritterNowPreset,
-                    onOpenScheduleSheet = { showCritterScheduleSheet = true },
-                    onLeavingSoonChange = onCritterLeavingSoonChange,
-                    onStatusChange = onCritterStatusChange,
-                )
-                if (state.critters.isEmpty()) {
-                    CritterHeroHeader(
-                        progress = state.progress,
-                        onSetHemisphere = onSetHemisphere,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
-                    AcnhEmptyState(
-                        title = "没有匹配的生物",
-                        subtitle = "当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物",
-                        icon = AcnhIcons.Museum,
-                        actionLabel = "清除筛选",
-                        onAction = onResetCritterFilters,
-                    )
-                } else {
-                    LazyVerticalGrid(
-                        columns = columns,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+        } else {
+            LazyVerticalGrid(
+                columns = columns,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    horizontal = 16.dp,
+                    vertical = if (compactHeight) 8.dp else 12.dp,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (compactHeight) {
+                    item(
+                        key = "compact_filters_${state.filters.selectedTab.name}",
+                        span = { GridItemSpan(maxLineSpan) },
                     ) {
-                        item(
-                            key = "critter_hero",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            CritterHeroHeader(
-                                progress = state.progress,
-                                onSetHemisphere = onSetHemisphere,
-                            )
-                        }
-                        items(state.critters, key = { it.id }) { critter ->
-                            CritterCard(
-                                critter = critter,
-                                scientificName = state.scientificNames.forCritter(critter.kind, critter.num),
-                                hemisphere = state.progress.hemisphere,
-                                currentMonth = state.currentMonth,
-                                currentHour = state.currentHour,
-                                isDonated = critter.id in state.donatedCritterIds,
-                                onClick = { selectedCritterId = critter.id },
-                                onToggleDonated = { onToggleCritterDonated(critter.id) },
-                            )
-                        }
+                        tabFiltersContent()
                     }
                 }
-            }
-
-            MuseumTab.Fossils -> {
-                MuseumSearchField(
-                    value = state.filters.fossilQuery,
-                    placeholder = "搜索化石名称或所属恐龙骨架组",
-                    onValueChange = onFossilQueryChange,
-                )
-                FossilFilterRow(
-                    status = state.filters.fossilStatus,
-                    sort = state.filters.fossilSort,
-                    onStatusChange = onFossilStatusChange,
-                    onSortChange = onFossilSortChange,
-                )
-                if (state.fossils.isEmpty()) {
-                    FossilHeroHeader(
-                        progress = state.progress,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
-                    AcnhEmptyState(
-                        title = "没有匹配的化石",
-                        subtitle = "调整搜索关键词或捐赠状态筛选试试看",
-                        icon = AcnhIcons.Museum,
-                        actionLabel = "清除筛选",
-                        onAction = onResetFossilFilters,
-                    )
-                } else {
-                    LazyVerticalGrid(
-                        columns = columns,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        item(
-                            key = "fossil_hero",
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) {
-                            FossilHeroHeader(progress = state.progress)
-                        }
-                        items(state.fossils, key = { it.id }) { fossil ->
-                            FossilCard(
-                                fossil = fossil,
-                                isDonated = fossil.id in state.donatedFossilIds,
-                                onClick = { selectedFossilId = fossil.id },
-                                onToggleDonated = { onToggleFossilDonated(fossil.id) },
-                            )
-                        }
+                item(
+                    key = "hero_${state.filters.selectedTab.name}",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    when (state.filters.selectedTab) {
+                        MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
+                        MuseumTab.Critters -> CritterHeroHeader(
+                            progress = state.progress,
+                            onSetHemisphere = onSetHemisphere,
+                        )
+                        MuseumTab.Fossils -> FossilHeroHeader(progress = state.progress)
+                    }
+                }
+                when (state.filters.selectedTab) {
+                    MuseumTab.Artworks -> items(state.artworks, key = { it.id }) { artwork ->
+                        ArtworkCard(
+                            artwork = artwork,
+                            isDonated = artwork.id in state.donatedArtworkIds,
+                            onClick = { selectedArtworkId = artwork.id },
+                            onToggleDonated = { onToggleArtworkDonated(artwork.id) },
+                        )
+                    }
+                    MuseumTab.Critters -> items(state.critters, key = { it.id }) { critter ->
+                        CritterCard(
+                            critter = critter,
+                            scientificName = state.scientificNames.forCritter(critter.kind, critter.num),
+                            hemisphere = state.progress.hemisphere,
+                            currentMonth = state.currentMonth,
+                            currentHour = state.currentHour,
+                            isDonated = critter.id in state.donatedCritterIds,
+                            onClick = { selectedCritterId = critter.id },
+                            onToggleDonated = { onToggleCritterDonated(critter.id) },
+                        )
+                    }
+                    MuseumTab.Fossils -> items(state.fossils, key = { it.id }) { fossil ->
+                        FossilCard(
+                            fossil = fossil,
+                            isDonated = fossil.id in state.donatedFossilIds,
+                            onClick = { selectedFossilId = fossil.id },
+                            onToggleDonated = { onToggleFossilDonated(fossil.id) },
+                        )
                     }
                 }
             }
@@ -359,17 +400,43 @@ fun MuseumScreen(
 }
 
 @Composable
+private fun MuseumTabRow(
+    selectedTab: MuseumTab,
+    onSelectTab: (MuseumTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        MuseumTab.entries.forEachIndexed { index, tab ->
+            SegmentedButton(
+                selected = selectedTab == tab,
+                onClick = { onSelectTab(tab) },
+                shape = SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = MuseumTab.entries.size,
+                ),
+                label = {
+                    Text(
+                        text = tab.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
 private fun MuseumSearchField(
     value: String,
     placeholder: String,
     onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = modifier,
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
         leadingIcon = {
@@ -404,9 +471,11 @@ private fun ArtworkFilterRow(
     kind: ArtworkKindFilter,
     forgery: ArtworkForgeryFilter,
     status: DonationFilter,
+    hasActiveFilters: Boolean,
     onKindChange: (ArtworkKindFilter) -> Unit,
     onForgeryChange: (ArtworkForgeryFilter) -> Unit,
     onStatusChange: (DonationFilter) -> Unit,
+    onReset: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SecondaryTabRow(
@@ -429,7 +498,7 @@ private fun ArtworkFilterRow(
         }
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -450,6 +519,11 @@ private fun ArtworkFilterRow(
                     onStatusChange = onStatusChange,
                 )
             }
+            if (hasActiveFilters) {
+                item {
+                    ResetFiltersChip(onClick = onReset)
+                }
+            }
         }
     }
 }
@@ -460,11 +534,13 @@ private fun CritterFilterRow(
     filters: MuseumFilterState,
     currentMonth: Int,
     currentHour: Int,
+    hasActiveFilters: Boolean,
     onKindChange: (CritterKindFilter) -> Unit,
     onApplyNowPreset: () -> Unit,
     onOpenScheduleSheet: () -> Unit,
     onLeavingSoonChange: (Boolean) -> Unit,
     onStatusChange: (DonationFilter) -> Unit,
+    onReset: () -> Unit,
 ) {
     val isNowSelected = filters.critterMonth == currentMonth && filters.critterHour == currentHour
     val scheduleLabel = when {
@@ -502,7 +578,7 @@ private fun CritterFilterRow(
         }
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -543,6 +619,11 @@ private fun CritterFilterRow(
                     onStatusChange = onStatusChange,
                 )
             }
+            if (hasActiveFilters) {
+                item {
+                    ResetFiltersChip(onClick = onReset)
+                }
+            }
         }
     }
 }
@@ -551,13 +632,15 @@ private fun CritterFilterRow(
 private fun FossilFilterRow(
     status: DonationFilter,
     sort: FossilSort,
+    hasActiveFilters: Boolean,
     onStatusChange: (DonationFilter) -> Unit,
     onSortChange: (FossilSort) -> Unit,
+    onReset: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -565,6 +648,9 @@ private fun FossilFilterRow(
             status = status,
             onStatusChange = onStatusChange,
         )
+        if (hasActiveFilters) {
+            ResetFiltersChip(onClick = onReset)
+        }
         Spacer(Modifier.weight(1f))
         EnumMenuChip(
             label = sort.label,
@@ -576,6 +662,22 @@ private fun FossilFilterRow(
             onSelect = onSortChange,
         )
     }
+}
+
+@Composable
+private fun ResetFiltersChip(onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text("重置") },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
+        },
+        modifier = Modifier.heightIn(min = 48.dp),
+    )
 }
 
 @Composable

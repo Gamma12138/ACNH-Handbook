@@ -1,0 +1,1446 @@
+package com.devil.acnhandbook.feature.islanders
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
+import com.devil.acnhandbook.designsystem.AcnhHeroSurface
+import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.domain.BirthdayCalculator
+import com.devil.acnhandbook.domain.islanders.EventCalendar
+import com.devil.acnhandbook.domain.islanders.EventStatus
+import com.devil.acnhandbook.domain.save.Hemisphere
+import com.devil.acnhandbook.model.Festival
+import com.devil.acnhandbook.model.Npc
+import com.devil.acnhandbook.model.RequestItem
+import com.devil.acnhandbook.model.ShoppingEvent
+import com.devil.acnhandbook.model.ShoppingItem
+import com.devil.acnhandbook.model.Villager
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+import kotlin.math.roundToInt
+
+@Composable
+internal fun FlowsTabContent(
+    state: IslandersUiState.Ready,
+    compactHeight: Boolean,
+    showPinnedControls: Boolean,
+    onSelectFlowMode: (FlowGuideMode) -> Unit,
+    onOpenVillagerDetail: (Villager) -> Unit,
+    onOpenNpcDetail: (Npc) -> Unit,
+) {
+    val activeNpcsById = remember(state.allActiveNpcs) { state.allActiveNpcs.associateBy { it.id } }
+    val caseVillager = remember(state.allVillagers, state.villagerFlow.caseVillagerId) {
+        state.allVillagers.firstOrNull { it.id == state.villagerFlow.caseVillagerId }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (showPinnedControls) {
+            FlowModeSwitch(
+                selected = state.options.flowMode,
+                onSelect = onSelectFlowMode,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = if (compactHeight) 6.dp else 8.dp,
+                bottom = 28.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (!showPinnedControls) {
+                item(key = "flow_inline_switch") {
+                    FlowModeSwitch(
+                        selected = state.options.flowMode,
+                        onSelect = onSelectFlowMode,
+                    )
+                }
+            }
+
+            if (state.options.flowMode == FlowGuideMode.Villagers) {
+                item(key = "vf_hero") {
+                    AcnhHeroSurface { palette ->
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AcnhHeroEyebrowPill(
+                                text = "NEIGHBOR FRIENDSHIP ROUTE",
+                                palette = palette,
+                                showAccentDot = true,
+                            )
+                            Text(
+                                text = "岛民相处流程",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.content,
+                            )
+                            Text(
+                                text = "从初次登岛到 150 点解锁照片判定，掌握每日问候、送礼加分与避坑要点",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.content.copy(alpha = 0.88f),
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                AcnhHeroEyebrowPill(text = "${state.villagerFlow.phases.size} 个阶段", palette = palette)
+                                AcnhHeroEyebrowPill(text = "30 点可送礼", palette = palette)
+                                AcnhHeroEyebrowPill(text = "150 点抽照片", palette = palette)
+                            }
+                        }
+                    }
+                }
+
+                item(key = "vf_friendship_meter") {
+                    FriendshipMeterCard()
+                }
+
+                if (caseVillager != null) {
+                    item(key = "vf_case_villager") {
+                        ElevatedCard(
+                            onClick = { onOpenVillagerDetail(caseVillager) },
+                            shape = MaterialTheme.shapes.medium,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    modifier = Modifier.size(64.dp),
+                                ) {
+                                    AcnhAssetImage(
+                                        assetPath = caseVillager.photo ?: caseVillager.icon,
+                                        contentDescription = caseVillager.name,
+                                        modifier = Modifier.padding(6.dp),
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    AcnhStatusTag(text = "示例邻居 · 点击查看图鉴", tone = AcnhTagTone.Accent)
+                                    Text(
+                                        text = "${caseVillager.name} (${caseVillager.nameEn ?: ""})",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        text = "喜欢 ${caseVillager.colors.joinToString("/")} · ${caseVillager.styles.joinToString("/")}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (state.villagerFlow.dailyRoutine.isNotEmpty()) {
+                    item(key = "vf_routine") {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "每日相处节奏",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                state.villagerFlow.dailyRoutine.forEachIndexed { idx, step ->
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.Top,
+                                    ) {
+                                        AcnhStatusTag(text = "0${idx + 1}", tone = AcnhTagTone.Positive)
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(step.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                            step.detail?.let {
+                                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                items(items = state.villagerFlow.phases, key = { it.id }) { phase ->
+                    ElevatedCard(shape = MaterialTheme.shapes.medium) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                phase.number?.let { num ->
+                                    AcnhStatusTag(text = num, tone = AcnhTagTone.Accent, large = true)
+                                }
+                                Column {
+                                    Text(phase.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    phase.summary?.let {
+                                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                            phase.steps.forEach { step ->
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text("• ${step.title}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                    step.detail?.let {
+                                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                            phase.caseNote?.let { note ->
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                ) {
+                                    Text(
+                                        text = "古乃欣案例 · $note",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(10.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (state.villagerFlow.gifts.isNotEmpty()) {
+                    item(key = "vf_gifts") {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "送礼好感加分规则",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                state.villagerFlow.gifts.forEach { gift ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.Top,
+                                    ) {
+                                        AcnhStatusTag(
+                                            text = gift.score ?: "+1",
+                                            tone = AcnhTagTone.Positive,
+                                            large = true,
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(gift.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                                            gift.detail?.let {
+                                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (state.villagerFlow.cautions.isNotEmpty()) {
+                    item(key = "vf_cautions") {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = "会降低好感的做法",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                                state.villagerFlow.cautions.forEach { caution ->
+                                    Text(
+                                        text = "• $caution",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                item(key = "nf_hero") {
+                    AcnhHeroSurface { palette ->
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AcnhHeroEyebrowPill(
+                                text = "ISLAND MILESTONES",
+                                palette = palette,
+                                showAccentDot = true,
+                            )
+                            Text(
+                                text = "NPC 解锁流程",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.content,
+                            )
+                            Text(
+                                text = "沿着本体主线、免费更新与快乐家乐园 DLC 看清每一位角色何时会登场",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.content.copy(alpha = 0.88f),
+                            )
+                            AcnhHeroEyebrowPill(text = "${state.npcFlow.phases.size} 段解锁路线", palette = palette)
+                        }
+                    }
+                }
+
+                state.npcFlow.phases.forEachIndexed { phaseIndex, phase ->
+                    item(key = "nf_phase_${phase.id}") {
+                        Text(
+                            text = "0${phaseIndex + 1} · ${phase.title}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                        phase.summary?.let { summary ->
+                            Text(
+                                text = summary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    itemsIndexed(items = phase.steps, key = { _, step -> step.id }) { idx, step ->
+                        NpcFlowStepCard(
+                            number = idx + 1,
+                            title = step.title,
+                            condition = step.condition,
+                            version = step.version,
+                            npcs = step.npcIds.mapNotNull { activeNpcsById[it] },
+                            onNpcClick = onOpenNpcDetail,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FriendshipMeterCard() {
+    var scoreFloat by remember { mutableFloatStateOf(150f) }
+    val score = scoreFloat.roundToInt()
+    val photoChanceText = remember(score) {
+        when {
+            score < 150 -> "0% (需先达到 150 点)"
+            else -> {
+                val pct = (6.0 + (score - 150) * 0.04).coerceAtMost(10.2)
+                String.format(Locale.US, "%.2f%%", pct)
+            }
+        }
+    }
+    val stageTitle = when {
+        score < 30 -> "点头之交 (每天首次聊天 +1)"
+        score < 60 -> "解锁送礼 (包装与偏好可再加分)"
+        score < 100 -> "愿意向玩家出售物品"
+        score < 150 -> "可委托更改口头禅"
+        score < 200 -> "写真判定与专属动作解锁"
+        score < 255 -> "高阶好友 (可收购玩家物品)"
+        else -> "满好感好友 (照片判定达到峰值 10.2%)"
+    }
+
+    ElevatedCard(shape = MaterialTheme.shapes.medium) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "好感度与照片概率模拟",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                AcnhStatusTag(text = "$score / 255", tone = AcnhTagTone.Positive, large = true)
+            }
+            Text(
+                text = stageTitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Slider(
+                value = scoreFloat,
+                onValueChange = { scoreFloat = it },
+                valueRange = 0f..255f,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(30 to "30 可送礼", 150 to "150 照片", 255 to "255 上限").forEach { (preset, label) ->
+                    FilterChip(
+                        selected = score == preset,
+                        onClick = { scoreFloat = preset.toFloat() },
+                        label = { Text(label, maxLines = 1) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "单次回礼照片概率",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = photoChanceText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = if (score >= 150) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NpcFlowStepCard(
+    number: Int,
+    title: String,
+    condition: String?,
+    version: String?,
+    npcs: List<Npc>,
+    onNpcClick: (Npc) -> Unit,
+) {
+    ElevatedCard(shape = MaterialTheme.shapes.medium) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AcnhStatusTag(
+                    text = number.toString().padStart(2, '0'),
+                    tone = AcnhTagTone.Accent,
+                    large = true,
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                version?.let { ver ->
+                    AcnhStatusTag(text = "Ver. $ver", tone = AcnhTagTone.Positive)
+                }
+            }
+            condition?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (npcs.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    npcs.forEach { npc ->
+                        NpcPersonChip(npc = npc, onClick = { onNpcClick(npc) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun EventsTabContent(
+    state: IslandersUiState.Ready,
+    compactHeight: Boolean,
+    showPinnedControls: Boolean,
+    onSelectEventsMode: (EventsGuideMode) -> Unit,
+    onSetFestivalMonth: (Int?) -> Unit,
+    onSetShoppingMonth: (Int?) -> Unit,
+    onSetShoppingType: (String?) -> Unit,
+    onSetBirthdayBrowseMonth: (Int) -> Unit,
+    onOpenBirthdayPicker: () -> Unit,
+    onOpenVillagerDetail: (Villager) -> Unit,
+    onOpenNpcDetail: (Npc) -> Unit,
+) {
+    val activeNpcsById = remember(state.allActiveNpcs) { state.allActiveNpcs.associateBy { it.id } }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (showPinnedControls) {
+            EventsModeSwitch(
+                selected = state.options.eventsMode,
+                onSelect = onSelectEventsMode,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
+
+        when (state.options.eventsMode) {
+            EventsGuideMode.Festivals -> FestivalsContent(
+                state = state,
+                activeNpcsById = activeNpcsById,
+                compactHeight = compactHeight,
+                showPinnedControls = showPinnedControls,
+                onSelectEventsMode = onSelectEventsMode,
+                onSetFestivalMonth = onSetFestivalMonth,
+                onSetShoppingMonth = onSetShoppingMonth,
+                onSetShoppingType = onSetShoppingType,
+                onOpenNpcDetail = onOpenNpcDetail,
+            )
+
+            EventsGuideMode.Requests -> RequestsContent(
+                state = state,
+                activeNpcsById = activeNpcsById,
+                compactHeight = compactHeight,
+                showPinnedControls = showPinnedControls,
+                onSelectEventsMode = onSelectEventsMode,
+                onOpenNpcDetail = onOpenNpcDetail,
+            )
+
+            EventsGuideMode.Birthdays -> BirthdaysContent(
+                state = state,
+                compactHeight = compactHeight,
+                showPinnedControls = showPinnedControls,
+                onSelectEventsMode = onSelectEventsMode,
+                onSetBirthdayBrowseMonth = onSetBirthdayBrowseMonth,
+                onOpenBirthdayPicker = onOpenBirthdayPicker,
+                onOpenVillagerDetail = onOpenVillagerDetail,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FestivalsContent(
+    state: IslandersUiState.Ready,
+    activeNpcsById: Map<String, Npc>,
+    compactHeight: Boolean,
+    showPinnedControls: Boolean,
+    onSelectEventsMode: (EventsGuideMode) -> Unit,
+    onSetFestivalMonth: (Int?) -> Unit,
+    onSetShoppingMonth: (Int?) -> Unit,
+    onSetShoppingType: (String?) -> Unit,
+    onOpenNpcDetail: (Npc) -> Unit,
+) {
+    val year = state.today.year
+    val festivalMonth = state.options.festivalMonth
+    val shoppingMonth = state.options.shoppingMonth
+    val shoppingType = state.options.shoppingType
+    val itemsById = remember(state.eventGuide.shoppingItems) {
+        state.eventGuide.shoppingItems.associateBy { it.id }
+    }
+
+    val filteredFestivals = remember(state.eventGuide.festivals, festivalMonth, year) {
+        state.eventGuide.festivals.filter { fest ->
+            if (festivalMonth == null) true
+            else EventCalendar.resolveFestival(fest, year).all.any { it.intersectsMonth(year, festivalMonth) }
+        }
+    }
+
+    val filteredShopping = remember(state.eventGuide.shoppingEvents, shoppingMonth, shoppingType, year) {
+        state.eventGuide.shoppingEvents.filter { ev ->
+            val inMonth = shoppingMonth == null ||
+                EventCalendar.resolveShopping(ev, year).all.any { it.intersectsMonth(year, shoppingMonth) }
+            val hasType = shoppingType == null ||
+                ev.itemIds.any { itemsById[it]?.type == shoppingType }
+            inMonth && hasType
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = if (compactHeight) 6.dp else 8.dp,
+            bottom = 28.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (!showPinnedControls) {
+            item(key = "fest_inline_switch") {
+                EventsModeSwitch(
+                    selected = state.options.eventsMode,
+                    onSelect = onSelectEventsMode,
+                )
+            }
+        }
+
+        item(key = "fest_hero") {
+            AcnhHeroSurface { palette ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AcnhHeroEyebrowPill(
+                        text = "ISLAND EVENT CALENDAR · ${year} 年",
+                        palette = palette,
+                        showAccentDot = true,
+                    )
+                    Text(
+                        text = "节日与季节商品",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.content,
+                    )
+                    Text(
+                        text = "按${if (state.hemisphere == Hemisphere.North) "北半球" else "南半球"}日期自动换算 ${year} 年活动档期与 Nook Shopping 季节限定物品",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.content.copy(alpha = 0.88f),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AcnhHeroEyebrowPill(text = "${state.eventGuide.festivals.size} 个重点活动", palette = palette)
+                        AcnhHeroEyebrowPill(text = "${state.eventGuide.shoppingEvents.size} 档限定商品", palette = palette)
+                    }
+                }
+            }
+        }
+
+        item(key = "fest_month_filter") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "重点活动 (${filteredFestivals.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                MonthFilterBar(
+                    selectedMonth = festivalMonth,
+                    includeAll = true,
+                    onSelect = onSetFestivalMonth,
+                )
+            }
+        }
+
+        itemsIndexed(items = filteredFestivals, key = { _, fest -> fest.id }) { idx, festival ->
+            FestivalCard(
+                index = idx + 1,
+                festival = festival,
+                year = year,
+                today = state.today,
+                hemisphere = state.hemisphere,
+                npcs = festival.npcIds.mapNotNull { activeNpcsById[it] },
+                onNpcClick = onOpenNpcDetail,
+            )
+        }
+
+        item(key = "shop_header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
+                Text(
+                    text = "季节商品档期 (${filteredShopping.size} 档)",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                MonthFilterBar(
+                    selectedMonth = shoppingMonth,
+                    includeAll = true,
+                    onSelect = onSetShoppingMonth,
+                )
+                val types = listOf(
+                    null to "全部",
+                    "furniture" to "家具",
+                    "clothing" to "服饰",
+                    "interior" to "室内",
+                    "tool" to "工具",
+                    "other" to "其他",
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    types.forEach { (key, label) ->
+                        FilterChip(
+                            selected = shoppingType == key,
+                            onClick = { onSetShoppingType(key) },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+            }
+        }
+
+        items(items = filteredShopping, key = { "shop_${it.id}" }) { event ->
+            ShoppingEventCard(
+                event = event,
+                year = year,
+                today = state.today,
+                items = event.itemIds
+                    .mapNotNull { itemsById[it] }
+                    .filter { shoppingType == null || it.type == shoppingType },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FestivalCard(
+    index: Int,
+    festival: Festival,
+    year: Int,
+    today: java.time.LocalDate,
+    hemisphere: Hemisphere,
+    npcs: List<Npc>,
+    onNpcClick: (Npc) -> Unit,
+) {
+    var expanded by remember(festival.id) { mutableStateOf(false) }
+    val resolved = remember(festival.id, year) { EventCalendar.resolveFestival(festival, year) }
+    val activeRanges = if (hemisphere == Hemisphere.South) resolved.southern else resolved.northern
+    val status = EventCalendar.statusOf(resolved.all, today, year)
+    val statusTone = when (status) {
+        EventStatus.Live -> AcnhTagTone.Positive
+        EventStatus.Upcoming -> AcnhTagTone.Accent
+        EventStatus.Ended -> AcnhTagTone.Neutral
+    }
+
+    ElevatedCard(
+        onClick = { expanded = !expanded },
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.animateContentSize(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AcnhStatusTag(text = index.toString().padStart(2, '0'), tone = AcnhTagTone.Neutral)
+                festival.tag?.let { tag ->
+                    AcnhStatusTag(text = tag, tone = AcnhTagTone.Accent)
+                }
+                Spacer(Modifier.weight(1f))
+                AcnhStatusTag(text = status.label, tone = statusTone)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = festival.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    festival.nameEn?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = if (expanded) AcnhIcons.ExpandLess else AcnhIcons.ExpandMore,
+                    contentDescription = if (expanded) "收起" else "展开",
+                )
+            }
+
+            val dateText = if (resolved.differsByHemisphere) {
+                "北 ${EventCalendar.formatRanges(resolved.northern, year)} · 南 ${EventCalendar.formatRanges(resolved.southern, year)}"
+            } else {
+                EventCalendar.formatRanges(activeRanges, year)
+            }
+            Text(
+                text = listOfNotNull(dateText, festival.time, festival.place).joinToString(" · "),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+
+            festival.summary?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (npcs.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    npcs.forEach { npc ->
+                        NpcPersonChip(npc = npc, onClick = { onNpcClick(npc) })
+                    }
+                }
+            }
+
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    HorizontalDivider()
+                    if (festival.steps.isNotEmpty()) {
+                        Text("参与流程", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        festival.steps.forEachIndexed { i, step ->
+                            Text("${i + 1}. $step", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+
+                    festival.recipeGuide?.let { guide ->
+                        guide.intro?.let { intro ->
+                            Text(intro, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        }
+                        guide.recipes.forEach { dish ->
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    dish.image?.let { img ->
+                                        AcnhAssetImage(
+                                            assetPath = img,
+                                            contentDescription = dish.name,
+                                            modifier = Modifier.size(48.dp),
+                                        )
+                                    }
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(dish.name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                        Text("基础 (${if (hemisphere == Hemisphere.South) "南" else "北"}): ${if (hemisphere == Hemisphere.South) dish.baseSouth else dish.baseNorth}", style = MaterialTheme.typography.bodySmall)
+                                        Text("隐藏: ${dish.secret} → ${dish.secretReward}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (festival.tips.isNotEmpty()) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text("容易错过", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+                                festival.tips.forEach { tip ->
+                                    Text("• $tip", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShoppingEventCard(
+    event: ShoppingEvent,
+    year: Int,
+    today: java.time.LocalDate,
+    items: List<ShoppingItem>,
+) {
+    val resolved = remember(event.id, year) { EventCalendar.resolveShopping(event, year) }
+    val status = EventCalendar.statusOf(resolved.all, today, year)
+    val dateLabel = if (resolved.differsByHemisphere) {
+        "北 ${EventCalendar.formatRanges(resolved.northern, year)} · 南 ${EventCalendar.formatRanges(resolved.southern, year)}"
+    } else {
+        EventCalendar.formatRanges(resolved.northern, year)
+    }
+
+    OutlinedCard(shape = MaterialTheme.shapes.medium) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(event.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    event.nameEn?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                AcnhStatusTag(
+                    text = status.label,
+                    tone = when (status) {
+                        EventStatus.Live -> AcnhTagTone.Positive
+                        EventStatus.Upcoming -> AcnhTagTone.Accent
+                        EventStatus.Ended -> AcnhTagTone.Neutral
+                    },
+                )
+            }
+            Text(
+                text = dateLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            if (items.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items.forEach { item ->
+                        AcnhStatusTag(text = item.name, tone = AcnhTagTone.Neutral)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RequestsContent(
+    state: IslandersUiState.Ready,
+    activeNpcsById: Map<String, Npc>,
+    compactHeight: Boolean,
+    showPinnedControls: Boolean,
+    onSelectEventsMode: (EventsGuideMode) -> Unit,
+    onOpenNpcDetail: (Npc) -> Unit,
+) {
+    val totalRequests = remember(state.eventGuide.requestGroups) {
+        state.eventGuide.requestGroups.sumOf { it.requests.size }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = if (compactHeight) 6.dp else 8.dp,
+            bottom = 28.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (!showPinnedControls) {
+            item(key = "req_inline_switch") {
+                EventsModeSwitch(
+                    selected = state.options.eventsMode,
+                    onSelect = onSelectEventsMode,
+                )
+            }
+        }
+
+        item(key = "req_hero") {
+            AcnhHeroSurface { palette ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AcnhHeroEyebrowPill(text = "ISLAND REQUEST BOARD", palette = palette, showAccentDot = true)
+                    Text(
+                        text = "NPC 委托清单",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.content,
+                    )
+                    Text(
+                        text = "汇总特殊来访、岛民日常与度假区任务步骤与对应奖励",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.content.copy(alpha = 0.88f),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AcnhHeroEyebrowPill(text = "$totalRequests 条委托流程", palette = palette)
+                        AcnhHeroEyebrowPill(text = "${state.eventGuide.requestGroups.size} 类来源", palette = palette)
+                    }
+                }
+            }
+        }
+
+        state.eventGuide.requestGroups.forEach { group ->
+            item(key = "req_group_${group.id}") {
+                Column(
+                    modifier = Modifier.padding(top = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    group.eyebrow?.let {
+                        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Text(group.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    group.summary?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            items(items = group.requests, key = { "${group.id}_${it.id}" }) { request ->
+                RequestAccordionCard(
+                    request = request,
+                    npcs = request.npcIds.mapNotNull { activeNpcsById[it] },
+                    onNpcClick = onOpenNpcDetail,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RequestAccordionCard(
+    request: RequestItem,
+    npcs: List<Npc>,
+    onNpcClick: (Npc) -> Unit,
+) {
+    var expanded by remember(request.id) { mutableStateOf(false) }
+
+    ElevatedCard(
+        onClick = { expanded = !expanded },
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.animateContentSize(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(request.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    request.trigger?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Icon(
+                    imageVector = if (expanded) AcnhIcons.ExpandLess else AcnhIcons.ExpandMore,
+                    contentDescription = if (expanded) "收起" else "展开",
+                )
+            }
+
+            request.reward?.let { reward ->
+                AcnhStatusTag(text = "奖励 · $reward", tone = AcnhTagTone.Positive)
+            }
+
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    if (npcs.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            npcs.forEach { npc ->
+                                NpcPersonChip(npc = npc, onClick = { onNpcClick(npc) })
+                            }
+                        }
+                    }
+                    request.steps.forEachIndexed { idx, step ->
+                        Text("${idx + 1}. $step", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BirthdaysContent(
+    state: IslandersUiState.Ready,
+    compactHeight: Boolean,
+    showPinnedControls: Boolean,
+    onSelectEventsMode: (EventsGuideMode) -> Unit,
+    onSetBirthdayBrowseMonth: (Int) -> Unit,
+    onOpenBirthdayPicker: () -> Unit,
+    onOpenVillagerDetail: (Villager) -> Unit,
+) {
+    val browseMonth = state.options.birthdayBrowseMonth
+    val monthVillagers = remember(state.allVillagers, browseMonth) {
+        state.allVillagers
+            .filter { it.birthdayMonth == browseMonth }
+            .sortedWith(compareBy({ it.birthdayDay }, { it.name }))
+    }
+    val playerBday = state.playerBirthday
+    val countdownDays = remember(playerBday, state.today) {
+        if (playerBday != null && BirthdayCalculator.isValid(playerBday.month, playerBday.day)) {
+            val next = BirthdayCalculator.nextBirthday(state.today, playerBday.month, playerBday.day)
+            ChronoUnit.DAYS.between(state.today, next).toInt()
+        } else null
+    }
+    val twinVillagers = remember(state.allVillagers, playerBday) {
+        if (playerBday == null) emptyList()
+        else state.allVillagers.filter { it.birthdayMonth == playerBday.month && it.birthdayDay == playerBday.day }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = if (compactHeight) 6.dp else 8.dp,
+            bottom = 28.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (!showPinnedControls) {
+            item(key = "bday_inline_switch") {
+                EventsModeSwitch(
+                    selected = state.options.eventsMode,
+                    onSelect = onSelectEventsMode,
+                )
+            }
+        }
+
+        item(key = "bday_hero") {
+            AcnhHeroSurface { palette ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AcnhHeroEyebrowPill(text = "ISLAND BIRTHDAY CALENDAR", palette = palette, showAccentDot = true)
+                    Text(
+                        text = "生日日历",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.content,
+                    )
+                    Text(
+                        text = "保存你的小岛生日并按月份浏览每位岛民生日，提前准备贺卡与包装礼物",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.content.copy(alpha = 0.88f),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AcnhHeroEyebrowPill(text = "${state.allVillagers.size} 位岛民生日", palette = palette)
+                        AcnhHeroEyebrowPill(
+                            text = playerBday?.let { "我的生日 ${it.month}月${it.day}日" } ?: "尚未记录我的生日",
+                            palette = palette,
+                        )
+                    }
+                }
+            }
+        }
+
+        item(key = "bday_player_card") {
+            ElevatedCard(shape = MaterialTheme.shapes.medium) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = playerBday?.let { "${it.month} 月 ${it.day} 日" } ?: "把生日放进岛历",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = when (countdownDays) {
+                                    null -> "设置后会在首页和此处显示你的生日倒计时"
+                                    0 -> "今天就是你的生日，记得出门赴约听 K.K. 生日歌"
+                                    1 -> "距离你的生日还有 1 天"
+                                    else -> "距离你的生日还有 $countdownDays 天"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (playerBday != null) {
+                            OutlinedButton(onClick = onOpenBirthdayPicker) {
+                                Text("修改")
+                            }
+                        } else {
+                            Button(onClick = onOpenBirthdayPicker) {
+                                Text("设置生日")
+                            }
+                        }
+                    }
+
+                    if (twinVillagers.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text(
+                            text = "与你同天过生日的岛民 (${twinVillagers.size} 位)",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            twinVillagers.forEach { villager ->
+                                Surface(
+                                    onClick = { onOpenVillagerDetail(villager) },
+                                    shape = MaterialTheme.shapes.small,
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        AcnhAssetImage(
+                                            assetPath = villager.icon,
+                                            contentDescription = villager.name,
+                                            modifier = Modifier.size(28.dp),
+                                        )
+                                        Text(villager.name, style = MaterialTheme.typography.labelLarge)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item(key = "bday_month_header") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "${browseMonth} 月出生的岛民",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "${monthVillagers.size} 位",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                MonthFilterBar(
+                    selectedMonth = browseMonth,
+                    includeAll = false,
+                    onSelect = { it?.let(onSetBirthdayBrowseMonth) },
+                )
+            }
+        }
+
+        items(items = monthVillagers, key = { "bday_${it.id}" }) { villager ->
+            val isToday = villager.birthdayMonth == state.today.monthValue &&
+                villager.birthdayDay == state.today.dayOfMonth
+            ElevatedCard(
+                onClick = { onOpenVillagerDetail(villager) },
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        AcnhAssetImage(
+                            assetPath = villager.icon,
+                            contentDescription = villager.name,
+                            modifier = Modifier.padding(4.dp),
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(villager.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            villager.nameEn?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        Text(
+                            text = listOfNotNull(villager.species, villager.personality).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    AcnhStatusTag(
+                        text = if (isToday) "今天生日" else "${villager.birthdayDay} 日",
+                        tone = if (isToday) AcnhTagTone.Positive else AcnhTagTone.Accent,
+                        large = true,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlowModeSwitch(
+    selected: FlowGuideMode,
+    onSelect: (FlowGuideMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SecondaryTabRow(
+        selectedTabIndex = selected.ordinal,
+        modifier = modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        FlowGuideMode.entries.forEach { mode ->
+            Tab(
+                selected = selected == mode,
+                onClick = { onSelect(mode) },
+                text = { Text(mode.label, maxLines = 1) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun EventsModeSwitch(
+    selected: EventsGuideMode,
+    onSelect: (EventsGuideMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SecondaryTabRow(
+        selectedTabIndex = selected.ordinal,
+        modifier = modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+        EventsGuideMode.entries.forEach { mode ->
+            Tab(
+                selected = selected == mode,
+                onClick = { onSelect(mode) },
+                text = { Text(mode.label, maxLines = 1) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MonthFilterBar(
+    selectedMonth: Int?,
+    includeAll: Boolean,
+    onSelect: (Int?) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (includeAll) {
+            FilterChip(
+                selected = selectedMonth == null,
+                onClick = { onSelect(null) },
+                label = { Text("全年") },
+            )
+        }
+        (1..12).forEach { month ->
+            FilterChip(
+                selected = selectedMonth == month,
+                onClick = { onSelect(month) },
+                label = { Text("${month}月") },
+            )
+        }
+    }
+}
+
+@Composable
+private fun NpcPersonChip(
+    npc: Npc,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AcnhAssetImage(
+                assetPath = npc.icon,
+                contentDescription = npc.name,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                text = npc.name,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

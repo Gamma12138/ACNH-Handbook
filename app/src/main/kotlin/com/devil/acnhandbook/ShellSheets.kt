@@ -18,12 +18,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.navigation.AcnhDestination
 
@@ -34,7 +34,7 @@ fun HelpBottomSheet(
     sourceCommit: String,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAcnhModalSheetState()
     val content = helpContentFor(destination)
 
     ModalBottomSheet(
@@ -69,12 +69,6 @@ fun HelpBottomSheet(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     content.tips.forEachIndexed { index, tip ->
                         ListItem(
-                            headlineContent = {
-                                Text(
-                                    text = tip.heading,
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                            },
                             supportingContent = {
                                 Text(
                                     text = tip.body,
@@ -82,7 +76,12 @@ fun HelpBottomSheet(
                                 )
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        )
+                        ) {
+                            Text(
+                                text = tip.heading,
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                        }
                         if (index < content.tips.lastIndex) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
@@ -105,7 +104,7 @@ fun ArchiveBottomSheet(
     summary: ArchiveSummaryUiState,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAcnhModalSheetState()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -126,7 +125,7 @@ fun ArchiveBottomSheet(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "当前设备进度保存在本地 DataStore，JSON 结构与网页版手册完全兼容。",
+                text = "当前设备进度保存在本地 DataStore，JSON 结构与网页版手册完全兼容",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -196,7 +195,7 @@ fun ArchiveBottomSheet(
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                     Text(
-                        text = "完整的 SAF 文件导出/导入与校验预览界面将在 M8 统一备份里程碑上线；当前已接通四类存档协议校验与本地持久化。",
+                        text = "完整的 SAF 文件导出/导入与校验预览界面将在 M8 统一备份里程碑上线；当前已接通四类存档协议校验与本地持久化",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
@@ -256,43 +255,44 @@ private data class HelpContent(
 private fun helpContentFor(destination: AcnhDestination): HelpContent = when (destination) {
     AcnhDestination.Flowers -> HelpContent(
         title = "花卉培育与配种帮助",
-        summary = "涵盖动森全部 8 个花种的培育路线、商店种子基因与孟德尔双亲配种概率计算器。",
+        summary = "涵盖动森全部 8 个花种的培育路线、商店种子基因与孟德尔双亲配种概率计算器",
         tips = listOf(
-            HelpTip("培育路线", "选择目标花色即可查看从商店种子出发的逐代杂交路径与每步概率，点击任意步骤可直接带入计算器试算。"),
-            HelpTip("配种计算器", "点击亲本卡片弹出选择面板，可选商店种子、已育出的中间代数或“未知来源”；未知来源会自动给出最小到最大概率区间。"),
-            HelpTip("培育指南", "包含 5×5 / 3×3 棋盘格布局、浇水倍率与克隆隔离要点；金玫瑰需用金水壶浇黑玫瑰获得。"),
+            HelpTip("培育路线", "选择目标花色即可查看从商店种子出发的逐代杂交路径与每步概率，点击“试算此步”可直接带入计算器"),
+            HelpTip("配种计算", "点击亲本卡片弹出选择面板，可选商店种子、已育出的中间代数或“未知来源”；未知来源会计算最小到最大概率区间"),
+            HelpTip("培育指南", "收录种子袋基因、Aa × Aa 遗传方格、成对隔离种植、克隆区分与概率读法说明"),
         ),
     )
     AcnhDestination.Museum -> HelpContent(
         title = "博物馆收集帮助",
-        summary = "将在 M4 上线艺术品真伪对照、200 种生物出没时间/地点筛选与 73 件化石图鉴。",
+        summary = "包含 43 件艺术品真伪对照、200 种生物出没时段筛选与 73 件化石图鉴管理",
         tips = listOf(
-            HelpTip("半球切换", "生物图鉴支持北半球与南半球切换，设置会同步写入博物馆存档。"),
-            HelpTip("捐赠统计", "艺术品、生物与化石共享同一份博物馆 v3 存档结构。"),
+            HelpTip("艺术品真伪", "点击任意名画或雕塑可切换正品与赝品对比图、放大局部线索并标记捐赠状态"),
+            HelpTip("生物出没", "生物图鉴支持北半球 / 南半球切换、“此刻可抓”、自定义月份小时筛选以及下月离开提醒"),
+            HelpTip("化石收藏", "支持按图鉴顺序或售价排序，查看完整恐龙骨架组合部件"),
         ),
     )
     AcnhDestination.Islanders -> HelpContent(
         title = "岛民与活动帮助",
-        summary = "将在 M5 上线 417 位岛民、52 位固定 NPC、解锁流程、节日日历与生日记录。",
+        summary = "将在 M5 上线 417 位岛民、52 位固定 NPC、解锁流程、节日日历与生日记录",
         tips = listOf(
-            HelpTip("独立进度", "岛民、固定 NPC 与历代 NPC 档案分开记录“相遇”与“照片”，互不干扰。"),
-            HelpTip("农历与节日", "支持南北半球季节节日与复活节/农历日期推算。"),
+            HelpTip("独立进度", "岛民、固定 NPC 与历代 NPC 档案分开记录“相遇”与“照片”，互不干扰"),
+            HelpTip("农历与节日", "支持南北半球季节节日与复活节/农历日期推算"),
         ),
     )
     AcnhDestination.Songs -> HelpContent(
         title = "K.K. 唱片帮助",
-        summary = "将在 M6 上线 107 张 K.K. 唱片图鉴与已拥有状态管理。",
+        summary = "将在 M6 上线 107 张 K.K. 唱片图鉴与已拥有状态管理",
         tips = listOf(
-            HelpTip("筛选收藏", "支持按名称检索以及“已拥有 / 未拥有”筛选。"),
-            HelpTip("网页兼容", "唱片 v1 存档可与网页端直接互相导入导出。"),
+            HelpTip("筛选收藏", "支持按名称检索以及“已拥有 / 未拥有”筛选"),
+            HelpTip("网页兼容", "唱片 v1 存档可与网页端直接互相导入导出"),
         ),
     )
     AcnhDestination.Cooking -> HelpContent(
         title = "料理与食材帮助",
-        summary = "将在 M7 上线 141 道料理、42 种食材与 23 种植物原料查询。",
+        summary = "将在 M7 上线 141 道料理、42 种食材与 23 种植物原料查询",
         tips = listOf(
-            HelpTip("配方筛选", "支持按料理分类、所需食材筛选以及售价/回复量排序。"),
-            HelpTip("植物原料", "可查看农作物种植与果树、蘑菇等采集来源。"),
+            HelpTip("配方筛选", "支持按料理分类、所需食材筛选以及售价/回复量排序"),
+            HelpTip("植物原料", "可查看农作物种植与果树、蘑菇等采集来源"),
         ),
     )
 }

@@ -1,6 +1,7 @@
 package com.devil.acnhandbook.designsystem
 
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -21,18 +23,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -324,6 +331,7 @@ fun rememberAcnhHeroPalette(): AcnhHeroPalette {
 fun AcnhHeroSurface(
     modifier: Modifier = Modifier,
     palette: AcnhHeroPalette = rememberAcnhHeroPalette(),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     content: @Composable BoxScope.(AcnhHeroPalette) -> Unit,
 ) {
     Surface(
@@ -347,8 +355,100 @@ fun AcnhHeroSurface(
                     center = center,
                 )
             }
-            content(palette)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(contentPadding),
+            ) {
+                content(palette)
+            }
         }
+    }
+}
+
+/** Pill badge styled for display inside [AcnhHeroSurface]. */
+@Composable
+fun AcnhHeroEyebrowPill(
+    text: String,
+    palette: AcnhHeroPalette,
+    modifier: Modifier = Modifier,
+    showAccentDot: Boolean = false,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        color = palette.pill,
+        border = BorderStroke(1.dp, palette.content.copy(alpha = 0.22f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (showAccentDot) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.tertiaryContainer),
+                )
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.content,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Semantic tone options for compact status/metadata pills across feature screens. */
+enum class AcnhTagTone {
+    Neutral,
+    Positive,
+    Caution,
+    Accent,
+}
+
+/** Shared compact Material 3 tag pill using semantic color roles. */
+@Composable
+fun AcnhStatusTag(
+    text: String,
+    modifier: Modifier = Modifier,
+    tone: AcnhTagTone = AcnhTagTone.Neutral,
+    large: Boolean = false,
+) {
+    val containerColor = when (tone) {
+        AcnhTagTone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHigh
+        AcnhTagTone.Positive -> MaterialTheme.colorScheme.primaryContainer
+        AcnhTagTone.Caution -> MaterialTheme.colorScheme.errorContainer
+        AcnhTagTone.Accent -> MaterialTheme.colorScheme.secondaryContainer
+    }
+    val contentColor = when (tone) {
+        AcnhTagTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+        AcnhTagTone.Positive -> MaterialTheme.colorScheme.onPrimaryContainer
+        AcnhTagTone.Caution -> MaterialTheme.colorScheme.onErrorContainer
+        AcnhTagTone.Accent -> MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    Surface(
+        modifier = modifier,
+        shape = if (large) MaterialTheme.shapes.small else MaterialTheme.shapes.extraSmall,
+        color = containerColor,
+    ) {
+        Text(
+            text = text,
+            style = if (large) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
+            color = contentColor,
+            modifier = Modifier.padding(
+                horizontal = if (large) 10.dp else 6.dp,
+                vertical = if (large) 4.dp else 2.dp,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -370,9 +470,7 @@ fun AcnhHeroHeader(
 ) {
     AcnhHeroSurface(modifier = modifier) { palette ->
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -472,21 +570,11 @@ fun AcnhHeroHeader(
             }
 
             if (assetPath != null) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(palette.pill),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AcnhAssetImage(
-                        assetPath = assetPath,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(48.dp)
-                            .padding(2.dp),
-                    )
-                }
+                AcnhAssetImage(
+                    assetPath = assetPath,
+                    contentDescription = null,
+                    modifier = Modifier.size(84.dp),
+                )
             }
         }
     }
@@ -535,3 +623,12 @@ fun AcnhAssetImage(
         },
     )
 }
+
+/** Creates an expanded-by-default modal sheet state without half-collapsed detents. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun rememberAcnhModalSheetState(): SheetState =
+    rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )

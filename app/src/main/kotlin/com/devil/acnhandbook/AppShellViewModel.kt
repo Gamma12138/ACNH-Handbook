@@ -12,9 +12,25 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+enum class BackupModule(
+    val label: String,
+    val defaultFileName: String,
+) {
+    Museum("博物馆", "acnh-museum-save.json"),
+    Songs("K.K. 唱片", "acnh-songs-save.json"),
+    Islanders("岛民与 NPC", "acnh-islanders-save.json"),
+    Birthday("玩家生日", "acnh-birthday-save.json"),
+}
+
+data class BackupFeedback(
+    val isError: Boolean,
+    val message: String,
+)
 
 data class ArchiveSummaryUiState(
     val hemisphere: Hemisphere = Hemisphere.North,
@@ -38,9 +54,11 @@ data class ArchiveSummaryUiState(
 @HiltViewModel
 class AppShellViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
-    progressRepository: ProgressRepository,
+    private val progressRepository: ProgressRepository,
 ) : ViewModel() {
     private val totals = MutableStateFlow(ContentTotals())
+    private val _backupFeedback = MutableStateFlow<BackupFeedback?>(null)
+    val backupFeedback: StateFlow<BackupFeedback?> = _backupFeedback.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -90,6 +108,68 @@ class AppShellViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = ArchiveSummaryUiState(),
     )
+
+    suspend fun prepareExportJson(module: BackupModule): String? {
+        return when (module) {
+            BackupModule.Museum -> progressRepository.exportMuseum()
+            BackupModule.Songs -> progressRepository.exportSongs()
+            BackupModule.Islanders -> progressRepository.exportIslanders()
+            BackupModule.Birthday -> {
+                val raw = progressRepository.exportBirthday()
+                if (raw == null) {
+                    _backupFeedback.value = BackupFeedback(
+                        isError = true,
+                        message = "尚未设置玩家生日，可先在岛民活动页的生日日历保存后再导出",
+                    )
+                }
+                raw
+            }
+        }
+    }
+
+    fun reportExportResult(success: Boolean, module: BackupModule, errorMessage: String? = null) {
+        _backupFeedback.value = if (success) {
+            BackupFeedback(isError = false, message = "已导出${module.label} JSON 备份文件")
+        } else {
+            BackupFeedback(isError = true, message = errorMessage ?: "导出${module.label}备份失败")
+        }
+    }
+
+    fun importModuleJson(module: BackupModule, rawText: String) {
+        viewModelScope.launch {
+            runCatching {
+                when (module) {
+                    BackupModule.Museum -> progressRepository.importMuseum(rawText)
+                    BackupModule.Songs -> progressRepository.importSongs(rawText)
+                    BackupModule.Islanders -> progressRepository.importIslanders(rawText)
+                    BackupModule.Birthday -> progressRepository.importBirthday(rawText)
+                }
+            }.onSuccess {
+                _backupFeedback.value = BackupFeedback(
+                    isError = false,
+                    message = "已成功恢复${module.label}收集进度",
+                )
+            }.onFailure { error ->
+                _backupFeedback.value = BackupFeedback(
+                    isError = true,
+                    message = error.message ?: "无法识别该${module.label} JSON 备份文件",
+                )
+            }
+        }
+    }
+
+    fun clearBackupFeedback() {
+        _backupFeedback.value = null
+    }
+
+    fun formatShareSummary(summary: ArchiveSummaryUiState): String = buildString {
+        val hemi = if (summary.hemisphere == Hemisphere.North) "北半球" else "南半球"
+        appendLine("动森岛屿手册进度概览 ($hemi)")
+        appendLine("博物馆：${summary.museumDonatedCount} / ${summary.museumTotalCount}（生物 ${summary.crittersDonated}/${summary.crittersTotal} · 艺术品 ${summary.artworksDonated}/${summary.artworksTotal} · 化石 ${summary.fossilsDonated}/${summary.fossilsTotal}）")
+        appendLine("K.K. 唱片：${summary.songsOwned} / ${summary.songsTotal}")
+        appendLine("岛民档案：已相遇 ${summary.villagersMet}/${summary.villagersTotal} · 已获照片 ${summary.villagerPhotos}/${summary.villagersTotal}")
+        summary.birthday?.let { append("玩家生日：${it.month} 月 ${it.day} 日") }
+    }.trim()
 
     private data class ContentTotals(
         val critters: Int = 200,

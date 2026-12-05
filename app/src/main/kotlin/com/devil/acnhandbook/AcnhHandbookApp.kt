@@ -1,5 +1,8 @@
 package com.devil.acnhandbook
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -20,9 +23,12 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -54,6 +60,9 @@ fun AcnhHandbookApp(
         ?: AcnhDestination.Flowers
     val adaptiveLayout = rememberAcnhAdaptiveLayout()
     val archiveSummary by shellViewModel.archiveSummary.collectAsStateWithLifecycle()
+    val backupFeedback by shellViewModel.backupFeedback.collectAsStateWithLifecycle()
+    val haptic = LocalHapticFeedback.current
+    val coroutineScope = rememberCoroutineScope()
 
     var showHelpSheet by rememberSaveable { mutableStateOf(false) }
     var showArchiveSheet by rememberSaveable { mutableStateOf(false) }
@@ -72,7 +81,12 @@ fun AcnhHandbookApp(
             AcnhDestination.entries.forEach { destination ->
                 item(
                     selected = current == destination,
-                    onClick = { navController.navigateToTopLevel(destination) },
+                    onClick = {
+                        if (current != destination) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            navController.navigateToTopLevel(destination)
+                        }
+                    },
                     icon = {
                         Icon(
                             imageVector = destination.icon,
@@ -129,6 +143,8 @@ fun AcnhHandbookApp(
                 NavHost(
                     navController = navController,
                     startDestination = AcnhDestination.Flowers.route,
+                    enterTransition = { fadeIn(animationSpec = tween(200)) },
+                    exitTransition = { fadeOut(animationSpec = tween(150)) },
                 ) {
                     composable(AcnhDestination.Flowers.route) { FlowersRoute() }
                     composable(AcnhDestination.Museum.route) { MuseumRoute() }
@@ -151,7 +167,16 @@ fun AcnhHandbookApp(
     if (showArchiveSheet) {
         ArchiveBottomSheet(
             summary = archiveSummary,
-            onDismiss = { showArchiveSheet = false },
+            feedback = backupFeedback,
+            coroutineScope = coroutineScope,
+            onPrepareExport = shellViewModel::prepareExportJson,
+            onReportExport = shellViewModel::reportExportResult,
+            onImportJson = shellViewModel::importModuleJson,
+            onBuildShareText = { shellViewModel.formatShareSummary(archiveSummary) },
+            onDismiss = {
+                shellViewModel.clearBackupFeedback()
+                showArchiveSheet = false
+            },
         )
     }
 }

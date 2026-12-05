@@ -268,7 +268,7 @@ class MuseumViewModel @Inject constructor(
                 .onSuccess { catalogState.value = CatalogLoadState.Loaded(it) }
                 .onFailure { error ->
                     catalogState.value = CatalogLoadState.Error(
-                        error.message ?: "无法读取博物馆图鉴数据。",
+                        error.message ?: "无法读取博物馆图鉴数据",
                     )
                 }
         }

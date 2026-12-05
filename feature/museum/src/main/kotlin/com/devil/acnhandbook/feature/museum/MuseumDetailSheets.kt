@@ -33,7 +33,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +47,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.domain.museum.CritterSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Artwork
@@ -64,7 +66,7 @@ internal fun ArtworkDetailSheet(
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAcnhModalSheetState()
     var showFake by rememberSaveable(artwork.id) { mutableStateOf(false) }
 
     ModalBottomSheet(
@@ -106,25 +108,11 @@ internal fun ArtworkDetailSheet(
                     )
                 }
 
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = if (artwork.isAlwaysGenuine) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.errorContainer
-                    },
-                ) {
-                    Text(
-                        text = if (artwork.isAlwaysGenuine) "绝无赝品" else "存在赝品",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (artwork.isAlwaysGenuine) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
+                AcnhStatusTag(
+                    text = if (artwork.isAlwaysGenuine) "绝无赝品" else "存在赝品",
+                    tone = if (artwork.isAlwaysGenuine) AcnhTagTone.Positive else AcnhTagTone.Caution,
+                    large = true,
+                )
             }
 
             if (!artwork.isAlwaysGenuine && artwork.fakeIcon != null) {
@@ -200,7 +188,12 @@ internal fun ArtworkDetailSheet(
                 color = if (artwork.isAlwaysGenuine) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
-                    MaterialTheme.colorScheme.tertiaryContainer
+                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+                },
+                border = if (artwork.isAlwaysGenuine) {
+                    null
+                } else {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.28f))
                 },
             ) {
                 Column(
@@ -209,29 +202,26 @@ internal fun ArtworkDetailSheet(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    val clueTextColor = if (artwork.isAlwaysGenuine) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
                     Text(
                         text = "真伪鉴别要点",
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (artwork.isAlwaysGenuine) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        },
+                        color = clueTextColor,
                     )
                     Text(
-                        text = artwork.forgeryClue ?: "该作品在游戏内不存在赝品，遇到即可放心购买并捐赠。",
+                        text = artwork.forgeryClue ?: "该作品在游戏内不存在赝品，遇到即可放心购买并捐赠",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (artwork.isAlwaysGenuine) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        },
+                        color = clueTextColor,
                     )
                     if ((artwork.forgeryVariants ?: 0) > 1) {
                         Text(
-                            text = "注：该作品存在 ${artwork.forgeryVariants} 种赝品表现变化。",
+                            text = "注：该作品存在 ${artwork.forgeryVariants} 种赝品表现变化",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -284,7 +274,7 @@ internal fun CritterDetailSheet(
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAcnhModalSheetState()
     val schedule = CritterSchedule.scheduleFor(critter, hemisphere)
     val availableNow = CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
     val kindLabel = when (critter.kind) {
@@ -339,17 +329,11 @@ internal fun CritterDetailSheet(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         if (availableNow) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                            ) {
-                                Text(
-                                    text = "此刻可抓",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                )
-                            }
+                            AcnhStatusTag(
+                                text = "此刻可抓",
+                                tone = AcnhTagTone.Positive,
+                                large = true,
+                            )
                         }
                     }
                     Text(
@@ -475,7 +459,7 @@ internal fun FossilDetailSheet(
     onToggleFossilDonated: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAcnhModalSheetState()
     val isDonated = fossil.id in donatedFossilIds
 
     ModalBottomSheet(
@@ -550,12 +534,6 @@ internal fun FossilDetailSheet(
                             val partDonated = part.id in donatedFossilIds
                             ListItem(
                                 modifier = Modifier.heightIn(min = 56.dp),
-                                headlineContent = {
-                                    Text(
-                                        text = part.name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                    )
-                                },
                                 supportingContent = {
                                     Text(
                                         text = "${formatBells(part.sell)} 铃钱",
@@ -571,7 +549,12 @@ internal fun FossilDetailSheet(
                                     )
                                 },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            )
+                            ) {
+                                Text(
+                                    text = part.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            }
                             if (index < groupParts.lastIndex) {
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             }
@@ -600,7 +583,7 @@ internal fun CritterScheduleSheet(
     onSelectNow: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberAcnhModalSheetState()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,

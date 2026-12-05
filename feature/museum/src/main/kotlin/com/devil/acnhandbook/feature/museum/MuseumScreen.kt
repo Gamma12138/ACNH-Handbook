@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.museum.ArtworkForgeryFilter
@@ -102,11 +104,6 @@ fun MuseumScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             MuseumTab.entries.forEachIndexed { index, tab ->
-                val badgeCount = when (tab) {
-                    MuseumTab.Artworks -> "${state.progress.artworksDonated}/${state.progress.artworksTotal}"
-                    MuseumTab.Critters -> "${state.progress.crittersDonated}/${state.progress.crittersTotal}"
-                    MuseumTab.Fossils -> "${state.progress.fossilsDonated}/${state.progress.fossilsTotal}"
-                }
                 SegmentedButton(
                     selected = state.filters.selectedTab == tab,
                     onClick = { onSelectTab(tab) },
@@ -116,7 +113,7 @@ fun MuseumScreen(
                     ),
                     label = {
                         Text(
-                            text = "${tab.label} $badgeCount",
+                            text = tab.label,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -147,7 +144,7 @@ fun MuseumScreen(
                     )
                     AcnhEmptyState(
                         title = "没有匹配的艺术品",
-                        subtitle = "调整搜索关键词或真伪/捐赠筛选条件试试看。",
+                        subtitle = "调整搜索关键词或真伪/捐赠筛选条件试试看",
                         icon = AcnhIcons.Museum,
                         actionLabel = "清除筛选",
                         onAction = onResetArtworkFilters,
@@ -202,7 +199,7 @@ fun MuseumScreen(
                     )
                     AcnhEmptyState(
                         title = "没有匹配的生物",
-                        subtitle = "当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物。",
+                        subtitle = "当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物",
                         icon = AcnhIcons.Museum,
                         actionLabel = "清除筛选",
                         onAction = onResetCritterFilters,
@@ -259,7 +256,7 @@ fun MuseumScreen(
                     )
                     AcnhEmptyState(
                         title = "没有匹配的化石",
-                        subtitle = "调整搜索关键词或捐赠状态筛选试试看。",
+                        subtitle = "调整搜索关键词或捐赠状态筛选试试看",
                         icon = AcnhIcons.Museum,
                         actionLabel = "清除筛选",
                         onAction = onResetFossilFilters,
@@ -589,10 +586,10 @@ private fun ArtworkCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SmallTag(text = if (artwork.kind == "painting") "名画" else "雕塑")
-                    SmallTag(
+                    AcnhStatusTag(text = if (artwork.kind == "painting") "名画" else "雕塑")
+                    AcnhStatusTag(
                         text = if (artwork.isAlwaysGenuine) "绝无赝品" else "有赝品",
-                        tone = if (artwork.isAlwaysGenuine) TagTone.Positive else TagTone.Caution,
+                        tone = if (artwork.isAlwaysGenuine) AcnhTagTone.Positive else AcnhTagTone.Caution,
                     )
                 }
             }
@@ -686,12 +683,12 @@ private fun CritterCard(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SmallTag(
+                    AcnhStatusTag(
                         text = if (monthSpec.isNotBlank()) "${currentMonth}月 $monthSpec" else "${currentMonth}月休眠",
-                        tone = if (availableNow) TagTone.Positive else TagTone.Neutral,
+                        tone = if (availableNow) AcnhTagTone.Positive else AcnhTagTone.Neutral,
                     )
                     if (leavingSoon) {
-                        SmallTag(text = "下月离开", tone = TagTone.Caution)
+                        AcnhStatusTag(text = "下月离开", tone = AcnhTagTone.Caution)
                     }
                 }
             }
@@ -763,42 +760,6 @@ private fun FossilCard(
                 onToggle = onToggleDonated,
             )
         }
-    }
-}
-
-private enum class TagTone {
-    Neutral,
-    Positive,
-    Caution,
-}
-
-@Composable
-private fun SmallTag(
-    text: String,
-    tone: TagTone = TagTone.Neutral,
-) {
-    val containerColor = when (tone) {
-        TagTone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHigh
-        TagTone.Positive -> MaterialTheme.colorScheme.primaryContainer
-        TagTone.Caution -> MaterialTheme.colorScheme.errorContainer
-    }
-    val contentColor = when (tone) {
-        TagTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
-        TagTone.Positive -> MaterialTheme.colorScheme.onPrimaryContainer
-        TagTone.Caution -> MaterialTheme.colorScheme.onErrorContainer
-    }
-    Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = containerColor,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = contentColor,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

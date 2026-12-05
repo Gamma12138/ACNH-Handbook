@@ -1,15 +1,15 @@
 package com.devil.acnhandbook.feature.museum
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -17,14 +17,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
+import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.domain.save.Hemisphere
 
 @Composable
@@ -32,26 +32,17 @@ internal fun ArtHeroHeader(
     progress: MuseumProgressSummary,
     modifier: Modifier = Modifier,
 ) {
-    val fraction = if (progress.artworksTotal > 0) {
-        progress.artworksDonated.toFloat() / progress.artworksTotal
-    } else {
-        0f
-    }
+    val fraction = progressFraction(progress.artworksDonated, progress.artworksTotal)
     AcnhHeroSurface(modifier = modifier) { palette ->
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                HeroPill("REDD'S ART CATALOGUE", palette)
-                HeroPill("JOLLY REDD", palette)
-            }
+            AcnhHeroEyebrowPill(
+                text = "REDD'S ART CATALOGUE",
+                palette = palette,
+                showAccentDot = true,
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -69,54 +60,24 @@ internal fun ArtHeroHeader(
                         color = palette.content,
                     )
                     Text(
-                        text = "在狐利的船上认准真品，把散落的世界名作带回博物馆",
+                        text = "认准狐利真品，完善美术馆馆藏",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
-                    HeroPill(
-                        text = "艺术品馆藏 · 已捐赠 ${progress.artworksDonated} / ${progress.artworksTotal}",
+                    AcnhHeroEyebrowPill(
+                        text = "已捐赠 ${progress.artworksDonated} / ${progress.artworksTotal}",
                         palette = palette,
                     )
                 }
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(CircleShape)
-                            .background(palette.pill),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        AcnhAssetImage(
-                            assetPath = "artworks/redd.webp",
-                            contentDescription = "狐利",
-                            modifier = Modifier.size(62.dp),
-                        )
-                    }
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = palette.pill,
-                    ) {
-                        Text(
-                            text = "“赝品可不会卖这价”",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontStyle = FontStyle.Italic,
-                            color = palette.content,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
-                }
+                AcnhAssetImage(
+                    assetPath = "artworks/redd.webp",
+                    contentDescription = "狐利",
+                    modifier = Modifier.size(96.dp),
+                )
             }
 
-            LinearProgressIndicator(
-                progress = { fraction.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-                color = palette.content,
-                trackColor = palette.content.copy(alpha = 0.24f),
-            )
+            HeroProgressBar(fraction = fraction, palette = palette)
         }
     }
 }
@@ -127,30 +88,21 @@ internal fun CritterHeroHeader(
     onSetHemisphere: (Hemisphere) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val fraction = if (progress.crittersTotal > 0) {
-        progress.crittersDonated.toFloat() / progress.crittersTotal
-    } else {
-        0f
-    }
+    val fraction = progressFraction(progress.crittersDonated, progress.crittersTotal)
     AcnhHeroSurface(modifier = modifier) { palette ->
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                HeroPill("ISLAND MUSEUM FIELD GUIDE", palette)
-                HeroPill("${progress.crittersTotal} SPECIMENS", palette)
-            }
+            AcnhHeroEyebrowPill(
+                text = "ISLAND FIELD GUIDE",
+                palette = palette,
+                showAccentDot = true,
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
@@ -164,7 +116,7 @@ internal fun CritterHeroHeader(
                         color = palette.content,
                     )
                     Text(
-                        text = "按小岛的季节寻找生物，记下博物馆还缺的展品",
+                        text = "按半球与季节寻找全岛生物",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
@@ -188,6 +140,12 @@ internal fun CritterHeroHeader(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        Icon(
+                            imageVector = AcnhIcons.SwapHoriz,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
                         Text(
                             text = if (progress.hemisphere == Hemisphere.North) "北半球" else "南半球",
                             style = MaterialTheme.typography.labelLarge,
@@ -196,8 +154,8 @@ internal fun CritterHeroHeader(
                 }
             }
 
-            HeroPill(
-                text = "生物馆藏 · 已捐赠 ${progress.crittersDonated} / ${progress.crittersTotal}",
+            AcnhHeroEyebrowPill(
+                text = "已捐赠 ${progress.crittersDonated} / ${progress.crittersTotal}",
                 palette = palette,
             )
 
@@ -207,30 +165,25 @@ internal fun CritterHeroHeader(
             ) {
                 CritterSpecimenBadge(
                     assetPath = "images/critters/fish-2257.webp",
-                    label = "鱼类 · 80",
+                    label = "鱼类 80",
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
                 CritterSpecimenBadge(
                     assetPath = "images/critters/bug-627.webp",
-                    label = "昆虫 · 80",
+                    label = "昆虫 80",
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
                 CritterSpecimenBadge(
                     assetPath = "images/critters/sea-2854.webp",
-                    label = "海洋 · 40",
+                    label = "海洋 40",
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            LinearProgressIndicator(
-                progress = { fraction.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-                color = palette.content,
-                trackColor = palette.content.copy(alpha = 0.24f),
-            )
+            HeroProgressBar(fraction = fraction, palette = palette)
         }
     }
 }
@@ -240,26 +193,17 @@ internal fun FossilHeroHeader(
     progress: MuseumProgressSummary,
     modifier: Modifier = Modifier,
 ) {
-    val fraction = if (progress.fossilsTotal > 0) {
-        progress.fossilsDonated.toFloat() / progress.fossilsTotal
-    } else {
-        0f
-    }
+    val fraction = progressFraction(progress.fossilsDonated, progress.fossilsTotal)
     AcnhHeroSurface(modifier = modifier) { palette ->
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                HeroPill("MUSEUM PALEONTOLOGY WING", palette)
-                HeroPill("${progress.fossilsTotal} SPECIMENS", palette)
-            }
+            AcnhHeroEyebrowPill(
+                text = "PALEONTOLOGY WING",
+                palette = palette,
+                showAccentDot = true,
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -277,59 +221,39 @@ internal fun FossilHeroHeader(
                         color = palette.content,
                     )
                     Text(
-                        text = "鉴定岛上的化石，把远古生命的线索补进博物馆",
+                        text = "鉴定远古化石，补全恐龙骨架",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
-                    HeroPill(
-                        text = "化石馆藏 · 已捐赠 ${progress.fossilsDonated} / ${progress.fossilsTotal}",
+                    AcnhHeroEyebrowPill(
+                        text = "已捐赠 ${progress.fossilsDonated} / ${progress.fossilsTotal}",
                         palette = palette,
                     )
                 }
 
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(palette.pill),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AcnhAssetImage(
-                        assetPath = "fossils/unassessed-fossil.webp",
-                        contentDescription = "未鉴定化石",
-                        modifier = Modifier.size(56.dp),
-                    )
-                }
+                AcnhAssetImage(
+                    assetPath = "fossils/unassessed-fossil.webp",
+                    contentDescription = "未鉴定化石",
+                    modifier = Modifier.size(92.dp),
+                )
             }
 
-            LinearProgressIndicator(
-                progress = { fraction.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-                color = palette.content,
-                trackColor = palette.content.copy(alpha = 0.24f),
-            )
+            HeroProgressBar(fraction = fraction, palette = palette)
         }
     }
 }
 
 @Composable
-private fun HeroPill(
-    text: String,
+private fun HeroProgressBar(
+    fraction: Float,
     palette: AcnhHeroPalette,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = palette.pill,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.content,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    LinearProgressIndicator(
+        progress = { fraction.coerceIn(0f, 1f) },
+        modifier = Modifier.fillMaxWidth(),
+        color = palette.content,
+        trackColor = palette.content.copy(alpha = 0.24f),
+    )
 }
 
 @Composable
@@ -352,7 +276,7 @@ private fun CritterSpecimenBadge(
             AcnhAssetImage(
                 assetPath = assetPath,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(20.dp),
             )
             Text(
                 text = label,
@@ -364,3 +288,6 @@ private fun CritterSpecimenBadge(
         }
     }
 }
+
+private fun progressFraction(donated: Int, total: Int): Float =
+    if (total > 0) donated.toFloat() / total.toFloat() else 0f

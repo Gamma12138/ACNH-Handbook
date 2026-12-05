@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.flowers.BreedingStep
 
 @Composable
@@ -53,49 +54,51 @@ fun FlowersScreen(
     modifier: Modifier = Modifier,
 ) {
     var activePickerSlot by rememberSaveable { mutableStateOf<ParentSlot?>(null) }
+    val adaptive = rememberAcnhAdaptiveLayout()
 
     Column(
         modifier = modifier.fillMaxSize(),
     ) {
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        ) {
-            FlowersTab.entries.forEachIndexed { index, tab ->
-                SegmentedButton(
-                    selected = state.selectedTab == tab,
-                    onClick = { onSelectTab(tab) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = FlowersTab.entries.size,
-                    ),
-                    icon = {
-                        SegmentedButtonDefaults.Icon(active = state.selectedTab == tab) {
-                            Icon(
-                                imageVector = tab.icon(),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    },
-                    label = {
-                        Text(
-                            text = tab.label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+        if (adaptive.isCompactHeight && state.selectedTab != FlowersTab.Guide) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FlowersSegmentedTabs(
+                    selectedTab = state.selectedTab,
+                    onSelectTab = onSelectTab,
+                    compact = true,
+                    modifier = Modifier.weight(0.42f),
+                )
+                SpeciesSelectorRow(
+                    speciesOptions = state.speciesOptions,
+                    selectedSpeciesId = state.selectedSpeciesId,
+                    onSelectSpecies = onSelectSpecies,
+                    compact = true,
+                    modifier = Modifier.weight(0.58f),
                 )
             }
-        }
-
-        if (state.selectedTab != FlowersTab.Guide) {
-            SpeciesSelectorRow(
-                speciesOptions = state.speciesOptions,
-                selectedSpeciesId = state.selectedSpeciesId,
-                onSelectSpecies = onSelectSpecies,
+        } else {
+            FlowersSegmentedTabs(
+                selectedTab = state.selectedTab,
+                onSelectTab = onSelectTab,
+                compact = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
             )
+
+            if (state.selectedTab != FlowersTab.Guide) {
+                SpeciesSelectorRow(
+                    speciesOptions = state.speciesOptions,
+                    selectedSpeciesId = state.selectedSpeciesId,
+                    onSelectSpecies = onSelectSpecies,
+                    compact = false,
+                )
+            }
         }
 
         when (state.selectedTab) {
@@ -134,13 +137,59 @@ fun FlowersScreen(
 }
 
 @Composable
+private fun FlowersSegmentedTabs(
+    selectedTab: FlowersTab,
+    onSelectTab: (FlowersTab) -> Unit,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        FlowersTab.entries.forEachIndexed { index, tab ->
+            SegmentedButton(
+                selected = selectedTab == tab,
+                onClick = { onSelectTab(tab) },
+                shape = SegmentedButtonDefaults.itemShape(
+                    index = index,
+                    count = FlowersTab.entries.size,
+                ),
+                icon = {
+                    if (!compact) {
+                        SegmentedButtonDefaults.Icon(active = selectedTab == tab) {
+                            Icon(
+                                imageVector = tab.icon(),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                },
+                label = {
+                    Text(
+                        text = tab.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
 private fun SpeciesSelectorRow(
     speciesOptions: List<SpeciesOption>,
     selectedSpeciesId: String,
     onSelectSpecies: (String) -> Unit,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        modifier = modifier,
+        contentPadding = if (compact) {
+            PaddingValues(vertical = 2.dp)
+        } else {
+            PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+        },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(speciesOptions, key = { it.id }) { option ->

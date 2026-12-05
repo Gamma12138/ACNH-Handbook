@@ -30,7 +30,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
@@ -184,12 +184,14 @@ private fun ParentPairSection(
     onOpenPicker: (ParentSlot) -> Unit,
     onSwapParents: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val compactHeight = rememberAcnhAdaptiveLayout().isCompactHeight
+    Column(verticalArrangement = Arrangement.spacedBy(if (compactHeight) 6.dp else 8.dp)) {
         ParentSelectorCard(
             slot = ParentSlot.A,
             speciesId = state.selectedSpeciesId,
             catalog = state.catalog,
             variant = state.parentA,
+            compact = compactHeight,
             onClick = { onOpenPicker(ParentSlot.A) },
         )
 
@@ -220,6 +222,7 @@ private fun ParentPairSection(
             speciesId = state.selectedSpeciesId,
             catalog = state.catalog,
             variant = state.parentB,
+            compact = compactHeight,
             onClick = { onOpenPicker(ParentSlot.B) },
         )
     }
@@ -231,6 +234,7 @@ private fun ParentSelectorCard(
     speciesId: String,
     catalog: FlowerCatalog,
     variant: ParentVariant,
+    compact: Boolean,
     onClick: () -> Unit,
 ) {
     val flowerColor = catalog.color(variant.source.color)
@@ -244,15 +248,18 @@ private fun ParentSelectorCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 76.dp)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .heightIn(min = if (compact) 60.dp else 76.dp)
+                .padding(
+                    horizontal = 14.dp,
+                    vertical = if (compact) 8.dp else 12.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
                 shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.size(52.dp),
+                modifier = Modifier.size(if (compact) 44.dp else 52.dp),
             ) {
                 AcnhAssetImage(
                     assetPath = FlowersViewModel.flowerImageAsset(speciesId, variant.source.color),
@@ -370,7 +377,7 @@ private fun ColorOutcomeCard(
                         )
                     }
 
-                    LinearProgressIndicator(
+                    AcnhProgressBar(
                         progress = { outcome.maxProbability.toFloat().coerceIn(0f, 1f) },
                         modifier = Modifier.fillMaxWidth(),
                     )

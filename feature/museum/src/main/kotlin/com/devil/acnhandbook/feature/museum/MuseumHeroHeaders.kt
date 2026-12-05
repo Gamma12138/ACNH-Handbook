@@ -1,26 +1,16 @@
 package com.devil.acnhandbook.feature.museum
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -141,8 +131,9 @@ internal fun CritterHeroHeader(
                     )
                 }
 
-                HemisphereTogglePill(
+                HemisphereToggleIconButton(
                     hemisphere = progress.hemisphere,
+                    tint = palette.content,
                     onToggle = {
                         val next = if (progress.hemisphere == Hemisphere.North) {
                             Hemisphere.South
@@ -293,66 +284,25 @@ private fun progressFraction(donated: Int, total: Int): Float =
     if (total > 0) donated.toFloat() / total.toFloat() else 0f
 
 @Composable
-private fun HemisphereTogglePill(
+private fun HemisphereToggleIconButton(
     hemisphere: Hemisphere,
+    tint: Color,
     onToggle: () -> Unit,
 ) {
     val isNorth = hemisphere == Hemisphere.North
-    val containerColor by animateColorAsState(
-        targetValue = if (isNorth) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.tertiaryContainer
-        },
-        label = "hemisphere_container",
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (isNorth) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onTertiaryContainer
-        },
-        label = "hemisphere_content",
-    )
-
-    Surface(
+    IconButton(
         onClick = onToggle,
-        shape = MaterialTheme.shapes.small,
-        color = containerColor,
-        contentColor = contentColor,
-        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.16f)),
         modifier = Modifier
-            .heightIn(min = 48.dp)
+            .size(48.dp)
             .semantics {
                 contentDescription = "切换南北半球，当前${if (isNorth) "北半球" else "南半球"}"
             },
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HemisphereGlobeIcon(
-                isNorth = isNorth,
-                tint = contentColor,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            AnimatedContent(
-                targetState = isNorth,
-                transitionSpec = {
-                    val direction = if (targetState) -1 else 1
-                    (slideInVertically { height -> direction * height / 2 } + fadeIn()) togetherWith
-                        (slideOutVertically { height -> -direction * height / 2 } + fadeOut())
-                },
-                label = "hemisphere_label",
-            ) { north ->
-                Text(
-                    text = if (north) "北半球" else "南半球",
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                )
-            }
-        }
+        HemisphereGlobeIcon(
+            isNorth = isNorth,
+            tint = tint,
+            modifier = Modifier.size(34.dp),
+        )
     }
 }
 
@@ -379,7 +329,7 @@ private fun HemisphereGlobeIcon(
             rotationZ = rotation
         },
     ) {
-        val strokeWidth = 1.6.dp.toPx()
+        val strokeWidth = 2.dp.toPx()
         val inset = strokeWidth / 2f
         val diameter = size.minDimension - strokeWidth
         val topLeft = Offset(
@@ -390,9 +340,19 @@ private fun HemisphereGlobeIcon(
         val center = Offset(size.width / 2f, size.height / 2f)
         val radius = diameter / 2f
 
+        // Dimmed opposite half so the lit hemisphere always reads as part of a full globe.
+        drawArc(
+            color = tint.copy(alpha = 0.16f),
+            startAngle = 0f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = topLeft,
+            size = arcSize,
+        )
+
         // Lit hemisphere cap (top half at 0 deg = North, rotates to bottom at 180 deg = South).
         drawArc(
-            color = tint.copy(alpha = 0.85f),
+            color = tint.copy(alpha = 0.90f),
             startAngle = 180f,
             sweepAngle = 180f,
             useCenter = true,
@@ -400,15 +360,13 @@ private fun HemisphereGlobeIcon(
             size = arcSize,
         )
 
-        // Meridian ellipse for clear rotational orientation.
+        // Meridian ellipse and equator divider.
         drawOval(
             color = tint.copy(alpha = 0.55f),
             topLeft = Offset(center.x - radius * 0.42f, inset),
             size = Size(radius * 0.84f, diameter),
             style = Stroke(width = strokeWidth * 0.7f),
         )
-
-        // Outer ring and equator divider.
         drawCircle(
             color = tint,
             radius = radius,

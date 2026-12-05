@@ -20,5 +20,19 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":core:model"))
     implementation(libs.kotlinx.serialization.json)
+}
+
+/** Validates the bundled content snapshot; wired into CI and available locally. */
+tasks.register<JavaExec>("verifyContent") {
+    group = "verification"
+    description = "Verifies manifest counts, IDs, images and cross references of the bundled content"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.devil.acnhandbook.contentsync.MainKt")
+    args = listOf(
+        "--verify",
+        "--assets",
+        rootProject.layout.projectDirectory.dir("core/data/src/main/assets").asFile.absolutePath,
+    )
 }

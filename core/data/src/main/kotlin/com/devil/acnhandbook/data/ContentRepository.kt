@@ -1,0 +1,40 @@
+package com.devil.acnhandbook.data
+
+import android.content.res.AssetManager
+import com.devil.acnhandbook.model.ContentCatalog
+import com.devil.acnhandbook.model.ContentCodec
+import com.devil.acnhandbook.model.ContentFiles
+import com.devil.acnhandbook.model.ContentManifest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Reads the bundled snapshot from APK assets and decodes it once. Content is immutable for the
+ * lifetime of the process, so the decoded catalog is cached.
+ */
+class ContentRepository(
+    private val assets: AssetManager,
+) {
+    private val mutex = Mutex()
+
+    @Volatile
+    private var cachedCatalog: ContentCatalog? = null
+
+    val catalog: Flow<ContentCatalog> = flow { emit(loadCatalog()) }
+
+    suspend fun loadCatalog(): ContentCatalog {
+        cachedCatalog?.let { return it }
+        return mutex.withLock {
+            cachedCatalog ?: ContentCodec.decodeCatalog(readContentFile).also { cachedCatalog = it }
+        }
+    }
+
+    suspend fun loadManifest(): ContentManifest = ContentCodec.decodeManifest(readAsset("${ContentFiles.DIRECTORY}/${ContentFiles.MANIFEST}"))
+
+    private val readContentFile: (String) -> String = { fileName -> readAsset("${ContentFiles.DIRECTORY}/$fileName") }
+
+    private fun readAsset(path: String): String =
+        assets.open(path).bufferedReader().use { it.readText() }
+}

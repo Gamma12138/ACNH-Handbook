@@ -5,26 +5,42 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import kotlin.io.path.extension
-import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * Copies the JSON content snapshot and the WebP assets from the Vue source repository into the
- * Android asset tree, validates record counts and writes `content-manifest.json` with SHA-256 hashes.
+ * Content tool for the Android asset tree.
  *
- * Usage:
+ * Sync mode copies the JSON snapshot and the WebP assets from the Vue repository into
+ * `core/data/src/main/assets` and writes `content-manifest.json` with SHA-256 hashes.
+ *
+ * Verify mode (used by CI) re-decodes the assets through the production models and checks manifest
+ * counts, unique IDs, image existence and cross file references.
+ *
+ * Sync:
  *   content-sync --json <src/data> --images <public/assets> --assets <core/data/src/main/assets>
  *                --commit <sha> [--repo <owner/name>] [--skip-images]
+ * Verify:
+ *   content-sync --verify --assets <core/data/src/main/assets>
  */
 fun main(args: Array<String>) {
     val options = Options.parse(args)
+    if (options.verify) {
+        verifyContent(options.assets)
+        return
+    }
+    syncContent(options)
+}
+
+private fun syncContent(options: Options) {
+    val jsonSource = requireNotNull(options.json) { "--json is required when syncing" }
+    val commit = requireNotNull(options.commit) { "--commit is required when syncing" }
     val jsonOut = options.assets.resolve("content")
     Files.createDirectories(jsonOut)
 
@@ -32,7 +48,7 @@ fun main(args: Array<String>) {
     val counts = mutableMapOf<String, Int>()
 
     DIRECT_COPY.forEach { fileName ->
-        val source = options.json.resolve(fileName)
+        val source = jsonSource.resolve(fileName)
         require(Files.exists(source)) { "missing content file: $source" }
         val target = jsonOut.resolve(fileName)
         Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING)
@@ -41,7 +57,7 @@ fun main(args: Array<String>) {
     }
 
     if (!options.skipImages) {
-        val images = options.images
+        val images = requireNotNull(options.images) { "--images is required when syncing images" }
         require(Files.exists(images)) { "missing image directory: $images" }
         val targetRoot = options.assets.resolve("images")
         var copied = 0
@@ -61,7 +77,7 @@ fun main(args: Array<String>) {
     val manifest = buildJsonObject {
         put("contentVersion", CONTENT_VERSION)
         put("sourceRepo", options.repo)
-        put("sourceCommit", options.commit)
+        put("sourceCommit", commit)
         putJsonObject("counts") {
             counts.toSortedMap().forEach { (key, value) -> put(key, value) }
         }
@@ -101,7 +117,7 @@ private val DIRECT_COPY = listOf(
     "villager-meta.json",
 )
 
-private fun recordCounts(fileName: String, element: kotlinx.serialization.json.JsonElement, counts: MutableMap<String, Int>) {
+private fun recordCounts(fileName: String, element: JsonElement, counts: MutableMap<String, Int>) {
     when (fileName) {
         "cooking.json" -> {
             val obj = element as JsonObject
@@ -136,8 +152,7 @@ private fun recordCounts(fileName: String, element: kotlinx.serialization.json.J
     }
 }
 
-private fun readJson(path: Path): kotlinx.serialization.json.JsonElement =
-    Json.parseToJsonElement(Files.readString(path))
+private fun readJson(path: Path): JsonElement = Json.parseToJsonElement(Files.readString(path))
 
 private fun sha256(path: Path): String {
     val digest = MessageDigest.getInstance("SHA-256")
@@ -153,20 +168,23 @@ private fun sha256(path: Path): String {
 }
 
 private data class Options(
-    val json: Path,
-    val images: Path,
     val assets: Path,
-    val commit: String,
+    val verify: Boolean,
+    val json: Path?,
+    val images: Path?,
+    val commit: String?,
     val repo: String,
     val skipImages: Boolean,
 ) {
     companion object {
         fun parse(args: Array<String>): Options {
             val values = mutableMapOf<String, String>()
+            var verify = false
             var skipImages = false
             var index = 0
             while (index < args.size) {
                 when (val arg = args[index]) {
+                    "--verify" -> verify = true
                     "--skip-images" -> skipImages = true
                     "--json", "--images", "--assets", "--commit", "--repo" -> {
                         require(index + 1 < args.size) { "$arg needs a value" }
@@ -177,14 +195,17 @@ private data class Options(
                 }
                 index++
             }
-            fun required(name: String): Path =
-                Path.of(requireNotNull(values[name]) { "--$name is required" }).toAbsolutePath()
+
+            val assets = Path.of(
+                requireNotNull(values["assets"]) { "--assets is required" },
+            ).toAbsolutePath()
 
             return Options(
-                json = required("json"),
-                images = values["images"]?.let { Path.of(it).toAbsolutePath() } ?: Path.of("."),
-                assets = required("assets"),
-                commit = requireNotNull(values["commit"]) { "--commit is required" },
+                assets = assets,
+                verify = verify,
+                json = values["json"]?.let { Path.of(it).toAbsolutePath() },
+                images = values["images"]?.let { Path.of(it).toAbsolutePath() },
+                commit = values["commit"],
                 repo = values["repo"] ?: "Gamma12138/acnh-island-handbook",
                 skipImages = skipImages,
             )

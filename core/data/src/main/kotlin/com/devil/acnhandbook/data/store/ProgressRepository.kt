@@ -1,0 +1,114 @@
+package com.devil.acnhandbook.data.store
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import com.devil.acnhandbook.domain.save.BirthdaySave
+import com.devil.acnhandbook.domain.save.BirthdaySaveCodec
+import com.devil.acnhandbook.domain.save.IslandersSave
+import com.devil.acnhandbook.domain.save.IslandersSaveCodec
+import com.devil.acnhandbook.domain.save.KnownIds
+import com.devil.acnhandbook.domain.save.MuseumSave
+import com.devil.acnhandbook.domain.save.MuseumSaveCodec
+import com.devil.acnhandbook.domain.save.MusicSave
+import com.devil.acnhandbook.domain.save.MusicSaveCodec
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+/**
+ * Progress storage on top of DataStore. Every write is atomic and every read falls back to an empty
+ * save when the stored JSON is unreadable, so a corrupt entry never prevents the app from opening.
+ */
+class ProgressRepository(
+    private val dataStore: DataStore<Preferences>,
+    private val knownIds: suspend () -> KnownIds,
+) {
+    private val preferences = dataStore.data
+        .catch { emit(emptyPreferences()) }
+
+    val museum: Flow<MuseumSave> = decoded(ProgressKeys.museum, MuseumSave.empty()) { text ->
+        MuseumSaveCodec.parse(text, knownIds())
+    }
+
+    val songs: Flow<MusicSave> = decoded(ProgressKeys.songs, MusicSave.empty()) { text ->
+        MusicSaveCodec.parse(text, knownIds())
+    }
+
+    val islanders: Flow<IslandersSave> = decoded(ProgressKeys.islanders, IslandersSave.empty()) { text ->
+        IslandersSaveCodec.parse(text, knownIds())
+    }
+
+    /** Null when the player never set a birthday. */
+    val birthday: Flow<BirthdaySave?> = preferences.map { stored ->
+        val raw = stored[ProgressKeys.birthday] ?: return@map null
+        runCatching { BirthdaySaveCodec.parse(raw) }.getOrNull()
+    }
+
+    suspend fun saveMuseum(save: MuseumSave) {
+        val encoded = MuseumSaveCodec.encode(save)
+        MuseumSaveCodec.parse(encoded, knownIds())
+        dataStore.edit { it[ProgressKeys.museum] = encoded }
+    }
+
+    suspend fun saveSongs(save: MusicSave) {
+        val encoded = MusicSaveCodec.encode(save)
+        MusicSaveCodec.parse(encoded, knownIds())
+        dataStore.edit { it[ProgressKeys.songs] = encoded }
+    }
+
+    suspend fun saveIslanders(save: IslandersSave) {
+        val encoded = IslandersSaveCodec.encode(save)
+        IslandersSaveCodec.parse(encoded, knownIds())
+        dataStore.edit { it[ProgressKeys.islanders] = encoded }
+    }
+
+    suspend fun saveBirthday(save: BirthdaySave) {
+        dataStore.edit { it[ProgressKeys.birthday] = BirthdaySaveCodec.encode(save) }
+    }
+
+    suspend fun clearBirthday() {
+        dataStore.edit { it.remove(ProgressKeys.birthday) }
+    }
+
+    /** Import path: validates the raw backup text, then replaces the whole module atomically. */
+    suspend fun importMuseum(text: String) {
+        val parsed = MuseumSaveCodec.parse(text, knownIds())
+        dataStore.edit { it[ProgressKeys.museum] = MuseumSaveCodec.encode(parsed) }
+    }
+
+    suspend fun importSongs(text: String) {
+        val parsed = MusicSaveCodec.parse(text, knownIds())
+        dataStore.edit { it[ProgressKeys.songs] = MusicSaveCodec.encode(parsed) }
+    }
+
+    suspend fun importIslanders(text: String) {
+        val parsed = IslandersSaveCodec.parse(text, knownIds())
+        dataStore.edit { it[ProgressKeys.islanders] = IslandersSaveCodec.encode(parsed) }
+    }
+
+    suspend fun importBirthday(text: String) {
+        val parsed = BirthdaySaveCodec.parse(text)
+        dataStore.edit { it[ProgressKeys.birthday] = BirthdaySaveCodec.encode(parsed) }
+    }
+
+    /** Exports the stored JSON verbatim, or the empty save when nothing was stored yet. */
+    suspend fun exportMuseum(): String = storedOrEmpty(ProgressKeys.museum, MuseumSaveCodec.empty())
+    suspend fun exportSongs(): String = storedOrEmpty(ProgressKeys.songs, MusicSaveCodec.empty())
+    suspend fun exportIslanders(): String = storedOrEmpty(ProgressKeys.islanders, IslandersSaveCodec.empty())
+    suspend fun exportBirthday(): String? = preferences.first()[ProgressKeys.birthday]
+
+    private fun <T> decoded(
+        key: Preferences.Key<String>,
+        empty: T,
+        transform: suspend (String) -> T,
+    ): Flow<T> = preferences.map { stored ->
+        val raw = stored[key] ?: return@map empty
+        runCatching { transform(raw) }.getOrDefault(empty)
+    }
+
+    private suspend fun storedOrEmpty(key: Preferences.Key<String>, empty: String): String =
+        preferences.first()[key] ?: empty
+}

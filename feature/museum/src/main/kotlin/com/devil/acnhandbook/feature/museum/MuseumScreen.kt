@@ -1,6 +1,7 @@
 package com.devil.acnhandbook.feature.museum
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,16 +20,21 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -391,6 +398,7 @@ private fun MuseumSearchField(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ArtworkFilterRow(
     kind: ArtworkKindFilter,
@@ -400,43 +408,53 @@ private fun ArtworkFilterRow(
     onForgeryChange: (ArtworkForgeryFilter) -> Unit,
     onStatusChange: (DonationFilter) -> Unit,
 ) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(ArtworkKindFilter.entries) { item ->
-            FilterChip(
-                selected = kind == item,
-                onClick = { onKindChange(item) },
-                label = { Text(item.label) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SecondaryTabRow(
+            selectedTabIndex = ArtworkKindFilter.entries.indexOf(kind).coerceAtLeast(0),
+            containerColor = Color.Transparent,
+        ) {
+            ArtworkKindFilter.entries.forEach { item ->
+                Tab(
+                    selected = kind == item,
+                    onClick = { onKindChange(item) },
+                    text = {
+                        Text(
+                            text = item.label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
         }
-        items(ArtworkForgeryFilter.entries.filter { it != ArtworkForgeryFilter.All }) { item ->
-            val selected = forgery == item
-            FilterChip(
-                selected = selected,
-                onClick = {
-                    onForgeryChange(if (selected) ArtworkForgeryFilter.All else item)
-                },
-                label = { Text(item.label) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-        }
-        items(DonationFilter.entries.filter { it != DonationFilter.All }) { item ->
-            val selected = status == item
-            FilterChip(
-                selected = selected,
-                onClick = {
-                    onStatusChange(if (selected) DonationFilter.All else item)
-                },
-                label = { Text(item.label) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(ArtworkForgeryFilter.entries.filter { it != ArtworkForgeryFilter.All }) { item ->
+                val selected = forgery == item
+                FilterChip(
+                    selected = selected,
+                    onClick = {
+                        onForgeryChange(if (selected) ArtworkForgeryFilter.All else item)
+                    },
+                    label = { Text(item.label) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+            }
+            item {
+                DonationStatusMenuChip(
+                    status = status,
+                    onStatusChange = onStatusChange,
+                )
+            }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CritterFilterRow(
     filters: MuseumFilterState,
@@ -454,55 +472,77 @@ private fun CritterFilterRow(
             "${filters.critterMonth}月 ${filters.critterHour}时"
         filters.critterMonth != null -> "${filters.critterMonth}月"
         filters.critterHour != null -> "${filters.critterHour}时"
-        else -> "时段筛选"
+        else -> "时段"
     }
 
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(CritterKindFilter.entries) { item ->
-            FilterChip(
-                selected = filters.critterKind == item,
-                onClick = { onKindChange(item) },
-                label = { Text(item.label) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SecondaryTabRow(
+            selectedTabIndex = CritterKindFilter.entries.indexOf(filters.critterKind).coerceAtLeast(0),
+            containerColor = Color.Transparent,
+        ) {
+            CritterKindFilter.entries.forEach { item ->
+                val tabLabel = when (item) {
+                    CritterKindFilter.All -> "全部"
+                    CritterKindFilter.Fish -> "鱼类"
+                    CritterKindFilter.Bug -> "昆虫"
+                    CritterKindFilter.Sea -> "海洋"
+                }
+                Tab(
+                    selected = filters.critterKind == item,
+                    onClick = { onKindChange(item) },
+                    text = {
+                        Text(
+                            text = tabLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
         }
-        item {
-            FilterChip(
-                selected = isNowSelected,
-                onClick = onApplyNowPreset,
-                label = { Text("此刻可抓") },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-        }
-        item {
-            FilterChip(
-                selected = filters.critterMonth != null || filters.critterHour != null,
-                onClick = onOpenScheduleSheet,
-                label = { Text(scheduleLabel) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-        }
-        item {
-            FilterChip(
-                selected = filters.critterLeavingSoonOnly,
-                onClick = { onLeavingSoonChange(!filters.critterLeavingSoonOnly) },
-                label = { Text("下月离开") },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-        }
-        items(DonationFilter.entries.filter { it != DonationFilter.All }) { item ->
-            val selected = filters.critterStatus == item
-            FilterChip(
-                selected = selected,
-                onClick = {
-                    onStatusChange(if (selected) DonationFilter.All else item)
-                },
-                label = { Text(item.label) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            item {
+                FilterChip(
+                    selected = isNowSelected,
+                    onClick = onApplyNowPreset,
+                    label = { Text("此刻可抓") },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+            }
+            item {
+                FilterChip(
+                    selected = filters.critterMonth != null || filters.critterHour != null,
+                    onClick = onOpenScheduleSheet,
+                    label = { Text(scheduleLabel) },
+                    trailingIcon = {
+                        Icon(
+                            imageVector = AcnhIcons.ExpandMore,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+            }
+            item {
+                FilterChip(
+                    selected = filters.critterLeavingSoonOnly,
+                    onClick = { onLeavingSoonChange(!filters.critterLeavingSoonOnly) },
+                    label = { Text("下月离开") },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                )
+            }
+            item {
+                DonationStatusMenuChip(
+                    status = filters.critterStatus,
+                    onStatusChange = onStatusChange,
+                )
+            }
         }
     }
 }
@@ -514,25 +554,106 @@ private fun FossilFilterRow(
     onStatusChange: (DonationFilter) -> Unit,
     onSortChange: (FossilSort) -> Unit,
 ) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(DonationFilter.entries) { item ->
-            FilterChip(
-                selected = status == item,
-                onClick = { onStatusChange(item) },
-                label = { Text(item.label) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
-        }
-        items(FossilSort.entries) { item ->
-            FilterChip(
-                selected = sort == item,
-                onClick = { onSortChange(item) },
-                label = { Text(item.label) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+        DonationStatusMenuChip(
+            status = status,
+            onStatusChange = onStatusChange,
+        )
+        Spacer(Modifier.weight(1f))
+        EnumMenuChip(
+            label = sort.label,
+            selected = sort != FossilSort.Number,
+            options = FossilSort.entries,
+            current = sort,
+            optionLabel = { it.label },
+            contentDescription = "选择排序方式",
+            onSelect = onSortChange,
+        )
+    }
+}
+
+@Composable
+private fun DonationStatusMenuChip(
+    status: DonationFilter,
+    onStatusChange: (DonationFilter) -> Unit,
+) {
+    val chipLabel = when (status) {
+        DonationFilter.All -> "捐赠状态"
+        DonationFilter.Missing -> "未捐赠"
+        DonationFilter.Donated -> "已捐赠"
+    }
+    EnumMenuChip(
+        label = chipLabel,
+        selected = status != DonationFilter.All,
+        options = DonationFilter.entries,
+        current = status,
+        optionLabel = { it.label },
+        contentDescription = "选择捐赠状态",
+        onSelect = onStatusChange,
+    )
+}
+
+@Composable
+private fun <T> EnumMenuChip(
+    label: String,
+    selected: Boolean,
+    options: List<T>,
+    current: T,
+    optionLabel: (T) -> String,
+    contentDescription: String,
+    onSelect: (T) -> Unit,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Box {
+        FilterChip(
+            selected = selected,
+            onClick = { expanded = true },
+            label = {
+                Text(
+                    text = label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            trailingIcon = {
+                Icon(
+                    imageVector = AcnhIcons.ExpandMore,
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(18.dp),
+                )
+            },
+            modifier = Modifier.heightIn(min = 48.dp),
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            options.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(optionLabel(item)) },
+                    onClick = {
+                        onSelect(item)
+                        expanded = false
+                    },
+                    trailingIcon = if (current == item) {
+                        {
+                            Icon(
+                                imageVector = AcnhIcons.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
         }
     }
 }

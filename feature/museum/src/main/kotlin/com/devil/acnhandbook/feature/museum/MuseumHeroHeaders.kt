@@ -1,5 +1,17 @@
 package com.devil.acnhandbook.feature.museum
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,14 +21,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -24,7 +44,6 @@ import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
-import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.domain.save.Hemisphere
 
 @Composable
@@ -122,8 +141,9 @@ internal fun CritterHeroHeader(
                     )
                 }
 
-                Surface(
-                    onClick = {
+                HemisphereTogglePill(
+                    hemisphere = progress.hemisphere,
+                    onToggle = {
                         val next = if (progress.hemisphere == Hemisphere.North) {
                             Hemisphere.South
                         } else {
@@ -131,27 +151,7 @@ internal fun CritterHeroHeader(
                         }
                         onSetHemisphere(next)
                     },
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = AcnhIcons.SwapHoriz,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = if (progress.hemisphere == Hemisphere.North) "北半球" else "南半球",
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                }
+                )
             }
 
             AcnhHeroEyebrowPill(
@@ -291,3 +291,136 @@ private fun CritterSpecimenBadge(
 
 private fun progressFraction(donated: Int, total: Int): Float =
     if (total > 0) donated.toFloat() / total.toFloat() else 0f
+
+@Composable
+private fun HemisphereTogglePill(
+    hemisphere: Hemisphere,
+    onToggle: () -> Unit,
+) {
+    val isNorth = hemisphere == Hemisphere.North
+    val containerColor by animateColorAsState(
+        targetValue = if (isNorth) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.tertiaryContainer
+        },
+        label = "hemisphere_container",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isNorth) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onTertiaryContainer
+        },
+        label = "hemisphere_content",
+    )
+
+    Surface(
+        onClick = onToggle,
+        shape = MaterialTheme.shapes.small,
+        color = containerColor,
+        contentColor = contentColor,
+        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.16f)),
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .semantics {
+                contentDescription = "切换南北半球，当前${if (isNorth) "北半球" else "南半球"}"
+            },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HemisphereGlobeIcon(
+                isNorth = isNorth,
+                tint = contentColor,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            AnimatedContent(
+                targetState = isNorth,
+                transitionSpec = {
+                    val direction = if (targetState) -1 else 1
+                    (slideInVertically { height -> direction * height / 2 } + fadeIn()) togetherWith
+                        (slideOutVertically { height -> -direction * height / 2 } + fadeOut())
+                },
+                label = "hemisphere_label",
+            ) { north ->
+                Text(
+                    text = if (north) "北半球" else "南半球",
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Animated hemisphere globe whose lit half rotates smoothly 180 degrees between North and South.
+ */
+@Composable
+private fun HemisphereGlobeIcon(
+    isNorth: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (isNorth) 0f else 180f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "hemisphere_rotation",
+    )
+
+    Canvas(
+        modifier = modifier.graphicsLayer {
+            rotationZ = rotation
+        },
+    ) {
+        val strokeWidth = 1.6.dp.toPx()
+        val inset = strokeWidth / 2f
+        val diameter = size.minDimension - strokeWidth
+        val topLeft = Offset(
+            x = (size.width - diameter) / 2f,
+            y = (size.height - diameter) / 2f,
+        )
+        val arcSize = Size(diameter, diameter)
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = diameter / 2f
+
+        // Lit hemisphere cap (top half at 0 deg = North, rotates to bottom at 180 deg = South).
+        drawArc(
+            color = tint.copy(alpha = 0.85f),
+            startAngle = 180f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = topLeft,
+            size = arcSize,
+        )
+
+        // Meridian ellipse for clear rotational orientation.
+        drawOval(
+            color = tint.copy(alpha = 0.55f),
+            topLeft = Offset(center.x - radius * 0.42f, inset),
+            size = Size(radius * 0.84f, diameter),
+            style = Stroke(width = strokeWidth * 0.7f),
+        )
+
+        // Outer ring and equator divider.
+        drawCircle(
+            color = tint,
+            radius = radius,
+            center = center,
+            style = Stroke(width = strokeWidth),
+        )
+        drawLine(
+            color = tint,
+            start = Offset(center.x - radius, center.y),
+            end = Offset(center.x + radius, center.y),
+            strokeWidth = strokeWidth * 0.85f,
+            cap = StrokeCap.Round,
+        )
+    }
+}

@@ -1,16 +1,51 @@
 package com.devil.acnhandbook.feature.museum
 
 import androidx.compose.runtime.Composable
-import com.devil.acnhandbook.designsystem.AcnhIcons
-import com.devil.acnhandbook.designsystem.PlaceholderScreen
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.devil.acnhandbook.designsystem.AcnhContentContainer
+import com.devil.acnhandbook.designsystem.AcnhErrorState
+import com.devil.acnhandbook.designsystem.AcnhLoadingState
 
 @Composable
-fun MuseumRoute() {
-    PlaceholderScreen(
-        title = "博物馆",
-        subtitle = "艺术品真伪对照、生物出没时段与化石图鉴，支持南北半球切换与捐赠进度记录。",
-        icon = AcnhIcons.Museum,
-        badgeText = "M4 计划功能",
-        highlights = listOf("43 件艺术品", "200 种生物", "73 件化石"),
-    )
+fun MuseumRoute(
+    viewModel: MuseumViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    AcnhContentContainer {
+        when (val current = state) {
+            is MuseumUiState.Loading -> AcnhLoadingState("正在加载博物馆图鉴…")
+            is MuseumUiState.Error -> AcnhErrorState(
+                message = current.message,
+                onRetry = viewModel::retryLoad,
+            )
+            is MuseumUiState.Ready -> MuseumScreen(
+                state = current,
+                onSelectTab = viewModel::selectTab,
+                onSetHemisphere = viewModel::setHemisphere,
+                onArtworkQueryChange = viewModel::setArtworkQuery,
+                onArtworkKindChange = viewModel::setArtworkKind,
+                onArtworkForgeryChange = viewModel::setArtworkForgery,
+                onArtworkStatusChange = viewModel::setArtworkStatus,
+                onResetArtworkFilters = viewModel::resetArtworkFilters,
+                onToggleArtworkDonated = viewModel::toggleArtworkDonated,
+                onCritterQueryChange = viewModel::setCritterQuery,
+                onCritterKindChange = viewModel::setCritterKind,
+                onCritterMonthChange = viewModel::setCritterMonth,
+                onCritterHourChange = viewModel::setCritterHour,
+                onApplyCritterNowPreset = viewModel::applyCritterNowPreset,
+                onCritterLeavingSoonChange = viewModel::setCritterLeavingSoonOnly,
+                onCritterStatusChange = viewModel::setCritterStatus,
+                onResetCritterFilters = viewModel::resetCritterFilters,
+                onToggleCritterDonated = viewModel::toggleCritterDonated,
+                onFossilQueryChange = viewModel::setFossilQuery,
+                onFossilStatusChange = viewModel::setFossilStatus,
+                onFossilSortChange = viewModel::setFossilSort,
+                onResetFossilFilters = viewModel::resetFossilFilters,
+                onToggleFossilDonated = viewModel::toggleFossilDonated,
+            )
+        }
+    }
 }

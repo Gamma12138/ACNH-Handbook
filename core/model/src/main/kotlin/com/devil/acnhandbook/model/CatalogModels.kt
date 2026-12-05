@@ -88,8 +88,10 @@ data class Critter(
     val num: Int,
     val name: String,
     val place: String? = null,
+    val weather: String? = null,
     val unlock: Int = 0,
     val shadow: String? = null,
+    val speed: String? = null,
     val north: List<String> = emptyList(),
     val south: List<String> = emptyList(),
 )
@@ -107,9 +109,12 @@ data class Artwork(
     val originalTitleZh: String? = null,
     val artist: String? = null,
     val forgeryClue: String? = null,
+    val forgeryVariants: Int? = null,
     val detailIcon: String? = null,
     val fakeDetailIcon: String? = null,
-)
+) {
+    val isAlwaysGenuine: Boolean get() = fakeIcon == null
+}
 
 @Serializable
 data class Fossil(

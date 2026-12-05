@@ -46,8 +46,27 @@ data class FlowerCatalog(
 typealias PhenotypeTable = Map<String, Map<String, String>>
 
 @Serializable
-data class ScientificNameTable(
+data class ScientificNameGroups(
     val fish: List<String> = emptyList(),
     val bug: List<String> = emptyList(),
     val sea: List<String> = emptyList(),
 )
+
+@Serializable
+data class ScientificNameTable(
+    val names: ScientificNameGroups = ScientificNameGroups(),
+) {
+    val fish: List<String> get() = names.fish
+    val bug: List<String> get() = names.bug
+    val sea: List<String> get() = names.sea
+
+    fun forCritter(kind: String, num: Int): String? {
+        val list = when (kind) {
+            "fish" -> names.fish
+            "bug" -> names.bug
+            "sea" -> names.sea
+            else -> emptyList()
+        }
+        return list.getOrNull(num - 1)
+    }
+}

@@ -181,7 +181,7 @@ class FlowersViewModel @Inject constructor(
                 rebuildReadyState()
             }.onFailure { error ->
                 _uiState.value = FlowersUiState.Error(
-                    error.message ?: "无法读取花卉配置数据。",
+                    error.message ?: "无法读取花卉配置数据",
                 )
             }
         }
@@ -191,7 +191,7 @@ class FlowersViewModel @Inject constructor(
         val cat = catalog ?: return
         val table = phenotypes ?: return
         if (cat.species.isEmpty()) {
-            _uiState.value = FlowersUiState.Error("花卉图鉴数据为空。")
+            _uiState.value = FlowersUiState.Error("花卉图鉴数据为空")
             return
         }
 

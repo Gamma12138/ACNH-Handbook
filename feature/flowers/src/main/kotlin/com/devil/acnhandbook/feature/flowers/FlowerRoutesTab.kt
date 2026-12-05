@@ -1,0 +1,328 @@
+package com.devil.acnhandbook.feature.flowers
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.domain.flowers.BreedingStep
+import com.devil.acnhandbook.domain.flowers.GeneticsEngine
+
+@Composable
+internal fun RoutesTabContent(
+    state: FlowersUiState.Ready,
+    onSelectTargetColor: (String) -> Unit,
+    onTryStepInCalculator: (BreedingStep) -> Unit,
+    onOpenGuide: () -> Unit,
+) {
+    val selectedTarget = state.targetOptions.firstOrNull { it.colorKey == state.selectedTargetColor }
+    val finalStep = state.routeSteps.lastOrNull()
+    val seedLabels = remember(state.selectedSpecies, state.catalog) {
+        state.selectedSpecies.seeds.keys.map { colorKey ->
+            state.catalog.color(colorKey)?.label ?: colorKey
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "flowers_hero") {
+            FlowersHeroHeader()
+        }
+
+        item(key = "target_header") {
+            Text(
+                text = "目标花色",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+
+        item(key = "target_chips") {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(state.targetOptions, key = { it.colorKey }) { target ->
+                    FlowerColorChip(
+                        option = target,
+                        selected = target.colorKey == state.selectedTargetColor,
+                        onClick = { onSelectTargetColor(target.colorKey) },
+                        iconSize = 22.dp,
+                    )
+                }
+            }
+        }
+
+        if (selectedTarget != null && finalStep != null) {
+            item(key = "route_summary") {
+                ElevatedCard(
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.size(64.dp),
+                        ) {
+                            AcnhAssetImage(
+                                assetPath = selectedTarget.assetPath,
+                                contentDescription = "${selectedTarget.label}${state.selectedSpecies.name}",
+                                modifier = Modifier.padding(8.dp),
+                            )
+                        }
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = "${selectedTarget.label}${state.selectedSpecies.name}",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            val fraction = GeneticsEngine.formatFractionHint(finalStep.probability)
+                            val probText = buildString {
+                                append("终步概率 ")
+                                append(GeneticsEngine.formatPercent(finalStep.probability))
+                                if (fraction != null) append(" ($fraction)")
+                            }
+                            Text(
+                                text = "共 ${state.routeSteps.size} 步 · $probText",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = "商店基础种子：${seedLabels.joinToString("、")}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        items(
+            items = state.routeSteps,
+            key = { "${state.selectedSpeciesId}_${state.selectedTargetColor}_${it.stepNumber}" },
+        ) { step ->
+            BreedingStepCard(
+                speciesId = state.selectedSpeciesId,
+                speciesName = state.selectedSpecies.name,
+                step = step,
+                onTryInCalculator = { onTryStepInCalculator(step) },
+            )
+        }
+
+        item(key = "garden_note") {
+            GardenNoteCard(onOpenGuide = onOpenGuide)
+        }
+
+        item(key = "bottom_spacer") {
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun BreedingStepCard(
+    speciesId: String,
+    speciesName: String,
+    step: BreedingStep,
+    onTryInCalculator: () -> Unit,
+) {
+    OutlinedCard(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Text(
+                        text = "第 ${step.stepNumber} 步",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+
+                val fraction = GeneticsEngine.formatFractionHint(step.probability)
+                val probLabel = buildString {
+                    append(GeneticsEngine.formatPercent(step.probability))
+                    if (fraction != null) append(" ($fraction)")
+                }
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                ) {
+                    Text(
+                        text = probLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                StepFlowerBadge(
+                    assetPath = FlowersViewModel.flowerImageAsset(speciesId, step.parentAColor),
+                    label = step.parentALabel,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = if (step.isSpecialGoldStep) "+" else "×",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                StepFlowerBadge(
+                    assetPath = if (step.isSpecialGoldStep) {
+                        "images/gold-can.webp"
+                    } else {
+                        FlowersViewModel.flowerImageAsset(speciesId, step.parentBColor)
+                    },
+                    label = if (step.isSpecialGoldStep) "金水壶" else step.parentBLabel,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "→",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                StepFlowerBadge(
+                    assetPath = FlowersViewModel.flowerImageAsset(speciesId, step.targetColor),
+                    label = "${step.targetColorLabel}$speciesName",
+                    highlight = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            if (step.isSpecialGoldStep) {
+                Text(
+                    text = "说明：用金水壶浇灌黑玫瑰会为其添加金色标记，之后杂交或克隆均有机会产下金玫瑰（单株仅能触发一次，再次浇灌即可续标）",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                val targetFormulas = step.targetGenotypes.keys.joinToString(" / ") {
+                    "$it (${GeneticsEngine.alleleFormula(it)})"
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "目标基因：$targetFormulas",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedButton(
+                        onClick = onTryInCalculator,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text("试算此步")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepFlowerBadge(
+    assetPath: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    highlight: Boolean = false,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.small,
+        color = if (highlight) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            AcnhAssetImage(
+                assetPath = assetPath,
+                contentDescription = label,
+                modifier = Modifier.size(36.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}

@@ -1,0 +1,24 @@
+# NOTICE
+
+## 代码许可
+
+本仓库源码以 MIT 许可发布，见 `LICENSE`
+
+## 游戏素材
+
+《集合啦！动物森友会》（Animal Crossing: New Horizons）及相关角色、物件名称、图片素材的
+版权与商标归 Nintendo 所有。这些素材仅作为非商业性的资料整理与个人进度记录用途随应用打包，
+不在 MIT 许可范围内
+
+## 内容来源
+
+内容数据与素材来自同作者的中文网页手册项目：
+
+- https://github.com/Gamma12138/acnh-island-handbook
+- 内容快照基准 commit：`c003505`
+
+应用内的 JSON 数据由该项目 `src/data` 转换而来，WebP 图片取自该项目 `public/assets`
+
+## 第三方依赖
+
+依赖库各自的许可见 Gradle 依赖解析结果。字体方面本轮只使用系统字体，未内置第三方字体

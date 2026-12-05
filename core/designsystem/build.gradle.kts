@@ -1,0 +1,16 @@
+plugins {
+    id("acnh.android.library.compose")
+}
+
+android {
+    namespace = "com.devil.acnhandbook.designsystem"
+}
+
+dependencies {
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.ui)
+    api(libs.androidx.compose.ui.graphics)
+    api(libs.androidx.compose.material3)
+    api(libs.androidx.compose.material.icons.core)
+    debugApi(libs.androidx.compose.ui.tooling)
+}

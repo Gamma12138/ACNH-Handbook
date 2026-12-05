@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">ACNH Handbook</string>
+    <string name="nav_flowers">花卉</string>
+    <string name="nav_museum">博物馆</string>
+    <string name="nav_islanders">岛民</string>
+    <string name="nav_songs">唱片</string>
+    <string name="nav_cooking">料理</string>
+</resources>

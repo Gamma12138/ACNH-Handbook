@@ -1,0 +1,741 @@
+{
+  "festivals": [
+    {
+      "id": "fishing-tourney",
+      "name": "钓鱼大赛",
+      "nameEn": "Fishing Tourney",
+      "tag": "季节赛事",
+      "summary": "3 分钟一轮捕鱼计分，单轮 3 条以上额外加分，用积分兑换奖品与累计奖杯",
+      "dateRule": {
+        "type": "nth-weekday",
+        "occurrences": [
+          { "month": 1, "weekday": 6, "nth": 2 },
+          { "month": 4, "weekday": 6, "nth": 2 },
+          { "month": 7, "weekday": 6, "nth": 2 },
+          { "month": 10, "weekday": 6, "nth": 2 }
+        ]
+      },
+      "time": "09:00–18:00 · 俞司廷停留至 20:00",
+      "place": "岛屿广场",
+      "npcIds": ["npc-bey"],
+      "steps": [
+        "09:00 至 18:00 与俞司廷交谈开始比赛。首次免费，之后每轮 500 铃钱，联机免报名费",
+        "每轮持续 3 分钟，每条鱼 1 分。单轮钓到 3 条以上额外获得 2 分",
+        "钓到的鱼会暂存在广场冷藏箱。以 1.5 倍价格卖给俞司廷或先取出，才能开始下一轮",
+        "10 分起兑换鱼类奖品。累计 100、200、300 分分别取得铜奖杯、银奖杯和金奖杯"
+      ],
+      "tips": [
+        "联机时由一人开赛后，计时会立即对所有人开始；全队合计钓到至少 5 条鱼时，每位参赛者额外获得 5 分",
+        "18:00 后不能再开新轮，但可以继续兑换奖品和卖鱼到 20:00；冷藏箱会留到当晚较晚时供玩家取鱼"
+      ]
+    },
+    {
+      "id": "bug-off",
+      "name": "捕虫大赛",
+      "nameEn": "Bug-Off",
+      "tag": "半球赛事",
+      "summary": "3 分钟一轮捕虫计分，单轮 3 只以上额外加分，并用积分兑换奖品与累计奖杯",
+      "dateRule": {
+        "type": "nth-weekday",
+        "occurrences": [
+          { "month": 1, "weekday": 6, "nth": 3, "hemisphere": "southern" },
+          { "month": 2, "weekday": 6, "nth": 3, "hemisphere": "southern" },
+          { "month": 6, "weekday": 6, "nth": 4, "hemisphere": "northern" },
+          { "month": 7, "weekday": 6, "nth": 4, "hemisphere": "northern" },
+          { "month": 8, "weekday": 6, "nth": 4, "hemisphere": "northern" },
+          { "month": 9, "weekday": 6, "nth": 4, "hemisphere": "northern" },
+          { "month": 11, "weekday": 6, "nth": 3, "hemisphere": "southern" },
+          { "month": 12, "weekday": 6, "nth": 3, "hemisphere": "southern" }
+        ]
+      },
+      "time": "09:00–18:00 · 龙克斯停留至 20:00",
+      "place": "岛屿广场",
+      "npcIds": ["npc-chy"],
+      "steps": [
+        "09:00 至 18:00 与龙克斯交谈开始比赛。首次免费，之后每轮 500 铃钱，联机免报名费",
+        "每轮持续 3 分钟，每只昆虫 1 分。单轮抓到 3 只以上额外获得 2 分",
+        "昆虫会暂存在广场虫笼。以 1.5 倍价格卖给龙克斯或先取出，才能开始下一轮",
+        "联机时全队达到 5、10、15 只可分别额外获得 5、7、10 分。10 分起兑换奖品，累计 100、200、300 分取得三级奖杯"
+      ],
+      "tips": [
+        "联机由一人开赛后，计时会立即对所有人开始；全队合计 5 至 9 只、10 至 14 只、15 只以上时，全员分别额外获得 5、7、10 分",
+        "18:00 后不能开新轮，但奖品兑换开放到龙克斯 20:00 离开前；虫笼也会留到当晚供玩家取回昆虫"
+      ]
+    },
+    {
+      "id": "festivale",
+      "name": "狂欢节",
+      "nameEn": "Festivale",
+      "tag": "移动日期",
+      "summary": "收集彩色羽毛，三根同色兑换家具，完成九次普通交换后转入彩虹羽毛与花车奖励",
+      "dateRule": {
+        "type": "easter",
+        "startOffset": -47,
+        "endOffset": -47
+      },
+      "time": "05:00 起",
+      "place": "岛屿广场",
+      "npcIds": ["npc-pck"],
+      "steps": [
+        "从天空捕捉彩色羽毛，也可与穿着节日服装的岛民交换 1 至 3 根羽毛",
+        "阿欢每次要求 3 根同色羽毛。完成 9 次普通羽毛交换后，下一轮改为要求 3 根彩虹羽毛",
+        "交出彩虹羽毛后取得节日花车，随后重新开始普通羽毛循环。物品栏内有彩虹羽毛时，阿欢会优先提出彩虹需求",
+        "2 月 1 日至活动前一天，Nook 商店销售狂欢节家具，裁缝屋销售节日服装，可提前准备颜色与搭配"
+      ],
+      "tips": [
+        "彩虹羽毛配方需要红、绿、蓝、紫羽毛各 1 根；四种普通羽毛每格最多堆叠 3 根，彩虹羽毛不能堆叠",
+        "羽毛会随距离或进出建筑消失；听声辨位时，左右声道能帮助判断羽毛位于玩家哪一侧"
+      ]
+    },
+    {
+      "id": "bunny-day",
+      "name": "复活节",
+      "nameEn": "Bunny Day",
+      "tag": "八日周期",
+      "summary": "收集六类彩蛋与方程式，逐步解锁彩蛋篮、摇摆蹦蹦玩具和复活节魔杖",
+      "dateRule": {
+        "type": "easter",
+        "startOffset": -8,
+        "endOffset": 0
+      },
+      "time": "全天",
+      "place": "全岛 · 岛屿广场",
+      "npcIds": ["npc-pyn"],
+      "steps": [
+        "活动周内从地面、树木、岩石、水面、气球和岛民处收集六类彩蛋，天空蛋只在本岛出现",
+        "用彩蛋和活动期间取得的方程式制作家具与服装。同种彩蛋每 3 个可换成任意一种彩蛋",
+        "复活节当天把六种蛋各 1 个交给蹦蹦，取得彩蛋篮",
+        "学会并制作全部 15 个非服装方程式，再完成彩蛋包和皇冠，可取得摇摆蹦蹦玩具，之后解锁复活节魔杖方程式"
+      ],
+      "tips": [
+        "首次参与时，蹦蹦会先要求制作完复活节家具才会给床铺配方；没有在活动日交谈，第二天会收到方程式信",
+        "取得摇摆蹦蹦玩具后要先制作它，魔杖配方才会出现。天空蛋只来自本岛，其他彩蛋在素材岛更容易收集"
+      ]
+    },
+    {
+      "id": "may-day",
+      "name": "劳动节",
+      "nameEn": "May Day",
+      "tag": "旅行活动",
+      "summary": "每年一次迷宫旅行，铃钱兑换券次日寄回，首次与后续完成可获得不同陌陌纪念品",
+      "dateRule": {
+        "type": "fixed",
+        "start": [4, 29],
+        "end": [5, 7]
+      },
+      "time": "机场营业时间内 · 每存档每年一次",
+      "place": "机场 · 劳动节离岛",
+      "npcIds": ["npc-rco", "npc-dod"],
+      "steps": [
+        "4 月 29 日至 5 月 7 日先与狸克交谈，再到机场找莫里领取预留的劳动节旅行券",
+        "每个存档每年只能参加一次。出发前清空物品栏，岛上的水果、铲子和树木都是解谜资源",
+        "迷宫因版本和年份存在不同布局，移动树、岩石与灌木，必要时使用梯子，并收集铃钱兑换券",
+        "兑换券次日由机场寄回。首次完成获得陌陌公文包，之后的年度活动取得陌陌照片"
+      ],
+      "tips": [
+        "走错路线或漏拿兑换券时，可花 100 里数呼叫救援服务回到起点；迷宫进度会重置，途中拾取的物品也会被清空",
+        "离岛时不能把迷宫物品带回本岛。铃钱兑换券与陌陌礼物次日寄到，首次完成是公文包，第二次完成是照片"
+      ]
+    },
+    {
+      "id": "museum-day",
+      "name": "国际博物馆日",
+      "nameEn": "International Museum Day",
+      "tag": "馆藏活动",
+      "summary": "每日完成单个展馆的 3 枚印章，集齐后找傅达盖完成章并领取对应纪念牌",
+      "dateRule": {
+        "type": "fixed",
+        "start": [5, 18],
+        "end": [5, 31]
+      },
+      "time": "博物馆营业时间内 · 每日可重复",
+      "place": "博物馆",
+      "npcIds": ["npc-owl"],
+      "steps": [
+        "5 月 18 日至 31 日进入博物馆，鱼类、昆虫、化石和艺术品四个展馆都设有盖章点",
+        "每个展馆有 3 个印章点，具体位置每天变化。集齐单个展馆的 3 枚印章后找傅达盖完成章",
+        "鱼、虫、化石和艺术品展馆分别奖励鱼、虫、化石和艺术纪念牌",
+        "活动期间可以每天重复完成。艺术馆印章从 1.10 版本开始加入"
+      ],
+      "tips": [
+        "一个展馆集齐 3 枚后就能找傅达盖完成章，不必等四个展馆全部集齐；每块完成章都会立即发放对应纪念牌",
+        "每日四馆都可重新盖章，纪念牌也能重复领取；艺术馆需要已解锁，且游戏版本达到 1.10"
+      ]
+    },
+    {
+      "id": "wedding-season",
+      "name": "婚礼季",
+      "nameEn": "Wedding Season",
+      "tag": "摄影活动",
+      "summary": "整个 6 月可反复为莉咏和健兆拍摄，按评分取得爱的结晶并兑换婚礼物品",
+      "dateRule": {
+        "type": "fixed",
+        "start": [6, 1],
+        "end": [6, 30]
+      },
+      "time": "全天 · 可重复拍摄",
+      "place": "巴猎岛摄影棚",
+      "npcIds": ["npc-alw", "npc-alp", "npc-spn"],
+      "steps": [
+        "6 月 1 日至 30 日前往巴猎岛摄影棚，与莉咏和健兆确认当日拍摄主题",
+        "布置婚礼主题场景并按匹配度获得爱的结晶，同一天可以重复拍摄",
+        "每天最多从健兆处兑换 8 件婚礼物品。第 6 天完成婚礼派对可获得莉咏与健兆合照",
+        "第 7 天拍摄前由巴猎提供婚礼栅栏方程式，完成拍摄后取得婚礼魔杖方程式并解锁剩余商品"
+      ],
+      "tips": [
+        "每天的拍摄主题不同，并会逐步开放新的婚礼家具。同一天可反复拍摄提高评分，主要影响本次获得的爱的结晶数量",
+        "第 6 天婚礼派对不需要拍照；第 7 天先把栅栏配方拿走，再完成拍摄找健兆领取魔杖配方和其余商品"
+      ]
+    },
+    {
+      "id": "fireworks-show",
+      "name": "烟花大会",
+      "nameEn": "Fireworks Show",
+      "tag": "周日活动",
+      "summary": "八月每周日领取头饰、提交自定义烟花，并参加狐利的轮盘抽奖",
+      "dateRule": {
+        "type": "weekly-month",
+        "month": 8,
+        "weekday": 7
+      },
+      "time": "19:00–00:00",
+      "place": "岛屿广场",
+      "npcIds": ["npc-sza", "npc-fox"],
+      "steps": [
+        "每周日 19:00 至 00:00 在岛屿广场观看烟花。西施惠会发放当周头饰",
+        "可向西施惠提交最多 10 个玩家设计烟花并调整播放顺序",
+        "在狐利摊位以 500 铃钱抽取奖券，奖品来自 24 件手持物奖池",
+        "活动当天服务处咨询柜台不可用，裁缝屋会销售浴衣。烟花大会没有额外的观看完成条件"
+      ],
+      "tips": [
+        "烟花大会当天天气固定晴朗，不会妨碍活动；西施惠全天在服务处外，咨询柜台因此关闭",
+        "自定义烟花最多放 10 个，提交后可调整顺序；狐利每次抽奖 500 铃钱，奖票对应 24 种手持物"
+      ]
+    },
+    {
+      "id": "halloween",
+      "name": "万圣节",
+      "nameEn": "Halloween",
+      "tag": "糖果活动",
+      "summary": "提前准备糖果，与岛民玩不给糖就捣蛋，并按南瓜王奖励表兑换家具与装扮",
+      "dateRule": {
+        "type": "fixed",
+        "start": [10, 31],
+        "end": [10, 31]
+      },
+      "time": "17:00 起",
+      "place": "全岛 · 岛屿广场",
+      "npcIds": ["npc-pkn", "npc-sza"],
+      "steps": [
+        "10 月 1 日南瓜王会寄来照片。活动前可在 Nook 商店购买糖果，岛民也会教授万圣节方程式",
+        "17:00 后穿着服装的室外岛民会索糖，给糖可获得万圣节物品，拒绝会遭到恶作剧",
+        "普通糖果交给南瓜王时，有 30% 概率取得面具或长袍，否则取得南瓜",
+        "棒棒糖交给南瓜王会依次解锁南瓜马车、马车方程式和魔杖方程式，之后重复返回面具与长袍",
+        "穿全套南瓜王服装可让室内岛民每 5 分钟给糖。活动期间还能学习 Scare 和 Haunt 两个反应"
+      ],
+      "tips": [
+        "拒绝给糖会被随机涂上脸部彩绘或异色眼睛；把棒棒糖交给普通岛民，固定能取得万圣节点心套装",
+        "连续给岛民糖果会累计隐藏计数，第 4 颗起奖励必定是棒棒糖；南瓜王的棒棒糖奖励则按马车、马车配方、魔杖配方顺序解锁"
+      ]
+    },
+    {
+      "id": "turkey-day",
+      "name": "感恩节",
+      "nameEn": "Turkey Day",
+      "tag": "料理活动",
+      "summary": "帮富蓝完成四道基础料理，再提交隐藏食材让料理发光并领取升级奖励",
+      "dateRule": {
+        "type": "nth-weekday",
+        "occurrences": [
+          { "month": 11, "weekday": 4, "nth": 4 }
+        ]
+      },
+      "time": "09:00–24:00",
+      "place": "岛屿广场",
+      "npcIds": ["npc-tuk"],
+      "recipeGuide": {
+        "intro": "先交基础食材完成料理，再追加隐藏食材。升级后的料理会在广场餐桌上发光，并额外获得奖励",
+        "recipes": [
+          {
+            "name": "蛤蜊浓汤",
+            "baseNorth": "蛤蜊 ×3",
+            "baseSouth": "蛤蜊 ×3",
+            "secret": "虾夷扇贝 ×1",
+            "baseReward": "感恩节地毯",
+            "secretReward": "随机感恩节 DIY 成品",
+            "image": "cooking/recipes/972-clam-chowder.webp"
+          },
+          {
+            "name": "南瓜派",
+            "baseNorth": "橙色南瓜 ×1 + 绿/白/黄南瓜任选 ×1",
+            "baseSouth": "橙色南瓜 ×1 + 绿/白/黄南瓜任选 ×1",
+            "secret": "未交的另外两种颜色南瓜各 ×1",
+            "baseReward": "感恩节壁纸",
+            "secretReward": "随机感恩节 DIY 成品",
+            "image": "cooking/recipes/973-pumpkin-pie.webp"
+          },
+          {
+            "name": "奶汁焗菜",
+            "baseNorth": "贻贝/胡萝卜/马铃薯任选 ×1 + 扁平、圆形或瘦小蘑菇/牡蛎任选 ×1",
+            "baseSouth": "鱿鱼 ×1 + 海胆/胡萝卜/马铃薯任选 ×1",
+            "secret": "珍宝蟹 ×1",
+            "baseReward": "感恩节地板",
+            "secretReward": "随机感恩节 DIY 成品",
+            "image": "cooking/recipes/971-gratin.webp"
+          },
+          {
+            "name": "法式香煎鱼",
+            "baseNorth": "鲈鱼 ×1 + 面粉/鲽鱼/比目鱼/鲷鱼任选 ×1",
+            "baseSouth": "鲈鱼 ×1 + 面粉/比目鱼/鲷鱼任选 ×1",
+            "secret": "条石鲷 ×1",
+            "baseReward": "丰饶之角",
+            "secretReward": "整套 8 个感恩节 DIY 方程式",
+            "image": "cooking/recipes/974-olive-flounder-meuniere.webp"
+          }
+        ],
+        "notes": [
+          "料理会按顺序上桌；每次完成基础料理后，先留意富蓝是否邀请你继续追加隐藏食材",
+          "物品栏里带着对应的隐藏食材再与富蓝交谈，提交后即可完成该道料理的闪光升级",
+          "四道基础料理完成后还会获得感恩节料理方程式包，之后可在厨房自行制作这些料理"
+        ]
+      },
+      "steps": [
+        "在广场与富蓝交谈，按当天提示依次准备蛤蜊浓汤、南瓜派、奶汁焗菜和法式香煎鱼",
+        "缺少食材时进入岛民家中，用正在烹饪的岛民需要的鱼或海产交换料理食材，并询问隐藏食材线索",
+        "四道基础料理完成后继续提交各自的隐藏食材，全部升级后再领取感恩节 DIY 方程式包"
+      ]
+    },
+    {
+      "id": "toy-day",
+      "name": "玩具日",
+      "nameEn": "Toy Day",
+      "tag": "礼物活动",
+      "summary": "制作包装纸并使用魔法袋派送礼物，逐步取得袜子、礼物堆、雪橇和次日照片",
+      "dateRule": {
+        "type": "fixed",
+        "start": [12, 24],
+        "end": [12, 24]
+      },
+      "time": "全天",
+      "place": "岛屿广场 · 全岛",
+      "npcIds": ["npc-rei"],
+      "steps": [
+        "在广场找到铃铃鹿，先学会包装纸方程式并交付 3 张节日包装纸，取得玩具日袜子和魔法袋",
+        "使用魔法袋向岛民送出包装礼物。高好感岛民可能回赠玩具",
+        "完成一半派送后回到广场找铃铃鹿，取得礼物堆方程式",
+        "全部派送完成并交回魔法袋，取得玩具日雪橇。未完成时也可随时把魔法袋还给铃铃鹿",
+        "12 月 25 日至 1 月 1 日点击玩具日袜子可取得铃铃鹿照片。北半球当天整日下雪，南半球为晴天"
+      ],
+      "tips": [
+        "12 月全月 Nook 商店会卖玩具，裁缝屋会卖节日服装；提前准备并包装礼物能减少当天来回制作的时间",
+        "魔法袋在完成全部派送前可随时归还。全部送完并归还后，仍能用包装礼物与岛民交换玩具回礼"
+      ]
+    },
+    {
+      "id": "countdown",
+      "name": "跨年倒数",
+      "nameEn": "Countdown",
+      "tag": "年末活动",
+      "summary": "服务处当天停止业务，广场从 23:00 开始倒数，并将烟花持续到次日 02:00",
+      "dateRule": {
+        "type": "fixed",
+        "start": [12, 31],
+        "end": [12, 31]
+      },
+      "time": "23:00–次日 02:00",
+      "place": "岛屿广场",
+      "npcIds": ["npc-rco", "npc-sza"],
+      "steps": [
+        "12 月 31 日服务处关闭，咨询柜台和广播体操当天不可用",
+        "23:00 在西施惠处领取发光棒。狸克免费提供 5 个拉炮，并出售新年帽",
+        "23:30 后岛民陆续前往广场。23:55 开始逐秒倒数，午夜播放固定烟火与城镇曲",
+        "烟火持续到次日 02:00。首次跨年可获得 1000 里数的 Countdown Celebration 印章"
+      ],
+      "tips": [
+        "戴上新年帽或丝质新年帽后，与当天首次交谈的岛民对话，对方也有机会换上自选的新年帽",
+        "狸克出售的新年帽款式每四年轮换；错过当年款式时，可到年份不同或开放帽子交换的玩家岛上补齐"
+      ]
+    }
+  ],
+  "shoppingEvents": [
+    { "id": "nanakusa-gayu", "name": "七草粥", "nameEn": "Nanakusa Gayu", "dateRule": { "type": "fixed", "start": [1, 5], "end": [1, 7] }, "itemIds": ["nanakusa-gayu"] },
+    { "id": "big-game-celebration", "name": "大比赛庆祝", "nameEn": "Big Game Celebration", "dateRule": { "type": "fixed", "start": [1, 15], "end": [2, 15] }, "itemIds": ["fiery-cheer-megaphone", "football-cheer-megaphone", "football-rug", "glittery-cheer-megaphone", "starry-cheer-megaphone"] },
+    { "id": "setsubun", "name": "节分", "nameEn": "Setsubun", "dateRule": { "type": "fixed", "start": [1, 25], "end": [2, 3] }, "itemIds": ["bean-tossing-kit"] },
+    { "id": "groundhog-day", "name": "土拨鼠日", "nameEn": "Groundhog Day", "dateRule": { "type": "fixed", "start": [1, 25], "end": [2, 2] }, "itemIds": ["resetti-model"] },
+    { "id": "lunar-new-year", "name": "春节", "nameEn": "Lunar New Year", "dateRule": { "type": "lunar", "month": 1, "day": 1, "startOffset": -2, "endOffset": 5 }, "itemIds": ["lunar-new-year-decoration", "lucky-red-envelope"] },
+    { "id": "seollal", "name": "韩国春节", "nameEn": "Seollal", "dateRule": { "type": "lunar", "month": 1, "day": 1, "startOffset": -2, "endOffset": 5 }, "itemIds": ["bokjumeoni-lucky-pouch"] },
+    { "id": "valentines-day", "name": "情人节", "nameEn": "Valentine's Day", "dateRule": { "type": "fixed", "start": [2, 1], "end": [2, 14] }, "itemIds": ["chocolate-heart", "heart-shaped-bouquet"] },
+    { "id": "carnival-of-venice", "name": "威尼斯狂欢节", "nameEn": "Carnival of Venice", "dateRule": { "type": "easter", "startOffset": -69, "endOffset": -47 }, "itemIds": ["venetian-carnival-mask"] },
+    { "id": "hinamatsuri", "name": "女儿节", "nameEn": "Hinamatsuri", "dateRule": { "type": "fixed", "start": [2, 22], "end": [3, 3] }, "itemIds": ["hinaningyo", "blossom-lantern"] },
+    { "id": "pi-day", "name": "圆周率日", "nameEn": "π Day", "dateRule": { "type": "fixed", "start": [3, 1], "end": [3, 14] }, "itemIds": ["pi-pie"] },
+    { "id": "shamrock-day", "name": "三叶草节", "nameEn": "Shamrock Day", "dateRule": { "type": "fixed", "start": [3, 10], "end": [3, 17] }, "itemIds": ["shamrock-doorplate", "shamrock-rug", "shamrock-soda"] },
+    { "id": "april-fools-day", "name": "愚人节", "nameEn": "April Fools' Day", "dateRule": { "type": "fixed", "start": [3, 26], "end": [4, 1] }, "itemIds": ["whoopee-cushion"] },
+    { "id": "singmogil", "name": "植树日", "nameEn": "Singmogil", "dateRule": { "type": "fixed", "start": [4, 1], "end": [4, 10] }, "itemIds": ["forsythia"] },
+    { "id": "prom", "name": "毕业舞会", "nameEn": "Prom", "dateRule": { "type": "fixed", "start": [4, 1], "end": [4, 30] }, "itemIds": ["prom-sash", "prom-flooring", "prom-wall"] },
+    { "id": "nature-day", "name": "自然日", "nameEn": "Nature Day", "dateRule": { "type": "fixed", "start": [4, 15], "end": [4, 22] }, "itemIds": ["cool-globe"] },
+    { "id": "childrens-day", "name": "儿童节", "nameEn": "Children's Day", "dateRule": { "type": "fixed", "start": [4, 28], "end": [5, 5] }, "itemIds": ["carp-banner", "newsprint-helmet"] },
+    { "id": "mothers-day", "name": "母亲节", "nameEn": "Mother's Day", "dateRule": { "type": "fixed", "start": [5, 1], "end": [5, 31] }, "itemIds": ["thank-you-mom-mug", "carnations"] },
+    { "id": "cheese-rolling", "name": "滚奶酪节", "nameEn": "Cheese Rolling", "dateRule": { "type": "nth-weekday", "occurrences": [{ "month": 5, "weekday": 6, "nth": 3, "durationDays": 9 }] }, "itemIds": ["double-gloucester-cheese"] },
+    { "id": "dano-festival", "name": "端午祭", "nameEn": "Dano Festival", "dateRule": { "type": "lunar", "month": 5, "day": 5, "startOffset": -9, "endOffset": 0 }, "itemIds": ["surichwi-tteok"] },
+    { "id": "dragon-boat-festival", "name": "端午节", "nameEn": "Dragon Boat Festival", "dateRule": { "type": "lunar", "month": 5, "day": 5, "startOffset": -9, "endOffset": 0 }, "itemIds": ["festival-zongzi"] },
+    { "id": "international-childrens-day", "name": "国际儿童节", "nameEn": "International Children's Day", "dateRule": { "type": "fixed", "start": [6, 1], "end": [6, 15] }, "itemIds": ["handmade-cape", "handmade-crown"] },
+    { "id": "wedding-season-shopping", "name": "婚礼季", "nameEn": "Wedding Season", "dateRule": { "type": "fixed", "start": [6, 1], "end": [6, 30] }, "itemIds": ["nuptial-bell", "nuptial-doorplate", "nuptial-ring-pillow", "flower-petal-basket"] },
+    { "id": "fathers-day", "name": "父亲节", "nameEn": "Father's Day", "dateRule": { "type": "fixed", "start": [6, 1], "end": [6, 30] }, "itemIds": ["thank-you-dad-mug", "thank-you-dad-apron"] },
+    { "id": "summer-solstice", "name": "夏至", "nameEn": "Summer Solstice", "dateRule": { "type": "moved", "northern": { "type": "fixed", "start": [6, 15], "end": [6, 21] }, "southern": { "type": "fixed", "start": [12, 15], "end": [12, 22] } }, "itemIds": ["sunflower-crown", "sunflower-rug", "sunflower-sunglasses", "maypole"] },
+    { "id": "tanabata", "name": "七夕", "nameEn": "Tanabata", "dateRule": { "type": "fixed", "start": [7, 1], "end": [7, 7] }, "itemIds": ["bamboo-grass"] },
+    { "id": "marine-day", "name": "海之日", "nameEn": "Marine Day", "dateRule": { "type": "nth-weekday", "occurrences": [{ "month": 7, "weekday": 1, "nth": 3, "startOffsetDays": -9, "endOffsetDays": 0 }] }, "itemIds": ["ship-wheel-door-decoration"] },
+    { "id": "bastille-day", "name": "法国国庆日", "nameEn": "Le 14 juillet", "dateRule": { "type": "fixed", "start": [7, 10], "end": [7, 20] }, "itemIds": ["phrygian-cap"] },
+    { "id": "cowboy-festival", "name": "牛仔节", "nameEn": "Cowboy Festival", "dateRule": { "type": "fixed", "start": [7, 15], "end": [8, 15] }, "itemIds": ["rodeo-style-springy-ride-on"] },
+    { "id": "cowherd-weaver-girl-day", "name": "牛郎织女节", "nameEn": "Cowherd & Weaver Girl Day", "dateRule": { "type": "lunar", "month": 7, "day": 7, "startOffset": -9, "endOffset": 0 }, "itemIds": ["orihime-outfit", "hikoboshi-outfit"] },
+    { "id": "obon", "name": "盂兰盆节", "nameEn": "Obon", "dateRule": { "type": "fixed", "start": [8, 10], "end": [8, 16] }, "itemIds": ["eggplant-cow", "cucumber-horse"] },
+    { "id": "tomato-festival", "name": "番茄节", "nameEn": "Tomato Festival", "dateRule": { "type": "fixed", "start": [8, 20], "end": [8, 31] }, "itemIds": ["tomato-festival-tee"] },
+    { "id": "grape-harvest-festival", "name": "葡萄丰收节", "nameEn": "Grape Harvest Festival", "dateRule": { "type": "fixed", "start": [9, 1], "end": [9, 30] }, "itemIds": ["grape-harvest-basket"] },
+    { "id": "moon-viewing-day", "name": "赏月日", "nameEn": "Moon-Viewing Day", "dateRule": { "type": "lunar", "month": 8, "day": 15, "startOffset": -9, "endOffset": 0 }, "itemIds": ["moon-rug", "dango", "moon-cakes"] },
+    { "id": "chuseok", "name": "韩国秋夕", "nameEn": "Chuseok", "dateRule": { "type": "lunar", "month": 8, "day": 15, "startOffset": -9, "endOffset": 0 }, "itemIds": ["songpyeon"] },
+    { "id": "day-of-the-dead", "name": "亡灵节", "nameEn": "Day of the Dead", "dateRule": { "type": "fixed", "start": [10, 25], "end": [11, 3] }, "itemIds": ["marigold-decoration"] },
+    { "id": "lantern-festival", "name": "灯笼节", "nameEn": "Lantern Festival", "dateRule": { "type": "fixed", "start": [11, 1], "end": [11, 11] }, "itemIds": ["handheld-lantern"] },
+    { "id": "shichi-go-san", "name": "七五三", "nameEn": "Shichi-Go-San", "dateRule": { "type": "fixed", "start": [11, 11], "end": [11, 20] }, "itemIds": ["chitose-ame"] },
+    { "id": "winter-solstice", "name": "冬至", "nameEn": "Winter Solstice", "dateRule": { "type": "moved", "northern": { "type": "fixed", "start": [12, 15], "end": [12, 22] }, "southern": { "type": "fixed", "start": [6, 15], "end": [6, 21] } }, "itemIds": ["midwinter-sweater", "aurora-wall", "bathtub-with-yuzu", "tangyuan"] },
+    { "id": "omisoka", "name": "日本跨年", "nameEn": "Ōmisoka", "dateRule": { "type": "fixed", "start": [12, 22], "end": [12, 31] }, "itemIds": ["new-years-noodles"] },
+    { "id": "silvester", "name": "德国跨年夜", "nameEn": "Silvester", "dateRule": { "type": "fixed", "start": [12, 22], "end": [12, 31] }, "itemIds": ["berliner"] },
+    { "id": "nochevieja", "name": "西班牙跨年夜", "nameEn": "Nochevieja", "dateRule": { "type": "fixed", "start": [12, 22], "end": [12, 31] }, "itemIds": ["twelve-grape-dish"] },
+    { "id": "new-years-eve", "name": "跨年夜", "nameEn": "New Year's Eve", "dateRule": { "type": "fixed", "start": [12, 22], "end": [12, 31] }, "itemIds": ["olivier-salad", "sparkling-cider"] },
+    { "id": "shogatsu", "name": "日本新年", "nameEn": "Shōgatsu", "dateRule": { "type": "fixed", "start": [12, 22], "end": [1, 5] }, "itemIds": ["kadomatsu", "kagamimochi", "new-years-shimekazari", "otoshidama-envelope", "osechi"] },
+    { "id": "new-years-day", "name": "新年", "nameEn": "New Year's Day", "dateRule": { "type": "fixed", "start": [12, 22], "end": [1, 5] }, "itemIds": ["2021-celebratory-arch", "2022-celebratory-arch", "yut-nori", "zodiac-rat", "zodiac-ox", "zodiac-tiger", "zodiac-rabbit", "zodiac-dragon", "zodiac-snake", "zodiac-horse", "zodiac-sheep", "zodiac-monkey", "zodiac-rooster", "zodiac-dog", "zodiac-pig", "zodiac-boar"] }
+  ],
+  "shoppingItems": [
+    { "id": "2021-celebratory-arch", "name": "2021 庆祝拱门", "nameEn": "2021 celebratory arch", "type": "furniture" },
+    { "id": "2022-celebratory-arch", "name": "2022 庆祝拱门", "nameEn": "2022 celebratory arch", "type": "furniture" },
+    { "id": "aurora-wall", "name": "极光墙", "nameEn": "Aurora wall", "type": "interior" },
+    { "id": "bamboo-grass", "name": "七夕竹", "nameEn": "Bamboo grass", "type": "furniture" },
+    { "id": "bathtub-with-yuzu", "name": "柚子浴缸", "nameEn": "Bathtub with yuzu", "type": "furniture" },
+    { "id": "bean-tossing-kit", "name": "撒豆组合", "nameEn": "Bean-tossing kit", "type": "tool" },
+    { "id": "berliner", "name": "柏林甜甜圈", "nameEn": "Berliner", "type": "furniture" },
+    { "id": "blossom-lantern", "name": "桃花纸灯", "nameEn": "Blossom lantern", "type": "furniture" },
+    { "id": "bokjumeoni-lucky-pouch", "name": "福袋", "nameEn": "Bokjumeoni lucky pouch", "type": "other" },
+    { "id": "carnations", "name": "康乃馨", "nameEn": "Carnations", "type": "furniture" },
+    { "id": "carp-banner", "name": "鲤鱼旗", "nameEn": "Carp banner", "type": "furniture" },
+    { "id": "chitose-ame", "name": "千岁糖", "nameEn": "Chitose ame", "type": "tool" },
+    { "id": "chocolate-heart", "name": "巧克力心", "nameEn": "Chocolate heart", "type": "furniture" },
+    { "id": "cool-globe", "name": "环保地球仪", "nameEn": "Cool globe", "type": "furniture" },
+    { "id": "cucumber-horse", "name": "黄瓜马", "nameEn": "Cucumber horse", "type": "furniture" },
+    { "id": "dango", "name": "团子", "nameEn": "Dango", "type": "furniture" },
+    { "id": "double-gloucester-cheese", "name": "双格洛斯特奶酪", "nameEn": "Double Gloucester cheese", "type": "furniture" },
+    { "id": "eggplant-cow", "name": "茄子牛", "nameEn": "Eggplant cow", "type": "furniture" },
+    { "id": "festival-zongzi", "name": "端午粽子", "nameEn": "Festival zongzi", "type": "furniture" },
+    { "id": "fiery-cheer-megaphone", "name": "火焰助威喇叭", "nameEn": "Fiery cheer megaphone", "type": "tool" },
+    { "id": "flower-petal-basket", "name": "花瓣篮", "nameEn": "Flower-petal basket", "type": "tool" },
+    { "id": "football-cheer-megaphone", "name": "橄榄球助威喇叭", "nameEn": "Football cheer megaphone", "type": "tool" },
+    { "id": "football-rug", "name": "橄榄球场地毯", "nameEn": "Football rug", "type": "interior" },
+    { "id": "forsythia", "name": "连翘", "nameEn": "Forsythia", "type": "furniture" },
+    { "id": "glittery-cheer-megaphone", "name": "闪亮助威喇叭", "nameEn": "Glittery cheer megaphone", "type": "tool" },
+    { "id": "grape-harvest-basket", "name": "葡萄丰收篮", "nameEn": "Grape-harvest basket", "type": "clothing" },
+    { "id": "handheld-lantern", "name": "手提灯笼", "nameEn": "Handheld lantern", "type": "tool" },
+    { "id": "handmade-cape", "name": "手工斗篷", "nameEn": "Handmade cape", "type": "clothing" },
+    { "id": "handmade-crown", "name": "手工王冠", "nameEn": "Handmade crown", "type": "clothing" },
+    { "id": "heart-shaped-bouquet", "name": "心形花束", "nameEn": "Heart-shaped bouquet", "type": "furniture" },
+    { "id": "hikoboshi-outfit", "name": "牛郎装", "nameEn": "Hikoboshi outfit", "type": "clothing" },
+    { "id": "hinaningyo", "name": "雏人偶", "nameEn": "Hinaningyo", "type": "furniture" },
+    { "id": "kadomatsu", "name": "门松", "nameEn": "Kadomatsu", "type": "furniture" },
+    { "id": "kagamimochi", "name": "镜饼", "nameEn": "Kagamimochi", "type": "furniture" },
+    { "id": "lucky-red-envelope", "name": "红包", "nameEn": "Lucky red envelope", "type": "other" },
+    { "id": "lunar-new-year-decoration", "name": "春节装饰", "nameEn": "Lunar New Year decoration", "type": "furniture" },
+    { "id": "marigold-decoration", "name": "万寿菊装饰", "nameEn": "Marigold decoration", "type": "furniture" },
+    { "id": "maypole", "name": "花柱", "nameEn": "Maypole", "type": "furniture" },
+    { "id": "midwinter-sweater", "name": "冬至毛衣", "nameEn": "Midwinter sweater", "type": "clothing" },
+    { "id": "moon-cakes", "name": "月饼", "nameEn": "Moon cakes", "type": "furniture" },
+    { "id": "moon-rug", "name": "月亮地毯", "nameEn": "Moon rug", "type": "interior" },
+    { "id": "nanakusa-gayu", "name": "七草粥", "nameEn": "Nanakusa gayu", "type": "furniture" },
+    { "id": "new-years-noodles", "name": "跨年荞麦面", "nameEn": "New Year's noodles", "type": "furniture" },
+    { "id": "new-years-shimekazari", "name": "注连饰", "nameEn": "New Year's shimekazari", "type": "furniture" },
+    { "id": "newsprint-helmet", "name": "报纸头盔", "nameEn": "Newsprint helmet", "type": "clothing" },
+    { "id": "nuptial-bell", "name": "婚礼铃", "nameEn": "Nuptial bell", "type": "furniture" },
+    { "id": "nuptial-doorplate", "name": "婚礼门牌", "nameEn": "Nuptial doorplate", "type": "furniture" },
+    { "id": "nuptial-ring-pillow", "name": "婚礼戒指枕", "nameEn": "Nuptial ring pillow", "type": "furniture" },
+    { "id": "olivier-salad", "name": "奥利维耶沙拉", "nameEn": "Olivier salad", "type": "furniture" },
+    { "id": "orihime-outfit", "name": "织女装", "nameEn": "Orihime outfit", "type": "clothing" },
+    { "id": "osechi", "name": "御节料理", "nameEn": "Osechi", "type": "furniture" },
+    { "id": "otoshidama-envelope", "name": "压岁钱袋", "nameEn": "Otoshidama envelope", "type": "other" },
+    { "id": "phrygian-cap", "name": "弗里吉亚帽", "nameEn": "Phrygian cap", "type": "clothing" },
+    { "id": "prom-flooring", "name": "舞会地板", "nameEn": "Prom flooring", "type": "interior" },
+    { "id": "prom-sash", "name": "舞会彩带", "nameEn": "Prom sash", "type": "clothing" },
+    { "id": "prom-wall", "name": "舞会墙", "nameEn": "Prom wall", "type": "interior" },
+    { "id": "resetti-model", "name": "电源叔叔模型", "nameEn": "Resetti model", "type": "furniture" },
+    { "id": "rodeo-style-springy-ride-on", "name": "牛仔弹簧游乐设施", "nameEn": "Rodeo-style springy ride-on", "type": "furniture" },
+    { "id": "shamrock-doorplate", "name": "三叶草门牌", "nameEn": "Shamrock doorplate", "type": "furniture" },
+    { "id": "shamrock-rug", "name": "三叶草地毯", "nameEn": "Shamrock rug", "type": "interior" },
+    { "id": "shamrock-soda", "name": "三叶草汽水", "nameEn": "Shamrock soda", "type": "tool" },
+    { "id": "ship-wheel-door-decoration", "name": "舵轮门饰", "nameEn": "Ship-wheel door decoration", "type": "furniture" },
+    { "id": "songpyeon", "name": "松饼", "nameEn": "Songpyeon", "type": "furniture" },
+    { "id": "sparkling-cider", "name": "起泡苹果酒", "nameEn": "Sparkling cider", "type": "tool" },
+    { "id": "starry-cheer-megaphone", "name": "星星助威喇叭", "nameEn": "Starry cheer megaphone", "type": "tool" },
+    { "id": "sunflower-crown", "name": "向日葵花冠", "nameEn": "Sunflower crown", "type": "clothing" },
+    { "id": "sunflower-rug", "name": "向日葵地毯", "nameEn": "Sunflower rug", "type": "interior" },
+    { "id": "sunflower-sunglasses", "name": "向日葵墨镜", "nameEn": "Sunflower sunglasses", "type": "clothing" },
+    { "id": "surichwi-tteok", "name": "艾草松糕", "nameEn": "Surichwi tteok", "type": "furniture" },
+    { "id": "tangyuan", "name": "汤圆", "nameEn": "Tangyuan", "type": "furniture" },
+    { "id": "thank-you-dad-apron", "name": "感谢爸爸围裙", "nameEn": "Thank-you Dad apron", "type": "clothing" },
+    { "id": "thank-you-dad-mug", "name": "感谢爸爸马克杯", "nameEn": "Thank-you Dad mug", "type": "furniture" },
+    { "id": "thank-you-mom-mug", "name": "感谢妈妈马克杯", "nameEn": "Thank-you Mom mug", "type": "furniture" },
+    { "id": "tomato-festival-tee", "name": "番茄节 T 恤", "nameEn": "Tomato Festival tee", "type": "clothing" },
+    { "id": "twelve-grape-dish", "name": "十二葡萄盘", "nameEn": "Twelve-grape dish", "type": "furniture" },
+    { "id": "venetian-carnival-mask", "name": "威尼斯面具", "nameEn": "Venetian carnival mask", "type": "clothing" },
+    { "id": "whoopee-cushion", "name": "整人坐垫", "nameEn": "Whoopee cushion", "type": "furniture" },
+    { "id": "yut-nori", "name": "掷柶游戏", "nameEn": "Yut Nori", "type": "furniture" },
+    { "id": "zodiac-boar", "name": "猪生肖摆件", "nameEn": "Zodiac boar figurine", "type": "furniture" },
+    { "id": "zodiac-dog", "name": "狗生肖摆件", "nameEn": "Zodiac dog figurine", "type": "furniture" },
+    { "id": "zodiac-dragon", "name": "龙生肖摆件", "nameEn": "Zodiac dragon figurine", "type": "furniture" },
+    { "id": "zodiac-horse", "name": "马生肖摆件", "nameEn": "Zodiac horse figurine", "type": "furniture" },
+    { "id": "zodiac-monkey", "name": "猴生肖摆件", "nameEn": "Zodiac monkey figurine", "type": "furniture" },
+    { "id": "zodiac-ox", "name": "牛生肖摆件", "nameEn": "Zodiac ox figurine", "type": "furniture" },
+    { "id": "zodiac-pig", "name": "野猪生肖摆件", "nameEn": "Zodiac pig figurine", "type": "furniture" },
+    { "id": "zodiac-rabbit", "name": "兔生肖摆件", "nameEn": "Zodiac rabbit figurine", "type": "furniture" },
+    { "id": "zodiac-rat", "name": "鼠生肖摆件", "nameEn": "Zodiac rat figurine", "type": "furniture" },
+    { "id": "zodiac-rooster", "name": "鸡生肖摆件", "nameEn": "Zodiac rooster figurine", "type": "furniture" },
+    { "id": "zodiac-sheep", "name": "羊生肖摆件", "nameEn": "Zodiac sheep figurine", "type": "furniture" },
+    { "id": "zodiac-snake", "name": "蛇生肖摆件", "nameEn": "Zodiac snake figurine", "type": "furniture" },
+    { "id": "zodiac-tiger", "name": "虎生肖摆件", "nameEn": "Zodiac tiger figurine", "type": "furniture" },
+    { "id": "pi-pie", "name": "圆周率派", "nameEn": "π pie", "type": "furniture" }
+  ],
+  "requestGroups": [
+    {
+      "id": "visitors",
+      "title": "特殊来访",
+      "eyebrow": "SPECIAL VISITORS",
+      "summary": "海边、夜空与广场上的一次性委托",
+      "requests": [
+        {
+          "id": "gulliver-parts",
+          "title": "吕游的通信器零件",
+          "npcIds": ["npc-gul"],
+          "trigger": "海岸随机遇到昏迷的吕游",
+          "reward": "次日邮箱收到世界各地纪念品",
+          "steps": ["连续交谈叫醒吕游", "在沙滩寻找 5 个通信器零件", "交还零件，次日领取谢礼"]
+        },
+        {
+          "id": "pirate-communicator",
+          "title": "海盗的通信器",
+          "npcIds": ["npc-gulb"],
+          "trigger": "海岸随机遇到昏迷的海盗",
+          "reward": "海盗系列家具、服装或金色物品",
+          "steps": ["连续交谈叫醒海盗", "按提示潜水或沿岸寻找通信器", "交还后次日检查邮箱"]
+        },
+        {
+          "id": "wisp-spirits",
+          "title": "幽幽的五片魂魄",
+          "npcIds": ["npc-gsta"],
+          "trigger": "夜间在岛屿各处遇见惊恐的幽幽",
+          "reward": "家具或未收集家具，偶尔获得稀有物品",
+          "steps": ["靠近幽幽完成对话，触发魂魄散开", "用捕虫网收集 5 片发光魂魄", "回到幽幽身边交还并领取谢礼"]
+        },
+        {
+          "id": "pascal-scallop",
+          "title": "阿獭与扇贝",
+          "npcIds": ["npc-seo"],
+          "trigger": "潜水第一次捞到扇贝时出现",
+          "reward": "人鱼系列 DIY、珍珠或人鱼服装",
+          "steps": ["潜水寻找并捞起扇贝", "把扇贝交给浮上海面的阿獭", "每天首次交换可取得配方、珍珠或衣服"]
+        },
+        {
+          "id": "label-fashion",
+          "title": "绵儿的时尚挑战",
+          "npcIds": ["npc-hgc"],
+          "trigger": "服务处广场随机来访",
+          "reward": "绵儿系列服装、裁缝屋兑换券",
+          "steps": ["与绵儿交谈取得主题", "按主题穿搭并展示", "获得评价与奖励，裁缝屋兑换券可换限定服装"]
+        },
+        {
+          "id": "cj-seasports",
+          "title": "俞司廷的钓鱼挑战与鱼类收购",
+          "npcIds": ["npc-bey"],
+          "trigger": "服务处广场随机来访并先接取钓鱼挑战",
+          "reward": "完成当天挑战后，按 Nook 商店 1.5 倍价格收购鱼类",
+          "steps": ["接取海上运动挑战：连续钓上 3 条符合指定尺寸要求的鱼，或连续钓上 5 条任意鱼", "从接取挑战起保持连续；跑钩或钓到不符合尺寸要求的鱼会中断当前连数", "完成后与俞司廷确认并开启当天鱼类收购；未完成挑战前不能向他出售鱼类"]
+        },
+        {
+          "id": "cj-challenge",
+          "title": "俞司廷的鱼类模型",
+          "npcIds": ["npc-bey"],
+          "trigger": "服务处广场随机来访",
+          "reward": "对应鱼类模型",
+          "steps": ["与俞司廷交谈并选择要制作的鱼类模型", "交给他 3 条同种鱼；每次来访每天只能委托一款", "次日从邮箱领取模型"]
+        },
+        {
+          "id": "flick-commission",
+          "title": "龙克斯的昆虫模型",
+          "npcIds": ["npc-chy"],
+          "trigger": "服务处广场随机来访或捕虫大赛期间",
+          "reward": "对应昆虫模型",
+          "steps": ["与龙克斯交谈并选择要制作的昆虫模型", "交给他 3 只同种昆虫；每次来访每天只能委托一款", "次日从邮箱领取模型"]
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "title": "岛民日常",
+      "eyebrow": "ISLAND ROUTINES",
+      "summary": "不限定某位岛民的日常委托机制",
+      "requests": [
+        {
+          "id": "delivery",
+          "title": "帮忙送包裹",
+          "trigger": "岛民随机请求",
+          "reward": "铃钱、礼物或好感度提升",
+          "steps": ["接下写有收件人的包裹", "当天把包裹交给岛上指定居民", "完成任务后回访，次日可能收到谢礼"]
+        },
+        {
+          "id": "item-request",
+          "title": "捕捉指定生物",
+          "trigger": "岛民随机请求",
+          "reward": "家具、服装或道具回礼",
+          "steps": ["接受请求并确认岛民指定的鱼或昆虫", "到对应水域或昆虫出没地点捕捉，并把目标留在物品栏", "回到岛民处交付，换得家具或服装等谢礼"]
+        },
+        {
+          "id": "invite-over",
+          "title": "受邀去岛民家",
+          "trigger": "2.0 更新后，岛民可能主动邀请",
+          "reward": "家具购买机会、比大小奖品或谢礼",
+          "steps": ["接受邀请并确认拜访时间，准点进入岛民家中", "与岛民聊够之前不能直接离开，可互动家具或购买部分家具", "拜访中的闲谈可能由岛民提出比大小；猜下一张牌更大或更小并获胜可获得物品"]
+        },
+        {
+          "id": "visit-player",
+          "title": "邀请岛民来家里",
+          "trigger": "2.0 更新后，岛民可能主动提出上门",
+          "reward": "岛特产水果、比大小奖品或谢礼",
+          "steps": ["接受上门邀请并确认时间，岛民通常不会立刻到访", "在约定时间前回到自己家并留在屋内，等待岛民敲门", "陪岛民参观房间并交谈；对方可能提出比大小，猜中可获得物品，有蟑螂则会立刻离开"]
+        },
+        {
+          "id": "treasure-hunt",
+          "title": "限时寻宝",
+          "trigger": "岛民随机发起，限时 3 或 6 分钟",
+          "reward": "交回埋藏礼物后获得其中的物品",
+          "steps": ["接受挑战并听完规则，岛民已把礼物随机埋在某处", "寻找地面上的星形裂纹，用铲子挖出埋藏礼物", "在倒计时结束前回到发起挑战的岛民处领取"]
+        },
+        {
+          "id": "lost-item",
+          "title": "归还遗失物",
+          "trigger": "岛上随机出现书本、记事本或小包",
+          "reward": "谢礼与岛民好感度",
+          "steps": ["捡起书本、记事本或小包", "在物品栏查看线索，再逐个询问岛民；问错时对方会说出真正失主", "交给失主领取谢礼；先自行判断后直接归还，提升的好感度更多"]
+        },
+        {
+          "id": "medicine",
+          "title": "生病送药",
+          "trigger": "岛民感冒并整天待在屋内",
+          "reward": "当场谢礼与岛民好感度",
+          "steps": ["发烧的岛民会整天待在家中，可向其他岛民打听", "从 Nook 商店购买药品，或消耗蜂巢 ×1 与杂草 ×3 制作", "交药后立即康复并当场送谢礼；物品栏满时谢礼次日寄到邮箱"]
+        }
+      ]
+    },
+    {
+      "id": "seasonal-night",
+      "title": "季节与夜间",
+      "eyebrow": "SEASON & NIGHT",
+      "summary": "依赖天气、季节和时间段出现的特别委托",
+      "requests": [
+        {
+          "id": "snowboy",
+          "title": "堆出完美雪哥哥",
+          "npcIds": ["npc-snw"],
+          "trigger": "积雪地面出现雪球",
+          "reward": "大雪片、雪哥哥家具与冬季 DIY",
+          "steps": ["各踢约 13 次滚出大小接近的雪球", "让两个雪球贴合，并检查头身比例", "与雪哥哥交谈，领取雪片与家具方程式"]
+        },
+        {
+          "id": "celeste-stars",
+          "title": "傅珂与流星许愿",
+          "npcIds": ["npc-ows"],
+          "trigger": "夜间开馆时随机来访，流星雨更容易遇到",
+          "reward": "星星系列 DIY、星座 DIY 与星星碎片",
+          "steps": ["在博物馆附近找到傅珂并听取星座故事", "抬头看到流星时清空双手许愿", "次日从沙滩拾取星星碎片，用配方制作家具"]
+        }
+      ]
+    },
+    {
+      "id": "facilities-dlc",
+      "title": "设施与 DLC",
+      "eyebrow": "RESORT & PARADISE PLANNING",
+      "summary": "度假旅馆与快乐家乐园的长期委托",
+      "requests": [
+        {
+          "id": "hotel-rooms",
+          "title": "布置度假旅馆客房",
+          "npcIds": ["npc-kpm", "npc-kps"],
+          "trigger": "解锁度假旅馆并与前台交谈",
+          "reward": "旅馆优惠券、客房解锁与每日出航机会",
+          "steps": ["从前台选择客房并阅读主题要求", "使用现有家具完成布置并拍摄验收", "完成 8 间客房与贵宾房后，每天可用 100 张旅馆优惠券额外出航一次"]
+        },
+        {
+          "id": "hotel-orders",
+          "title": "旅馆 DIY 订单",
+          "npcIds": ["npc-kpp"],
+          "trigger": "旅馆开放后检查码头收货箱",
+          "reward": "旅馆优惠券与旅馆限定兑换",
+          "steps": ["在码头 DIY 收货箱或 DIY 应用查看订单要求的物品与数量", "自行准备材料并制作", "把成品送入收货箱，由航平送往岛外并领取旅馆优惠券"]
+        },
+        {
+          "id": "paradise-villa",
+          "title": "快乐家乐园别墅委托",
+          "npcIds": ["npc-otg", "npc-mnc", "npc-man"],
+          "trigger": "从机场选择去度假群岛上班",
+          "reward": "工资、家具目录与别墅成就",
+          "steps": ["首次由巧美介绍第一位客人；之后换上工作服，靠近度假群岛上的游客查看装修想法气泡，再与对方商谈。给自家岛民送纪念巧克力或使用 amiibo 也可邀约", "听取主题与必选家具，选择别墅地块并完成室内、庭院与灯光", "邀请客人验收、拍照交付并领取 Poki；完工后可从 Niko 的船或快乐家园网络回访改造"]
+        },
+        {
+          "id": "paradise-facilities",
+          "title": "度假区公共设施",
+          "npcIds": ["npc-otg", "npc-mnc"],
+          "trigger": "完成 6、12、25、30 栋别墅后逐步解锁",
+          "reward": "学校、医院、餐厅、咖啡店等设施与教程",
+          "steps": ["别墅数量达标后，巧美会依次安排学校、咖啡店／餐厅、医院与服装店任务", "到主岛指定地块，按设施类型完成大厅、诊室、厨房等必需区域与配套家具", "交给巧美验收后设施开放；部分二楼扩建还需满足排名、Poki 或室友委托条件"]
+        },
+        {
+          "id": "roommates",
+          "title": "室友共居委托",
+          "npcIds": ["npc-otg", "npc-mnc"],
+          "trigger": "完成 16 位客户后，已有别墅的客人会提出寻找室友",
+          "reward": "双人住宅、合住家庭与新的拍摄内容",
+          "steps": ["让请求者与候选客人见面；可选择符合主人喜好的组合，合住会取消候选人的原别墅", "重新规划共享空间，让两人的主题与家具需求在同一栋别墅中成立", "带两人验收后完成合住并领取报酬；之后可回访别墅调整或分开合住"]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "label": "Nookipedia：New Horizons 活动日历",
+      "url": "https://nookipedia.com/wiki/Event/New_Horizons"
+    },
+    {
+      "label": "Nookipedia：Nook Shopping 季节活动",
+      "url": "https://nookipedia.com/wiki/Nook_Shopping_seasonal_event"
+    },
+    {
+      "label": "Nookipedia：岛民请求",
+      "url": "https://nookipedia.com/wiki/Request"
+    },
+    {
+      "label": "Nookipedia：度假旅馆",
+      "url": "https://nookipedia.com/wiki/Resort_Hotel"
+    },
+    {
+      "label": "Nookipedia：快乐家乐园",
+      "url": "https://nookipedia.com/wiki/Animal_Crossing%3A_New_Horizons_%E2%80%93_Happy_Home_Paradise"
+    },
+    {
+      "label": "Nookipedia：岛民拜访与小游戏",
+      "url": "https://nookipedia.com/wiki/Visit"
+    },
+    {
+      "label": "Nookipedia：快乐家乐园设施",
+      "url": "https://nookipedia.com/wiki/Facility"
+    },
+    {
+      "label": "Nookipedia：俞司廷",
+      "url": "https://nookipedia.com/wiki/CJ"
+    },
+    {
+      "label": "Nookipedia：龙克斯",
+      "url": "https://nookipedia.com/wiki/Flick"
+    }
+  ]
+}

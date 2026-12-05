@@ -1,0 +1,1798 @@
+[
+  {
+    "id": "npc-owl",
+    "gameId": "owl",
+    "name": "傅达",
+    "nameEn": "Blathers",
+    "category": "博物馆",
+    "role": "博物馆馆长",
+    "location": "博物馆",
+    "description": "鉴定捐赠的化石、生物和艺术品",
+    "birthday": "9/24",
+    "group": "active",
+    "icon": "npcs/owl-icon.webp",
+    "photo": "npcs/owl-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/owl.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpOwl.png"
+    }
+  },
+  {
+    "id": "npc-pge",
+    "gameId": "pge",
+    "name": "老板",
+    "nameEn": "Brewster",
+    "category": "咖啡店",
+    "role": "咖啡店老板",
+    "location": "鸽巢咖啡",
+    "description": "经营博物馆内的鸽巢咖啡，提供现磨咖啡；熟客可解锁鸽巢牛奶、外带咖啡及咖啡豆赠礼",
+    "birthday": "10/15",
+    "group": "active",
+    "icon": "npcs/pge-icon.webp",
+    "photo": "npcs/pge-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/pge.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPge.png"
+    }
+  },
+  {
+    "id": "npc-bey",
+    "gameId": "bey",
+    "name": "俞司廷",
+    "nameEn": "C.J.",
+    "category": "来访活动",
+    "role": "钓鱼大赛主办",
+    "location": "岛屿广场",
+    "description": "南北半球都在 1、4、7、10 月的第二个周六举办钓鱼大赛，比赛时间为 9:00–18:00。俞司廷以 Nook 商店柜台价的 1.5 倍收鱼，平日来访时要先完成他的钓鱼挑战",
+    "birthday": "3/7",
+    "group": "active",
+    "icon": "npcs/bey-icon.webp",
+    "photo": "npcs/bey-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/bey.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpBey.png"
+    }
+  },
+  {
+    "id": "npc-ows",
+    "gameId": "ows",
+    "name": "傅珂",
+    "nameEn": "Celeste",
+    "category": "博物馆",
+    "role": "天文向导",
+    "location": "博物馆",
+    "description": "分享流星许愿、星座碎片和魔法棒配方",
+    "birthday": "9/7",
+    "group": "active",
+    "icon": "npcs/ows-icon.webp",
+    "photo": "npcs/ows-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/ows.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpOws.png"
+    }
+  },
+  {
+    "id": "npc-dnk",
+    "gameId": "dnk",
+    "name": "橡伯",
+    "nameEn": "Cornimer",
+    "category": "季节活动",
+    "role": "橡栗兑换",
+    "location": "巴猎岛",
+    "description": "秋季替代寿伯驻守巴猎岛，每天首次交谈赠送橡栗，并提供存取家中收纳的储物服务",
+    "birthday": "12/31",
+    "group": "active",
+    "icon": "npcs/dnk-icon.webp",
+    "photo": "npcs/dnk-photo.webp",
+    "sourceUrls": {
+      "icon": "https://dodo.ac/np/images/f/f7/Cornimer_NH_Character_Icon.png",
+      "photo": "https://dodo.ac/np/images/1/1b/Cornimer_NH_Model.png"
+    }
+  },
+  {
+    "id": "npc-alp",
+    "gameId": "alp",
+    "name": "健兆",
+    "nameEn": "Cyrus",
+    "category": "巴猎岛",
+    "role": "家具改造师",
+    "location": "巴猎岛",
+    "description": "付铃钱请健兆改造家具，可以换上部分家具专属的特殊配色",
+    "birthday": "1/26",
+    "group": "active",
+    "icon": "npcs/alp-icon.webp",
+    "photo": "npcs/alp-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/alp.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpAlp.png"
+    }
+  },
+  {
+    "id": "npc-boc",
+    "gameId": "boc",
+    "name": "曹卖",
+    "nameEn": "Daisy Mae",
+    "category": "来访活动",
+    "role": "大头菜商人",
+    "location": "岛上周日早晨",
+    "description": "每周日上午在岛上走动，按 10 个一组出售大头菜",
+    "birthday": "3/30",
+    "group": "active",
+    "icon": "npcs/boc-icon.webp",
+    "photo": "npcs/boc-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/boc.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpBoc.png"
+    }
+  },
+  {
+    "id": "npc-tkkb",
+    "gameId": "tkkB",
+    "name": "DJ KK",
+    "nameEn": "DJ KK",
+    "category": "快乐家乐园",
+    "role": "音乐节 DJ",
+    "location": "度假群岛",
+    "description": "完成 30 栋度假别墅后主持音乐节",
+    "birthday": "8/23",
+    "group": "active",
+    "icon": "npcs/tkkb-icon.webp",
+    "photo": "npcs/tkkb-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/tkkB.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpTkkB.png"
+    }
+  },
+  {
+    "id": "npc-mob",
+    "gameId": "mob",
+    "name": "开关叔叔",
+    "nameEn": "Don",
+    "category": "咖啡店",
+    "role": "3DS 老朋友 · 2.0 咖啡店访客",
+    "location": "鸽巢咖啡",
+    "description": "在 2.0 更新后作为鸽巢咖啡的客人出现，不负责岛屿清理服务",
+    "birthday": "5/1",
+    "group": "active",
+    "icon": "npcs/mob-icon.webp",
+    "photo": "npcs/mob-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/mob.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpMob.png"
+    }
+  },
+  {
+    "id": "npc-mol",
+    "gameId": "mol",
+    "name": "电源叔叔",
+    "nameEn": "Resetti",
+    "category": "岛屿服务",
+    "role": "整理服务负责人 · 3.0.0",
+    "location": "岛屿各区域",
+    "description": "在岛上遇见他时可试用整理服务，把指定区域的物品送回家中收纳。首次使用免费。之后可找服务处的西施惠预约，每个使用日付一次 60,000 铃钱，当天可反复整理",
+    "birthday": "4/6",
+    "group": "active",
+    "icon": "npcs/mol-icon.webp",
+    "photo": "npcs/mol-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/mol.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpMol.png"
+    }
+  },
+  {
+    "id": "npc-chy",
+    "gameId": "chy",
+    "name": "龙克斯",
+    "nameEn": "Flick",
+    "category": "来访活动",
+    "role": "捕虫大赛主办",
+    "location": "岛屿广场",
+    "description": "北半球在 6–9 月每月第四个周六举办捕虫大赛，南半球在 11 月至次年 2 月每月第三个周六举办，比赛时间均为 9:00–18:00。龙克斯以 Nook 商店柜台价的 1.5 倍收购昆虫",
+    "birthday": "5/10",
+    "group": "active",
+    "icon": "npcs/chy-icon.webp",
+    "photo": "npcs/chy-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/chy.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpChy.png"
+    }
+  },
+  {
+    "id": "npc-tuk",
+    "gameId": "tuk",
+    "name": "富蓝",
+    "nameEn": "Franklin",
+    "category": "节日活动",
+    "role": "感恩节主厨",
+    "location": "岛屿广场",
+    "description": "每年 11 月第四个周四，富蓝在服务处广场为感恩节掌勺。把他需要的食材带到锅边，一起完成四道料理",
+    "birthday": "10/10",
+    "group": "active",
+    "icon": "npcs/tuk-icon.webp",
+    "photo": "npcs/tuk-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/tuk.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpTuk.png"
+    }
+  },
+  {
+    "id": "npc-kpg",
+    "gameId": "kpg",
+    "name": "阿玉婆婆",
+    "nameEn": "Grams",
+    "category": "度假旅馆",
+    "role": "礼品店店主",
+    "location": "度假旅馆",
+    "description": "经营旅馆礼品店并兑换限定商品",
+    "birthday": "4/15",
+    "group": "active",
+    "icon": "npcs/kpg-icon.webp",
+    "photo": "npcs/kpg-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/kpg.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpKpg.png"
+    }
+  },
+  {
+    "id": "npc-gulb",
+    "gameId": "gulB",
+    "name": "海盗",
+    "nameEn": "Gullivarrr",
+    "category": "来访活动",
+    "role": "海盗海鸥",
+    "location": "海岸",
+    "description": "西施惠可能在早间播报中提到有人被冲上岸。去海滩叫醒海盗，帮他完成委托，次日会收到他寄来的海盗主题谢礼",
+    "task": {
+      "label": "来访任务",
+      "title": "寻回海盗通信器",
+      "steps": [
+        "沿海岸找到昏迷的海盗，连续交谈将他叫醒",
+        "按海面气泡提示潜水，在海底找回通信器",
+        "交还通信器，次日在邮箱领取海盗主题谢礼"
+      ]
+    },
+    "birthday": "5/25",
+    "group": "active",
+    "icon": "npcs/gulb-icon.webp",
+    "photo": "npcs/gulb-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/gulB.png",
+      "photo": "https://acnhcdn.com/latest/NpcIcon/gulB.png"
+    }
+  },
+  {
+    "id": "npc-gul",
+    "gameId": "gul",
+    "name": "吕游",
+    "nameEn": "Gulliver",
+    "category": "来访活动",
+    "role": "旅行海鸥",
+    "location": "海岸",
+    "description": "西施惠可能在早间播报中提到有人被冲上岸。去海滩叫醒吕游，帮他完成委托，次日会收到他从世界各地挑选的纪念品",
+    "task": {
+      "label": "来访任务",
+      "title": "寻找通信器零件",
+      "steps": [
+        "沿海岸找到昏迷的吕游，连续交谈将他叫醒",
+        "在沙滩挖出 5 个通信器零件，喷水处可帮助定位",
+        "交还零件，次日在邮箱领取世界各地纪念品"
+      ]
+    },
+    "birthday": "5/25",
+    "group": "active",
+    "icon": "npcs/gul-icon.webp",
+    "photo": "npcs/gul-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/gul.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpGul.png"
+    }
+  },
+  {
+    "id": "npc-poo",
+    "gameId": "poo",
+    "name": "刀丽茹",
+    "nameEn": "Harriet",
+    "category": "巴猎岛",
+    "role": "发型师",
+    "location": "巴猎岛",
+    "description": "巴猎岛每开一家新店，刀丽茹就能教你一种新发型，每天最多学一种。七种全部学会后，她会收起理发椅，留在广场和你聊天。学过的发型可在镜子前换回",
+    "birthday": "1/31",
+    "group": "active",
+    "icon": "npcs/poo-icon.webp",
+    "photo": "npcs/poo-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/poo.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPoo.png"
+    }
+  },
+  {
+    "id": "npc-spn",
+    "gameId": "spn",
+    "name": "巴猎",
+    "nameEn": "Harvey",
+    "category": "巴猎岛",
+    "role": "摄影棚主人",
+    "location": "巴猎岛",
+    "description": "经营摄影棚与巴猎岛广场",
+    "birthday": "8/2",
+    "group": "active",
+    "icon": "npcs/spn-icon.webp",
+    "photo": "npcs/spn-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/spn.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpSpn.png"
+    }
+  },
+  {
+    "id": "npc-sza",
+    "gameId": "sza",
+    "name": "西施惠",
+    "nameEn": "Isabelle",
+    "category": "岛屿服务",
+    "role": "岛屿秘书",
+    "location": "服务处",
+    "description": "负责岛屿评价、广播和居民事务",
+    "birthday": "12/20",
+    "group": "active",
+    "icon": "npcs/sza-icon.webp",
+    "photo": "npcs/sza-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/sza.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpSza.png"
+    }
+  },
+  {
+    "id": "npc-pkn",
+    "gameId": "pkn",
+    "name": "南瓜王",
+    "nameEn": "Jack",
+    "category": "节日活动",
+    "role": "万圣节之王",
+    "location": "岛屿广场",
+    "description": "主持万圣节糖果活动",
+    "birthday": "10/31",
+    "group": "active",
+    "icon": "npcs/pkn-icon.webp",
+    "photo": "npcs/pkn-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/pkn.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPkn.png"
+    }
+  },
+  {
+    "id": "npc-rei",
+    "gameId": "rei",
+    "name": "铃铃鹿",
+    "nameEn": "Jingle",
+    "category": "节日活动",
+    "role": "玩具日使者",
+    "location": "岛屿广场",
+    "description": "在玩具日派发礼物",
+    "birthday": "12/24",
+    "group": "active",
+    "icon": "npcs/rei-icon.webp",
+    "photo": "npcs/rei-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/rei.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpRei.png"
+    }
+  },
+  {
+    "id": "npc-boa",
+    "gameId": "boa",
+    "name": "曹谷",
+    "nameEn": "Joan",
+    "category": "快乐家乐园",
+    "role": "大头菜奶奶",
+    "location": "度假群岛医院",
+    "description": "每周一到度假群岛的医院看诊。在候诊室和她聊天，就能免费领到一份大头菜",
+    "birthday": "1/8",
+    "group": "active",
+    "icon": "npcs/boa-icon.webp",
+    "photo": "npcs/boa-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/boa.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpBoa.png"
+    }
+  },
+  {
+    "id": "npc-kpp",
+    "gameId": "kpp",
+    "name": "航平",
+    "nameEn": "Kapp'n",
+    "category": "岛屿服务",
+    "role": "渡船船长",
+    "location": "码头",
+    "description": "每天可花 1,000 里数搭一次船，去素材岛采集。3.0 更新后，按码头收货箱的订单交付 DIY 物品可赚取旅馆优惠券。布置完 8 间客房并听完VIP房介绍后，每天还能用 100 张旅馆优惠券再出航一次",
+    "birthday": "7/12",
+    "group": "active",
+    "icon": "npcs/kpp-icon.webp",
+    "photo": "npcs/kpp-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/kpp.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpKpp.png"
+    }
+  },
+  {
+    "id": "npc-bpt",
+    "gameId": "bpt",
+    "name": "星薇",
+    "nameEn": "Katrina",
+    "category": "巴猎岛",
+    "role": "占卜师",
+    "location": "巴猎岛",
+    "description": "花 1,000 铃钱可占卜当天的金钱、物品、健康或友情运势。遇到坏运时，可当场另付 10,000 铃钱消除影响。也可花 1,000 铃钱问与某位岛民的交情，符合条件时另付 10,000 铃钱祈求增进感情",
+    "birthday": "10/28",
+    "group": "active",
+    "icon": "npcs/bpt-icon.webp",
+    "photo": "npcs/bpt-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/bpt.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpBpt.png"
+    }
+  },
+  {
+    "id": "npc-skk",
+    "gameId": "skk",
+    "name": "薛革",
+    "nameEn": "Kicks",
+    "category": "来访活动",
+    "role": "鞋包商人",
+    "location": "服务处广场 / 巴猎岛",
+    "description": "售卖鞋子、袜子和背包",
+    "residency": {
+      "location": "巴猎岛合作广场",
+      "note": "鞋包店开张后常驻巴猎岛。约每两周来主岛服务处广场摆摊一次；来主岛当天，巴猎岛商店关闭"
+    },
+    "birthday": "11/30",
+    "group": "active",
+    "icon": "npcs/skk-icon.webp",
+    "photo": "npcs/skk-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/skk.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpSkk.png"
+    }
+  },
+  {
+    "id": "npc-tkka",
+    "gameId": "tkkA",
+    "name": "K.K.",
+    "nameEn": "K.K.",
+    "category": "岛屿服务",
+    "role": "巡回音乐人",
+    "location": "岛屿广场",
+    "description": "首场演出后，K.K. 通常每周六坐在服务处广场中央弹琴。18:00 起和他说话就能点歌，随后坐下听演出。遇到占用广场的大赛等活动，演出日期会调整",
+    "birthday": "8/23",
+    "group": "active",
+    "icon": "npcs/tkka-icon.webp",
+    "photo": "npcs/tkka-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/tkkA.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpTkkA.png"
+    }
+  },
+  {
+    "id": "npc-hgc",
+    "gameId": "hgc",
+    "name": "绵儿",
+    "nameEn": "Label",
+    "category": "来访活动",
+    "role": "时尚设计师",
+    "location": "服务处广场",
+    "description": "发布时尚考试与服装任务",
+    "birthday": "10/31",
+    "group": "active",
+    "icon": "npcs/hgc-icon.webp",
+    "photo": "npcs/hgc-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/hgc.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpHgc.png"
+    }
+  },
+  {
+    "id": "npc-slo",
+    "gameId": "slo",
+    "name": "然然",
+    "nameEn": "Leif",
+    "category": "来访活动",
+    "role": "园艺商人",
+    "location": "服务处广场 / 巴猎岛",
+    "description": "售卖花卉、灌木和种子",
+    "residency": {
+      "location": "巴猎岛合作广场",
+      "note": "园艺店开张后常驻巴猎岛。约每两周来主岛服务处广场摆摊一次；来主岛当天，巴猎岛商店关闭"
+    },
+    "birthday": "8/8",
+    "group": "active",
+    "icon": "npcs/slo-icon.webp",
+    "photo": "npcs/slo-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/slo.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpSlo.png"
+    }
+  },
+  {
+    "id": "npc-kps",
+    "gameId": "kps",
+    "name": "沽沽",
+    "nameEn": "Leila",
+    "category": "度假旅馆",
+    "role": "旅馆向导",
+    "location": "度假旅馆",
+    "description": "帮助玩家了解旅馆服务",
+    "birthday": "8/16",
+    "group": "active",
+    "icon": "npcs/kps-icon.webp",
+    "photo": "npcs/kps-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/kps.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpKps.png"
+    }
+  },
+  {
+    "id": "npc-kpm",
+    "gameId": "kpm",
+    "name": "沽玉",
+    "nameEn": "Leilani",
+    "category": "度假旅馆",
+    "role": "旅馆前台",
+    "location": "度假旅馆",
+    "description": "负责客房并委托布置旅馆房间",
+    "birthday": "9/26",
+    "group": "active",
+    "icon": "npcs/kpm-icon.webp",
+    "photo": "npcs/kpm-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/kpm.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpKpm.png"
+    }
+  },
+  {
+    "id": "npc-hnw",
+    "gameId": "hnw",
+    "name": "俑俑",
+    "nameEn": "Lloid",
+    "category": "岛屿服务",
+    "role": "募捐俑俑",
+    "location": "桥梁与坡道工地",
+    "description": "为公共建设收集铃钱捐款",
+    "birthday": "8/28",
+    "group": "active",
+    "icon": "npcs/hnw-icon.webp",
+    "photo": "npcs/hnw-photo.webp",
+    "sourceUrls": {
+      "icon": "https://dodo.ac/np/images/f/f2/Lloid_NH_Question_Icon.png",
+      "photo": "https://dodo.ac/np/images/0/05/Lloid_NH_Model.png"
+    }
+  },
+  {
+    "id": "npc-otg",
+    "gameId": "otg",
+    "name": "巧美",
+    "nameEn": "Lottie",
+    "category": "快乐家乐园",
+    "role": "快乐家乐园负责人",
+    "location": "度假群岛",
+    "description": "经营「巧美生活」事务所。到度假群岛找她上班，就能为客人设计别墅，并参与学校等公共设施的布置",
+    "birthday": "9/12",
+    "group": "active",
+    "icon": "npcs/otg-icon.webp",
+    "photo": "npcs/otg-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/otg.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpOtg.png"
+    }
+  },
+  {
+    "id": "npc-tap",
+    "gameId": "tap",
+    "name": "梦美",
+    "nameEn": "Luna",
+    "category": "岛屿服务",
+    "role": "梦境向导",
+    "location": "梦境",
+    "description": "在家中床上入睡后，可请梦美带你参观其他玩家分享的岛屿。输入对方的梦境门牌号（DA 加 12 位数字）即可造访。也可上传自己岛屿的梦境，把门牌号分享给朋友。需要 Nintendo Switch Online 会员",
+    "birthday": "2/29",
+    "group": "active",
+    "icon": "npcs/tap-icon.webp",
+    "photo": "npcs/tap-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/tap.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpTap.png"
+    }
+  },
+  {
+    "id": "npc-hgh",
+    "gameId": "hgh",
+    "name": "绢儿",
+    "nameEn": "Mabel",
+    "category": "商店与时装",
+    "role": "服装店店主",
+    "location": "裁缝屋",
+    "description": "和姐姐麻儿一起经营裁缝屋。绢儿负责招呼客人、售卖服装，进试衣间还能挑选其他颜色",
+    "birthday": "5/22",
+    "group": "active",
+    "icon": "npcs/hgh-icon.webp",
+    "photo": "npcs/hgh-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/hgh.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpHgh.png"
+    }
+  },
+  {
+    "id": "npc-chm",
+    "gameId": "chm",
+    "name": "龙山先生",
+    "nameEn": "Nat",
+    "category": "快乐家乐园",
+    "role": "昆虫导师",
+    "location": "度假群岛",
+    "description": "听完他的昆虫课，布置别墅庭院时就能放出自己带来的昆虫，让蝴蝶在花间飞舞，成为庭院景观的一部分",
+    "birthday": "7/25",
+    "group": "active",
+    "icon": "npcs/chm-icon.webp",
+    "photo": "npcs/chm-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/chm.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpChm.png"
+    }
+  },
+  {
+    "id": "npc-mnc",
+    "gameId": "mnc",
+    "name": "尼可",
+    "nameEn": "Niko",
+    "category": "快乐家乐园",
+    "role": "DIY 助手",
+    "location": "度假群岛",
+    "description": "提供别墅设计任务与家具 DIY",
+    "birthday": "1/11",
+    "group": "active",
+    "icon": "npcs/mnc-icon.webp",
+    "photo": "npcs/mnc-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/mnc.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpMnc.png"
+    }
+  },
+  {
+    "id": "npc-dod",
+    "gameId": "dod",
+    "name": "莫里",
+    "nameEn": "Orville",
+    "category": "岛屿服务",
+    "role": "机场地勤",
+    "location": "机场",
+    "description": "在机场柜台找莫里，可邀请朋友或去朋友的岛。收到巴猎邀请后可免费飞往巴猎岛，也可用一张里数旅行券搭机去素材岛采集",
+    "birthday": "10/2",
+    "group": "active",
+    "icon": "npcs/dod-icon.webp",
+    "photo": "npcs/dod-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/dod.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpDod.png"
+    }
+  },
+  {
+    "id": "npc-seo",
+    "gameId": "seo",
+    "name": "阿獭",
+    "nameEn": "Pascal",
+    "category": "来访活动",
+    "role": "海獭哲学家",
+    "location": "海岸",
+    "description": "在自己岛上穿潜水服下海，潜水捞到虾夷扇贝时，他可能浮上水面讨要这枚扇贝。交给他可获珍珠、人鱼系列 DIY 手册或服饰，每人每天可交换一次",
+    "birthday": "7/19",
+    "group": "active",
+    "icon": "npcs/seo-icon.webp",
+    "photo": "npcs/seo-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/seo.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpSeo.png"
+    }
+  },
+  {
+    "id": "npc-pck",
+    "gameId": "pck",
+    "name": "阿欢",
+    "nameEn": "Pavé",
+    "category": "节日活动",
+    "role": "狂欢节舞者",
+    "location": "岛屿广场",
+    "description": "主持狂欢节并收集羽毛",
+    "birthday": "3/3",
+    "group": "active",
+    "icon": "npcs/pck-icon.webp",
+    "photo": "npcs/pck-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/pck.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPck.png"
+    }
+  },
+  {
+    "id": "npc-fox",
+    "gameId": "fox",
+    "name": "狐利",
+    "nameEn": "Redd",
+    "category": "来访活动",
+    "role": "艺术品商人",
+    "location": "北侧秘密海滩 / 巴猎岛",
+    "description": "售卖艺术品并在广场举办抽奖",
+    "residency": {
+      "location": "巴猎岛合作广场",
+      "note": "艺术品店开张后常驻巴猎岛。约每两周驾驶小船来主岛北侧秘密海滩一次；来主岛当天，巴猎岛商店关闭"
+    },
+    "birthday": "10/18",
+    "group": "active",
+    "icon": "npcs/fox-icon.webp",
+    "photo": "npcs/fox-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/fox.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpFox.png"
+    }
+  },
+  {
+    "id": "npc-alw",
+    "gameId": "alw",
+    "name": "莉咏",
+    "nameEn": "Reese",
+    "category": "巴猎岛",
+    "role": "家具改造师",
+    "location": "巴猎岛",
+    "description": "与健兆共同提供改造服务",
+    "birthday": "7/5",
+    "group": "active",
+    "icon": "npcs/alw-icon.webp",
+    "photo": "npcs/alw-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/alw.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpAlw.png"
+    }
+  },
+  {
+    "id": "npc-xct",
+    "gameId": "xct",
+    "name": "陌陌",
+    "nameEn": "Rover",
+    "category": "来访活动",
+    "role": "旅行猫",
+    "location": "博物馆咖啡与五月节",
+    "description": "通过 amiibo 或五月节活动登场",
+    "birthday": "2/1",
+    "group": "active",
+    "icon": "npcs/xct-icon.webp",
+    "photo": "npcs/xct-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/xct.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpXct.png"
+    }
+  },
+  {
+    "id": "npc-hgs",
+    "gameId": "hgs",
+    "name": "麻儿",
+    "nameEn": "Sable",
+    "category": "商店与时装",
+    "role": "布料设计师",
+    "location": "裁缝屋",
+    "description": "麻儿性格内向，总忙着在缝纫机前做衣服，初次见面时话很少。每天进店和她打个招呼，她会慢慢聊起姐妹们的往事，还会送你能用于改造家具布面的花纹",
+    "birthday": "11/22",
+    "group": "active",
+    "icon": "npcs/hgs-icon.webp",
+    "photo": "npcs/hgs-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/hgs.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpHgs.png"
+    }
+  },
+  {
+    "id": "npc-cml",
+    "gameId": "cml",
+    "name": "骆岚",
+    "nameEn": "Saharah",
+    "category": "来访活动",
+    "role": "地毯商人",
+    "location": "服务处广场 / 巴猎岛",
+    "description": "在主岛遇到骆岚时，买小、中、大地毯分别得 1、2、3 张兑换券。集齐 5 张可找她换一份神秘墙纸或地板。在巴猎岛能先看花色再买，货品每周一更新，那里不发券也不收券",
+    "residency": {
+      "location": "巴猎岛合作广场",
+      "note": "地毯店开张后常驻巴猎岛。她约每两周来主岛走动卖货一次，来访当天巴猎岛商店关闭"
+    },
+    "birthday": "11/10",
+    "group": "active",
+    "icon": "npcs/cml-icon.webp",
+    "photo": "npcs/cml-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/cml.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpCml.png"
+    }
+  },
+  {
+    "id": "npc-snw",
+    "gameId": "snw",
+    "name": "雪哥哥",
+    "nameEn": "Snowboy",
+    "category": "季节活动",
+    "role": "雪哥哥",
+    "location": "积雪地面",
+    "description": "冬季堆雪人后出现并赠送冰雪配方",
+    "birthday": "",
+    "group": "active",
+    "icon": "npcs/snw-icon.webp",
+    "photo": "npcs/snw-photo.webp",
+    "sourceUrls": {
+      "icon": "https://dodo.ac/np/images/b/be/Snowboy_NH.png",
+      "photo": "https://dodo.ac/np/images/b/be/Snowboy_NH.png"
+    }
+  },
+  {
+    "id": "npc-rcm",
+    "gameId": "rcm",
+    "name": "豆狸",
+    "nameEn": "Timmy",
+    "category": "商店与时装",
+    "role": "商店店员",
+    "location": "Nook 商店",
+    "description": "开岛初期协助狸克接待新居民。Nook 商店建成后，兄弟俩一起看店，售卖商品、收购物品，周一至周六也收购大头菜",
+    "birthday": "6/7",
+    "group": "active",
+    "icon": "npcs/rcm-icon.webp",
+    "photo": "npcs/rcm-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/rcm.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpRcm.png"
+    }
+  },
+  {
+    "id": "npc-rco",
+    "gameId": "rco",
+    "name": "狸克",
+    "nameEn": "Tom Nook",
+    "category": "岛屿服务",
+    "role": "无人岛移居顾问",
+    "location": "服务处",
+    "description": "负责移居计划、房屋与岛屿建设",
+    "birthday": "5/30",
+    "group": "active",
+    "icon": "npcs/rco-icon.webp",
+    "photo": "npcs/rco-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/rco.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpRco.png"
+    }
+  },
+  {
+    "id": "npc-rct",
+    "gameId": "rct",
+    "name": "粒狸",
+    "nameEn": "Tommy",
+    "category": "商店与时装",
+    "role": "商店店员",
+    "location": "Nook 商店",
+    "description": "开岛初期协助狸克接待新居民。Nook 商店建成后，兄弟俩一起看店，售卖商品、收购物品，周一至周六也收购大头菜",
+    "birthday": "6/7",
+    "group": "active",
+    "icon": "npcs/rct-icon.webp",
+    "photo": "npcs/rct-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/rct.png",
+      "photo": "https://acnhcdn.com/latest/NpcBromide/NpcSpRct.png"
+    }
+  },
+  {
+    "id": "npc-ttla",
+    "gameId": "ttlA",
+    "name": "寿伯",
+    "nameEn": "Tortimer",
+    "category": "岛屿服务",
+    "role": "存储服务顾问",
+    "location": "岛屿服务",
+    "description": "在巴猎岛找寿伯，可以把随身物品存回家中收纳，也可以从家里取出物品",
+    "birthday": "12/31",
+    "group": "active",
+    "icon": "npcs/ttla-icon.webp",
+    "photo": "npcs/ttla-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/ttlA.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpTtlA.png"
+    }
+  },
+  {
+    "id": "npc-man",
+    "gameId": "man",
+    "name": "纳提",
+    "nameEn": "Wardell",
+    "category": "快乐家乐园",
+    "role": "家具商店店长",
+    "location": "度假群岛",
+    "description": "经营快乐家乐园的家具与物品商店",
+    "birthday": "2/7",
+    "group": "active",
+    "icon": "npcs/man-icon.webp",
+    "photo": "npcs/man-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/man.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpMan.png"
+    }
+  },
+  {
+    "id": "npc-doc",
+    "gameId": "doc",
+    "name": "陆德里",
+    "nameEn": "Wilbur",
+    "category": "岛屿服务",
+    "role": "机场飞行员",
+    "location": "机场与离岛",
+    "description": "负责机场起降与离岛航班",
+    "birthday": "7/4",
+    "group": "active",
+    "icon": "npcs/doc-icon.webp",
+    "photo": "npcs/doc-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/doc.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpDoc.png"
+    }
+  },
+  {
+    "id": "npc-gsta",
+    "gameId": "gstA",
+    "name": "幽幽",
+    "nameEn": "Wisp",
+    "category": "来访活动",
+    "role": "夜间幽灵",
+    "location": "岛屿夜间",
+    "description": "夜里遇见幽幽时，你一打招呼，他就被吓得魂魄散成五片。用捕虫网把飘在岛上的五个碎片捉回来交给他，他就能恢复原状，并送你一件谢礼",
+    "birthday": "2/26",
+    "group": "active",
+    "icon": "npcs/gsta-icon.webp",
+    "photo": "npcs/gsta-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/gstA.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpGst.png"
+    }
+  },
+  {
+    "id": "npc-pyn",
+    "gameId": "pyn",
+    "name": "蹦蹦",
+    "nameEn": "Zipper",
+    "category": "节日活动",
+    "role": "复活节兔子",
+    "location": "岛屿广场",
+    "description": "主持复活节彩蛋活动",
+    "birthday": "3/11",
+    "group": "active",
+    "icon": "npcs/pyn-icon.webp",
+    "photo": "npcs/pyn-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/pyn.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPyn.png"
+    }
+  },
+  {
+    "id": "npc-mka",
+    "gameId": "mka",
+    "name": "无脸猫",
+    "nameEn": "Blanca",
+    "category": "Amiibo 彩蛋",
+    "role": "历任变装游戏与愚人节来访",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "2/8",
+    "group": "archive",
+    "icon": "npcs/mka-icon.webp",
+    "photo": "npcs/mka-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/mka.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpMka.png",
+      "profile": "https://nookipedia.com/wiki/Blanca"
+    },
+    "species": "猫",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "通过通信来访，在城镇中游荡并请玩家绘制新脸"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "通过通信来访，在城镇中游荡并请玩家绘制新脸"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "入住旅途中出现，请玩家替她画一张新脸"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "通过线上通信来访，请玩家绘制新脸"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "愚人节变装成岛民，让玩家辨认真正的居民"
+      }
+    ]
+  },
+  {
+    "id": "npc-dgb",
+    "gameId": "dgb",
+    "name": "警察叔叔",
+    "nameEn": "Booker",
+    "category": "Amiibo 彩蛋",
+    "role": "报警站与失物招领",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "4/23",
+    "group": "archive",
+    "icon": "npcs/dgb-icon.webp",
+    "photo": "npcs/dgb-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/dgb.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpDgb.png",
+      "profile": "https://nookipedia.com/wiki/Booker"
+    },
+    "species": "狗",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "驻守警察局，发布岛内信息"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "驻守警察局，负责岛内信息和失物招领"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "驻守警察局，负责岛内信息和失物招领"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "在检查站值守，管理寄存与失物招领"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在检查站值守，协助多人联机和失物招领"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "驻守警察局，提供访客信息和失物招领"
+      }
+    ]
+  },
+  {
+    "id": "npc-bev",
+    "gameId": "bev",
+    "name": "俞正",
+    "nameEn": "Chip",
+    "category": "Amiibo 彩蛋",
+    "role": "钓鱼大赛主持人",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "12/9",
+    "group": "archive",
+    "icon": "npcs/bev-icon.webp",
+    "photo": "npcs/bev-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/bev.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpBev.png",
+      "profile": "https://nookipedia.com/wiki/Chip"
+    },
+    "species": "河狸",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "主持钓鱼大赛并颁发奖品"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "主持钓鱼大赛并颁发奖品"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "主持钓鱼大赛并颁发奖品"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "主持钓鱼大赛并颁发奖品"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "主持钓鱼大赛并颁发奖品"
+      }
+    ]
+  },
+  {
+    "id": "npc-dga",
+    "gameId": "dga",
+    "name": "警察叔叔",
+    "nameEn": "Copper",
+    "category": "Amiibo 彩蛋",
+    "role": "报警站与多人联机",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "6/28",
+    "group": "archive",
+    "icon": "npcs/dga-icon.webp",
+    "photo": "npcs/dga-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/dga.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpDga.png",
+      "profile": "https://nookipedia.com/wiki/Copper"
+    },
+    "species": "狗",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "在警察局值班，负责多人联机与岛内广播"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "在警察局值班，负责多人联机和访客信息"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "在警察局值班，负责多人联机和访客信息"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "在检查站值守，协助多人联机"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在检查站值守，协助多人联机"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "驻守警察局，提供访客信息和失物招领"
+      }
+    ]
+  },
+  {
+    "id": "npc-szo",
+    "gameId": "szo",
+    "name": "西施德",
+    "nameEn": "Digby",
+    "category": "Amiibo 彩蛋",
+    "role": "ハッピーホーム展示場（Happy Home Showcase）管理员",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "12/20",
+    "group": "archive",
+    "icon": "npcs/szo-icon.webp",
+    "photo": "npcs/szo-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/szo.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpSzo.png",
+      "profile": "https://nookipedia.com/wiki/Digby"
+    },
+    "species": "狗",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "管理ハッピーホーム展示場（Happy Home Showcase），展示StreetPass玩家的住宅并组织参观"
+      }
+    ]
+  },
+  {
+    "id": "npc-upa",
+    "gameId": "upa",
+    "name": "笑匠",
+    "nameEn": "Shrunk",
+    "species": "蝾螈",
+    "category": "Amiibo 彩蛋",
+    "role": "喜剧表演与表情教学",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "1/2",
+    "group": "archive",
+    "icon": "npcs/upa-icon.webp",
+    "photo": "npcs/upa-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/upa.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpUpa.png",
+      "profile": "https://nookipedia.com/wiki/Shrunk"
+    },
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "随机出现在城镇中，通过喜剧表演让玩家学习表情"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在剧场 Marquee 登台，通过喜剧表演让玩家学习表情"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "在 Club LOL 登台，通过喜剧表演让玩家学习表情"
+      }
+    ]
+  },
+  {
+    "id": "npc-grf",
+    "gameId": "grf",
+    "name": "葛瑞斯",
+    "nameEn": "Gracie",
+    "category": "Amiibo 彩蛋",
+    "role": "时尚活动与限定商店",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "11/14",
+    "group": "archive",
+    "icon": "npcs/grf-icon.webp",
+    "photo": "npcs/grf-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/grf.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpGrf.png",
+      "profile": "https://nookipedia.com/wiki/Gracie"
+    },
+    "species": "长颈鹿",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "随机来访，洗车后赠送限定服饰"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "随机来访，洗车后赠送限定服饰"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "随机来访，洗车后赠送限定服饰"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "主持时尚问答，出售限定服饰"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "经营GracieGrace，出售限定服饰和家具"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "经营GracieGrace，并通过时尚检查赠送服饰"
+      }
+    ]
+  },
+  {
+    "id": "npc-lom",
+    "gameId": "lom",
+    "name": "咪露",
+    "nameEn": "Katie",
+    "category": "Amiibo 彩蛋",
+    "role": "跨城镇来访",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "10/22",
+    "group": "archive",
+    "icon": "npcs/lom-icon.webp",
+    "photo": "npcs/lom-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/lom.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpLom.png",
+      "profile": "https://nookipedia.com/wiki/Katie"
+    },
+    "species": "猫",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "走失后请玩家带她去找母亲Kaitlin"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "走失后请玩家带她去找母亲Kaitlin"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "旅途中随机来访，请玩家带她前往另一座城镇"
+      }
+    ]
+  },
+  {
+    "id": "npc-ott",
+    "gameId": "ott",
+    "name": "阿本先生",
+    "nameEn": "Lyle",
+    "category": "Amiibo 彩蛋",
+    "role": "保险与住宅评分",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "6/6",
+    "group": "archive",
+    "icon": "npcs/ott-icon.webp",
+    "photo": "npcs/ott-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/ott.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpOtt.png",
+      "profile": "https://nookipedia.com/wiki/Lyle"
+    },
+    "species": "鼬鼠",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "在住宅外办理保险业务，并决定Redd来访日"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "担任Happy Room Academy代表，提供住宅评分"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "担任Happy Home Academy和Nook's Homes代表"
+      }
+    ]
+  },
+  {
+    "id": "npc-plk",
+    "gameId": "plk",
+    "name": "宋信子",
+    "nameEn": "Pelly",
+    "category": "Amiibo 彩蛋",
+    "role": "邮局白班职员",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "3/19",
+    "group": "archive",
+    "icon": "npcs/plk-icon.webp",
+    "photo": "npcs/plk-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/plk.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPlk.png",
+      "profile": "https://nookipedia.com/wiki/Pelly"
+    },
+    "species": "鹈鹕",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "在邮局上白班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "在邮局上白班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "在邮局上白班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "在邮局上白班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在邮局上白班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "在邮局上白班，办理邮件和储蓄业务"
+      }
+    ]
+  },
+  {
+    "id": "npc-plo",
+    "gameId": "plo",
+    "name": "程信雄",
+    "nameEn": "Pete",
+    "category": "Amiibo 彩蛋",
+    "role": "邮件投递员",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "3/8",
+    "group": "archive",
+    "icon": "npcs/plo-icon.webp",
+    "photo": "npcs/plo-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/plo.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPlo.png",
+      "profile": "https://nookipedia.com/wiki/Pete"
+    },
+    "species": "鹈鹕",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "在固定时段飞越城镇并投递玩家邮件"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "在固定时段飞越城镇并投递玩家邮件"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "在固定时段飞越城镇并投递玩家邮件"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "在固定时段飞越城镇并投递玩家邮件"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在固定时段飞越城镇并投递玩家邮件"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "在固定时段飞越城镇并投递玩家邮件"
+      }
+    ]
+  },
+  {
+    "id": "npc-fsl",
+    "gameId": "fsl",
+    "name": "博陆恩",
+    "nameEn": "Phineas",
+    "category": "Amiibo 彩蛋",
+    "role": "气球与徽章颁发者",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "6/20",
+    "group": "archive",
+    "icon": "npcs/fsl-icon.webp",
+    "photo": "npcs/fsl-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/fsl.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpFsl.png",
+      "profile": "https://nookipedia.com/wiki/Phineas"
+    },
+    "species": "海狮",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在天气晴好时随机出现并赠送气球"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "随机来访，在玩家达成条件后颁发徽章"
+      }
+    ]
+  },
+  {
+    "id": "npc-plm",
+    "gameId": "plm",
+    "name": "宋信美",
+    "nameEn": "Phyllis",
+    "category": "Amiibo 彩蛋",
+    "role": "邮局夜班职员",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "11/21",
+    "group": "archive",
+    "icon": "npcs/plm-icon.webp",
+    "photo": "npcs/plm-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/plm.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpPlm.png",
+      "profile": "https://nookipedia.com/wiki/Phyllis"
+    },
+    "species": "鹈鹕",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "在邮局上夜班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "在邮局上夜班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "在邮局上夜班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "在邮局上夜班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在邮局上夜班，办理邮件和储蓄业务"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "在邮局上夜班，办理邮件和储蓄业务"
+      }
+    ]
+  },
+  {
+    "id": "npc-mnk",
+    "gameId": "mnk",
+    "name": "车长叔叔",
+    "nameEn": "Porter",
+    "category": "Amiibo 彩蛋",
+    "role": "车站与多人联机服务",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "4/17",
+    "group": "archive",
+    "icon": "npcs/mnk-icon.webp",
+    "photo": "npcs/mnk-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/mnk.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpMnk.png",
+      "profile": "https://nookipedia.com/wiki/Porter"
+    },
+    "species": "猴子",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "在车站值守，协助玩家联机和前往其他城镇"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "在车站值守，协助玩家联机和前往其他城镇"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "在车站值守，协助玩家联机和前往其他城镇"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "在车站值守，协助玩家联机和搭乘列车"
+      }
+    ]
+  },
+  {
+    "id": "npc-wrl",
+    "gameId": "wrl",
+    "name": "海项",
+    "nameEn": "Wendell",
+    "category": "Amiibo 彩蛋",
+    "role": "壁纸与设计图案商人",
+    "location": "酒吧、摄影棚或度假群岛",
+    "description": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "birthday": "2/25",
+    "group": "archive",
+    "icon": "npcs/wrl-icon.webp",
+    "photo": "npcs/wrl-photo.webp",
+    "sourceUrls": {
+      "icon": "https://acnhcdn.com/latest/NpcIcon/wrl.png",
+      "photo": "https://acnhcdn.com/latest/NpcPoster/NpcSpWrl.png",
+      "profile": "https://nookipedia.com/wiki/Wendell"
+    },
+    "species": "海象",
+    "archiveStatus": "amiibo-cameo",
+    "currentStatus": "仅可通过 amiibo 在鸽巢咖啡、巴猎岛摄影棚或快乐家乐园短暂重逢",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo 64",
+        "game": "どうぶつの森",
+        "role": "用食物交换玩家随机壁纸"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "Animal Crossing / どうぶつの森+",
+        "role": "用食物交换玩家随机壁纸"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "用食物交换玩家随机壁纸"
+      },
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "用食物交换新的设计图案，并主持以物易物游戏"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "随机来访，用食物交换新的设计图案"
+      },
+      {
+        "platform": "Nintendo 3DS",
+        "game": "Animal Crossing: New Leaf",
+        "role": "在梦境城镇中随机出现并赠送设计图案"
+      }
+    ]
+  },
+  {
+    "id": "npc-hem",
+    "gameId": "hem",
+    "name": "法利",
+    "nameEn": "Farley",
+    "species": "未知",
+    "category": "历代缺席",
+    "role": "完美小镇喷泉精灵",
+    "location": "本作未登场",
+    "description": "本作未登场，也无法通过 amiibo 邀约",
+    "birthday": null,
+    "group": "archive",
+    "archiveStatus": "absent",
+    "currentStatus": "本作未登场，也无法通过 amiibo 邀约",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo GameCube",
+      "game": "Animal Crossing",
+        "role": "在完美小镇的喷泉中现身并赠送金斧头"
+      },
+      {
+        "platform": "Nintendo GameCube",
+        "game": "どうぶつの森e+",
+        "role": "在完美小镇的喷泉中现身并赠送金斧头"
+      }
+    ],
+    "icon": "npcs/hem-icon.webp",
+    "photo": "npcs/hem-photo.webp",
+    "sourceUrls": {
+      "icon": "https://dodo.ac/np/images/0/0b/Farley_PG.png",
+      "photo": "https://dodo.ac/np/images/0/0b/Farley_PG.png",
+      "profile": "https://nookipedia.com/wiki/Farley"
+    }
+  },
+  {
+    "id": "npc-liz",
+    "gameId": "liz",
+    "name": "Frillard",
+    "nameEn": "Frillard",
+    "species": "蜥蜴",
+    "category": "历代缺席",
+    "role": "剧场表情教师",
+    "location": "本作未登场",
+    "description": "本作未登场，也无法通过 amiibo 邀约",
+    "birthday": null,
+    "group": "archive",
+    "archiveStatus": "absent",
+    "currentStatus": "本作未登场，也无法通过 amiibo 邀约",
+    "functionalHistory": [
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "偶尔在剧场登台，教玩家新的表情"
+      }
+    ],
+    "icon": "npcs/liz-icon.webp",
+    "photo": "npcs/liz-photo.webp",
+    "sourceUrls": {
+      "icon": "https://dodo.ac/np/images/4/4e/Frillard_CF.jpg",
+      "photo": "https://dodo.ac/np/images/4/4e/Frillard_CF.jpg",
+      "profile": "https://nookipedia.com/wiki/Frillard"
+    }
+  },
+  {
+    "id": "npc-mum",
+    "gameId": "mum",
+    "name": "おかあさん",
+    "nameEn": "Kaitlin",
+    "species": "猫",
+    "category": "历代缺席",
+    "role": "寻找走失女儿的母亲",
+    "location": "本作未登场",
+    "description": "本作未登场，也无法通过 amiibo 邀约",
+    "birthday": null,
+    "group": "archive",
+    "archiveStatus": "absent",
+    "currentStatus": "本作未登场，也无法通过 amiibo 邀约",
+    "functionalHistory": [
+      {
+        "platform": "Nintendo DS",
+        "game": "Animal Crossing: Wild World",
+        "role": "随机来访，请玩家帮助寻找走失的女儿Katie"
+      },
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "随机来访，请玩家帮助寻找走失的女儿Katie"
+      }
+    ],
+    "icon": "npcs/mum-icon.webp",
+    "photo": "npcs/mum-photo.webp",
+    "sourceUrls": {
+      "icon": "https://dodo.ac/np/images/d/d2/Kaitlin_CF.jpg",
+      "photo": "https://dodo.ac/np/images/d/d2/Kaitlin_CF.jpg",
+      "profile": "https://nookipedia.com/wiki/Kaitlin"
+    }
+  },
+  {
+    "id": "npc-gds",
+    "gameId": "gds",
+    "name": "Serena",
+    "nameEn": "Serena",
+    "species": "吉娃娃",
+    "category": "历代缺席",
+    "role": "喷泉女神与斧头交换",
+    "location": "本作未登场",
+    "description": "本作未登场，也无法通过 amiibo 邀约",
+    "birthday": null,
+    "group": "archive",
+    "archiveStatus": "absent",
+    "currentStatus": "本作未登场，也无法通过 amiibo 邀约",
+    "functionalHistory": [
+      {
+        "platform": "Wii",
+        "game": "Animal Crossing: City Folk",
+        "role": "在喷泉中现身，与玩家交换随机斧头"
+      }
+    ],
+    "icon": "npcs/gds-icon.webp",
+    "photo": "npcs/gds-photo.webp",
+    "sourceUrls": {
+      "icon": "https://dodo.ac/np/images/9/98/Serena_CF.jpg",
+      "photo": "https://dodo.ac/np/images/9/98/Serena_CF.jpg",
+      "profile": "https://nookipedia.com/wiki/Serena"
+    }
+  }
+]

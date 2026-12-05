@@ -1,0 +1,418 @@
+{
+  "colors": {
+    "blue": [
+      "蓝",
+      "#588ade"
+    ],
+    "purple": [
+      "紫",
+      "#9c79bf"
+    ],
+    "pink": [
+      "粉",
+      "#e995a9"
+    ],
+    "orange": [
+      "橙",
+      "#eb9e59"
+    ],
+    "black": [
+      "黑",
+      "#525666"
+    ],
+    "gold": [
+      "金",
+      "#c4a34b"
+    ],
+    "green": [
+      "绿",
+      "#7da85b"
+    ],
+    "red": [
+      "红",
+      "#dc6860"
+    ],
+    "white": [
+      "白",
+      "#faf9ed"
+    ],
+    "yellow": [
+      "黄",
+      "#edc54a"
+    ]
+  },
+  "species": {
+    "rose": {
+      "name": "玫瑰",
+      "en": "Rose",
+      "icon": "red",
+      "seeds": {
+        "white": "0010",
+        "red": "2001",
+        "yellow": "0200"
+      },
+      "targets": [
+        "blue",
+        "purple",
+        "pink",
+        "orange",
+        "black",
+        "gold"
+      ],
+      "nodes": {
+        "purple": {
+          "color": "purple",
+          "parents": [
+            "seed:white",
+            "seed:white"
+          ]
+        },
+        "pink": {
+          "color": "pink",
+          "parents": [
+            "seed:white",
+            "seed:red"
+          ]
+        },
+        "orange": {
+          "color": "orange",
+          "parents": [
+            "seed:yellow",
+            "seed:red"
+          ]
+        },
+        "black": {
+          "color": "black",
+          "parents": [
+            "seed:red",
+            "seed:red"
+          ]
+        },
+        "specialPink": {
+          "color": "pink",
+          "parents": [
+            "purple",
+            "seed:red"
+          ]
+        },
+        "specialRed": {
+          "color": "red",
+          "parents": [
+            "specialPink",
+            "seed:yellow"
+          ]
+        },
+        "blue": {
+          "color": "blue",
+          "parents": [
+            "specialRed",
+            "specialRed"
+          ]
+        }
+      }
+    },
+    "tulip": {
+      "name": "郁金香",
+      "en": "Tulip",
+      "icon": "yellow",
+      "seeds": {
+        "white": "001",
+        "red": "201",
+        "yellow": "020"
+      },
+      "targets": [
+        "purple",
+        "pink",
+        "orange",
+        "black"
+      ],
+      "nodes": {
+        "pink": {
+          "color": "pink",
+          "parents": [
+            "seed:white",
+            "seed:red"
+          ]
+        },
+        "orange": {
+          "color": "orange",
+          "parents": [
+            "seed:yellow",
+            "seed:red"
+          ]
+        },
+        "black": {
+          "color": "black",
+          "parents": [
+            "seed:red",
+            "seed:red"
+          ]
+        },
+        "purple": {
+          "color": "purple",
+          "parents": [
+            "orange",
+            "orange"
+          ]
+        }
+      }
+    },
+    "pansy": {
+      "name": "三色堇",
+      "en": "Pansy",
+      "icon": "blue",
+      "seeds": {
+        "white": "001",
+        "red": "200",
+        "yellow": "020"
+      },
+      "targets": [
+        "purple",
+        "blue",
+        "orange"
+      ],
+      "nodes": {
+        "blue": {
+          "color": "blue",
+          "parents": [
+            "seed:white",
+            "seed:white"
+          ]
+        },
+        "specialRed": {
+          "color": "red",
+          "parents": [
+            "blue",
+            "seed:red"
+          ]
+        },
+        "purple": {
+          "color": "purple",
+          "parents": [
+            "specialRed",
+            "specialRed"
+          ]
+        },
+        "orange": {
+          "color": "orange",
+          "parents": [
+            "seed:yellow",
+            "seed:red"
+          ]
+        }
+      }
+    },
+    "cosmos": {
+      "name": "波斯菊",
+      "en": "Cosmos",
+      "icon": "pink",
+      "seeds": {
+        "white": "001",
+        "red": "200",
+        "yellow": "021"
+      },
+      "targets": [
+        "black",
+        "pink",
+        "orange"
+      ],
+      "nodes": {
+        "pink": {
+          "color": "pink",
+          "parents": [
+            "seed:white",
+            "seed:red"
+          ]
+        },
+        "orange": {
+          "color": "orange",
+          "parents": [
+            "seed:yellow",
+            "seed:red"
+          ]
+        },
+        "black": {
+          "color": "black",
+          "parents": [
+            "orange",
+            "orange"
+          ]
+        }
+      }
+    },
+    "lily": {
+      "name": "百合",
+      "en": "Lily",
+      "icon": "white",
+      "seeds": {
+        "white": "002",
+        "red": "201",
+        "yellow": "020"
+      },
+      "targets": [
+        "black",
+        "pink",
+        "orange"
+      ],
+      "nodes": {
+        "pink": {
+          "color": "pink",
+          "parents": [
+            "seed:white",
+            "seed:red"
+          ]
+        },
+        "orange": {
+          "color": "orange",
+          "parents": [
+            "seed:yellow",
+            "seed:red"
+          ]
+        },
+        "black": {
+          "color": "black",
+          "parents": [
+            "seed:red",
+            "seed:red"
+          ]
+        }
+      }
+    },
+    "hyacinth": {
+      "name": "风信子",
+      "en": "Hyacinth",
+      "icon": "purple",
+      "seeds": {
+        "white": "001",
+        "red": "201",
+        "yellow": "020"
+      },
+      "targets": [
+        "purple",
+        "blue",
+        "pink",
+        "orange"
+      ],
+      "nodes": {
+        "pink": {
+          "color": "pink",
+          "parents": [
+            "seed:white",
+            "seed:red"
+          ]
+        },
+        "orange": {
+          "color": "orange",
+          "parents": [
+            "seed:yellow",
+            "seed:red"
+          ]
+        },
+        "blue": {
+          "color": "blue",
+          "parents": [
+            "seed:white",
+            "seed:white"
+          ]
+        },
+        "purple": {
+          "color": "purple",
+          "parents": [
+            "orange",
+            "orange"
+          ]
+        }
+      }
+    },
+    "windflower": {
+      "name": "银莲花",
+      "en": "Windflower",
+      "icon": "orange",
+      "seeds": {
+        "white": "001",
+        "red": "200",
+        "orange": "020"
+      },
+      "targets": [
+        "purple",
+        "blue",
+        "pink"
+      ],
+      "nodes": {
+        "blue": {
+          "color": "blue",
+          "parents": [
+            "seed:white",
+            "seed:white"
+          ]
+        },
+        "specialRed": {
+          "color": "red",
+          "parents": [
+            "blue",
+            "seed:red"
+          ]
+        },
+        "purple": {
+          "color": "purple",
+          "parents": [
+            "specialRed",
+            "specialRed"
+          ]
+        },
+        "pink": {
+          "color": "pink",
+          "parents": [
+            "seed:orange",
+            "seed:red"
+          ]
+        }
+      }
+    },
+    "mum": {
+      "name": "菊花",
+      "en": "Mum",
+      "icon": "green",
+      "seeds": {
+        "white": "001",
+        "red": "200",
+        "yellow": "020"
+      },
+      "targets": [
+        "green",
+        "purple",
+        "pink"
+      ],
+      "nodes": {
+        "pink": {
+          "color": "pink",
+          "parents": [
+            "seed:white",
+            "seed:red"
+          ]
+        },
+        "purple": {
+          "color": "purple",
+          "parents": [
+            "seed:white",
+            "seed:white"
+          ]
+        },
+        "specialYellow": {
+          "color": "yellow",
+          "parents": [
+            "seed:yellow",
+            "seed:red"
+          ]
+        },
+        "green": {
+          "color": "green",
+          "parents": [
+            "specialYellow",
+            "specialYellow"
+          ]
+        }
+      }
+    }
+  }
+}

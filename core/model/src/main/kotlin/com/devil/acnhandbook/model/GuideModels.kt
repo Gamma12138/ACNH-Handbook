@@ -9,6 +9,10 @@ data class NthWeekdayOccurrence(
     val month: Int,
     val weekday: Int,
     val nth: Int,
+    val hemisphere: String? = null,
+    val startOffsetDays: Int? = null,
+    val endOffsetDays: Int? = null,
+    val durationDays: Int? = null,
 )
 
 /**
@@ -33,6 +37,24 @@ data class DateRule(
 )
 
 @Serializable
+data class FestivalRecipe(
+    val name: String,
+    val baseNorth: String,
+    val baseSouth: String,
+    val secret: String,
+    val baseReward: String,
+    val secretReward: String,
+    val image: String? = null,
+)
+
+@Serializable
+data class FestivalRecipeGuide(
+    val intro: String? = null,
+    val recipes: List<FestivalRecipe> = emptyList(),
+    val notes: List<String> = emptyList(),
+)
+
+@Serializable
 data class Festival(
     val id: String,
     val name: String,
@@ -45,6 +67,7 @@ data class Festival(
     val npcIds: List<String> = emptyList(),
     val steps: List<String> = emptyList(),
     val tips: List<String> = emptyList(),
+    val recipeGuide: FestivalRecipeGuide? = null,
 )
 
 @Serializable
@@ -145,15 +168,23 @@ data class VillagerGift(
 )
 
 @Serializable
+data class VillagerStage(
+    val score: String,
+    val range: String,
+    val title: String,
+    val detail: String,
+)
+
+@Serializable
 data class VillagerFlow(
     val caseVillagerId: String? = null,
     val heroVillagerIds: List<String> = emptyList(),
     val intro: VillagerFlowIntro? = null,
     val phases: List<VillagerFlowPhase> = emptyList(),
     val gifts: List<VillagerGift> = emptyList(),
-    val stages: JsonElement? = null,
-    val dailyRoutine: JsonElement? = null,
-    val cautions: JsonElement? = null,
+    val stages: List<VillagerStage> = emptyList(),
+    val dailyRoutine: List<VillagerFlowStep> = emptyList(),
+    val cautions: List<String> = emptyList(),
     val sources: JsonElement? = null,
 )
 

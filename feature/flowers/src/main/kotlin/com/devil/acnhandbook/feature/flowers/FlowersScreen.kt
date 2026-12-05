@@ -8,12 +8,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -60,16 +63,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
-import com.devil.acnhandbook.designsystem.AcnhHeroHeader
+import com.devil.acnhandbook.designsystem.AcnhHeroPalette
+import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
+import com.devil.acnhandbook.designsystem.rememberAcnhHeroPalette
 import com.devil.acnhandbook.domain.flowers.BreedingStep
 import com.devil.acnhandbook.domain.flowers.ColorOutcome
 import com.devil.acnhandbook.domain.flowers.GeneticsEngine
@@ -140,6 +147,7 @@ fun FlowersScreen(
                 state = state,
                 onSelectTargetColor = onSelectTargetColor,
                 onTryStepInCalculator = onTryStepInCalculator,
+                onOpenGuide = { onSelectTab(FlowersTab.Guide) },
             )
             FlowersTab.Calculator -> CalculatorTabContent(
                 state = state,
@@ -208,6 +216,7 @@ private fun RoutesTabContent(
     state: FlowersUiState.Ready,
     onSelectTargetColor: (String) -> Unit,
     onTryStepInCalculator: (BreedingStep) -> Unit,
+    onOpenGuide: () -> Unit,
 ) {
     val selectedTarget = state.targetOptions.firstOrNull { it.colorKey == state.selectedTargetColor }
     val finalStep = state.routeSteps.lastOrNull()
@@ -223,16 +232,7 @@ private fun RoutesTabContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "flowers_hero") {
-            val heroColor = state.selectedTargetColor.ifEmpty {
-                state.selectedSpecies.icon ?: "red"
-            }
-            AcnhHeroHeader(
-                eyebrow = "ISLAND BOTANICAL NOTES",
-                title = "花卉培育手册",
-                subtitle = "选好花种与目标花色，从商店种子开始逐代杂交或试算任意亲本概率",
-                badgeText = "${state.speciesOptions.size} 个花种",
-                assetPath = FlowersViewModel.flowerImageAsset(state.selectedSpeciesId, heroColor),
-            )
+            FlowersHeroHeader()
         }
 
         item(key = "target_header") {
@@ -341,8 +341,314 @@ private fun RoutesTabContent(
             )
         }
 
+        item(key = "garden_note") {
+            GardenNoteCard(onOpenGuide = onOpenGuide)
+        }
+
         item(key = "bottom_spacer") {
             Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+private data class HeroSeedPack(
+    val latinTitle: String,
+    val label: String,
+    val assetPath: String,
+)
+
+private val heroSeedPacks = listOf(
+    HeroSeedPack(
+        latinTitle = "ROSES",
+        label = "玫瑰",
+        assetPath = "images/flowers/rose-pink.webp",
+    ),
+    HeroSeedPack(
+        latinTitle = "HYACINTHS",
+        label = "风信子",
+        assetPath = "images/flowers/hyacinth-blue.webp",
+    ),
+    HeroSeedPack(
+        latinTitle = "TULIPS",
+        label = "郁金香",
+        assetPath = "images/flowers/tulip-yellow.webp",
+    ),
+)
+
+@Composable
+private fun FlowersHeroHeader() {
+    val palette = rememberAcnhHeroPalette()
+    AcnhHeroSurface(palette = palette) { heroPalette ->
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            val wideHero = maxWidth >= 560.dp
+            if (wideHero) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FlowersHeroCopy(
+                        palette = heroPalette,
+                        modifier = Modifier.weight(1f),
+                    )
+                    HeroSeedPackRow(
+                        palette = heroPalette,
+                        packWidth = 86.dp,
+                    )
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    FlowersHeroCopy(palette = heroPalette)
+                    HeroSeedPackRow(
+                        palette = heroPalette,
+                        packWidth = 0.dp,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlowersHeroCopy(
+    palette: AcnhHeroPalette,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = palette.pill,
+            border = BorderStroke(1.dp, palette.content.copy(alpha = 0.24f)),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.tertiaryContainer),
+                )
+                Text(
+                    text = "ISLAND BOTANICAL NOTES",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.content.copy(alpha = 0.88f),
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Text(
+            text = "花卉培育手册",
+            style = MaterialTheme.typography.headlineSmall,
+            color = palette.content,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = "选好目标花色，从商店开始，一步一步配出稀有花。",
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.content.copy(alpha = 0.86f),
+        )
+    }
+}
+
+@Composable
+private fun HeroSeedPackRow(
+    palette: AcnhHeroPalette,
+    packWidth: Dp,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = if (packWidth == 0.dp) Modifier.fillMaxWidth() else Modifier,
+    ) {
+        heroSeedPacks.forEach { pack ->
+            val cardModifier = if (packWidth == 0.dp) {
+                Modifier.weight(1f)
+            } else {
+                Modifier.width(packWidth)
+            }
+            Surface(
+                modifier = cardModifier,
+                shape = MaterialTheme.shapes.medium,
+                color = palette.pill,
+                border = BorderStroke(1.dp, palette.content.copy(alpha = 0.22f)),
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = pack.latinTitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.content.copy(alpha = 0.8f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    AcnhAssetImage(
+                        assetPath = pack.assetPath,
+                        contentDescription = pack.label,
+                        modifier = Modifier.size(36.dp),
+                    )
+                    Text(
+                        text = pack.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.content,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GardenNoteCard(
+    onOpenGuide: () -> Unit,
+) {
+    ElevatedCard(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = AcnhIcons.MenuBook,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "花圃笔记",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+
+            GardenPlotDiagram(modifier = Modifier.fillMaxWidth())
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "给新花留一格空地",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "让两株亲本相邻种植，周围留出空地。与其他同种花隔开，方便确认后代的来源。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            OutlinedButton(
+                onClick = onOpenGuide,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Icon(
+                    imageVector = AcnhIcons.MenuBook,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("查看培育指南")
+            }
+        }
+    }
+}
+
+/**
+ * 4×3 garden layout showing two adjacent parent flowers surrounded by empty breeding slots.
+ */
+@Composable
+private fun GardenPlotDiagram(
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier.width(204.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (row in 0 until 3) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        for (col in 0 until 4) {
+                            val hasParentFlower = row == 1 && (col == 1 || col == 2)
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1.18f),
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (hasParentFlower) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHighest
+                                },
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    color = if (hasParentFlower) {
+                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant
+                                    },
+                                ),
+                            ) {
+                                if (hasParentFlower) {
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        AcnhAssetImage(
+                                            assetPath = "images/flowers/rose-red.webp",
+                                            contentDescription = "相邻亲本花朵",
+                                            modifier = Modifier.size(28.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -1028,83 +1334,153 @@ private fun ParentPickerBottomSheet(
     }
 }
 
+private enum class GuideTopicId {
+    SeedBags,
+    Alleles,
+    PairingAndWatering,
+    CrossVsClone,
+    ProbabilityMeaning,
+    SeedLookup,
+}
+
 @Composable
 private fun GuideTabContent(state: FlowersUiState.Ready) {
+    val uriHandler = LocalUriHandler.current
+    var expandedTopics by rememberSaveable {
+        mutableStateOf(
+            setOf(
+                GuideTopicId.SeedBags.name,
+                GuideTopicId.Alleles.name,
+            ),
+        )
+    }
+    fun toggleTopic(id: GuideTopicId) {
+        val key = id.name
+        expandedTopics = if (key in expandedTopics) {
+            expandedTopics - key
+        } else {
+            expandedTopics + key
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item(key = "watering_card") {
-            GuideInfoCard(
-                title = "浇水倍率与访客加成",
-                body = "花朵默认每日有 5% 基础繁殖/克隆概率；邀请最多 5 位岛外玩家协助浇水，可触发金色闪烁并将单日概率提升至约 80%。下雨或下雪等同于自己浇水一次。",
-            )
-        }
-
-        item(key = "layout_card") {
-            GuideInfoCard(
-                title = "独立配对与棋盘格布局",
-                body = "两株相邻配对的花朵会优先进行双亲杂交；若周边没有可用配偶，浇水后则会无性克隆自身（基因型完全复制）。培育蓝玫瑰等高阶花色时，建议使用相互隔离的成对格或 5×5 棋盘格，防止中间代误克隆。",
-            )
-        }
-
-        item(key = "gold_rose_card") {
-            ElevatedCard(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.elevatedCardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ),
+        item(key = "guide_header") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    AcnhAssetImage(
-                        assetPath = "images/gold-can.webp",
-                        contentDescription = "金水壶",
-                        modifier = Modifier.size(48.dp),
+                Text(
+                    text = "培育指南",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "动森花卉杂交、孟德尔基因记号与概率读法说明，点击条目可展开或收起。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item(key = "topic_seed_bags") {
+            GuideAccordionCard(
+                title = "从种子袋开始",
+                expanded = GuideTopicId.SeedBags.name in expandedTopics,
+                onToggle = { toggleTopic(GuideTopicId.SeedBags) },
+            ) {
+                Text(
+                    text = "商店种子有固定的基因型。两株颜色一样的花可能携带不同基因，按路线保留指定步骤的新花。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item(key = "topic_alleles") {
+            GuideAccordionCard(
+                title = "怎样读 AA、Aa、aa？",
+                expanded = GuideTopicId.Alleles.name in expandedTopics,
+                onToggle = { toggleTopic(GuideTopicId.Alleles) },
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "每个位点有两个等位基因。杂交时，两株亲本各随机传下一个。以 Aa × Aa 为例，方格里四种配对机会相同：",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = "金玫瑰与特殊基因说明",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = "外观相同的花色（如特殊红玫瑰 1110 与商店红玫瑰 2001）隐藏着不同基因，请分片区保管。黑玫瑰被金水壶正前方格浇水后，会获得产金玫瑰标记（每次成功产下金玫瑰后需再次用金水壶浇水）。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+
+                    PunnettSquareTable()
+
+                    Text(
+                        text = "所以 AA、Aa、aa 的概率分别是 ¼、½、¼。若两株都是 Aa Bb，要得到 AA BB，两个位点必须同时命中，概率为 ¼ × ¼ = 1/16。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "本手册用 A、B、C 依次表示游戏的前三个位点，玫瑰另有第四个位点 D。数字 0、1、2 表示这一对里有几个大写字母，例如 1110 写成 Aa Bb Cc dd。花色要由该花种的整组基因查表确定。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         }
 
-        item(key = "seed_table") {
-            Card(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ),
+        item(key = "topic_watering") {
+            GuideAccordionCard(
+                title = "成对种植，每天浇水",
+                expanded = GuideTopicId.PairingAndWatering.name in expandedTopics,
+                onToggle = { toggleTopic(GuideTopicId.PairingAndWatering) },
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        text = "全 8 种花卉商店种子基因速查",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                Text(
+                    text = "将两株同种花相邻放置，与其他同种花隔开，周围至少留一个可生长的空格。进入花苞期后，浇水或下雨都能让花在次日有机会繁殖。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item(key = "topic_cloning") {
+            GuideAccordionCard(
+                title = "区分杂交和克隆",
+                expanded = GuideTopicId.CrossVsClone.name in expandedTopics,
+                onToggle = { toggleTopic(GuideTopicId.CrossVsClone) },
+            ) {
+                Text(
+                    text = "单株也可能繁殖出基因相同的克隆花。若两株亲本来自同一步骤，路线概率按分别培育的两株计算。只有在基因型已经确定时，用它的克隆株配对才一定得到同样的概率。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item(key = "topic_probability") {
+            GuideAccordionCard(
+                title = "读懂概率",
+                expanded = GuideTopicId.ProbabilityMeaning.name in expandedTopics,
+                onToggle = { toggleTopic(GuideTopicId.ProbabilityMeaning) },
+            ) {
+                Text(
+                    text = "路线给出一次成功杂交的结果分布。每天是否长出新花还受浇水等条件影响。计算器默认按普通杂交计算，金玫瑰的特殊条件请看金色路线。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item(key = "topic_seed_lookup") {
+            GuideAccordionCard(
+                title = "全 ${state.catalog.species.size} 种花卉商店种子基因速查",
+                expanded = GuideTopicId.SeedLookup.name in expandedTopics,
+                onToggle = { toggleTopic(GuideTopicId.SeedLookup) },
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     state.catalog.species.entries.forEachIndexed { index, (speciesId, species) ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(
@@ -1144,6 +1520,60 @@ private fun GuideTabContent(state: FlowersUiState.Ready) {
             }
         }
 
+        item(key = "guide_references") {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = "参考资料",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                uriHandler.openUri("https://aiterusawato.github.io/satogu/acnh/flowers/advanced.html")
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
+                        ) {
+                            Text(
+                                text = "花卉繁殖研究 ↗",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                uriHandler.openUri("https://yuexr.github.io/acnh/bluerose.html")
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
+                        ) {
+                            Text(
+                                text = "蓝玫瑰路线来源 ↗",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         item(key = "guide_bottom_spacer") {
             Spacer(Modifier.height(12.dp))
         }
@@ -1151,9 +1581,11 @@ private fun GuideTabContent(state: FlowersUiState.Ready) {
 }
 
 @Composable
-private fun GuideInfoCard(
+private fun GuideAccordionCard(
     title: String,
-    body: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     OutlinedCard(
         shape = MaterialTheme.shapes.medium,
@@ -1161,22 +1593,110 @@ private fun GuideInfoCard(
             containerColor = MaterialTheme.colorScheme.surface,
         ),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggle)
+                    .heightIn(min = 52.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = if (expanded) AcnhIcons.ExpandLess else AcnhIcons.ExpandMore,
+                    contentDescription = if (expanded) "收起" else "展开",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 14.dp),
+                ) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(bottom = 10.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    content()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PunnettSquareTable() {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = "Aa × Aa 的遗传方格",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                PunnettRow(
+                    cells = listOf("配子", "A", "a"),
+                    isHeaderRow = true,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PunnettRow(
+                    cells = listOf("A", "AA", "Aa"),
+                    isHeaderRow = false,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                PunnettRow(
+                    cells = listOf("a", "Aa", "aa"),
+                    isHeaderRow = false,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PunnettRow(
+    cells: List<String>,
+    isHeaderRow: Boolean,
+) {
+    Row(modifier = Modifier.fillMaxWidth()) {
+        cells.forEachIndexed { index, value ->
+            val isHeaderCell = isHeaderRow || index == 0
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(
+                        if (isHeaderCell) {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        } else {
+                            Color.Transparent
+                        },
+                    )
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = if (isHeaderCell) FontFamily.Default else FontFamily.Monospace,
+                    fontWeight = if (isHeaderCell) FontWeight.SemiBold else FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

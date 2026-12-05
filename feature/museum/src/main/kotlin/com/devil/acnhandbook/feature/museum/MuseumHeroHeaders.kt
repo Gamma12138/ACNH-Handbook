@@ -101,36 +101,18 @@ internal fun CritterHeroHeader(
     AcnhHeroSurface(modifier = modifier) { palette ->
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            AcnhHeroEyebrowPill(
-                text = "ISLAND FIELD GUIDE",
-                palette = palette,
-                showAccentDot = true,
-            )
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = "生物图鉴",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = palette.content,
-                    )
-                    Text(
-                        text = "按半球与季节寻找全岛生物",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.content.copy(alpha = 0.88f),
-                    )
-                }
-
+                AcnhHeroEyebrowPill(
+                    text = "ISLAND FIELD GUIDE",
+                    palette = palette,
+                    showAccentDot = true,
+                )
                 HemisphereToggleIconButton(
                     hemisphere = progress.hemisphere,
                     tint = palette.content,
@@ -142,6 +124,23 @@ internal fun CritterHeroHeader(
                         }
                         onSetHemisphere(next)
                     },
+                )
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "生物图鉴",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.content,
+                )
+                Text(
+                    text = "按半球与季节寻找全岛生物",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.content.copy(alpha = 0.88f),
                 )
             }
 
@@ -301,7 +300,7 @@ private fun HemisphereToggleIconButton(
         HemisphereGlobeIcon(
             isNorth = isNorth,
             tint = tint,
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(24.dp),
         )
     }
 }
@@ -329,7 +328,7 @@ private fun HemisphereGlobeIcon(
             rotationZ = rotation
         },
     ) {
-        val strokeWidth = 2.dp.toPx()
+        val strokeWidth = 1.75.dp.toPx()
         val inset = strokeWidth / 2f
         val diameter = size.minDimension - strokeWidth
         val topLeft = Offset(

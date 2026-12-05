@@ -1,0 +1,207 @@
+package com.devil.acnhandbook.feature.songs
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.devil.acnhandbook.data.ContentDataSource
+import com.devil.acnhandbook.data.store.ProgressRepository
+import com.devil.acnhandbook.domain.save.MusicSave
+import com.devil.acnhandbook.model.ContentCatalog
+import com.devil.acnhandbook.model.Song
+import com.devil.acnhandbook.model.Villager
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.Locale
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+enum class SongStatusFilter(val label: String) {
+    All("全部"),
+    Owned("已拥有"),
+    Missing("未拥有"),
+}
+
+enum class SongSortOrder(val label: String) {
+    Default("默认顺序"),
+    DurationDesc("时长从长到短"),
+    NameZh("中文名"),
+}
+
+data class SongsFilterState(
+    val query: String = "",
+    val status: SongStatusFilter = SongStatusFilter.All,
+    val sort: SongSortOrder = SongSortOrder.Default,
+) {
+    val hasAnyFilter: Boolean
+        get() = query.isNotBlank() || status != SongStatusFilter.All || sort != SongSortOrder.Default
+}
+
+sealed interface SongsUiState {
+    data object Loading : SongsUiState
+    data class Error(val message: String) : SongsUiState
+    data class Ready(
+        val filters: SongsFilterState,
+        val ownedCount: Int,
+        val totalCount: Int,
+        val songs: List<Song>,
+        val allSongs: List<Song>,
+        val ownedIds: Set<String>,
+        val fansBySongId: Map<String, List<Villager>>,
+    ) : SongsUiState
+}
+
+@HiltViewModel
+class SongsViewModel @Inject constructor(
+    private val contentRepository: ContentDataSource,
+    private val progressRepository: ProgressRepository,
+    private val savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+
+    private sealed interface LoadState {
+        data object Loading : LoadState
+        data class Loaded(
+            val songs: List<Song>,
+            val fansBySongId: Map<String, List<Villager>>,
+        ) : LoadState
+        data class Failed(val message: String) : LoadState
+    }
+
+    private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
+    private val filters = MutableStateFlow(
+        SongsFilterState(
+            query = savedStateHandle.get<String>(KEY_QUERY).orEmpty(),
+        ),
+    )
+
+    val uiState: StateFlow<SongsUiState> = combine(
+        loadState,
+        progressRepository.songs,
+        filters,
+    ) { catalogState, save, currentFilters ->
+        when (catalogState) {
+            is LoadState.Loading -> SongsUiState.Loading
+            is LoadState.Failed -> SongsUiState.Error(catalogState.message)
+            is LoadState.Loaded -> buildReadyState(
+                allSongs = catalogState.songs,
+                fansBySongId = catalogState.fansBySongId,
+                save = save,
+                filters = currentFilters,
+            )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = SongsUiState.Loading,
+    )
+
+    init {
+        retryLoad()
+    }
+
+    fun retryLoad() {
+        loadState.value = LoadState.Loading
+        viewModelScope.launch {
+            runCatching { contentRepository.loadCatalog() }
+                .onSuccess { catalog ->
+                    loadState.value = LoadState.Loaded(
+                        songs = catalog.songs,
+                        fansBySongId = indexSongFans(catalog),
+                    )
+                }
+                .onFailure { error ->
+                    loadState.value = LoadState.Failed(error.message ?: "无法加载 K.K. 唱片数据")
+                }
+        }
+    }
+
+    fun setQuery(query: String) {
+        savedStateHandle[KEY_QUERY] = query
+        filters.value = filters.value.copy(query = query)
+    }
+
+    fun setStatusFilter(status: SongStatusFilter) {
+        filters.value = filters.value.copy(status = status)
+    }
+
+    fun setSortOrder(sort: SongSortOrder) {
+        filters.value = filters.value.copy(sort = sort)
+    }
+
+    fun resetFilters() {
+        savedStateHandle[KEY_QUERY] = ""
+        filters.value = SongsFilterState()
+    }
+
+    fun toggleOwned(songId: String) {
+        viewModelScope.launch {
+            val current = progressRepository.songs.first()
+            val updatedOwned = if (songId in current.owned) {
+                current.owned - songId
+            } else {
+                current.owned + songId
+            }
+            progressRepository.saveSongs(MusicSave(owned = updatedOwned))
+        }
+    }
+
+    private fun buildReadyState(
+        allSongs: List<Song>,
+        fansBySongId: Map<String, List<Villager>>,
+        save: MusicSave,
+        filters: SongsFilterState,
+    ): SongsUiState.Ready {
+        val ownedSet = save.owned.toHashSet()
+        val query = filters.query.trim().lowercase(Locale.ROOT)
+        val filtered = allSongs.filter { song ->
+            val matchesQuery = query.isEmpty() ||
+                song.name.lowercase(Locale.ROOT).contains(query) ||
+                (song.nameEn?.lowercase(Locale.ROOT)?.contains(query) == true)
+            val matchesStatus = when (filters.status) {
+                SongStatusFilter.All -> true
+                SongStatusFilter.Owned -> song.id in ownedSet
+                SongStatusFilter.Missing -> song.id !in ownedSet
+            }
+            matchesQuery && matchesStatus
+        }
+        val sorted = when (filters.sort) {
+            SongSortOrder.Default -> filtered
+            SongSortOrder.DurationDesc -> filtered.sortedWith(
+                compareByDescending<Song> { it.durationSeconds ?: 0 }.thenBy { it.name },
+            )
+            SongSortOrder.NameZh -> filtered.sortedBy { it.name }
+        }
+        return SongsUiState.Ready(
+            filters = filters,
+            ownedCount = ownedSet.size,
+            totalCount = allSongs.size,
+            songs = sorted,
+            allSongs = allSongs,
+            ownedIds = ownedSet,
+            fansBySongId = fansBySongId,
+        )
+    }
+
+    private fun indexSongFans(catalog: ContentCatalog): Map<String, List<Villager>> {
+        val byEn = catalog.villagers.groupBy { normalizeKey(it.favoriteSongEn) }
+        val byZh = catalog.villagers.groupBy { normalizeKey(it.favoriteSong) }
+        return catalog.songs.associate { song ->
+            val matched = buildList {
+                byEn[normalizeKey(song.nameEn)]?.let(::addAll)
+                byZh[normalizeKey(song.name)]?.let(::addAll)
+            }.distinctBy { it.id }
+            song.id to matched
+        }
+    }
+
+    private fun normalizeKey(text: String?): String =
+        text.orEmpty().lowercase(Locale.ROOT).replace(" ", "")
+
+    private companion object {
+        const val KEY_QUERY = "songs_query"
+    }
+}

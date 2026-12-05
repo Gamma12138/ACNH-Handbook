@@ -1,16 +1,34 @@
 package com.devil.acnhandbook.feature.songs
 
 import androidx.compose.runtime.Composable
-import com.devil.acnhandbook.designsystem.AcnhIcons
-import com.devil.acnhandbook.designsystem.PlaceholderScreen
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.devil.acnhandbook.designsystem.AcnhContentContainer
+import com.devil.acnhandbook.designsystem.AcnhErrorState
+import com.devil.acnhandbook.designsystem.AcnhLoadingState
 
 @Composable
-fun SongsRoute() {
-    PlaceholderScreen(
-        title = "唱片",
-        subtitle = "K.K. 唱片全集浏览、搜索与已拥有收藏状态管理",
-        icon = AcnhIcons.Songs,
-        badgeText = "M6 计划功能",
-        highlights = listOf("107 张 K.K. 唱片", "已拥有统计", "网页存档互通"),
-    )
+fun SongsRoute(
+    viewModel: SongsViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    AcnhContentContainer {
+        when (val current = state) {
+            is SongsUiState.Loading -> AcnhLoadingState("正在整理 K.K. 唱片架…")
+            is SongsUiState.Error -> AcnhErrorState(
+                message = current.message,
+                onRetry = viewModel::retryLoad,
+            )
+            is SongsUiState.Ready -> SongsScreen(
+                state = current,
+                onQueryChange = viewModel::setQuery,
+                onStatusFilterChange = viewModel::setStatusFilter,
+                onSortOrderChange = viewModel::setSortOrder,
+                onResetFilters = viewModel::resetFilters,
+                onToggleOwned = viewModel::toggleOwned,
+            )
+        }
+    }
 }

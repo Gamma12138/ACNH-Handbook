@@ -323,7 +323,7 @@ fun rememberAcnhHeroPalette(): AcnhHeroPalette {
     return AcnhHeroPalette(
         container = container,
         content = content,
-        pill = content.copy(alpha = 0.16f),
+        pill = content.copy(alpha = 0.11f),
     )
 }
 
@@ -371,9 +371,9 @@ fun AcnhHeroSurface(
 }
 
 /**
- * Eyebrow label or compact metric pill styled for display inside [AcnhHeroSurface].
- * Decorative kickers (`showAccentDot = true`) render flat without a heavy pill box so they
- * stay subordinate to the main title; functional counters keep the subtle pill container.
+ * Eyebrow label or compact metric tag styled for display inside [AcnhHeroSurface].
+ * Decorative kickers (`showAccentDot = true`) render flat without a container; functional
+ * counters use a soft borderless tint so they blend gently into the deep-green hero card.
  */
 @Composable
 fun AcnhHeroEyebrowPill(
@@ -409,16 +409,15 @@ fun AcnhHeroEyebrowPill(
     } else {
         Surface(
             modifier = modifier,
-            shape = RoundedCornerShape(50),
+            shape = RoundedCornerShape(8.dp),
             color = palette.pill,
-            border = BorderStroke(1.dp, palette.content.copy(alpha = 0.2f)),
         ) {
             Text(
                 text = text,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                 style = MaterialTheme.typography.labelSmall,
-                color = palette.content,
-                fontWeight = FontWeight.SemiBold,
+                color = palette.content.copy(alpha = 0.9f),
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

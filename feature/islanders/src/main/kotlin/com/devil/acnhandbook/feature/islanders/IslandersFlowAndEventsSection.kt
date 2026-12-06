@@ -1007,23 +1007,48 @@ private fun RequestsContent(
         }
 
         item(key = "req_hero") {
+            val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-gul"] }
             AcnhHeroSurface { palette ->
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AcnhHeroEyebrowPill(text = "ISLAND REQUEST BOARD", palette = palette, showAccentDot = true)
-                    Text(
-                        text = "NPC 委托清单",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = palette.content,
-                    )
-                    Text(
-                        text = "汇总特殊来访、岛民日常与度假区任务步骤与对应奖励",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.content.copy(alpha = 0.88f),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AcnhHeroEyebrowPill(text = "$totalRequests 条委托流程", palette = palette)
-                        AcnhHeroEyebrowPill(text = "${state.eventGuide.requestGroups.size} 类来源", palette = palette)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        AcnhHeroEyebrowPill(
+                            text = "ISLAND REQUEST BOARD",
+                            palette = palette,
+                            showAccentDot = true,
+                        )
+                        Text(
+                            text = "NPC 委托清单",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.content,
+                        )
+                        Text(
+                            text = "汇总特殊来访、岛民日常与度假区任务步骤与对应奖励",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.content.copy(alpha = 0.88f),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AcnhHeroEyebrowPill(text = "$totalRequests 条委托流程", palette = palette)
+                            AcnhHeroEyebrowPill(text = "${state.eventGuide.requestGroups.size} 类来源", palette = palette)
+                        }
+                    }
+
+                    if (heroNpc != null) {
+                        AcnhAssetImage(
+                            assetPath = heroNpc.icon,
+                            contentDescription = heroNpc.name,
+                            modifier = Modifier
+                                .size(82.dp)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable { onOpenNpcDetail(heroNpc) },
+                        )
                     }
                 }
             }

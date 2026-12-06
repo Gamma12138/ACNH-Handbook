@@ -52,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -62,7 +61,6 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
-import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
@@ -92,10 +90,9 @@ internal fun VillagersTabContent(
     onOpenVillagerDetail: (Villager) -> Unit,
 ) {
     val filters = state.options.villagerFilters
-    val heroSpotlights = remember(state.allVillagers) {
-        listOf("Stitches", "Sherb", "Raymond").mapNotNull { en ->
-            state.allVillagers.firstOrNull { it.nameEn == en }
-        }
+    val heroVillager = remember(state.allVillagers) {
+        state.allVillagers.firstOrNull { it.nameEn == "Sherb" }
+            ?: state.allVillagers.firstOrNull()
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -141,7 +138,7 @@ internal fun VillagersTabContent(
             item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_hero") {
                 VillagersHeroHeader(
                     progress = state.progress,
-                    spotlights = heroSpotlights,
+                    spotlight = heroVillager,
                     onSpotlightClick = onOpenVillagerDetail,
                 )
             }
@@ -186,7 +183,7 @@ internal fun VillagersTabContent(
 @Composable
 private fun VillagersHeroHeader(
     progress: IslandersProgressSummary,
-    spotlights: List<Villager>,
+    spotlight: Villager?,
     onSpotlightClick: (Villager) -> Unit,
 ) {
     AcnhHeroSurface { palette ->
@@ -229,60 +226,16 @@ private fun VillagersHeroHeader(
                 }
             }
 
-            if (spotlights.isNotEmpty()) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val tilts = listOf(-5f, 1.5f, 5f)
-                    spotlights.forEachIndexed { index, villager ->
-                        HeroPolaroidBadge(
-                            assetPath = villager.icon,
-                            label = villager.name,
-                            tiltDegrees = tilts.getOrElse(index) { 0f },
-                            palette = palette,
-                            onClick = { onSpotlightClick(villager) },
-                        )
-                    }
-                }
+            if (spotlight != null) {
+                AcnhAssetImage(
+                    assetPath = spotlight.icon,
+                    contentDescription = spotlight.name,
+                    modifier = Modifier
+                        .size(84.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable { onSpotlightClick(spotlight) },
+                )
             }
-        }
-    }
-}
-
-@Composable
-private fun HeroPolaroidBadge(
-    assetPath: String,
-    label: String,
-    tiltDegrees: Float,
-    palette: AcnhHeroPalette,
-    onClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .graphicsLayer { rotationZ = tiltDegrees }
-            .clip(MaterialTheme.shapes.small)
-            .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.small,
-        color = palette.container.copy(alpha = 0.85f),
-        border = BorderStroke(1.dp, palette.content.copy(alpha = 0.35f)),
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            AcnhAssetImage(
-                assetPath = assetPath,
-                contentDescription = label,
-                modifier = Modifier.size(32.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.content,
-                maxLines = 1,
-            )
         }
     }
 }
@@ -609,21 +562,19 @@ internal fun NpcsTabContent(
             }
 
             item(span = { GridItemSpan(maxLineSpan) }, key = "npc_hero_${isArchive}") {
-                val spotlights = remember(isArchive, state.allActiveNpcs, state.allArchiveNpcs) {
+                val heroNpc = remember(isArchive, state.allActiveNpcs, state.allArchiveNpcs) {
                     if (isArchive) {
-                        listOf("Blanca", "Farley", "Serena").mapNotNull { en ->
-                            state.allArchiveNpcs.firstOrNull { it.nameEn == en }
-                        }
+                        state.allArchiveNpcs.firstOrNull { it.nameEn == "Blanca" }
+                            ?: state.allArchiveNpcs.firstOrNull()
                     } else {
-                        listOf("Isabelle", "Tom Nook", "Blathers").mapNotNull { en ->
-                            state.allActiveNpcs.firstOrNull { it.nameEn == en }
-                        }
+                        state.allActiveNpcs.firstOrNull { it.nameEn == "Tom Nook" }
+                            ?: state.allActiveNpcs.firstOrNull()
                     }
                 }
                 NpcHeroHeader(
                     isArchive = isArchive,
                     progress = state.progress,
-                    spotlights = spotlights,
+                    spotlight = heroNpc,
                     onSpotlightClick = onOpenNpcDetail,
                 )
             }
@@ -745,13 +696,13 @@ private fun NpcDirectorySwitch(
 private fun NpcHeroHeader(
     isArchive: Boolean,
     progress: IslandersProgressSummary,
-    spotlights: List<Npc>,
+    spotlight: Npc?,
     onSpotlightClick: (Npc) -> Unit,
 ) {
     AcnhHeroSurface { palette ->
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
@@ -765,7 +716,7 @@ private fun NpcHeroHeader(
                 )
                 Text(
                     text = if (isArchive) "非常驻 NPC 档案" else "NPC 图鉴",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
@@ -808,22 +759,15 @@ private fun NpcHeroHeader(
                 }
             }
 
-            if (spotlights.isNotEmpty()) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val tilts = listOf(-5f, 1.5f, 5f)
-                    spotlights.forEachIndexed { index, npc ->
-                        HeroPolaroidBadge(
-                            assetPath = npc.icon,
-                            label = npc.name,
-                            tiltDegrees = tilts.getOrElse(index) { 0f },
-                            palette = palette,
-                            onClick = { onSpotlightClick(npc) },
-                        )
-                    }
-                }
+            if (spotlight != null) {
+                AcnhAssetImage(
+                    assetPath = spotlight.icon,
+                    contentDescription = spotlight.name,
+                    modifier = Modifier
+                        .size(84.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable { onSpotlightClick(spotlight) },
+                )
             }
         }
     }

@@ -72,7 +72,6 @@ import com.devil.acnhandbook.model.Fossil
 fun MuseumScreen(
     state: MuseumUiState.Ready,
     onSelectTab: (MuseumTab) -> Unit,
-    onSetHemisphere: (Hemisphere) -> Unit,
     onArtworkQueryChange: (String) -> Unit,
     onArtworkKindChange: (ArtworkKindFilter) -> Unit,
     onArtworkForgeryChange: (ArtworkForgeryFilter) -> Unit,
@@ -245,7 +244,6 @@ fun MuseumScreen(
                     MuseumTab.Critters -> {
                         CritterHeroHeader(
                             progress = state.progress,
-                            onSetHemisphere = onSetHemisphere,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         )
                         AcnhEmptyState(
@@ -296,10 +294,7 @@ fun MuseumScreen(
                 ) {
                     when (state.filters.selectedTab) {
                         MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
-                        MuseumTab.Critters -> CritterHeroHeader(
-                            progress = state.progress,
-                            onSetHemisphere = onSetHemisphere,
-                        )
+                        MuseumTab.Critters -> CritterHeroHeader(progress = state.progress)
                         MuseumTab.Fossils -> FossilHeroHeader(progress = state.progress)
                     }
                 }

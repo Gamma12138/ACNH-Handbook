@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -109,6 +110,14 @@ class AppShellViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = ArchiveSummaryUiState(),
     )
+
+    fun toggleHemisphere() {
+        viewModelScope.launch {
+            val current = progressRepository.museum.first()
+            val next = if (current.hemisphere == Hemisphere.North) Hemisphere.South else Hemisphere.North
+            progressRepository.saveMuseum(current.copy(hemisphere = next))
+        }
+    }
 
     suspend fun prepareExportJson(module: BackupModule): String? {
         return when (module) {

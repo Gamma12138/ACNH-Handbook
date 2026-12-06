@@ -1,6 +1,9 @@
 package com.devil.acnhandbook.designsystem
 
 import android.content.res.Configuration
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -28,7 +31,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetState
@@ -40,12 +45,19 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -648,4 +660,103 @@ fun AcnhProgressBar(
         gapSize = 0.dp,
         drawStopIndicator = {},
     )
+}
+
+/**
+ * Global animated hemisphere toggle button whose lit half rotates smoothly 180 degrees between
+ * Northern (top cap) and Southern (bottom cap) hemispheres.
+ */
+@Composable
+fun AcnhHemisphereToggleButton(
+    isNorth: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+) {
+    IconButton(
+        onClick = onToggle,
+        modifier = modifier.semantics {
+            contentDescription = "切换南北半球，当前${if (isNorth) "北半球" else "南半球"}"
+        },
+    ) {
+        AcnhHemisphereGlobeIcon(
+            isNorth = isNorth,
+            tint = tint,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+@Composable
+private fun AcnhHemisphereGlobeIcon(
+    isNorth: Boolean,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    val rotation by animateFloatAsState(
+        targetValue = if (isNorth) 0f else 180f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "hemisphere_rotation",
+    )
+
+    Canvas(
+        modifier = modifier.graphicsLayer {
+            rotationZ = rotation
+        },
+    ) {
+        val strokeWidth = 1.75.dp.toPx()
+        val inset = strokeWidth / 2f
+        val diameter = size.minDimension - strokeWidth
+        val topLeft = Offset(
+            x = (size.width - diameter) / 2f,
+            y = (size.height - diameter) / 2f,
+        )
+        val arcSize = Size(diameter, diameter)
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = diameter / 2f
+
+        // Dimmed opposite half so the lit hemisphere always reads as part of a full globe.
+        drawArc(
+            color = tint.copy(alpha = 0.16f),
+            startAngle = 0f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = topLeft,
+            size = arcSize,
+        )
+
+        // Lit hemisphere cap (top half at 0 deg = North, rotates to bottom at 180 deg = South).
+        drawArc(
+            color = tint.copy(alpha = 0.90f),
+            startAngle = 180f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = topLeft,
+            size = arcSize,
+        )
+
+        // Meridian ellipse and equator divider.
+        drawOval(
+            color = tint.copy(alpha = 0.55f),
+            topLeft = Offset(center.x - radius * 0.42f, inset),
+            size = Size(radius * 0.84f, diameter),
+            style = Stroke(width = strokeWidth * 0.7f),
+        )
+        drawCircle(
+            color = tint,
+            radius = radius,
+            center = center,
+            style = Stroke(width = strokeWidth),
+        )
+        drawLine(
+            color = tint,
+            start = Offset(center.x - radius, center.y),
+            end = Offset(center.x + radius, center.y),
+            strokeWidth = strokeWidth * 0.85f,
+            cap = StrokeCap.Round,
+        )
+    }
 }

@@ -39,8 +39,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.devil.acnhandbook.designsystem.AcnhHemisphereToggleButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
+import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.feature.cooking.CookingRoute
 import com.devil.acnhandbook.feature.flowers.FlowersRoute
 import com.devil.acnhandbook.feature.islanders.IslandersRoute
@@ -119,6 +121,13 @@ fun AcnhHandbookApp(
                                 contentDescription = stringResource(R.string.action_help),
                             )
                         }
+                        AcnhHemisphereToggleButton(
+                            isNorth = archiveSummary.hemisphere == Hemisphere.North,
+                            onToggle = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                shellViewModel.toggleHemisphere()
+                            },
+                        )
                         IconButton(onClick = { showArchiveSheet = true }) {
                             Icon(
                                 imageVector = AcnhIcons.Archive,

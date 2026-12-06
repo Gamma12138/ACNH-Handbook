@@ -24,7 +24,6 @@ fun MuseumRoute(
             is MuseumUiState.Ready -> MuseumScreen(
                 state = current,
                 onSelectTab = viewModel::selectTab,
-                onSetHemisphere = viewModel::setHemisphere,
                 onArtworkQueryChange = viewModel::setArtworkQuery,
                 onArtworkKindChange = viewModel::setArtworkKind,
                 onArtworkForgeryChange = viewModel::setArtworkForgery,

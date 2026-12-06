@@ -1,35 +1,21 @@
 package com.devil.acnhandbook.feature.museum
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,7 +80,6 @@ internal fun ArtHeroHeader(
 @Composable
 internal fun CritterHeroHeader(
     progress: MuseumProgressSummary,
-    onSetHemisphere: (Hemisphere) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AcnhHeroSurface(modifier = modifier) { palette ->
@@ -102,29 +87,11 @@ internal fun CritterHeroHeader(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AcnhHeroEyebrowPill(
-                    text = "ISLAND FIELD GUIDE",
-                    palette = palette,
-                    showAccentDot = true,
-                )
-                HemisphereToggleIconButton(
-                    hemisphere = progress.hemisphere,
-                    tint = palette.content,
-                    onToggle = {
-                        val next = if (progress.hemisphere == Hemisphere.North) {
-                            Hemisphere.South
-                        } else {
-                            Hemisphere.North
-                        }
-                        onSetHemisphere(next)
-                    },
-                )
-            }
+            AcnhHeroEyebrowPill(
+                text = "ISLAND FIELD GUIDE",
+                palette = palette,
+                showAccentDot = true,
+            )
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -264,105 +231,5 @@ private fun CritterSpecimenBadge(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-@Composable
-private fun HemisphereToggleIconButton(
-    hemisphere: Hemisphere,
-    tint: Color,
-    onToggle: () -> Unit,
-) {
-    val isNorth = hemisphere == Hemisphere.North
-    IconButton(
-        onClick = onToggle,
-        modifier = Modifier
-            .size(48.dp)
-            .semantics {
-                contentDescription = "切换南北半球，当前${if (isNorth) "北半球" else "南半球"}"
-            },
-    ) {
-        HemisphereGlobeIcon(
-            isNorth = isNorth,
-            tint = tint,
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-/**
- * Animated hemisphere globe whose lit half rotates smoothly 180 degrees between North and South.
- */
-@Composable
-private fun HemisphereGlobeIcon(
-    isNorth: Boolean,
-    tint: Color,
-    modifier: Modifier = Modifier,
-) {
-    val rotation by animateFloatAsState(
-        targetValue = if (isNorth) 0f else 180f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "hemisphere_rotation",
-    )
-
-    Canvas(
-        modifier = modifier.graphicsLayer {
-            rotationZ = rotation
-        },
-    ) {
-        val strokeWidth = 1.75.dp.toPx()
-        val inset = strokeWidth / 2f
-        val diameter = size.minDimension - strokeWidth
-        val topLeft = Offset(
-            x = (size.width - diameter) / 2f,
-            y = (size.height - diameter) / 2f,
-        )
-        val arcSize = Size(diameter, diameter)
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val radius = diameter / 2f
-
-        // Dimmed opposite half so the lit hemisphere always reads as part of a full globe.
-        drawArc(
-            color = tint.copy(alpha = 0.16f),
-            startAngle = 0f,
-            sweepAngle = 180f,
-            useCenter = true,
-            topLeft = topLeft,
-            size = arcSize,
-        )
-
-        // Lit hemisphere cap (top half at 0 deg = North, rotates to bottom at 180 deg = South).
-        drawArc(
-            color = tint.copy(alpha = 0.90f),
-            startAngle = 180f,
-            sweepAngle = 180f,
-            useCenter = true,
-            topLeft = topLeft,
-            size = arcSize,
-        )
-
-        // Meridian ellipse and equator divider.
-        drawOval(
-            color = tint.copy(alpha = 0.55f),
-            topLeft = Offset(center.x - radius * 0.42f, inset),
-            size = Size(radius * 0.84f, diameter),
-            style = Stroke(width = strokeWidth * 0.7f),
-        )
-        drawCircle(
-            color = tint,
-            radius = radius,
-            center = center,
-            style = Stroke(width = strokeWidth),
-        )
-        drawLine(
-            color = tint,
-            start = Offset(center.x - radius, center.y),
-            end = Offset(center.x + radius, center.y),
-            strokeWidth = strokeWidth * 0.85f,
-            cap = StrokeCap.Round,
-        )
     }
 }

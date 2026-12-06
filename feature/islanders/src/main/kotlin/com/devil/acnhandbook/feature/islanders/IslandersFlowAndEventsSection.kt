@@ -306,26 +306,47 @@ internal fun FlowsTabContent(
 
                 if (state.villagerFlow.cautions.isNotEmpty()) {
                     item(key = "vf_cautions") {
+                        val penaltyRules = remember(state.villagerFlow.cautions) {
+                            state.villagerFlow.cautions.map(::parseCautionRule)
+                        }
                         Surface(
                             shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Column(
                                 modifier = Modifier.padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
                                     text = "会降低好感的做法",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                 )
-                                state.villagerFlow.cautions.forEach { caution ->
-                                    Text(
-                                        text = "• $caution",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onErrorContainer,
-                                    )
+                                penaltyRules.forEach { rule ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.Top,
+                                    ) {
+                                        AcnhStatusTag(
+                                            text = rule.score,
+                                            tone = if (rule.score.startsWith("-")) AcnhTagTone.Caution else AcnhTagTone.Neutral,
+                                            large = true,
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = rule.label,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                            )
+                                            Text(
+                                                text = rule.detail,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -645,30 +666,18 @@ private fun FestivalsContent(
         }
 
         item(key = "fest_hero") {
-            AcnhHeroSurface { palette ->
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AcnhHeroEyebrowPill(
-                        text = "ISLAND EVENT CALENDAR · ${year} 年",
-                        palette = palette,
-                        showAccentDot = true,
-                    )
-                    Text(
-                        text = "节日与季节商品",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = palette.content,
-                    )
-                    Text(
-                        text = "按${if (state.hemisphere == Hemisphere.North) "北半球" else "南半球"}日期自动换算 ${year} 年活动档期与 Nook Shopping 季节限定物品",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.content.copy(alpha = 0.88f),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AcnhHeroEyebrowPill(text = "${state.eventGuide.festivals.size} 个重点活动", palette = palette)
-                        AcnhHeroEyebrowPill(text = "${state.eventGuide.shoppingEvents.size} 档限定商品", palette = palette)
-                    }
-                }
-            }
+            val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-pyn"] }
+            IslandersNpcHeroCard(
+                kicker = "ISLAND EVENT CALENDAR · ${year} 年",
+                title = "节日与季节商品",
+                description = "按${if (state.hemisphere == Hemisphere.North) "北半球" else "南半球"}日期自动换算 ${year} 年活动档期与 Nook Shopping 季节限定物品",
+                pills = listOf(
+                    "${state.eventGuide.festivals.size} 个重点活动",
+                    "${state.eventGuide.shoppingEvents.size} 档限定商品",
+                ),
+                heroNpc = heroNpc,
+                onOpenNpcDetail = onOpenNpcDetail,
+            )
         }
 
         item(key = "fest_month_filter") {
@@ -1008,50 +1017,17 @@ private fun RequestsContent(
 
         item(key = "req_hero") {
             val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-gul"] }
-            AcnhHeroSurface { palette ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        AcnhHeroEyebrowPill(
-                            text = "ISLAND REQUEST BOARD",
-                            palette = palette,
-                            showAccentDot = true,
-                        )
-                        Text(
-                            text = "NPC 委托清单",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = palette.content,
-                        )
-                        Text(
-                            text = "汇总特殊来访、岛民日常与度假区任务步骤与对应奖励",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = palette.content.copy(alpha = 0.88f),
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            AcnhHeroEyebrowPill(text = "$totalRequests 条委托流程", palette = palette)
-                            AcnhHeroEyebrowPill(text = "${state.eventGuide.requestGroups.size} 类来源", palette = palette)
-                        }
-                    }
-
-                    if (heroNpc != null) {
-                        AcnhAssetImage(
-                            assetPath = heroNpc.icon,
-                            contentDescription = heroNpc.name,
-                            modifier = Modifier
-                                .size(82.dp)
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable { onOpenNpcDetail(heroNpc) },
-                        )
-                    }
-                }
-            }
+            IslandersNpcHeroCard(
+                kicker = "ISLAND REQUEST BOARD",
+                title = "NPC 委托清单",
+                description = "汇总特殊来访、岛民日常与度假区任务步骤与对应奖励",
+                pills = listOf(
+                    "$totalRequests 条委托流程",
+                    "${state.eventGuide.requestGroups.size} 类来源",
+                ),
+                heroNpc = heroNpc,
+                onOpenNpcDetail = onOpenNpcDetail,
+            )
         }
 
         state.eventGuide.requestGroups.forEach { group ->
@@ -1467,5 +1443,88 @@ private fun NpcPersonChip(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun IslandersNpcHeroCard(
+    kicker: String,
+    title: String,
+    description: String,
+    pills: List<String>,
+    heroNpc: Npc?,
+    onOpenNpcDetail: (Npc) -> Unit,
+) {
+    AcnhHeroSurface { palette ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                AcnhHeroEyebrowPill(
+                    text = kicker,
+                    palette = palette,
+                    showAccentDot = true,
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.content,
+                )
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.content.copy(alpha = 0.88f),
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    pills.forEach { label ->
+                        AcnhHeroEyebrowPill(text = label, palette = palette)
+                    }
+                }
+            }
+
+            if (heroNpc != null) {
+                AcnhAssetImage(
+                    assetPath = heroNpc.icon,
+                    contentDescription = heroNpc.name,
+                    modifier = Modifier
+                        .size(82.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable { onOpenNpcDetail(heroNpc) },
+                )
+            }
+        }
+    }
+}
+
+private data class CautionRule(
+    val score: String,
+    val label: String,
+    val detail: String,
+)
+
+private val DEDUCT_POINTS_REGEX = Regex("扣\\s*(\\d+)\\s*点")
+
+private fun parseCautionRule(raw: String): CautionRule = when {
+    raw.contains("垃圾") -> CautionRule(score = "-2", label = "送垃圾作礼物", detail = raw)
+    raw.contains("寻宝") -> CautionRule(score = "-1", label = "寻宝超时未挖出", detail = raw)
+    raw.contains("推撞") || raw.contains("捕虫网") -> CautionRule(score = "-3", label = "持续推撞或网打", detail = raw)
+    raw.contains("同一天反复") -> CautionRule(score = "+0", label = "同日重复搭话", detail = raw)
+    else -> {
+        val points = DEDUCT_POINTS_REGEX.find(raw)?.groupValues?.getOrNull(1)
+        CautionRule(
+            score = if (points != null) "-$points" else "扣分",
+            label = "负面互动",
+            detail = raw,
+        )
     }
 }

@@ -47,17 +47,22 @@ private val heroSeedPacks = listOf(
     HeroSeedPack(
         label = "玫瑰",
         assetPath = "images/flowers/rose-pink.webp",
-        tiltDegrees = -4.5f,
+        tiltDegrees = -4.0f,
     ),
     HeroSeedPack(
         label = "风信子",
         assetPath = "images/flowers/hyacinth-blue.webp",
-        tiltDegrees = 0.8f,
+        tiltDegrees = -1.2f,
     ),
     HeroSeedPack(
         label = "郁金香",
         assetPath = "images/flowers/tulip-yellow.webp",
-        tiltDegrees = 4.5f,
+        tiltDegrees = 1.6f,
+    ),
+    HeroSeedPack(
+        label = "波斯菊",
+        assetPath = "images/flowers/cosmos-orange.webp",
+        tiltDegrees = 4.2f,
     ),
 )
 
@@ -81,7 +86,7 @@ internal fun FlowersHeroHeader(modifier: Modifier = Modifier) {
                     )
                     HeroSeedPackRow(
                         palette = palette,
-                        packWidth = 82.dp,
+                        packWidth = 74.dp,
                     )
                 }
             } else {
@@ -153,14 +158,14 @@ private fun HeroSeedPackRow(
                 border = BorderStroke(1.dp, palette.content.copy(alpha = 0.22f)),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     AcnhAssetImage(
                         assetPath = pack.assetPath,
                         contentDescription = pack.label,
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(38.dp),
                     )
                     Text(
                         text = pack.label,

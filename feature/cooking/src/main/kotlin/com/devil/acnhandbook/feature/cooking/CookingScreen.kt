@@ -805,28 +805,20 @@ private fun PantryMatchTabContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             group.ingredients.forEach { ing ->
                                 val nameEn = ing.nameEn ?: return@forEach
                                 val isSelected = nameEn in selected
-                                FilterChip(
+                                PantryIngredientChip(
+                                    nameZh = ing.nameZh,
+                                    imagePath = ing.image,
                                     selected = isSelected,
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onToggleIngredient(nameEn)
                                     },
-                                    leadingIcon = {
-                                        ing.image?.let { img ->
-                                            AcnhAssetImage(
-                                                assetPath = img,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(18.dp),
-                                            )
-                                        }
-                                    },
-                                    label = { Text(ing.nameZh) },
                                 )
                             }
                         }
@@ -877,6 +869,68 @@ private fun PantryMatchTabContent(
                         onClick = { onOpenRecipe(match.recipe) },
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PantryIngredientChip(
+    nameZh: String,
+    imagePath: String?,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val border = if (selected) {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+    } else {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
+
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.small,
+        color = containerColor,
+        contentColor = contentColor,
+        border = border,
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 38.dp)
+                .padding(start = 8.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (imagePath != null) {
+                AcnhAssetImage(
+                    assetPath = imagePath,
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            Text(
+                text = nameZh,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+            )
+            if (selected) {
+                Icon(
+                    imageVector = AcnhIcons.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
             }
         }
     }

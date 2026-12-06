@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.window.core.layout.WindowSizeClass
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -369,7 +370,11 @@ fun AcnhHeroSurface(
     }
 }
 
-/** Pill badge styled for display inside [AcnhHeroSurface]. */
+/**
+ * Eyebrow label or compact metric pill styled for display inside [AcnhHeroSurface].
+ * Decorative kickers (`showAccentDot = true`) render flat without a heavy pill box so they
+ * stay subordinate to the main title; functional counters keep the subtle pill container.
+ */
 @Composable
 fun AcnhHeroEyebrowPill(
     text: String,
@@ -377,33 +382,40 @@ fun AcnhHeroEyebrowPill(
     modifier: Modifier = Modifier,
     showAccentDot: Boolean = false,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
-        color = palette.pill,
-        border = BorderStroke(1.dp, palette.content.copy(alpha = 0.22f)),
-    ) {
+    if (showAccentDot) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = modifier,
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            if (showAccentDot) {
-                val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-                val dotColor = if (isDark) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.tertiaryContainer
-                }
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(dotColor),
-                )
-            }
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(palette.content.copy(alpha = 0.52f)),
+            )
             Text(
                 text = text,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    letterSpacing = 0.7.sp,
+                ),
+                color = palette.content.copy(alpha = 0.72f),
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = RoundedCornerShape(50),
+            color = palette.pill,
+            border = BorderStroke(1.dp, palette.content.copy(alpha = 0.2f)),
+        ) {
+            Text(
+                text = text,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = palette.content,
                 fontWeight = FontWeight.SemiBold,

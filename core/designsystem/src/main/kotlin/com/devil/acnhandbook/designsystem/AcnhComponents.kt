@@ -663,32 +663,11 @@ fun AcnhProgressBar(
 }
 
 /**
- * Global animated hemisphere toggle button whose lit half rotates smoothly 180 degrees between
+ * Animated hemisphere globe indicator whose lit half rotates smoothly 180 degrees between
  * Northern (top cap) and Southern (bottom cap) hemispheres.
  */
 @Composable
-fun AcnhHemisphereToggleButton(
-    isNorth: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    tint: Color = LocalContentColor.current,
-) {
-    IconButton(
-        onClick = onToggle,
-        modifier = modifier.semantics {
-            contentDescription = "切换南北半球，当前${if (isNorth) "北半球" else "南半球"}"
-        },
-    ) {
-        AcnhHemisphereGlobeIcon(
-            isNorth = isNorth,
-            tint = tint,
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
-@Composable
-private fun AcnhHemisphereGlobeIcon(
+fun AcnhHemisphereGlobeIcon(
     isNorth: Boolean,
     tint: Color,
     modifier: Modifier = Modifier,

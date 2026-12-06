@@ -1,13 +1,16 @@
 package com.devil.acnhandbook
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,12 +32,18 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -59,6 +69,7 @@ import com.devil.acnhandbook.feature.islanders.IslandersRoute
 import com.devil.acnhandbook.feature.museum.MuseumRoute
 import com.devil.acnhandbook.feature.songs.SongsRoute
 import com.devil.acnhandbook.navigation.AcnhDestination
+import kotlinx.coroutines.CancellationException
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,6 +91,26 @@ fun AcnhHandbookApp(
 
     var showHelpSheet by rememberSaveable { mutableStateOf(false) }
     var showSettingsPage by rememberSaveable { mutableStateOf(false) }
+
+    val settingsReveal = remember { Animatable(if (showSettingsPage) 1f else 0f) }
+    val predictiveBackProgress = remember { Animatable(0f) }
+    var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
+
+    LaunchedEffect(showSettingsPage) {
+        if (showSettingsPage) {
+            predictiveBackProgress.snapTo(0f)
+            settingsReveal.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+            )
+        } else {
+            settingsReveal.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+            )
+            predictiveBackProgress.snapTo(0f)
+        }
+    }
 
     val closeSettings = {
         shellViewModel.clearBackupFeedback()
@@ -151,6 +182,7 @@ fun AcnhHandbookApp(
                             IconButton(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    backSwipeEdge = BackEventCompat.EDGE_LEFT
                                     showSettingsPage = true
                                 },
                             ) {
@@ -190,23 +222,61 @@ fun AcnhHandbookApp(
             }
         }
 
-        AnimatedVisibility(
-            visible = showSettingsPage,
-            enter = slideInHorizontally(
-                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-                initialOffsetX = { fullWidth -> fullWidth / 4 },
-            ) + fadeIn(animationSpec = tween(durationMillis = 180)),
-            exit = slideOutHorizontally(
-                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-                targetOffsetX = { fullWidth -> fullWidth / 4 },
-            ) + fadeOut(animationSpec = tween(durationMillis = 160)),
-        ) {
-            BackHandler(enabled = showSettingsPage, onBack = closeSettings)
+        if (showSettingsPage || settingsReveal.value > 0.001f) {
+            PredictiveBackHandler(enabled = showSettingsPage) { progressFlow ->
+                try {
+                    progressFlow.collect { backEvent ->
+                        backSwipeEdge = backEvent.swipeEdge
+                        predictiveBackProgress.snapTo(backEvent.progress.coerceIn(0f, 1f))
+                    }
+                    closeSettings()
+                } catch (_: CancellationException) {
+                    predictiveBackProgress.animateTo(
+                        targetValue = 0f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                    )
+                }
+            }
+
+            val reveal = settingsReveal.value
+            val predictive = predictiveBackProgress.value
+            val isLeftEdge = backSwipeEdge == BackEventCompat.EDGE_LEFT
+            val cornerDp = (40f * predictive).coerceAtMost(32f)
+
+            // Scrim behind Settings clearly separates the foreground card from the underlying tab during swipe.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.24f * reveal * (1f - predictive * 0.55f))),
+            )
 
             Surface(
                 color = MaterialTheme.colorScheme.background,
+                shape = RoundedCornerShape(cornerDp.dp),
+                shadowElevation = if (predictive > 0f) 16.dp else 0.dp,
+                border = if (predictive > 0.01f) {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = (predictive * 2f).coerceAtMost(0.75f)))
+                } else {
+                    null
+                },
                 modifier = Modifier
                     .fillMaxSize()
+                    .graphicsLayer {
+                        val predictiveScale = 1f - 0.11f * predictive
+                        scaleX = predictiveScale
+                        scaleY = predictiveScale
+                        transformOrigin = TransformOrigin(
+                            pivotFractionX = if (isLeftEdge) 0.72f else 0.28f,
+                            pivotFractionY = 0.5f,
+                        )
+                        val exitSlide = (1f - reveal) * size.width * 0.35f * if (isLeftEdge) 1f else -1f
+                        val gestureShift = predictive * 96.dp.toPx() * if (isLeftEdge) 1f else -1f
+                        translationX = exitSlide + gestureShift
+                        alpha = reveal.coerceIn(0f, 1f)
+                    }
                     .semantics { isTraversalGroup = true }
                     .pointerInput(Unit) {
                         detectTapGestures {}
@@ -222,7 +292,12 @@ fun AcnhHandbookApp(
                                 )
                             },
                             navigationIcon = {
-                                IconButton(onClick = closeSettings) {
+                                IconButton(
+                                    onClick = {
+                                        backSwipeEdge = BackEventCompat.EDGE_LEFT
+                                        closeSettings()
+                                    },
+                                ) {
                                     Icon(
                                         imageVector = AcnhIcons.ArrowBack,
                                         contentDescription = stringResource(R.string.action_back),

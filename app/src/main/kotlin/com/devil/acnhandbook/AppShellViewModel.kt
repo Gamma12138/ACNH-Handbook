@@ -1,5 +1,7 @@
 package com.devil.acnhandbook
 
+import android.content.ContentResolver
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.devil.acnhandbook.data.ContentDataSource
@@ -11,14 +13,16 @@ import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class BackupModule(
     val label: String,
@@ -79,10 +83,10 @@ class AppShellViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            runCatching {
+            try {
                 contentRepository.loadCatalog()
                 val manifest = contentRepository.loadManifest()
-                ContentTotals(
+                totals.value = ContentTotals(
                     critters = manifest.counts["critters"] ?: 200,
                     artworks = manifest.counts["artworks"] ?: 43,
                     fossils = manifest.counts["fossils"] ?: 73,
@@ -91,7 +95,11 @@ class AppShellViewModel @Inject constructor(
                     recipes = manifest.counts["recipes"] ?: 141,
                     sourceCommit = manifest.sourceCommit,
                 )
-            }.onSuccess { totals.value = it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                // Keep defaults when optional manifest summary lookup fails.
+            }
         }
     }
 
@@ -129,19 +137,10 @@ class AppShellViewModel @Inject constructor(
         initialValue = ArchiveSummaryUiState(),
     )
 
-    fun toggleHemisphere() {
-        viewModelScope.launch {
-            val current = progressRepository.museum.first()
-            val next = if (current.hemisphere == Hemisphere.North) Hemisphere.South else Hemisphere.North
-            progressRepository.saveMuseum(current.copy(hemisphere = next))
-        }
-    }
-
     fun setHemisphere(hemisphere: Hemisphere) {
         viewModelScope.launch {
-            val current = progressRepository.museum.first()
-            if (current.hemisphere != hemisphere) {
-                progressRepository.saveMuseum(current.copy(hemisphere = hemisphere))
+            progressRepository.updateMuseum { current ->
+                if (current.hemisphere == hemisphere) current else current.copy(hemisphere = hemisphere)
             }
         }
     }
@@ -188,7 +187,67 @@ class AppShellViewModel @Inject constructor(
         }
     }
 
-    suspend fun prepareExportJson(module: BackupModule): String? {
+    fun notifyBirthdayRequiredForExport() {
+        _backupFeedback.value = BackupFeedback(
+            isError = true,
+            message = "尚未设置玩家生日，可先在上方设置后再导出",
+        )
+    }
+
+    fun exportToUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {
+        viewModelScope.launch {
+            try {
+                val json = prepareExportJson(module) ?: return@launch
+                withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                        writer.write(json)
+                    } ?: error("无法写入目标文件")
+                }
+                _backupFeedback.value = BackupFeedback(
+                    isError = false,
+                    message = "已导出${module.label} JSON 备份文件",
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                _backupFeedback.value = BackupFeedback(
+                    isError = true,
+                    message = error.message ?: "导出${module.label}备份失败",
+                )
+            }
+        }
+    }
+
+    fun importFromUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {
+        viewModelScope.launch {
+            try {
+                val rawText = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("无法读取所选文件")
+                }
+                when (module) {
+                    BackupModule.All -> progressRepository.importFullBundle(rawText)
+                    BackupModule.Museum -> progressRepository.importMuseum(rawText)
+                    BackupModule.Songs -> progressRepository.importSongs(rawText)
+                    BackupModule.Islanders -> progressRepository.importIslanders(rawText)
+                    BackupModule.Birthday -> progressRepository.importBirthday(rawText)
+                }
+                _backupFeedback.value = BackupFeedback(
+                    isError = false,
+                    message = "已成功恢复${module.label}收集进度",
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                _backupFeedback.value = BackupFeedback(
+                    isError = true,
+                    message = error.message ?: "无法识别该${module.label} JSON 备份文件",
+                )
+            }
+        }
+    }
+
+    private suspend fun prepareExportJson(module: BackupModule): String? {
         return when (module) {
             BackupModule.All -> progressRepository.exportFullBundle()
             BackupModule.Museum -> progressRepository.exportMuseum()
@@ -197,44 +256,9 @@ class AppShellViewModel @Inject constructor(
             BackupModule.Birthday -> {
                 val raw = progressRepository.exportBirthday()
                 if (raw == null) {
-                    _backupFeedback.value = BackupFeedback(
-                        isError = true,
-                        message = "尚未设置玩家生日，可先在上方设置后再导出",
-                    )
+                    notifyBirthdayRequiredForExport()
                 }
                 raw
-            }
-        }
-    }
-
-    fun reportExportResult(success: Boolean, module: BackupModule, errorMessage: String? = null) {
-        _backupFeedback.value = if (success) {
-            BackupFeedback(isError = false, message = "已导出${module.label} JSON 备份文件")
-        } else {
-            BackupFeedback(isError = true, message = errorMessage ?: "导出${module.label}备份失败")
-        }
-    }
-
-    fun importModuleJson(module: BackupModule, rawText: String) {
-        viewModelScope.launch {
-            runCatching {
-                when (module) {
-                    BackupModule.All -> progressRepository.importFullBundle(rawText)
-                    BackupModule.Museum -> progressRepository.importMuseum(rawText)
-                    BackupModule.Songs -> progressRepository.importSongs(rawText)
-                    BackupModule.Islanders -> progressRepository.importIslanders(rawText)
-                    BackupModule.Birthday -> progressRepository.importBirthday(rawText)
-                }
-            }.onSuccess {
-                _backupFeedback.value = BackupFeedback(
-                    isError = false,
-                    message = "已成功恢复${module.label}收集进度",
-                )
-            }.onFailure { error ->
-                _backupFeedback.value = BackupFeedback(
-                    isError = true,
-                    message = error.message?.trimEnd('。') ?: "无法识别该${module.label} JSON 备份文件",
-                )
             }
         }
     }

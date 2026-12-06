@@ -1,11 +1,12 @@
 package com.devil.acnhandbook
 
+import android.content.ContentResolver
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +22,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -47,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -70,8 +75,6 @@ import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -80,53 +83,36 @@ fun SettingsScreen(
     appDesignStyle: AppDesignStyle,
     summary: ArchiveSummaryUiState,
     feedback: BackupFeedback?,
-    coroutineScope: CoroutineScope,
     onSelectThemeColorMode: (ThemeColorMode) -> Unit,
     onSelectAppDesignStyle: (AppDesignStyle) -> Unit,
     onSelectHemisphere: (Hemisphere) -> Unit,
     onSaveBirthday: (Int, Int) -> Unit,
     onClearBirthday: () -> Unit,
-    onPrepareExport: suspend (BackupModule) -> String?,
-    onReportExport: (Boolean, BackupModule, String?) -> Unit,
-    onImportJson: (BackupModule, String) -> Unit,
+    onNotifyBirthdayRequiredForExport: () -> Unit,
+    onExportToUri: (BackupModule, Uri, ContentResolver) -> Unit,
+    onImportFromUri: (BackupModule, Uri, ContentResolver) -> Unit,
     onBuildShareText: () -> String,
     onResetAllData: () -> Unit,
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    var selectedModule by remember { mutableStateOf(BackupModule.All) }
-    var pendingExportJson by remember { mutableStateOf<String?>(null) }
-    var showBirthdayDialog by remember { mutableStateOf(false) }
-    var showResetConfirmDialog by remember { mutableStateOf(false) }
+    var selectedModule by rememberSaveable { mutableStateOf(BackupModule.All) }
+    var showBirthdayDialog by rememberSaveable { mutableStateOf(false) }
+    var showResetConfirmDialog by rememberSaveable { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
-        val json = pendingExportJson
-        pendingExportJson = null
-        if (uri == null || json == null) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
-                writer.write(json)
-            } ?: error("无法写入目标文件")
-        }.onSuccess {
-            onReportExport(true, selectedModule, null)
-        }.onFailure { err ->
-            onReportExport(false, selectedModule, err.message)
+        if (uri != null) {
+            onExportToUri(selectedModule, uri, context.contentResolver)
         }
     }
 
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                ?: error("无法读取所选文件")
-        }.onSuccess { raw ->
-            onImportJson(selectedModule, raw)
-        }.onFailure { err ->
-            onReportExport(false, selectedModule, err.message)
+        if (uri != null) {
+            onImportFromUri(selectedModule, uri, context.contentResolver)
         }
     }
 
@@ -254,14 +240,20 @@ fun SettingsScreen(
                                 },
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                             ) {
-                                AcnhHemisphereGlobeIcon(
-                                    isNorth = summary.hemisphere == Hemisphere.North,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .padding(10.dp)
-                                        .size(26.dp),
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    AcnhHemisphereGlobeIcon(
+                                        isNorth = summary.hemisphere == Hemisphere.North,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        contentDescription = if (summary.hemisphere == Hemisphere.North) {
+                                            "当前北半球，点按切换为南半球"
+                                        } else {
+                                            "当前南半球，点按切换为北半球"
+                                        },
+                                        modifier = Modifier.size(26.dp),
+                                    )
+                                }
                             }
                         }
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -384,12 +376,10 @@ fun SettingsScreen(
                         ) {
                             Button(
                                 onClick = {
-                                    coroutineScope.launch {
-                                        val json = onPrepareExport(selectedModule)
-                                        if (json != null) {
-                                            pendingExportJson = json
-                                            exportLauncher.launch(selectedModule.defaultFileName)
-                                        }
+                                    if (selectedModule == BackupModule.Birthday && summary.birthday == null) {
+                                        onNotifyBirthdayRequiredForExport()
+                                    } else {
+                                        exportLauncher.launch(selectedModule.defaultFileName)
                                     }
                                 },
                                 modifier = Modifier
@@ -628,7 +618,11 @@ private fun UiStyleOptionRow(
         border = BorderStroke(1.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .selectable(
+                selected = selected,
+                onClick = onClick,
+                role = Role.RadioButton,
+            ),
     ) {
         Row(
             modifier = Modifier
@@ -639,7 +633,7 @@ private fun UiStyleOptionRow(
         ) {
             RadioButton(
                 selected = selected,
-                onClick = onClick,
+                onClick = null,
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -742,8 +736,9 @@ private fun BirthdayPickerSheet(
     val haptic = LocalHapticFeedback.current
     var month by remember(initial) { mutableIntStateOf((initial?.month ?: 1).coerceIn(1, 12)) }
     val maxDay = maxDayOfMonth(month)
-    var day by remember(initial, month) {
-        mutableIntStateOf((initial?.day ?: 1).coerceIn(1, maxDay))
+    var day by remember(initial) {
+        val initialMonth = (initial?.month ?: 1).coerceIn(1, 12)
+        mutableIntStateOf((initial?.day ?: 1).coerceIn(1, maxDayOfMonth(initialMonth)))
     }
 
     ModalBottomSheet(

@@ -33,14 +33,15 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -48,6 +49,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -85,7 +87,6 @@ fun AcnhHandbookApp(
     val themeColorMode by shellViewModel.themeColorMode.collectAsStateWithLifecycle()
     val appDesignStyle by shellViewModel.appDesignStyle.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
-    val coroutineScope = rememberCoroutineScope()
 
     var showHelpSheet by rememberSaveable { mutableStateOf(false) }
     var showSettingsPage by rememberSaveable { mutableStateOf(false) }
@@ -93,6 +94,9 @@ fun AcnhHandbookApp(
     val settingsReveal = remember { Animatable(if (showSettingsPage) 1f else 0f) }
     val predictiveBackProgress = remember { Animatable(0f) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
+    val showSettingsOverlay by remember {
+        derivedStateOf { showSettingsPage || settingsReveal.value > 0.001f }
+    }
 
     LaunchedEffect(showSettingsPage) {
         if (showSettingsPage) {
@@ -136,86 +140,92 @@ fun AcnhHandbookApp(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        NavigationSuiteScaffold(
-            layoutType = adaptiveLayout.navigationSuiteType,
-            navigationSuiteItems = {
-                AcnhDestination.entries.forEach { destination ->
-                    item(
-                        selected = current == destination,
-                        onClick = {
-                            if (current != destination) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                navController.navigateToTopLevel(destination)
-                            }
-                        },
-                        icon = {
-                            Icon(
-                                imageVector = destination.icon,
-                                contentDescription = stringResource(destination.labelRes),
-                            )
-                        },
-                        label = { Text(stringResource(destination.labelRes)) },
-                    )
-                }
-            },
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(if (showSettingsPage) Modifier.clearAndSetSemantics {} else Modifier),
         ) {
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = stringResource(current.labelRes),
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                        },
-                        expandedHeight = topBarExpandedHeight,
-                        actions = {
-                            IconButton(onClick = { showHelpSheet = true }) {
+            NavigationSuiteScaffold(
+                layoutType = adaptiveLayout.navigationSuiteType,
+                navigationSuiteItems = {
+                    AcnhDestination.entries.forEach { destination ->
+                        item(
+                            selected = current == destination,
+                            onClick = {
+                                if (current != destination) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    navController.navigateToTopLevel(destination)
+                                }
+                            },
+                            icon = {
                                 Icon(
-                                    imageVector = AcnhIcons.Help,
-                                    contentDescription = stringResource(R.string.action_help),
+                                    imageVector = destination.icon,
+                                    contentDescription = stringResource(destination.labelRes),
                                 )
-                            }
-                            IconButton(onClick = openSettings) {
-                                Icon(
-                                    imageVector = AcnhIcons.Settings,
-                                    contentDescription = stringResource(R.string.action_settings),
-                                )
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                    )
+                            },
+                            label = { Text(stringResource(destination.labelRes)) },
+                        )
+                    }
                 },
-                contentWindowInsets = scaffoldInsets,
-            ) { innerPadding ->
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                ) {
-                    NavHost(
-                        navController = navController,
-                        startDestination = AcnhDestination.Flowers.route,
-                        enterTransition = { fadeIn(animationSpec = tween(90)) },
-                        exitTransition = { fadeOut(animationSpec = tween(60)) },
+            ) {
+                Scaffold(
+                    topBar = {
+                        TopAppBar(
+                            title = {
+                                Text(
+                                    text = stringResource(current.labelRes),
+                                    style = MaterialTheme.typography.titleLarge,
+                                )
+                            },
+                            expandedHeight = topBarExpandedHeight,
+                            actions = {
+                                IconButton(onClick = { showHelpSheet = true }) {
+                                    Icon(
+                                        imageVector = AcnhIcons.Help,
+                                        contentDescription = stringResource(R.string.action_help),
+                                    )
+                                }
+                                IconButton(onClick = openSettings) {
+                                    Icon(
+                                        imageVector = AcnhIcons.Settings,
+                                        contentDescription = stringResource(R.string.action_settings),
+                                    )
+                                }
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                        )
+                    },
+                    contentWindowInsets = scaffoldInsets,
+                ) { innerPadding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
                     ) {
-                        composable(AcnhDestination.Flowers.route) { FlowersRoute() }
-                        composable(AcnhDestination.Museum.route) { MuseumRoute() }
-                        composable(AcnhDestination.Islanders.route) {
-                            IslandersRoute(onOpenSettings = openSettings)
+                        NavHost(
+                            navController = navController,
+                            startDestination = AcnhDestination.Flowers.route,
+                            enterTransition = { fadeIn(animationSpec = tween(90)) },
+                            exitTransition = { fadeOut(animationSpec = tween(60)) },
+                        ) {
+                            composable(AcnhDestination.Flowers.route) { FlowersRoute() }
+                            composable(AcnhDestination.Museum.route) { MuseumRoute() }
+                            composable(AcnhDestination.Islanders.route) {
+                                IslandersRoute(onOpenSettings = openSettings)
+                            }
+                            composable(AcnhDestination.Songs.route) { SongsRoute() }
+                            composable(AcnhDestination.Cooking.route) { CookingRoute() }
                         }
-                        composable(AcnhDestination.Songs.route) { SongsRoute() }
-                        composable(AcnhDestination.Cooking.route) { CookingRoute() }
                     }
                 }
             }
         }
 
-        if (showSettingsPage || settingsReveal.value > 0.001f) {
+        if (showSettingsOverlay) {
             PredictiveBackHandler(enabled = showSettingsPage) { progressFlow ->
                 try {
                     progressFlow.collect { backEvent ->
@@ -234,30 +244,29 @@ fun AcnhHandbookApp(
                 }
             }
 
-            val reveal = settingsReveal.value
-            val predictive = predictiveBackProgress.value
-            val isLeftEdge = backSwipeEdge == BackEventCompat.EDGE_LEFT
-            val cornerDp = (40f * predictive).coerceAtMost(32f)
-
             // Scrim behind Settings clearly separates the foreground card from the underlying tab during swipe.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.24f * reveal * (1f - predictive * 0.55f))),
+                    .drawBehind {
+                        val reveal = settingsReveal.value
+                        val predictive = predictiveBackProgress.value
+                        drawRect(Color.Black.copy(alpha = 0.24f * reveal * (1f - predictive * 0.55f)))
+                    },
             )
 
             Surface(
                 color = MaterialTheme.colorScheme.background,
-                shape = RoundedCornerShape(cornerDp.dp),
-                shadowElevation = if (predictive > 0f) 16.dp else 0.dp,
-                border = if (predictive > 0.01f) {
-                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = (predictive * 2f).coerceAtMost(0.75f)))
-                } else {
-                    null
-                },
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
+                        val reveal = settingsReveal.value
+                        val predictive = predictiveBackProgress.value
+                        val isLeftEdge = backSwipeEdge == BackEventCompat.EDGE_LEFT
+                        val cornerPx = (40f * predictive).coerceAtMost(32f).dp.toPx()
+                        shape = RoundedCornerShape(cornerPx)
+                        clip = true
+                        shadowElevation = if (predictive > 0f) 16.dp.toPx() else 0f
                         val predictiveScale = 1f - 0.11f * predictive
                         scaleX = predictiveScale
                         scaleY = predictiveScale
@@ -317,15 +326,14 @@ fun AcnhHandbookApp(
                             appDesignStyle = appDesignStyle,
                             summary = archiveSummary,
                             feedback = backupFeedback,
-                            coroutineScope = coroutineScope,
                             onSelectThemeColorMode = shellViewModel::setThemeColorMode,
                             onSelectAppDesignStyle = shellViewModel::setAppDesignStyle,
                             onSelectHemisphere = shellViewModel::setHemisphere,
                             onSaveBirthday = shellViewModel::saveBirthday,
                             onClearBirthday = shellViewModel::clearBirthday,
-                            onPrepareExport = shellViewModel::prepareExportJson,
-                            onReportExport = shellViewModel::reportExportResult,
-                            onImportJson = shellViewModel::importModuleJson,
+                            onNotifyBirthdayRequiredForExport = shellViewModel::notifyBirthdayRequiredForExport,
+                            onExportToUri = shellViewModel::exportToUri,
+                            onImportFromUri = shellViewModel::importFromUri,
                             onBuildShareText = { shellViewModel.formatShareSummary(archiveSummary) },
                             onResetAllData = shellViewModel::resetAllData,
                         )

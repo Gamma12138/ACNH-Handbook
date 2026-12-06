@@ -27,7 +27,7 @@ object NpcPhotoSources {
         "npc-spn" to hhp,
         "npc-sza" to listOf("手机应用联动", "快乐家乐园"),
         "npc-pkn" to hhp,
-        "npc-rei" to listOf("玩具日袜子", "快乐家乐园"),
+        "npc-rei" to listOf("圣诞壁挂式袜子", "快乐家乐园"),
         "npc-boa" to hhp,
         "npc-kpp" to hhp,
         "npc-bpt" to hhp,

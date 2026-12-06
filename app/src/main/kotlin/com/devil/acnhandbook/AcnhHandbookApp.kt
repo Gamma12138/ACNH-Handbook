@@ -143,8 +143,8 @@ fun AcnhHandbookApp(
                 NavHost(
                     navController = navController,
                     startDestination = AcnhDestination.Flowers.route,
-                    enterTransition = { fadeIn(animationSpec = tween(200)) },
-                    exitTransition = { fadeOut(animationSpec = tween(150)) },
+                    enterTransition = { fadeIn(animationSpec = tween(90)) },
+                    exitTransition = { fadeOut(animationSpec = tween(60)) },
                 ) {
                     composable(AcnhDestination.Flowers.route) { FlowersRoute() }
                     composable(AcnhDestination.Museum.route) { MuseumRoute() }

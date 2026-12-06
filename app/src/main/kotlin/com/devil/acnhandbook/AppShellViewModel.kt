@@ -63,6 +63,7 @@ class AppShellViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             runCatching {
+                contentRepository.loadCatalog()
                 val manifest = contentRepository.loadManifest()
                 ContentTotals(
                     critters = manifest.counts["critters"] ?: 200,

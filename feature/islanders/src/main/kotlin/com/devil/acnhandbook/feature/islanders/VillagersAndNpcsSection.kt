@@ -626,8 +626,9 @@ internal fun NpcsTabContent(
                     if (cameo.isNotEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "archive_cameo_head") {
                             ResultCountHeader(
-                                title = "仍能短暂重逢",
-                                summary = "联动卡片可重逢 · 快乐家乐园可获照片 (${cameo.size} 位)",
+                                title = "可通过 amiibo 邀请",
+                                summary = "${cameo.size} 位 · 快乐家乐园可获照片",
+                                subtitle = "可邀请到鸽巢咖啡、巴猎岛摄影棚或快乐家乐园",
                             )
                         }
                         items(items = cameo, key = { it.id }, contentType = { "npc_card" }) { npc ->
@@ -722,7 +723,7 @@ private fun NpcHeroHeader(
                 )
                 Text(
                     text = if (isArchive) {
-                        "N64 至 3DS 时期的旧友；15 位可通过联动卡片重逢并在快乐家乐园取得照片"
+                        "N64 至 3DS 时期的旧友；15 位可通过 amiibo 邀请并在快乐家乐园取得照片"
                     } else {
                         "整理服务处、商店、活动与度假区里的熟悉面孔，记录你遇见过谁"
                     },
@@ -934,7 +935,7 @@ private fun NpcGridCard(
                     ) {
                         if (npc.isArchive) {
                             AcnhStatusTag(
-                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "可短暂重逢" else "本作完全缺席",
+                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "amiibo 客串" else "本作完全缺席",
                                 tone = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) AcnhTagTone.Positive else AcnhTagTone.Caution,
                             )
                         } else {
@@ -953,10 +954,9 @@ private fun NpcGridCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    val statusSummary = npc.currentStatus?.replace("amiibo", "联动卡片", ignoreCase = true)
                     val detailSummary = listOfNotNull(
                         npc.role,
-                        npc.location ?: statusSummary,
+                        npc.location ?: npc.currentStatus,
                     ).joinToString(" · ")
                     if (detailSummary.isNotEmpty()) {
                         Text(
@@ -1160,23 +1160,39 @@ private fun ProgressTogglePill(
 }
 
 @Composable
-private fun ResultCountHeader(title: String, summary: String) {
-    Row(
+private fun ResultCountHeader(
+    title: String,
+    summary: String,
+    subtitle: String? = null,
+) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = summary,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

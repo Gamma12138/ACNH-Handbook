@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -113,31 +114,19 @@ internal fun FlowsTabContent(
 
             if (state.options.flowMode == FlowGuideMode.Villagers) {
                 item(key = "vf_hero") {
-                    AcnhHeroSurface { palette ->
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            AcnhHeroEyebrowPill(
-                                text = "NEIGHBOR FRIENDSHIP ROUTE",
-                                palette = palette,
-                                showAccentDot = true,
-                            )
-                            Text(
-                                text = "岛民相处流程",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = palette.content,
-                            )
-                            Text(
-                                text = "从初次登岛到 150 点解锁照片判定，掌握每日问候、送礼加分与避坑要点",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.content.copy(alpha = 0.88f),
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                AcnhHeroEyebrowPill(text = "${state.villagerFlow.phases.size} 个阶段", palette = palette)
-                                AcnhHeroEyebrowPill(text = "30 点可送礼", palette = palette)
-                                AcnhHeroEyebrowPill(text = "150 点抽照片", palette = palette)
-                            }
-                        }
-                    }
+                    IslandersHeroIllustrationCard(
+                        kicker = "NEIGHBOR FRIENDSHIP ROUTE",
+                        title = "岛民相处流程",
+                        description = "从初次登岛到 150 点解锁照片判定，掌握每日问候、送礼加分与避坑要点",
+                        pills = listOf(
+                            "${state.villagerFlow.phases.size} 个阶段",
+                            "30 点可送礼",
+                            "150 点抽照片",
+                        ),
+                        imagePath = caseVillager?.icon,
+                        imageDescription = caseVillager?.name,
+                        onImageClick = caseVillager?.let { villager -> { onOpenVillagerDetail(villager) } },
+                    )
                 }
 
                 item(key = "vf_friendship_meter") {
@@ -156,14 +145,17 @@ internal fun FlowsTabContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Surface(
-                                    shape = MaterialTheme.shapes.medium,
+                                    shape = RoundedCornerShape(10.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     modifier = Modifier.size(64.dp),
                                 ) {
                                     AcnhAssetImage(
                                         assetPath = caseVillager.photo ?: caseVillager.icon,
                                         contentDescription = caseVillager.name,
-                                        modifier = Modifier.padding(6.dp),
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(4.dp)
+                                            .clip(RoundedCornerShape(8.dp)),
                                     )
                                 }
                                 Column(
@@ -667,7 +659,7 @@ private fun FestivalsContent(
 
         item(key = "fest_hero") {
             val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-pyn"] }
-            IslandersNpcHeroCard(
+            IslandersHeroIllustrationCard(
                 kicker = "ISLAND EVENT CALENDAR · ${year} 年",
                 title = "节日与季节商品",
                 description = "按${if (state.hemisphere == Hemisphere.North) "北半球" else "南半球"}日期自动换算 ${year} 年活动档期与 Nook Shopping 季节限定物品",
@@ -675,8 +667,9 @@ private fun FestivalsContent(
                     "${state.eventGuide.festivals.size} 个重点活动",
                     "${state.eventGuide.shoppingEvents.size} 档限定商品",
                 ),
-                heroNpc = heroNpc,
-                onOpenNpcDetail = onOpenNpcDetail,
+                imagePath = heroNpc?.icon,
+                imageDescription = heroNpc?.name,
+                onImageClick = heroNpc?.let { npc -> { onOpenNpcDetail(npc) } },
             )
         }
 
@@ -1017,7 +1010,7 @@ private fun RequestsContent(
 
         item(key = "req_hero") {
             val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-gul"] }
-            IslandersNpcHeroCard(
+            IslandersHeroIllustrationCard(
                 kicker = "ISLAND REQUEST BOARD",
                 title = "NPC 委托清单",
                 description = "汇总特殊来访、岛民日常与度假区任务步骤与对应奖励",
@@ -1025,8 +1018,9 @@ private fun RequestsContent(
                     "$totalRequests 条委托流程",
                     "${state.eventGuide.requestGroups.size} 类来源",
                 ),
-                heroNpc = heroNpc,
-                onOpenNpcDetail = onOpenNpcDetail,
+                imagePath = heroNpc?.icon,
+                imageDescription = heroNpc?.name,
+                onImageClick = heroNpc?.let { npc -> { onOpenNpcDetail(npc) } },
             )
         }
 
@@ -1448,13 +1442,14 @@ private fun NpcPersonChip(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IslandersNpcHeroCard(
+private fun IslandersHeroIllustrationCard(
     kicker: String,
     title: String,
     description: String,
     pills: List<String>,
-    heroNpc: Npc?,
-    onOpenNpcDetail: (Npc) -> Unit,
+    imagePath: String?,
+    imageDescription: String?,
+    onImageClick: (() -> Unit)?,
 ) {
     AcnhHeroSurface { palette ->
         Row(
@@ -1492,14 +1487,15 @@ private fun IslandersNpcHeroCard(
                 }
             }
 
-            if (heroNpc != null) {
+            if (imagePath != null) {
+                val iconModifier = Modifier
+                    .size(82.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .let { base -> if (onImageClick != null) base.clickable(onClick = onImageClick) else base }
                 AcnhAssetImage(
-                    assetPath = heroNpc.icon,
-                    contentDescription = heroNpc.name,
-                    modifier = Modifier
-                        .size(82.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable { onOpenNpcDetail(heroNpc) },
+                    assetPath = imagePath,
+                    contentDescription = imageDescription,
+                    modifier = iconModifier,
                 )
             }
         }

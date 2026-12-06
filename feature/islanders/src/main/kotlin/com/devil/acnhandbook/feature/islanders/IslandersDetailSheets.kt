@@ -390,7 +390,6 @@ internal fun NpcDetailSheet(
     val canTrack = npc.isActive || npc.archiveStatus == Npc.ARCHIVE_CAMEO
     val photoSources = remember(npc.id) { NpcPhotoSources.sourcesFor(npc.id) }
     val canTrackPhoto = photoSources.isNotEmpty()
-    val currentStatusText = npc.currentStatus?.replace("amiibo", "联动卡片", ignoreCase = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -430,7 +429,7 @@ internal fun NpcDetailSheet(
                     ) {
                         if (npc.isArchive) {
                             AcnhStatusTag(
-                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "可短暂重逢" else "本作完全缺席",
+                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "amiibo 客串" else "本作完全缺席",
                                 tone = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) AcnhTagTone.Positive else AcnhTagTone.Caution,
                             )
                         } else {
@@ -526,10 +525,9 @@ internal fun NpcDetailSheet(
                     npc.location?.let { DetailKeyValueRow("地点", it) }
                     npc.species?.let { DetailKeyValueRow("种族", it) }
                     DetailKeyValueRow("生日", npc.birthday ?: "生日不明")
-                    currentStatusText?.let { DetailKeyValueRow("本作现状", it) }
+                    npc.currentStatus?.let { DetailKeyValueRow("本作现状", it) }
                     npc.description
-                        ?.replace("amiibo", "联动卡片", ignoreCase = true)
-                        ?.takeIf { it != currentStatusText }
+                        ?.takeIf { it != npc.currentStatus }
                         ?.let { DetailKeyValueRow("服务内容", it) }
                 }
             }

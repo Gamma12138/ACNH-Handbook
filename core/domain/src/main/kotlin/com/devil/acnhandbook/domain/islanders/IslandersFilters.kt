@@ -38,7 +38,7 @@ data class VillagerFilterState(
 
 enum class ArchiveNpcScope(val label: String) {
     All("全部"),
-    Cameo("可短暂重逢"),
+    Cameo("可邀请"),
     Absent("本作缺席"),
 }
 

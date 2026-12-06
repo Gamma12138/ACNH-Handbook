@@ -114,7 +114,7 @@ private fun helpContentFor(destination: AcnhDestination): HelpContent = when (de
         summary = "包含 43 件艺术品真伪对照、200 种生物出没时段筛选与 73 件化石图鉴管理",
         tips = listOf(
             HelpTip("艺术品真伪", "点击任意名画或雕塑可切换正品与赝品对比图、放大局部线索并标记捐赠状态"),
-            HelpTip("生物出没", "右上角地球图标支持全局切换北半球 / 南半球；支持“此刻可抓”、自定义月份小时筛选与下月离开提醒"),
+            HelpTip("生物出没", "可在右上角设置页全局切换北半球 / 南半球；支持“此刻可抓”、自定义月份小时筛选与下月离开提醒"),
             HelpTip("化石收藏", "支持按图鉴顺序或售价排序，查看完整恐龙骨架组合部件"),
         ),
     )
@@ -124,7 +124,7 @@ private fun helpContentFor(destination: AcnhDestination): HelpContent = when (de
         tips = listOf(
             HelpTip("独立进度", "岛民、NPC（46 位含照片）与 15 位可通过 amiibo 邀请的非常驻 NPC 分开记录“相遇”与“照片”，互不干扰"),
             HelpTip("好感与解锁", "流程页提供 0–255 好感度与照片判定概率模拟器，以及本体、免费更新与 DLC 解锁路线"),
-            HelpTip("日历与生日", "支持按所在半球与农历/复活节算法自动换算节日排期，并支持记录你的小岛生日倒计时"),
+            HelpTip("日历与生日", "支持按所在半球与农历/复活节算法自动换算节日排期；在设置中记录生日后可查看倒计时与同天岛民"),
         ),
     )
     AcnhDestination.Songs -> HelpContent(

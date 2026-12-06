@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,13 +22,18 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
@@ -53,11 +59,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhContentContainer
+import com.devil.acnhandbook.designsystem.AcnhHemisphereGlobeIcon
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStyleRegistry
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.AppDesignStyle
@@ -213,12 +221,49 @@ fun SettingsScreen(
                     title = "小岛与玩家偏好",
                     icon = AcnhIcons.CalendarToday,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "所在半球",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = "所在半球",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = "同步作用于图鉴可抓时段与岛民活动日历",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Surface(
+                                onClick = {
+                                    val next = if (summary.hemisphere == Hemisphere.North) {
+                                        Hemisphere.South
+                                    } else {
+                                        Hemisphere.North
+                                    }
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectHemisphere(next)
+                                },
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                            ) {
+                                AcnhHemisphereGlobeIcon(
+                                    isNorth = summary.hemisphere == Hemisphere.North,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .padding(10.dp)
+                                        .size(26.dp),
+                                )
+                            }
+                        }
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             Hemisphere.entries.forEachIndexed { index, hemisphere ->
                                 val selected = summary.hemisphere == hemisphere
@@ -239,11 +284,6 @@ fun SettingsScreen(
                                 }
                             }
                         }
-                        Text(
-                            text = "同步作用于右上角半球切换、图鉴可抓时段与岛民活动日历",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -498,12 +538,16 @@ fun SettingsScreen(
     }
 
     if (showBirthdayDialog) {
-        BirthdayPickerDialog(
+        BirthdayPickerSheet(
             initial = summary.birthday,
             onDismiss = { showBirthdayDialog = false },
-            onConfirm = { month, day ->
+            onSave = { month, day ->
                 showBirthdayDialog = false
                 onSaveBirthday(month, day)
+            },
+            onClear = {
+                showBirthdayDialog = false
+                onClearBirthday()
             },
         )
     }
@@ -686,78 +730,147 @@ private fun AboutKeyValueRow(label: String, value: String) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BirthdayPickerDialog(
+private fun BirthdayPickerSheet(
     initial: BirthdaySave?,
     onDismiss: () -> Unit,
-    onConfirm: (Int, Int) -> Unit,
+    onSave: (Int, Int) -> Unit,
+    onClear: () -> Unit,
 ) {
-    var selectedMonth by remember { mutableIntStateOf(initial?.month ?: 1) }
-    var selectedDay by remember { mutableIntStateOf(initial?.day ?: 1) }
-    val maxDay = maxDayOfMonth(selectedMonth)
-    if (selectedDay > maxDay) {
-        selectedDay = maxDay
+    val sheetState = rememberAcnhModalSheetState()
+    val haptic = LocalHapticFeedback.current
+    var month by remember(initial) { mutableIntStateOf((initial?.month ?: 1).coerceIn(1, 12)) }
+    val maxDay = maxDayOfMonth(month)
+    var day by remember(initial, month) {
+        mutableIntStateOf((initial?.day ?: 1).coerceIn(1, maxDay))
     }
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text("设置玩家生日") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        sheetState = sheetState,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    text = "选择月份",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = "设置玩家生日",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    (1..12).forEach { month ->
-                        FilterChip(
-                            selected = selectedMonth == month,
-                            onClick = { selectedMonth = month },
-                            label = { Text("${month}月") },
-                        )
-                    }
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "日期：$selectedMonth 月 $selectedDay 日",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { selectedDay = if (selectedDay <= 1) maxDay else selectedDay - 1 },
-                        ) {
-                            Text("-")
-                        }
-                        OutlinedButton(
-                            onClick = { selectedDay = if (selectedDay >= maxDay) 1 else selectedDay + 1 },
-                        ) {
-                            Text("+")
-                        }
+                if (initial != null) {
+                    TextButton(
+                        onClick = onClear,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error,
+                        ),
+                    ) {
+                        Text("清除记录")
                     }
                 }
             }
-        },
-        confirmButton = {
-            Button(onClick = { onConfirm(selectedMonth, selectedDay) }) {
-                Text("保存")
+
+            Text(
+                text = "月份",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..12).chunked(4).forEach { rowMonths ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        rowMonths.forEach { m ->
+                            FilterChip(
+                                selected = month == m,
+                                onClick = {
+                                    month = m
+                                    val newMax = maxDayOfMonth(m)
+                                    if (day > newMax) day = newMax
+                                },
+                                label = { Text("${m}月") },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("取消")
+
+            Text(
+                text = "日期 (${month}月共 $maxDay 天)",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..maxDay).chunked(7).forEach { rowDays ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        rowDays.forEach { d ->
+                            val selected = day == d
+                            Surface(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    day = d
+                                },
+                                shape = MaterialTheme.shapes.small,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(40.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = "$d",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.onPrimary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        repeat(7 - rowDays.size) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
             }
-        },
-    )
+
+            Button(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onSave(month, day)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
+                Text("保存为 ${month} 月 ${day} 日")
+            }
+        }
+    }
 }
 
 @Composable

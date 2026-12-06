@@ -59,10 +59,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.devil.acnhandbook.designsystem.AcnhHemisphereToggleButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
-import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.feature.cooking.CookingRoute
 import com.devil.acnhandbook.feature.flowers.FlowersRoute
 import com.devil.acnhandbook.feature.islanders.IslandersRoute
@@ -110,6 +108,12 @@ fun AcnhHandbookApp(
             )
             predictiveBackProgress.snapTo(0f)
         }
+    }
+
+    val openSettings = {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        backSwipeEdge = BackEventCompat.EDGE_LEFT
+        showSettingsPage = true
     }
 
     val closeSettings = {
@@ -172,20 +176,7 @@ fun AcnhHandbookApp(
                                     contentDescription = stringResource(R.string.action_help),
                                 )
                             }
-                            AcnhHemisphereToggleButton(
-                                isNorth = archiveSummary.hemisphere == Hemisphere.North,
-                                onToggle = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    shellViewModel.toggleHemisphere()
-                                },
-                            )
-                            IconButton(
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    backSwipeEdge = BackEventCompat.EDGE_LEFT
-                                    showSettingsPage = true
-                                },
-                            ) {
+                            IconButton(onClick = openSettings) {
                                 Icon(
                                     imageVector = AcnhIcons.Settings,
                                     contentDescription = stringResource(R.string.action_settings),
@@ -214,7 +205,9 @@ fun AcnhHandbookApp(
                     ) {
                         composable(AcnhDestination.Flowers.route) { FlowersRoute() }
                         composable(AcnhDestination.Museum.route) { MuseumRoute() }
-                        composable(AcnhDestination.Islanders.route) { IslandersRoute() }
+                        composable(AcnhDestination.Islanders.route) {
+                            IslandersRoute(onOpenSettings = openSettings)
+                        }
                         composable(AcnhDestination.Songs.route) { SongsRoute() }
                         composable(AcnhDestination.Cooking.route) { CookingRoute() }
                     }

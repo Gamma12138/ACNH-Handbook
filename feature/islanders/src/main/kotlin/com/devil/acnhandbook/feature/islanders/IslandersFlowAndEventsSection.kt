@@ -279,14 +279,18 @@ internal fun FlowsTabContent(
                                         verticalAlignment = Alignment.Top,
                                     ) {
                                         AcnhStatusTag(
-                                            text = gift.score ?: "+1",
+                                            text = formatGiftScoreLabel(gift.score),
                                             tone = AcnhTagTone.Positive,
                                             large = true,
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(gift.label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                                            gift.detail?.let {
-                                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            gift.detail?.let { detail ->
+                                                Text(
+                                                    text = detail.replace("1–3", "1~3"),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
                                             }
                                         }
                                     }
@@ -1500,6 +1504,15 @@ private fun IslandersHeroIllustrationCard(
             }
         }
     }
+}
+
+private val SCORE_RANGE_REGEX = Regex("^\\+(\\d+)[–-](\\d+)$")
+
+private fun formatGiftScoreLabel(raw: String?): String {
+    val value = raw?.trim().orEmpty()
+    if (value.isEmpty()) return "+1"
+    val match = SCORE_RANGE_REGEX.matchEntire(value) ?: return value
+    return "+${match.groupValues[1]}~+${match.groupValues[2]}"
 }
 
 private data class CautionRule(

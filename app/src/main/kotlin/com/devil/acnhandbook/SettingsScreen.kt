@@ -1,5 +1,7 @@
 package com.devil.acnhandbook
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
@@ -32,6 +34,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -91,6 +94,8 @@ fun SettingsScreen(
     onNotifyBirthdayRequiredForExport: () -> Unit,
     onExportToUri: (BackupModule, Uri, ContentResolver) -> Unit,
     onImportFromUri: (BackupModule, Uri, ContentResolver) -> Unit,
+    onExportToClipboard: (BackupModule, (String) -> Unit) -> Unit,
+    onImportFromRawText: (BackupModule, String?) -> Unit,
     onBuildShareText: () -> String,
     onResetAllData: () -> Unit,
 ) {
@@ -400,6 +405,50 @@ fun SettingsScreen(
                                     .heightIn(min = 48.dp),
                             ) {
                                 Text("导入恢复")
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            FilledTonalButton(
+                                onClick = {
+                                    if (selectedModule == BackupModule.Birthday && summary.birthday == null) {
+                                        onNotifyBirthdayRequiredForExport()
+                                    } else {
+                                        onExportToClipboard(selectedModule) { json ->
+                                            val clipManager = context.getSystemService(ClipboardManager::class.java)
+                                            clipManager?.setPrimaryClip(
+                                                ClipData.newPlainText(
+                                                    "acnh_backup_${selectedModule.name.lowercase()}",
+                                                    json,
+                                                ),
+                                            )
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
+                            ) {
+                                Text("复制 JSON")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    val clipManager = context.getSystemService(ClipboardManager::class.java)
+                                    val clipText = clipManager?.primaryClip
+                                        ?.takeIf { it.itemCount > 0 }
+                                        ?.getItemAt(0)
+                                        ?.coerceToText(context)
+                                        ?.toString()
+                                    onImportFromRawText(selectedModule, clipText)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
+                            ) {
+                                Text("剪贴板导入")
                             }
                         }
 

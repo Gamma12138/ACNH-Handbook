@@ -225,17 +225,7 @@ class AppShellViewModel @Inject constructor(
                     contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                         ?: error("无法读取所选文件")
                 }
-                when (module) {
-                    BackupModule.All -> progressRepository.importFullBundle(rawText)
-                    BackupModule.Museum -> progressRepository.importMuseum(rawText)
-                    BackupModule.Songs -> progressRepository.importSongs(rawText)
-                    BackupModule.Islanders -> progressRepository.importIslanders(rawText)
-                    BackupModule.Birthday -> progressRepository.importBirthday(rawText)
-                }
-                _backupFeedback.value = BackupFeedback(
-                    isError = false,
-                    message = "已成功恢复${module.label}收集进度",
-                )
+                applyImportedJson(module, rawText)
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
@@ -245,6 +235,62 @@ class AppShellViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    fun exportToClipboard(module: BackupModule, onReadyCopy: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val json = prepareExportJson(module) ?: return@launch
+                onReadyCopy(json)
+                _backupFeedback.value = BackupFeedback(
+                    isError = false,
+                    message = "已复制${module.label} JSON 到剪贴板",
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                _backupFeedback.value = BackupFeedback(
+                    isError = true,
+                    message = error.message ?: "复制${module.label}备份失败",
+                )
+            }
+        }
+    }
+
+    fun importFromRawText(module: BackupModule, rawText: String?) {
+        if (rawText.isNullOrBlank()) {
+            _backupFeedback.value = BackupFeedback(
+                isError = true,
+                message = "剪贴板中没有可导入的 JSON 内容",
+            )
+            return
+        }
+        viewModelScope.launch {
+            try {
+                applyImportedJson(module, rawText)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                _backupFeedback.value = BackupFeedback(
+                    isError = true,
+                    message = error.message ?: "无法识别剪贴板中的${module.label} JSON 内容",
+                )
+            }
+        }
+    }
+
+    private suspend fun applyImportedJson(module: BackupModule, rawText: String) {
+        when (module) {
+            BackupModule.All -> progressRepository.importFullBundle(rawText)
+            BackupModule.Museum -> progressRepository.importMuseum(rawText)
+            BackupModule.Songs -> progressRepository.importSongs(rawText)
+            BackupModule.Islanders -> progressRepository.importIslanders(rawText)
+            BackupModule.Birthday -> progressRepository.importBirthday(rawText)
+        }
+        _backupFeedback.value = BackupFeedback(
+            isError = false,
+            message = "已成功恢复${module.label}收集进度",
+        )
     }
 
     private suspend fun prepareExportJson(module: BackupModule): String? {

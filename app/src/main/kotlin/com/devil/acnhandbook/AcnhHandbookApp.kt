@@ -334,6 +334,8 @@ fun AcnhHandbookApp(
                             onNotifyBirthdayRequiredForExport = shellViewModel::notifyBirthdayRequiredForExport,
                             onExportToUri = shellViewModel::exportToUri,
                             onImportFromUri = shellViewModel::importFromUri,
+                            onExportToClipboard = shellViewModel::exportToClipboard,
+                            onImportFromRawText = shellViewModel::importFromRawText,
                             onBuildShareText = { shellViewModel.formatShareSummary(archiveSummary) },
                             onResetAllData = shellViewModel::resetAllData,
                         )

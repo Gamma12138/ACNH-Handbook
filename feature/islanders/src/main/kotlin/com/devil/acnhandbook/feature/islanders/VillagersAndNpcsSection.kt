@@ -25,29 +25,24 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,11 +54,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhBatchAction
+import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
+import com.devil.acnhandbook.designsystem.AcnhBatchToggleChip
+import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
+import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.NpcFilterState
@@ -87,6 +89,8 @@ internal fun VillagersTabContent(
     onResetFilters: () -> Unit,
     onToggleMet: (String) -> Unit,
     onTogglePhoto: (String) -> Unit,
+    onBatchSetMet: (Set<String>, Boolean) -> Unit,
+    onBatchSetPhoto: (Set<String>, Boolean) -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
 ) {
     val filters = state.options.villagerFilters
@@ -94,15 +98,28 @@ internal fun VillagersTabContent(
         state.allVillagers.firstOrNull { it.nameEn == "Sherb" }
             ?: state.allVillagers.firstOrNull()
     }
+    var batchMode by rememberSaveable { mutableStateOf(false) }
+    var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
+        mutableStateOf(emptySet())
+    }
+    val toggleBatchId: (String) -> Unit = { id ->
+        selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
+    }
+    val onToggleBatchMode: () -> Unit = {
+        batchMode = !batchMode
+        if (!batchMode) selectedBatchIds = emptySet()
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (showPinnedControls) {
             VillagerFilterControls(
                 filters = filters,
+                batchMode = batchMode,
                 onQueryChange = onQueryChange,
                 onMetFilterChange = onMetFilterChange,
                 onPhotoFilterChange = onPhotoFilterChange,
                 onOpenFilterSheet = onOpenFilterSheet,
+                onToggleBatchMode = onToggleBatchMode,
                 onResetFilters = onResetFilters,
                 showSearch = true,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -111,7 +128,9 @@ internal fun VillagersTabContent(
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 300.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -125,10 +144,12 @@ internal fun VillagersTabContent(
                 item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_inline_controls") {
                     VillagerFilterControls(
                         filters = filters,
+                        batchMode = batchMode,
                         onQueryChange = onQueryChange,
                         onMetFilterChange = onMetFilterChange,
                         onPhotoFilterChange = onPhotoFilterChange,
                         onOpenFilterSheet = onOpenFilterSheet,
+                        onToggleBatchMode = onToggleBatchMode,
                         onResetFilters = onResetFilters,
                         showSearch = false,
                     )
@@ -170,13 +191,74 @@ internal fun VillagersTabContent(
                         villager = villager,
                         met = villager.id in state.metVillagers,
                         hasPhoto = villager.id in state.photoVillagers,
-                        onToggleMet = { onToggleMet(villager.id) },
-                        onTogglePhoto = { onTogglePhoto(villager.id) },
-                        onClick = { onOpenVillagerDetail(villager) },
+                        batchMode = batchMode,
+                        selected = villager.id in selectedBatchIds,
+                        onToggleMet = {
+                            if (batchMode) toggleBatchId(villager.id) else onToggleMet(villager.id)
+                        },
+                        onTogglePhoto = {
+                            if (batchMode) toggleBatchId(villager.id) else onTogglePhoto(villager.id)
+                        },
+                        onClick = {
+                            if (batchMode) toggleBatchId(villager.id) else onOpenVillagerDetail(villager)
+                        },
                     )
                 }
             }
         }
+
+        val visibleIds = state.villagers.map { it.id }
+        val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
+        AcnhBatchSelectionBar(
+            visible = batchMode,
+            selectedCount = selectedBatchIds.size,
+            totalVisibleCount = visibleIds.size,
+            allVisibleSelected = allVisibleSelected,
+            onToggleSelectAllVisible = {
+                selectedBatchIds = if (allVisibleSelected) {
+                    selectedBatchIds - visibleIds.toSet()
+                } else {
+                    selectedBatchIds + visibleIds
+                }
+            },
+            onClearSelection = { selectedBatchIds = emptySet() },
+            onExitBatchMode = {
+                batchMode = false
+                selectedBatchIds = emptySet()
+            },
+            actions = listOf(
+                AcnhBatchAction(
+                    label = "标为已相遇",
+                    emphasized = true,
+                    onClick = {
+                        onBatchSetMet(selectedBatchIds, true)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+                AcnhBatchAction(
+                    label = "已有照片",
+                    emphasized = true,
+                    onClick = {
+                        onBatchSetPhoto(selectedBatchIds, true)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+                AcnhBatchAction(
+                    label = "取消相遇",
+                    onClick = {
+                        onBatchSetMet(selectedBatchIds, false)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+                AcnhBatchAction(
+                    label = "取消照片",
+                    onClick = {
+                        onBatchSetPhoto(selectedBatchIds, false)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+            ),
+        )
     }
 }
 
@@ -243,10 +325,12 @@ private fun VillagersHeroHeader(
 @Composable
 private fun VillagerFilterControls(
     filters: VillagerFilterState,
+    batchMode: Boolean,
     onQueryChange: (String) -> Unit,
     onMetFilterChange: (ProgressFilter) -> Unit,
     onPhotoFilterChange: (ProgressFilter) -> Unit,
     onOpenFilterSheet: () -> Unit,
+    onToggleBatchMode: () -> Unit,
     onResetFilters: () -> Unit,
     showSearch: Boolean,
     modifier: Modifier = Modifier,
@@ -256,10 +340,11 @@ private fun VillagerFilterControls(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (showSearch) {
-            IslandersSearchField(
+            AcnhSearchField(
                 query = filters.query,
                 placeholder = "搜索岛民名称、口头禅、种族或性格",
                 onQueryChange = onQueryChange,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
@@ -311,15 +396,13 @@ private fun VillagerFilterControls(
                 onSelect = onPhotoFilterChange,
             )
 
+            AcnhBatchToggleChip(
+                active = batchMode,
+                onToggle = onToggleBatchMode,
+            )
+
             AnimatedVisibility(visible = filters.hasAnyFilter) {
-                FilterChip(
-                    selected = false,
-                    onClick = onResetFilters,
-                    leadingIcon = {
-                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                    label = { Text("重置") },
-                )
+                AcnhResetFiltersChip(onClick = onResetFilters)
             }
         }
     }
@@ -330,22 +413,29 @@ private fun VillagerGridCard(
     villager: Villager,
     met: Boolean,
     hasPhoto: Boolean,
+    batchMode: Boolean,
+    selected: Boolean,
     onToggleMet: () -> Unit,
     onTogglePhoto: () -> Unit,
     onClick: () -> Unit,
 ) {
+    val isBatchSelected = batchMode && selected
     OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            width = if (isBatchSelected) 2.dp else 1.dp,
+            color = if (isBatchSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            },
         ),
         colors = CardDefaults.outlinedCardColors(
-            containerColor = if (met) {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLowest
+            containerColor = when {
+                isBatchSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+                met -> MaterialTheme.colorScheme.surfaceContainerLow
+                else -> MaterialTheme.colorScheme.surfaceContainerLowest
             },
         ),
     ) {
@@ -445,6 +535,12 @@ private fun VillagerGridCard(
                         )
                     }
                 }
+                if (batchMode) {
+                    Checkbox(
+                        checked = selected,
+                        onCheckedChange = { onClick() },
+                    )
+                }
             }
 
             Row(
@@ -486,10 +582,27 @@ internal fun NpcsTabContent(
     onResetFilters: () -> Unit,
     onToggleMet: (IslandersGroup, String) -> Unit,
     onTogglePhoto: (IslandersGroup, String) -> Unit,
+    onBatchSetMet: (IslandersGroup, Set<String>, Boolean) -> Unit,
+    onBatchSetPhoto: (IslandersGroup, Set<String>, Boolean) -> Unit,
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
     val isArchive = state.options.npcMode == NpcDirectoryMode.Archive
     val filters = if (isArchive) state.options.archiveNpcFilters else state.options.activeNpcFilters
+    val currentGroup = if (isArchive) IslandersGroup.Archive else IslandersGroup.Npcs
+    var batchMode by rememberSaveable { mutableStateOf(false) }
+    var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
+        mutableStateOf(emptySet())
+    }
+    LaunchedEffect(state.options.npcMode) {
+        selectedBatchIds = emptySet()
+    }
+    val toggleBatchId: (String) -> Unit = { id ->
+        selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
+    }
+    val onToggleBatchMode: () -> Unit = {
+        batchMode = !batchMode
+        if (!batchMode) selectedBatchIds = emptySet()
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (showPinnedControls) {
@@ -510,12 +623,14 @@ internal fun NpcsTabContent(
                     filters = filters,
                     categories = state.activeNpcCategories,
                     platforms = state.archivePlatforms,
+                    batchMode = batchMode,
                     onQueryChange = onQueryChange,
                     onCategoryChange = onCategoryChange,
                     onArchiveScopeChange = onArchiveScopeChange,
                     onPlatformChange = onPlatformChange,
                     onMetFilterChange = onMetFilterChange,
                     onPhotoFilterChange = onPhotoFilterChange,
+                    onToggleBatchMode = onToggleBatchMode,
                     onResetFilters = onResetFilters,
                     showSearch = true,
                 )
@@ -524,7 +639,9 @@ internal fun NpcsTabContent(
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 300.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -548,12 +665,14 @@ internal fun NpcsTabContent(
                             filters = filters,
                             categories = state.activeNpcCategories,
                             platforms = state.archivePlatforms,
+                            batchMode = batchMode,
                             onQueryChange = onQueryChange,
                             onCategoryChange = onCategoryChange,
                             onArchiveScopeChange = onArchiveScopeChange,
                             onPlatformChange = onPlatformChange,
                             onMetFilterChange = onMetFilterChange,
                             onPhotoFilterChange = onPhotoFilterChange,
+                            onToggleBatchMode = onToggleBatchMode,
                             onResetFilters = onResetFilters,
                             showSearch = false,
                         )
@@ -603,9 +722,17 @@ internal fun NpcsTabContent(
                             access = state.npcAccess[npc.id],
                             met = npc.id in state.metActiveNpcs,
                             hasPhoto = npc.id in state.photoActiveNpcs,
-                            onToggleMet = { onToggleMet(IslandersGroup.Npcs, npc.id) },
-                            onTogglePhoto = { onTogglePhoto(IslandersGroup.Npcs, npc.id) },
-                            onClick = { onOpenNpcDetail(npc) },
+                            batchMode = batchMode,
+                            selected = npc.id in selectedBatchIds,
+                            onToggleMet = {
+                                if (batchMode) toggleBatchId(npc.id) else onToggleMet(IslandersGroup.Npcs, npc.id)
+                            },
+                            onTogglePhoto = {
+                                if (batchMode) toggleBatchId(npc.id) else onTogglePhoto(IslandersGroup.Npcs, npc.id)
+                            },
+                            onClick = {
+                                if (batchMode) toggleBatchId(npc.id) else onOpenNpcDetail(npc)
+                            },
                         )
                     }
                 }
@@ -637,9 +764,17 @@ internal fun NpcsTabContent(
                                 access = null,
                                 met = npc.id in state.metArchiveNpcs,
                                 hasPhoto = npc.id in state.photoArchiveNpcs,
-                                onToggleMet = { onToggleMet(IslandersGroup.Archive, npc.id) },
-                                onTogglePhoto = { onTogglePhoto(IslandersGroup.Archive, npc.id) },
-                                onClick = { onOpenNpcDetail(npc) },
+                                batchMode = batchMode,
+                                selected = npc.id in selectedBatchIds,
+                                onToggleMet = {
+                                    if (batchMode) toggleBatchId(npc.id) else onToggleMet(IslandersGroup.Archive, npc.id)
+                                },
+                                onTogglePhoto = {
+                                    if (batchMode) toggleBatchId(npc.id) else onTogglePhoto(IslandersGroup.Archive, npc.id)
+                                },
+                                onClick = {
+                                    if (batchMode) toggleBatchId(npc.id) else onOpenNpcDetail(npc)
+                                },
                             )
                         }
                     }
@@ -656,6 +791,8 @@ internal fun NpcsTabContent(
                                 access = null,
                                 met = false,
                                 hasPhoto = false,
+                                batchMode = batchMode,
+                                selected = false,
                                 onToggleMet = {},
                                 onTogglePhoto = {},
                                 onClick = { onOpenNpcDetail(npc) },
@@ -665,6 +802,76 @@ internal fun NpcsTabContent(
                 }
             }
         }
+
+        val selectableIds = remember(isArchive, state.activeNpcs, state.archiveNpcs) {
+            if (isArchive) {
+                state.archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO }.map { it.id }
+            } else {
+                state.activeNpcs.map { it.id }
+            }
+        }
+        val allVisibleSelected = selectableIds.isNotEmpty() && selectableIds.all { it in selectedBatchIds }
+        val anySelectedSupportsPhoto = selectedBatchIds.any { NpcPhotoSources.hasPhoto(it) }
+        AcnhBatchSelectionBar(
+            visible = batchMode,
+            selectedCount = selectedBatchIds.size,
+            totalVisibleCount = selectableIds.size,
+            allVisibleSelected = allVisibleSelected,
+            onToggleSelectAllVisible = {
+                selectedBatchIds = if (allVisibleSelected) {
+                    selectedBatchIds - selectableIds.toSet()
+                } else {
+                    selectedBatchIds + selectableIds
+                }
+            },
+            onClearSelection = { selectedBatchIds = emptySet() },
+            onExitBatchMode = {
+                batchMode = false
+                selectedBatchIds = emptySet()
+            },
+            actions = buildList {
+                add(
+                    AcnhBatchAction(
+                        label = "标为已相遇",
+                        emphasized = true,
+                        onClick = {
+                            onBatchSetMet(currentGroup, selectedBatchIds, true)
+                            selectedBatchIds = emptySet()
+                        },
+                    ),
+                )
+                add(
+                    AcnhBatchAction(
+                        label = "已有照片",
+                        emphasized = true,
+                        enabled = anySelectedSupportsPhoto,
+                        onClick = {
+                            onBatchSetPhoto(currentGroup, selectedBatchIds, true)
+                            selectedBatchIds = emptySet()
+                        },
+                    ),
+                )
+                add(
+                    AcnhBatchAction(
+                        label = "取消相遇",
+                        onClick = {
+                            onBatchSetMet(currentGroup, selectedBatchIds, false)
+                            selectedBatchIds = emptySet()
+                        },
+                    ),
+                )
+                add(
+                    AcnhBatchAction(
+                        label = "取消照片",
+                        enabled = anySelectedSupportsPhoto,
+                        onClick = {
+                            onBatchSetPhoto(currentGroup, selectedBatchIds, false)
+                            selectedBatchIds = emptySet()
+                        },
+                    ),
+                )
+            },
+        )
     }
 }
 
@@ -780,21 +987,24 @@ private fun NpcFilterControls(
     filters: NpcFilterState,
     categories: List<String>,
     platforms: List<String>,
+    batchMode: Boolean,
     onQueryChange: (String) -> Unit,
     onCategoryChange: (String?) -> Unit,
     onArchiveScopeChange: (ArchiveNpcScope) -> Unit,
     onPlatformChange: (String?) -> Unit,
     onMetFilterChange: (ProgressFilter) -> Unit,
     onPhotoFilterChange: (ProgressFilter) -> Unit,
+    onToggleBatchMode: () -> Unit,
     onResetFilters: () -> Unit,
     showSearch: Boolean,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showSearch) {
-            IslandersSearchField(
+            AcnhSearchField(
                 query = filters.query,
                 placeholder = if (isArchive) "搜索角色名、主机、作品或职责" else "搜索 NPC 名称、职责或地点",
                 onQueryChange = onQueryChange,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
@@ -806,26 +1016,29 @@ private fun NpcFilterControls(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!isArchive && categories.isNotEmpty()) {
-                DropdownFilterChip(
+                AcnhDropdownFilterChip(
                     label = filters.category ?: "全部职责",
                     selected = filters.category != null,
                     options = listOf<Pair<String?, String>>(null to "全部职责") + categories.map { it to it },
+                    current = filters.category,
                     onSelect = onCategoryChange,
                 )
             }
 
             if (isArchive) {
-                DropdownFilterChip(
+                AcnhDropdownFilterChip(
                     label = filters.archiveScope.label,
                     selected = filters.archiveScope != ArchiveNpcScope.All,
                     options = ArchiveNpcScope.entries.map { it to it.label },
+                    current = filters.archiveScope,
                     onSelect = onArchiveScopeChange,
                 )
                 if (platforms.isNotEmpty()) {
-                    DropdownFilterChip(
+                    AcnhDropdownFilterChip(
                         label = filters.platform ?: "全部主机",
                         selected = filters.platform != null,
                         options = listOf<Pair<String?, String>>(null to "全部主机") + platforms.map { it to it },
+                        current = filters.platform,
                         onSelect = onPlatformChange,
                     )
                 }
@@ -846,15 +1059,13 @@ private fun NpcFilterControls(
                 onSelect = onPhotoFilterChange,
             )
 
+            AcnhBatchToggleChip(
+                active = batchMode,
+                onToggle = onToggleBatchMode,
+            )
+
             AnimatedVisibility(visible = filters.hasAnyFilter) {
-                FilterChip(
-                    selected = false,
-                    onClick = onResetFilters,
-                    leadingIcon = {
-                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                    label = { Text("重置") },
-                )
+                AcnhResetFiltersChip(onClick = onResetFilters)
             }
         }
     }
@@ -867,21 +1078,32 @@ private fun NpcGridCard(
     access: NpcAccessEntry?,
     met: Boolean,
     hasPhoto: Boolean,
+    batchMode: Boolean,
+    selected: Boolean,
     onToggleMet: () -> Unit,
     onTogglePhoto: () -> Unit,
     onClick: () -> Unit,
 ) {
     val canTrack = npc.isActive || npc.archiveStatus == Npc.ARCHIVE_CAMEO
+    val isBatchSelected = batchMode && canTrack && selected
 
     OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            width = if (isBatchSelected) 2.dp else 1.dp,
+            color = if (isBatchSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            },
         ),
         colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = if (isBatchSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
         ),
     ) {
         Column(
@@ -968,6 +1190,12 @@ private fun NpcGridCard(
                         )
                     }
                 }
+                if (batchMode && canTrack) {
+                    Checkbox(
+                        checked = selected,
+                        onCheckedChange = { onClick() },
+                    )
+                }
             }
 
             if (npc.isArchive && npc.functionalHistory.isNotEmpty()) {
@@ -1014,43 +1242,6 @@ private fun NpcGridCard(
 }
 
 @Composable
-internal fun IslandersSearchField(
-    query: String,
-    placeholder: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier.fillMaxWidth(),
-        singleLine = true,
-        shape = MaterialTheme.shapes.large,
-        leadingIcon = {
-            Icon(Icons.Filled.Search, contentDescription = null)
-        },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Filled.Close, contentDescription = "清除搜索")
-                }
-            }
-        },
-        placeholder = {
-            Text(
-                text = placeholder,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-    )
-}
-
-@Composable
 private fun ProgressFilterMenuChip(
     prefix: String,
     selected: ProgressFilter,
@@ -1063,7 +1254,7 @@ private fun ProgressFilterMenuChip(
         ProgressFilter.Collected -> collectedLabel
         ProgressFilter.Missing -> missingLabel
     }
-    DropdownFilterChip(
+    AcnhDropdownFilterChip(
         label = label,
         selected = selected != ProgressFilter.All,
         options = listOf(
@@ -1071,42 +1262,9 @@ private fun ProgressFilterMenuChip(
             ProgressFilter.Collected to collectedLabel,
             ProgressFilter.Missing to missingLabel,
         ),
+        current = selected,
         onSelect = onSelect,
     )
-}
-
-@Composable
-private fun <T> DropdownFilterChip(
-    label: String,
-    selected: Boolean,
-    options: List<Pair<T, String>>,
-    onSelect: (T) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        FilterChip(
-            selected = selected,
-            onClick = { expanded = true },
-            label = { Text(label, maxLines = 1) },
-            trailingIcon = {
-                Icon(AcnhIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
-            },
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            options.forEach { (value, text) ->
-                DropdownMenuItem(
-                    text = { Text(text) },
-                    onClick = {
-                        expanded = false
-                        onSelect(value)
-                    },
-                )
-            }
-        }
-    }
 }
 
 @Composable

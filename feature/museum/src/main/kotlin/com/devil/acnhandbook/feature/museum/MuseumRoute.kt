@@ -30,6 +30,7 @@ fun MuseumRoute(
                 onArtworkStatusChange = viewModel::setArtworkStatus,
                 onResetArtworkFilters = viewModel::resetArtworkFilters,
                 onToggleArtworkDonated = viewModel::toggleArtworkDonated,
+                onBatchArtworkDonated = viewModel::batchSetArtworkDonated,
                 onCritterQueryChange = viewModel::setCritterQuery,
                 onCritterKindChange = viewModel::setCritterKind,
                 onCritterMonthChange = viewModel::setCritterMonth,
@@ -39,11 +40,13 @@ fun MuseumRoute(
                 onCritterStatusChange = viewModel::setCritterStatus,
                 onResetCritterFilters = viewModel::resetCritterFilters,
                 onToggleCritterDonated = viewModel::toggleCritterDonated,
+                onBatchCritterDonated = viewModel::batchSetCritterDonated,
                 onFossilQueryChange = viewModel::setFossilQuery,
                 onFossilStatusChange = viewModel::setFossilStatus,
                 onFossilSortChange = viewModel::setFossilSort,
                 onResetFossilFilters = viewModel::resetFossilFilters,
                 onToggleFossilDonated = viewModel::toggleFossilDonated,
+                onBatchFossilDonated = viewModel::batchSetFossilDonated,
             )
         }
     }

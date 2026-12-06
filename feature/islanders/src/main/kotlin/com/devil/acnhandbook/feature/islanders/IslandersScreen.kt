@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
@@ -53,6 +54,8 @@ internal fun IslandersScreen(
     onResetNpcFilters: () -> Unit,
     onToggleMet: (IslandersGroup, String) -> Unit,
     onTogglePhoto: (IslandersGroup, String) -> Unit,
+    onBatchSetMet: (IslandersGroup, Set<String>, Boolean) -> Unit,
+    onBatchSetPhoto: (IslandersGroup, Set<String>, Boolean) -> Unit,
     onSetFestivalMonth: (Int?) -> Unit,
     onSetShoppingMonth: (Int?) -> Unit,
     onSetShoppingType: (String?) -> Unit,
@@ -92,7 +95,7 @@ internal fun IslandersScreen(
                     modifier = Modifier.weight(1f),
                 )
                 when (state.options.selectedTab) {
-                    IslandersTab.Villagers -> IslandersSearchField(
+                    IslandersTab.Villagers -> AcnhSearchField(
                         query = state.options.villagerFilters.query,
                         placeholder = "搜索岛民…",
                         onQueryChange = onVillagerQueryChange,
@@ -105,7 +108,7 @@ internal fun IslandersScreen(
                         } else {
                             state.options.activeNpcFilters.query
                         }
-                        IslandersSearchField(
+                        AcnhSearchField(
                             query = npcQuery,
                             placeholder = "搜索 NPC…",
                             onQueryChange = onNpcQueryChange,
@@ -142,6 +145,8 @@ internal fun IslandersScreen(
                     onResetFilters = onResetVillagerFilters,
                     onToggleMet = { id -> onToggleMet(IslandersGroup.Villagers, id) },
                     onTogglePhoto = { id -> onTogglePhoto(IslandersGroup.Villagers, id) },
+                    onBatchSetMet = { ids, met -> onBatchSetMet(IslandersGroup.Villagers, ids, met) },
+                    onBatchSetPhoto = { ids, hasPhoto -> onBatchSetPhoto(IslandersGroup.Villagers, ids, hasPhoto) },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                 )
 
@@ -159,6 +164,8 @@ internal fun IslandersScreen(
                     onResetFilters = onResetNpcFilters,
                     onToggleMet = onToggleMet,
                     onTogglePhoto = onTogglePhoto,
+                    onBatchSetMet = onBatchSetMet,
+                    onBatchSetPhoto = onBatchSetPhoto,
                     onOpenNpcDetail = { selectedNpcId = it.id },
                 )
 

@@ -28,25 +28,17 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -71,11 +63,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
+import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
@@ -119,8 +114,9 @@ internal fun CookingScreen(
                     modifier = Modifier.weight(1f),
                 )
                 if (state.filters.selectedTab == CookingTab.Recipes) {
-                    CookingSearchField(
+                    AcnhSearchField(
                         query = state.filters.query,
+                        placeholder = "搜索料理名称或所需食材",
                         onQueryChange = onQueryChange,
                         modifier = Modifier.weight(1f),
                     )
@@ -230,8 +226,9 @@ private fun RecipesTabContent(
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                CookingSearchField(
+                AcnhSearchField(
                     query = state.filters.query,
+                    placeholder = "搜索料理名称或所需食材",
                     onQueryChange = onQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -452,79 +449,35 @@ private fun RecipesFilterStrip(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-            var ingMenuOpen by remember { mutableStateOf(false) }
-            val activeIngLabel = state.filters.selectedIngredientEn
-                ?.let { state.ingredientsByNameEn[it]?.nameZh ?: it }
-                ?: "指定食材"
-            Box {
-                FilterChip(
-                    selected = state.filters.selectedIngredientEn != null,
-                    onClick = { ingMenuOpen = true },
-                    label = { Text(activeIngLabel) },
-                    trailingIcon = {
-                        Icon(AcnhIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                )
-                DropdownMenu(
-                    expanded = ingMenuOpen,
-                    onDismissRequest = { ingMenuOpen = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("任意食材") },
-                        onClick = {
-                            ingMenuOpen = false
-                            onSelectedIngredientChange(null)
-                        },
-                    )
-                    state.catalog.ingredients.forEach { ing ->
-                        val nameEn = ing.nameEn ?: return@forEach
-                        DropdownMenuItem(
-                            text = { Text("${ing.nameZh} (${ing.recipeCount})") },
-                            onClick = {
-                                ingMenuOpen = false
-                                onSelectedIngredientChange(nameEn)
-                            },
-                        )
-                    }
-                }
+        val activeIngLabel = state.filters.selectedIngredientEn
+            ?.let { state.ingredientsByNameEn[it]?.nameZh ?: it }
+            ?: "指定食材"
+        val ingredientOptions = buildList<Pair<String?, String>> {
+            add(null to "任意食材")
+            state.catalog.ingredients.forEach { ing ->
+                val nameEn = ing.nameEn ?: return@forEach
+                add(nameEn to "${ing.nameZh} (${ing.recipeCount})")
             }
+        }
+        AcnhDropdownFilterChip(
+            label = activeIngLabel,
+            selected = state.filters.selectedIngredientEn != null,
+            options = ingredientOptions,
+            current = state.filters.selectedIngredientEn,
+            onSelect = onSelectedIngredientChange,
+        )
 
-            var sortMenuOpen by remember { mutableStateOf(false) }
-            Box {
-                FilterChip(
-                    selected = state.filters.sort != CookingSortOrder.NameZh,
-                    onClick = { sortMenuOpen = true },
-                    label = { Text(state.filters.sort.label) },
-                    trailingIcon = {
-                        Icon(AcnhIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                )
-                DropdownMenu(
-                    expanded = sortMenuOpen,
-                    onDismissRequest = { sortMenuOpen = false },
-                ) {
-                    CookingSortOrder.entries.forEach { order ->
-                        DropdownMenuItem(
-                            text = { Text(order.label) },
-                            onClick = {
-                                sortMenuOpen = false
-                                onSortOrderChange(order)
-                            },
-                        )
-                    }
-                }
-            }
+        AcnhDropdownFilterChip(
+            label = state.filters.sort.label,
+            selected = state.filters.sort != CookingSortOrder.NameZh,
+            options = CookingSortOrder.entries.map { it to it.label },
+            current = state.filters.sort,
+            onSelect = onSortOrderChange,
+        )
 
-            AnimatedVisibility(visible = state.filters.hasRecipeFilter) {
-                FilterChip(
-                    selected = false,
-                    onClick = onReset,
-                    leadingIcon = {
-                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                    label = { Text("重置") },
-                )
-            }
+        AnimatedVisibility(visible = state.filters.hasRecipeFilter) {
+            AcnhResetFiltersChip(onClick = onReset)
+        }
     }
 }
 
@@ -1158,38 +1111,4 @@ private fun RecipeDetailSheet(
             }
         }
     }
-}
-
-@Composable
-private fun CookingSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier,
-        singleLine = true,
-        shape = MaterialTheme.shapes.large,
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Filled.Close, contentDescription = "清除搜索")
-                }
-            }
-        },
-        placeholder = {
-            Text(
-                text = "搜索料理名称或所需食材",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-    )
 }

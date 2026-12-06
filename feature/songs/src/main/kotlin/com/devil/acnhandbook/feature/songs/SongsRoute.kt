@@ -32,6 +32,7 @@ fun SongsRoute(
                 onInspectSong = viewModel::selectSongSpectrum,
                 onResetFilters = viewModel::resetFilters,
                 onToggleOwned = viewModel::toggleOwned,
+                onBatchSetOwned = viewModel::batchSetOwned,
             )
         }
     }

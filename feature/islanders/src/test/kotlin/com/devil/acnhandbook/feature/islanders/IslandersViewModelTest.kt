@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.SavedStateHandle
+import com.devil.acnhandbook.data.AcnhTimeSource
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
@@ -21,6 +22,8 @@ import com.devil.acnhandbook.model.VillagerFlow
 import com.devil.acnhandbook.model.VillagerMeta
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -61,6 +64,7 @@ class IslandersViewModelTest {
         val viewModel = IslandersViewModel(
             contentRepository = FakeContentSource(catalog),
             progressRepository = progressRepo,
+            timeSource = FakeAcnhTimeSource(),
             savedStateHandle = SavedStateHandle(),
         )
         val collector = backgroundScope.launch { viewModel.uiState.collect {} }
@@ -102,6 +106,7 @@ class IslandersViewModelTest {
         val viewModel = IslandersViewModel(
             contentRepository = FakeContentSource(catalog),
             progressRepository = progressRepo,
+            timeSource = FakeAcnhTimeSource(),
             savedStateHandle = SavedStateHandle(),
         )
         val collector = backgroundScope.launch { viewModel.uiState.collect {} }
@@ -123,6 +128,69 @@ class IslandersViewModelTest {
         advanceUntilIdle()
         val reset = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
         assertEquals(417, reset.villagers.size)
+        collector.cancel()
+    }
+
+    @Test
+    fun `updates today when time source crosses midnight`() = runTest {
+        val catalog = loadIslandersCatalog()
+        val progressRepo = createProgressRepository(catalog)
+        val timeSource = FakeAcnhTimeSource(LocalDateTime.of(2026, 7, 15, 23, 55))
+        val viewModel = IslandersViewModel(
+            contentRepository = FakeContentSource(catalog),
+            progressRepository = progressRepo,
+            timeSource = timeSource,
+            savedStateHandle = SavedStateHandle(),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val initial = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(LocalDate.of(2026, 7, 15), initial.today)
+
+        timeSource.emit(LocalDateTime.of(2026, 7, 16, 0, 1))
+        advanceUntilIdle()
+
+        val nextDay = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(LocalDate.of(2026, 7, 16), nextDay.today)
+        collector.cancel()
+    }
+
+    @Test
+    fun `batch sets met and photo states while respecting npc photo eligibility`() = runTest {
+        val catalog = loadIslandersCatalog()
+        val progressRepo = createProgressRepository(catalog)
+        val viewModel = IslandersViewModel(
+            contentRepository = FakeContentSource(catalog),
+            progressRepository = progressRepo,
+            timeSource = FakeAcnhTimeSource(),
+            savedStateHandle = SavedStateHandle(),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val villagerIds = catalog.villagers.take(3).mapTo(LinkedHashSet()) { it.id }
+        viewModel.batchSetPhoto(IslandersGroup.Villagers, villagerIds, hasPhoto = true)
+        advanceUntilIdle()
+
+        val afterVillagers = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(3, afterVillagers.progress.villagersPhotos)
+        assertEquals(3, afterVillagers.progress.villagersMet)
+
+        viewModel.batchSetMet(IslandersGroup.Villagers, villagerIds.take(1).toSet(), met = false)
+        viewModel.batchSetPhoto(IslandersGroup.Villagers, villagerIds.take(2).toSet(), hasPhoto = false)
+        advanceUntilIdle()
+
+        val afterPartialClear = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(2, afterPartialClear.progress.villagersMet)
+        assertEquals(1, afterPartialClear.progress.villagersPhotos)
+
+        val npcBatchIds = setOf("npc-owl", "npc-dnk", "npc-pge")
+        viewModel.batchSetPhoto(IslandersGroup.Npcs, npcBatchIds, hasPhoto = true)
+        advanceUntilIdle()
+        val afterNpcPhotos = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertTrue("npc-pge" in afterNpcPhotos.photoActiveNpcs)
+        assertTrue("npc-dnk" !in afterNpcPhotos.photoActiveNpcs)
         collector.cancel()
     }
 
@@ -173,6 +241,17 @@ class IslandersViewModelTest {
             sourceRepo = "Gamma12138/acnh-island-handbook",
             sourceCommit = "c003505",
         )
+    }
+
+    private class FakeAcnhTimeSource(
+        initial: LocalDateTime = LocalDateTime.of(2026, 7, 15, 12, 0),
+    ) : AcnhTimeSource {
+        override val hourTick = MutableStateFlow(initial)
+        override fun now(): LocalDateTime = hourTick.value
+        override fun refresh() = Unit
+        fun emit(next: LocalDateTime) {
+            hourTick.value = next
+        }
     }
 
     private class InMemoryPreferencesDataStore : DataStore<Preferences> {

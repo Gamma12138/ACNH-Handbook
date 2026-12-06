@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.SavedStateHandle
+import com.devil.acnhandbook.data.AcnhTimeSource
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.museum.ArtworkKindFilter
@@ -21,6 +22,7 @@ import com.devil.acnhandbook.model.Fossil
 import com.devil.acnhandbook.model.ScientificNameTable
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.LocalDateTime
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -62,6 +64,7 @@ class MuseumViewModelTest {
         val viewModel = MuseumViewModel(
             contentRepository = FakeMuseumContentSource(catalog),
             progressRepository = progressRepo,
+            timeSource = FakeAcnhTimeSource(),
             savedStateHandle = SavedStateHandle(),
         )
         val collector = backgroundScope.launch { viewModel.uiState.collect {} }
@@ -102,6 +105,7 @@ class MuseumViewModelTest {
         val viewModel = MuseumViewModel(
             contentRepository = FakeMuseumContentSource(catalog),
             progressRepository = progressRepo,
+            timeSource = FakeAcnhTimeSource(),
             savedStateHandle = SavedStateHandle(),
         )
         val collector = backgroundScope.launch { viewModel.uiState.collect {} }
@@ -129,6 +133,71 @@ class MuseumViewModelTest {
         assertEquals(73, fossilFiltered.fossils.size)
         assertEquals(6000, fossilFiltered.fossils.first().sell)
         assertEquals(1000, fossilFiltered.fossils.last().sell)
+        collector.cancel()
+    }
+
+    @Test
+    fun `refreshes currentMonth and currentHour when time source ticks`() = runTest {
+        val catalog = loadMuseumCatalog()
+        val progressRepo = createProgressRepository(catalog)
+        val timeSource = FakeAcnhTimeSource(LocalDateTime.of(2026, 7, 15, 14, 0))
+        val viewModel = MuseumViewModel(
+            contentRepository = FakeMuseumContentSource(catalog),
+            progressRepository = progressRepo,
+            timeSource = timeSource,
+            savedStateHandle = SavedStateHandle(),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val initial = assertIs<MuseumUiState.Ready>(viewModel.uiState.value)
+        assertEquals(7, initial.currentMonth)
+        assertEquals(14, initial.currentHour)
+
+        timeSource.emit(LocalDateTime.of(2026, 8, 1, 21, 0))
+        advanceUntilIdle()
+
+        val updated = assertIs<MuseumUiState.Ready>(viewModel.uiState.value)
+        assertEquals(8, updated.currentMonth)
+        assertEquals(21, updated.currentHour)
+        collector.cancel()
+    }
+
+    @Test
+    fun `batch marks and clears donated items across artworks, critters, and fossils`() = runTest {
+        val catalog = loadMuseumCatalog()
+        val progressRepo = createProgressRepository(catalog)
+        val viewModel = MuseumViewModel(
+            contentRepository = FakeMuseumContentSource(catalog),
+            progressRepository = progressRepo,
+            timeSource = FakeAcnhTimeSource(),
+            savedStateHandle = SavedStateHandle(),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val artworkIds = catalog.artworks.take(3).mapTo(LinkedHashSet()) { it.id }
+        val critterIds = catalog.critters.take(4).mapTo(LinkedHashSet()) { it.id }
+        val fossilIds = catalog.fossils.take(2).mapTo(LinkedHashSet()) { it.id }
+
+        viewModel.batchSetArtworkDonated(artworkIds, donated = true)
+        viewModel.batchSetCritterDonated(critterIds, donated = true)
+        viewModel.batchSetFossilDonated(fossilIds, donated = true)
+        advanceUntilIdle()
+
+        val marked = assertIs<MuseumUiState.Ready>(viewModel.uiState.value)
+        assertEquals(3, marked.progress.artworksDonated)
+        assertEquals(4, marked.progress.crittersDonated)
+        assertEquals(2, marked.progress.fossilsDonated)
+
+        viewModel.batchSetCritterDonated(critterIds.take(2).toSet(), donated = false)
+        viewModel.batchSetArtworkDonated(artworkIds, donated = false)
+        advanceUntilIdle()
+
+        val cleared = assertIs<MuseumUiState.Ready>(viewModel.uiState.value)
+        assertEquals(0, cleared.progress.artworksDonated)
+        assertEquals(2, cleared.progress.crittersDonated)
+        assertEquals(2, cleared.progress.fossilsDonated)
         collector.cancel()
     }
 
@@ -176,6 +245,17 @@ class MuseumViewModelTest {
             sourceRepo = "Gamma12138/acnh-island-handbook",
             sourceCommit = "c003505",
         )
+    }
+
+    private class FakeAcnhTimeSource(
+        initial: LocalDateTime = LocalDateTime.of(2026, 7, 15, 12, 0),
+    ) : AcnhTimeSource {
+        override val hourTick = MutableStateFlow(initial)
+        override fun now(): LocalDateTime = hourTick.value
+        override fun refresh() = Unit
+        fun emit(next: LocalDateTime) {
+            hourTick.value = next
+        }
     }
 
     private class InMemoryPreferencesDataStore : DataStore<Preferences> {

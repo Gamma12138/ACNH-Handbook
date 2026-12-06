@@ -3,6 +3,7 @@ package com.devil.acnhandbook.feature.museum
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.devil.acnhandbook.data.AcnhTimeSource
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.museum.ArtworkFilter
@@ -95,6 +96,7 @@ sealed interface MuseumUiState {
 class MuseumViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
     private val progressRepository: ProgressRepository,
+    private val timeSource: AcnhTimeSource,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -112,11 +114,12 @@ class MuseumViewModel @Inject constructor(
         catalogState,
         progressRepository.museum,
         filterState,
-    ) { load, save, filters ->
+        timeSource.hourTick,
+    ) { load, save, filters, clock ->
         when (load) {
             is CatalogLoadState.Loading -> MuseumUiState.Loading
             is CatalogLoadState.Error -> MuseumUiState.Error(load.message)
-            is CatalogLoadState.Loaded -> buildReadyState(load.catalog, save, filters)
+            is CatalogLoadState.Loaded -> buildReadyState(load.catalog, save, filters, clock)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -179,6 +182,15 @@ class MuseumViewModel @Inject constructor(
         }
     }
 
+    fun batchSetArtworkDonated(ids: Set<String>, donated: Boolean) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            progressRepository.updateMuseum { current ->
+                current.copy(artworks = applyBatchOrderedIds(current.artworks, ids, donated))
+            }
+        }
+    }
+
     fun setCritterQuery(query: String) {
         updateFilters { copy(critterQuery = query) }
     }
@@ -195,7 +207,7 @@ class MuseumViewModel @Inject constructor(
         updateFilters { copy(critterHour = hour) }
     }
 
-    fun applyCritterNowPreset(now: LocalDateTime = LocalDateTime.now()) {
+    fun applyCritterNowPreset(now: LocalDateTime = timeSource.now()) {
         updateFilters {
             val isSameNow = critterMonth == now.monthValue && critterHour == now.hour
             if (isSameNow) {
@@ -235,6 +247,15 @@ class MuseumViewModel @Inject constructor(
         }
     }
 
+    fun batchSetCritterDonated(ids: Set<String>, donated: Boolean) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            progressRepository.updateMuseum { current ->
+                current.copy(critters = applyBatchOrderedIds(current.critters, ids, donated))
+            }
+        }
+    }
+
     fun setFossilQuery(query: String) {
         updateFilters { copy(fossilQuery = query) }
     }
@@ -265,6 +286,15 @@ class MuseumViewModel @Inject constructor(
         }
     }
 
+    fun batchSetFossilDonated(ids: Set<String>, donated: Boolean) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            progressRepository.updateMuseum { current ->
+                current.copy(fossils = applyBatchOrderedIds(current.fossils, ids, donated))
+            }
+        }
+    }
+
     private fun loadCatalog() {
         loadJob?.cancel()
         catalogState.value = CatalogLoadState.Loading
@@ -285,8 +315,8 @@ class MuseumViewModel @Inject constructor(
         catalog: ContentCatalog,
         save: MuseumSave,
         filters: MuseumFilterState,
+        now: LocalDateTime,
     ): MuseumUiState.Ready {
-        val now = LocalDateTime.now()
         val donatedArtworks = save.artworks.toSet()
         val donatedCritters = save.critters.toSet()
         val donatedFossils = save.fossils.toSet()
@@ -353,6 +383,16 @@ class MuseumViewModel @Inject constructor(
 
     private fun toggleOrderedId(current: List<String>, id: String): List<String> =
         if (id in current) current.filterNot { it == id } else current + id
+
+    private fun applyBatchOrderedIds(
+        current: List<String>,
+        targetIds: Set<String>,
+        present: Boolean,
+    ): List<String> = if (present) {
+        current + targetIds.filterNot { it in current }
+    } else {
+        current.filterNot { it in targetIds }
+    }
 
     private inline fun updateFilters(transform: MuseumFilterState.() -> MuseumFilterState) {
         val next = filterState.value.transform()

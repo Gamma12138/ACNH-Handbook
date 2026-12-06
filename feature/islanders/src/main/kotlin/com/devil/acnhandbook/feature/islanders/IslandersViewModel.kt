@@ -3,6 +3,7 @@ package com.devil.acnhandbook.feature.islanders
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.devil.acnhandbook.data.AcnhTimeSource
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.BirthdayCalculator
@@ -26,6 +27,7 @@ import com.devil.acnhandbook.model.VillagerFlow
 import com.devil.acnhandbook.model.VillagerMeta
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -88,7 +90,7 @@ data class IslandersViewOptions(
     val activeNpcFilters: NpcFilterState = NpcFilterState(),
     val archiveNpcFilters: NpcFilterState = NpcFilterState(),
     val festivalMonth: Int? = null,
-    val shoppingMonth: Int? = LocalDate.now().monthValue,
+    val shoppingMonth: Int? = null,
     val shoppingType: String? = null,
     val birthdayBrowseMonth: Int? = null,
 )
@@ -133,6 +135,7 @@ sealed interface IslandersUiState {
 class IslandersViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
     private val progressRepository: ProgressRepository,
+    private val timeSource: AcnhTimeSource,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -166,14 +169,16 @@ class IslandersViewModel @Inject constructor(
             eventsMode = savedStateHandle.get<String>(KEY_EVENTS_MODE)
                 ?.let { name -> EventsGuideMode.entries.firstOrNull { it.name == name } }
                 ?: EventsGuideMode.Festivals,
+            shoppingMonth = timeSource.now().monthValue,
         ),
     )
 
     private val viewPrefs = combine(
         options,
         progressRepository.friendshipMeterScore,
-    ) { viewOptions, friendshipScore ->
-        viewOptions to friendshipScore
+        timeSource.hourTick,
+    ) { viewOptions, friendshipScore, clock ->
+        Triple(viewOptions, friendshipScore, clock)
     }
 
     val uiState: StateFlow<IslandersUiState> = combine(
@@ -182,7 +187,7 @@ class IslandersViewModel @Inject constructor(
         progressRepository.birthday,
         progressRepository.museum,
         viewPrefs,
-    ) { catalogState, islandersSave, birthdaySave, museumSave, (viewOptions, friendshipScore) ->
+    ) { catalogState, islandersSave, birthdaySave, museumSave, (viewOptions, friendshipScore, clock) ->
         when (catalogState) {
             is LoadState.Loading -> IslandersUiState.Loading
             is LoadState.Failed -> IslandersUiState.Error(catalogState.message)
@@ -193,6 +198,7 @@ class IslandersViewModel @Inject constructor(
                 hemisphere = museumSave.hemisphere,
                 options = viewOptions,
                 friendshipMeterScore = friendshipScore,
+                today = clock.toLocalDate(),
             )
         }
     }.stateIn(
@@ -333,6 +339,39 @@ class IslandersViewModel @Inject constructor(
         }
     }
 
+    fun batchSetMet(group: IslandersGroup, ids: Set<String>, met: Boolean) {
+        if (ids.isEmpty()) return
+        viewModelScope.launch {
+            progressRepository.updateIslanders { current ->
+                val updatedMet = applyBatchIds(current.metIds(group), ids, met)
+                current.copy(met = current.met + (group to updatedMet))
+            }
+        }
+    }
+
+    fun batchSetPhoto(group: IslandersGroup, ids: Set<String>, hasPhoto: Boolean) {
+        val eligible = if (group == IslandersGroup.Villagers) {
+            ids
+        } else {
+            ids.filterTo(LinkedHashSet()) { NpcPhotoSources.hasPhoto(it) }
+        }
+        if (eligible.isEmpty()) return
+        viewModelScope.launch {
+            progressRepository.updateIslanders { current ->
+                val updatedPhotos = applyBatchIds(current.photoIds(group), eligible, hasPhoto)
+                val updatedMet = if (hasPhoto) {
+                    applyBatchIds(current.metIds(group), eligible, present = true)
+                } else {
+                    current.metIds(group)
+                }
+                current.copy(
+                    met = current.met + (group to updatedMet),
+                    photos = current.photos + (group to updatedPhotos),
+                )
+            }
+        }
+    }
+
     fun saveBirthday(month: Int, day: Int) {
         if (!BirthdayCalculator.isValid(month, day)) return
         viewModelScope.launch {
@@ -373,6 +412,7 @@ class IslandersViewModel @Inject constructor(
         hemisphere: Hemisphere,
         options: IslandersViewOptions,
         friendshipMeterScore: Int,
+        today: LocalDate,
     ): IslandersUiState.Ready {
         val catalog = loaded.catalog
         val activeNpcs = catalog.activeNpcs
@@ -414,7 +454,7 @@ class IslandersViewModel @Inject constructor(
             ),
             hemisphere = hemisphere,
             playerBirthday = birthday,
-            today = LocalDate.now(),
+            today = today,
             villagers = filteredVillagers,
             allVillagers = catalog.villagers,
             activeNpcs = filteredActiveNpcs,
@@ -451,6 +491,16 @@ class IslandersViewModel @Inject constructor(
 
     private fun toggleId(existing: List<String>, id: String): List<String> =
         if (id in existing) existing - id else existing + id
+
+    private fun applyBatchIds(
+        existing: List<String>,
+        targetIds: Set<String>,
+        present: Boolean,
+    ): List<String> = if (present) {
+        existing + targetIds.filterNot { it in existing }
+    } else {
+        existing.filterNot { it in targetIds }
+    }
 
     private companion object {
         const val KEY_TAB = "islanders_tab"

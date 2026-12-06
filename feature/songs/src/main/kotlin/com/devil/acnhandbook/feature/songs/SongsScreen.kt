@@ -34,9 +34,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -45,13 +42,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -96,12 +90,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhBatchAction
+import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
+import com.devil.acnhandbook.designsystem.AcnhBatchToggleChip
 import com.devil.acnhandbook.designsystem.AcnhCompactSlider
+import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
+import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
@@ -122,10 +123,22 @@ internal fun SongsScreen(
     onInspectSong: (String?) -> Unit,
     onResetFilters: () -> Unit,
     onToggleOwned: (String) -> Unit,
+    onBatchSetOwned: (Set<String>, Boolean) -> Unit,
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
     var selectedSongId by rememberSaveable { mutableStateOf<String?>(null) }
+    var batchMode by rememberSaveable { mutableStateOf(false) }
+    var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
+        mutableStateOf(emptySet())
+    }
+    val toggleBatchId: (String) -> Unit = { id ->
+        selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
+    }
+    val onToggleBatchMode: () -> Unit = {
+        batchMode = !batchMode
+        if (!batchMode) selectedBatchIds = emptySet()
+    }
 
     LaunchedEffect(selectedSongId) {
         onInspectSong(selectedSongId)
@@ -158,8 +171,9 @@ internal fun SongsScreen(
                     onSelect = onStatusFilterChange,
                     modifier = Modifier.weight(1f),
                 )
-                SongsSearchField(
+                AcnhSearchField(
                     query = state.filters.query,
+                    placeholder = "搜索唱片中文名或英文名",
                     onQueryChange = onQueryChange,
                     modifier = Modifier.weight(1f),
                 )
@@ -171,18 +185,21 @@ internal fun SongsScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                SongsSearchField(
+                AcnhSearchField(
                     query = state.filters.query,
+                    placeholder = "搜索唱片中文名或英文名",
                     onQueryChange = onQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 SongsControlsRow(
                     filters = state.filters,
                     moodCounts = state.moodCounts,
+                    batchMode = batchMode,
                     onStatusFilterChange = onStatusFilterChange,
                     onMoodFilterChange = onMoodFilterChange,
                     onSortOrderChange = onSortOrderChange,
                     onOpenRandom = openRandomSong,
+                    onToggleBatchMode = onToggleBatchMode,
                     onReset = onResetFilters,
                 )
             }
@@ -190,7 +207,9 @@ internal fun SongsScreen(
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 156.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -205,10 +224,12 @@ internal fun SongsScreen(
                     SongsControlsRow(
                         filters = state.filters,
                         moodCounts = state.moodCounts,
+                        batchMode = batchMode,
                         onStatusFilterChange = onStatusFilterChange,
                         onMoodFilterChange = onMoodFilterChange,
                         onSortOrderChange = onSortOrderChange,
                         onOpenRandom = openRandomSong,
+                        onToggleBatchMode = onToggleBatchMode,
                         onReset = onResetFilters,
                         includeStatusBar = false,
                     )
@@ -266,12 +287,56 @@ internal fun SongsScreen(
                         song = song,
                         owned = song.id in state.ownedIds,
                         fanCount = state.fansBySongId[song.id]?.size ?: 0,
-                        onToggleOwned = { onToggleOwned(song.id) },
-                        onClick = { selectedSongId = song.id },
+                        batchMode = batchMode,
+                        selected = song.id in selectedBatchIds,
+                        onToggleOwned = {
+                            if (batchMode) toggleBatchId(song.id) else onToggleOwned(song.id)
+                        },
+                        onClick = {
+                            if (batchMode) toggleBatchId(song.id) else selectedSongId = song.id
+                        },
                     )
                 }
             }
         }
+
+        val visibleSongIds = state.songs.map { it.id }
+        val allVisibleSelected = visibleSongIds.isNotEmpty() && visibleSongIds.all { it in selectedBatchIds }
+        AcnhBatchSelectionBar(
+            visible = batchMode,
+            selectedCount = selectedBatchIds.size,
+            totalVisibleCount = visibleSongIds.size,
+            allVisibleSelected = allVisibleSelected,
+            onToggleSelectAllVisible = {
+                selectedBatchIds = if (allVisibleSelected) {
+                    selectedBatchIds - visibleSongIds.toSet()
+                } else {
+                    selectedBatchIds + visibleSongIds
+                }
+            },
+            onClearSelection = { selectedBatchIds = emptySet() },
+            onExitBatchMode = {
+                batchMode = false
+                selectedBatchIds = emptySet()
+            },
+            actions = listOf(
+                AcnhBatchAction(
+                    label = "标为已拥有",
+                    emphasized = true,
+                    onClick = {
+                        onBatchSetOwned(selectedBatchIds, true)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+                AcnhBatchAction(
+                    label = "取消拥有",
+                    onClick = {
+                        onBatchSetOwned(selectedBatchIds, false)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+            ),
+        )
     }
 
     selectedSong?.let { song ->
@@ -344,40 +409,6 @@ private fun SongsHeroHeader(
 }
 
 @Composable
-private fun SongsSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier,
-        singleLine = true,
-        shape = MaterialTheme.shapes.large,
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Filled.Close, contentDescription = "清除搜索")
-                }
-            }
-        },
-        placeholder = {
-            Text(
-                text = "搜索唱片中文名或英文名",
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-    )
-}
-
-@Composable
 private fun SongsStatusSegmentedRow(
     selected: SongStatusFilter,
     onSelect: (SongStatusFilter) -> Unit,
@@ -400,10 +431,12 @@ private fun SongsStatusSegmentedRow(
 private fun SongsControlsRow(
     filters: SongsFilterState,
     moodCounts: Map<SongMood, Int>,
+    batchMode: Boolean,
     onStatusFilterChange: (SongStatusFilter) -> Unit,
     onMoodFilterChange: (SongMood?) -> Unit,
     onSortOrderChange: (SongSortOrder) -> Unit,
     onOpenRandom: () -> Unit,
+    onToggleBatchMode: () -> Unit,
     onReset: () -> Unit,
     includeStatusBar: Boolean = true,
 ) {
@@ -437,46 +470,21 @@ private fun SongsControlsRow(
                 onSelectMood = onMoodFilterChange,
             )
 
-            var sortExpanded by remember { mutableStateOf(false) }
-            Box {
-                FilterChip(
-                    selected = filters.sort != SongSortOrder.Default,
-                    onClick = { sortExpanded = true },
-                    label = { Text(filters.sort.label) },
-                    trailingIcon = {
-                        Icon(AcnhIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                )
-                DropdownMenu(
-                    expanded = sortExpanded,
-                    onDismissRequest = { sortExpanded = false },
-                ) {
-                    SongSortOrder.entries.forEach { order ->
-                        DropdownMenuItem(
-                            text = { Text(order.label) },
-                            trailingIcon = if (filters.sort == order) {
-                                { Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                            } else {
-                                null
-                            },
-                            onClick = {
-                                sortExpanded = false
-                                onSortOrderChange(order)
-                            },
-                        )
-                    }
-                }
-            }
+            AcnhDropdownFilterChip(
+                label = filters.sort.label,
+                selected = filters.sort != SongSortOrder.Default,
+                options = SongSortOrder.entries.map { it to it.label },
+                current = filters.sort,
+                onSelect = onSortOrderChange,
+            )
+
+            AcnhBatchToggleChip(
+                active = batchMode,
+                onToggle = onToggleBatchMode,
+            )
 
             AnimatedVisibility(visible = filters.hasAnyFilter) {
-                FilterChip(
-                    selected = false,
-                    onClick = onReset,
-                    leadingIcon = {
-                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-                    },
-                    label = { Text("重置") },
-                )
+                AcnhResetFiltersChip(onClick = onReset)
             }
         }
     }
@@ -568,30 +576,43 @@ private fun SongAlbumCard(
     song: Song,
     owned: Boolean,
     fanCount: Int,
+    batchMode: Boolean,
+    selected: Boolean,
     onToggleOwned: () -> Unit,
     onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val toggleBg = if (owned) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
+    val isBatchSelected = batchMode && selected
+    val toggleBg = when {
+        batchMode && selected -> MaterialTheme.colorScheme.primary
+        batchMode -> MaterialTheme.colorScheme.surfaceContainerHigh
+        owned -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
-    val toggleFg = if (owned) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+    val toggleFg = when {
+        batchMode && selected -> MaterialTheme.colorScheme.onPrimary
+        batchMode -> MaterialTheme.colorScheme.onSurfaceVariant
+        owned -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            width = if (isBatchSelected) 2.dp else 1.dp,
+            color = if (isBatchSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            },
         ),
         colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = if (isBatchSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
         ),
     ) {
         Column(
@@ -685,16 +706,25 @@ private fun SongAlbumCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = if (owned) AcnhIcons.Check else AcnhIcons.Songs,
+                        imageVector = when {
+                            batchMode -> AcnhIcons.Check
+                            owned -> AcnhIcons.Check
+                            else -> AcnhIcons.Songs
+                        },
                         contentDescription = null,
                         tint = toggleFg,
                         modifier = Modifier.size(15.dp),
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        text = if (owned) "已拥有" else "未拥有",
+                        text = when {
+                            batchMode && selected -> "已选中"
+                            batchMode -> "点击选择"
+                            owned -> "已拥有"
+                            else -> "未拥有"
+                        },
                         style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (owned) FontWeight.SemiBold else FontWeight.Medium,
+                        fontWeight = if (owned || selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = toggleFg,
                     )
                 }

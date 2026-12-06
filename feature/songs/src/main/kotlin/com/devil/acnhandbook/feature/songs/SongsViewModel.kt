@@ -216,6 +216,20 @@ class SongsViewModel @Inject constructor(
         }
     }
 
+    fun batchSetOwned(songIds: Set<String>, owned: Boolean) {
+        if (songIds.isEmpty()) return
+        viewModelScope.launch {
+            progressRepository.updateSongs { current ->
+                val updatedOwned = if (owned) {
+                    current.owned + songIds.filterNot { it in current.owned }
+                } else {
+                    current.owned.filterNot { it in songIds }
+                }
+                MusicSave(owned = updatedOwned)
+            }
+        }
+    }
+
     private fun buildReadyState(
         allSongs: List<Song>,
         moodCounts: Map<SongMood, Int>,

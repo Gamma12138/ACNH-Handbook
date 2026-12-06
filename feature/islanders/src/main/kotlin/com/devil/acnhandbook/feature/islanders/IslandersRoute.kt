@@ -46,6 +46,8 @@ fun IslandersRoute(
                 onResetNpcFilters = viewModel::resetNpcFilters,
                 onToggleMet = viewModel::toggleMet,
                 onTogglePhoto = viewModel::togglePhoto,
+                onBatchSetMet = viewModel::batchSetMet,
+                onBatchSetPhoto = viewModel::batchSetPhoto,
                 onSetFestivalMonth = viewModel::setFestivalMonth,
                 onSetShoppingMonth = viewModel::setShoppingMonth,
                 onSetShoppingType = viewModel::setShoppingType,

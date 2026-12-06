@@ -144,6 +144,34 @@ class SongsViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun `batch sets and clears owned songs atomically`() = runTest {
+        val catalog = loadSongsCatalog()
+        val repo = createProgressRepository(catalog)
+        val viewModel = SongsViewModel(
+            contentRepository = FakeSongsContentSource(catalog),
+            songSpectrumRepository = FakeSongSpectrumSource(),
+            progressRepository = repo,
+            savedStateHandle = SavedStateHandle(),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val sampleIds = catalog.songs.take(5).mapTo(LinkedHashSet()) { it.id }
+        viewModel.batchSetOwned(sampleIds, owned = true)
+        advanceUntilIdle()
+
+        val marked = assertIs<SongsUiState.Ready>(viewModel.uiState.value)
+        assertEquals(5, marked.ownedCount)
+
+        viewModel.batchSetOwned(sampleIds.take(2).toSet(), owned = false)
+        advanceUntilIdle()
+
+        val cleared = assertIs<SongsUiState.Ready>(viewModel.uiState.value)
+        assertEquals(3, cleared.ownedCount)
+        collector.cancel()
+    }
+
     private fun createProgressRepository(catalog: ContentCatalog): ProgressRepository {
         val store = InMemoryPreferencesDataStore()
         return ProgressRepository(

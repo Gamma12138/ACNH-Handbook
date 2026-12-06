@@ -253,7 +253,7 @@ private fun VillagerFilterControls(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (showSearch) {
             IslandersSearchField(
@@ -497,7 +497,7 @@ internal fun NpcsTabContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 NpcDirectorySwitch(
                     selected = state.options.npcMode,
@@ -536,7 +536,7 @@ internal fun NpcsTabContent(
         ) {
             if (!showPinnedControls) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "npc_inline_controls") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         NpcDirectorySwitch(
                             selected = state.options.npcMode,
                             activeCount = state.progress.activeNpcsTotal,
@@ -789,7 +789,7 @@ private fun NpcFilterControls(
     onResetFilters: () -> Unit,
     showSearch: Boolean,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showSearch) {
             IslandersSearchField(
                 query = filters.query,

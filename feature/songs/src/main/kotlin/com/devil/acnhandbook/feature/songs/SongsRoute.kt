@@ -13,6 +13,7 @@ fun SongsRoute(
     viewModel: SongsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val selectedSpectrum by viewModel.selectedSpectrum.collectAsStateWithLifecycle()
 
     AcnhContentContainer {
         when (val current = state) {
@@ -23,9 +24,12 @@ fun SongsRoute(
             )
             is SongsUiState.Ready -> SongsScreen(
                 state = current,
+                selectedSpectrum = selectedSpectrum,
                 onQueryChange = viewModel::setQuery,
                 onStatusFilterChange = viewModel::setStatusFilter,
+                onMoodFilterChange = viewModel::setMoodFilter,
                 onSortOrderChange = viewModel::setSortOrder,
+                onInspectSong = viewModel::selectSongSpectrum,
                 onResetFilters = viewModel::resetFilters,
                 onToggleOwned = viewModel::toggleOwned,
             )

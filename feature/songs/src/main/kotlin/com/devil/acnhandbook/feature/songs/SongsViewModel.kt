@@ -4,17 +4,22 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.devil.acnhandbook.data.ContentDataSource
+import com.devil.acnhandbook.data.SongSpectrumDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.save.MusicSave
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.Song
+import com.devil.acnhandbook.model.SongMood
+import com.devil.acnhandbook.model.SongSpectrum
 import com.devil.acnhandbook.model.Villager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -35,10 +40,14 @@ enum class SongSortOrder(val label: String) {
 data class SongsFilterState(
     val query: String = "",
     val status: SongStatusFilter = SongStatusFilter.All,
+    val mood: SongMood? = null,
     val sort: SongSortOrder = SongSortOrder.Default,
 ) {
     val hasAnyFilter: Boolean
-        get() = query.isNotBlank() || status != SongStatusFilter.All || sort != SongSortOrder.Default
+        get() = query.isNotBlank() ||
+            status != SongStatusFilter.All ||
+            mood != null ||
+            sort != SongSortOrder.Default
 }
 
 sealed interface SongsUiState {
@@ -51,6 +60,7 @@ sealed interface SongsUiState {
         val songs: List<Song>,
         val allSongs: List<Song>,
         val ownedIds: Set<String>,
+        val moodCounts: Map<SongMood, Int>,
         val fansBySongId: Map<String, List<Villager>>,
     ) : SongsUiState
 }
@@ -58,6 +68,7 @@ sealed interface SongsUiState {
 @HiltViewModel
 class SongsViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
+    private val songSpectrumRepository: SongSpectrumDataSource,
     private val progressRepository: ProgressRepository,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -66,6 +77,7 @@ class SongsViewModel @Inject constructor(
         data object Loading : LoadState
         data class Loaded(
             val songs: List<Song>,
+            val moodCounts: Map<SongMood, Int>,
             val fansBySongId: Map<String, List<Villager>>,
         ) : LoadState
         data class Failed(val message: String) : LoadState
@@ -77,6 +89,9 @@ class SongsViewModel @Inject constructor(
             query = savedStateHandle.get<String>(KEY_QUERY).orEmpty(),
         ),
     )
+    private val _selectedSpectrum = MutableStateFlow<SongSpectrum?>(null)
+    val selectedSpectrum: StateFlow<SongSpectrum?> = _selectedSpectrum.asStateFlow()
+    private var spectrumLoadJob: Job? = null
 
     val uiState: StateFlow<SongsUiState> = combine(
         loadState,
@@ -88,6 +103,7 @@ class SongsViewModel @Inject constructor(
             is LoadState.Failed -> SongsUiState.Error(catalogState.message)
             is LoadState.Loaded -> buildReadyState(
                 allSongs = catalogState.songs,
+                moodCounts = catalogState.moodCounts,
                 fansBySongId = catalogState.fansBySongId,
                 save = save,
                 filters = currentFilters,
@@ -108,8 +124,13 @@ class SongsViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { contentRepository.loadCatalog() }
                 .onSuccess { catalog ->
+                    val moodCounts = catalog.songs
+                        .mapNotNull { it.resolvedMood() }
+                        .groupingBy { it }
+                        .eachCount()
                     loadState.value = LoadState.Loaded(
                         songs = catalog.songs,
+                        moodCounts = moodCounts,
                         fansBySongId = indexSongFans(catalog),
                     )
                 }
@@ -128,8 +149,24 @@ class SongsViewModel @Inject constructor(
         filters.value = filters.value.copy(status = status)
     }
 
+    fun setMoodFilter(mood: SongMood?) {
+        filters.value = filters.value.copy(mood = mood)
+    }
+
     fun setSortOrder(sort: SongSortOrder) {
         filters.value = filters.value.copy(sort = sort)
+    }
+
+    fun selectSongSpectrum(songId: String?) {
+        spectrumLoadJob?.cancel()
+        _selectedSpectrum.value = null
+        if (songId == null) return
+        spectrumLoadJob = viewModelScope.launch {
+            val loaded = songSpectrumRepository.loadSpectrum(songId)
+            if (loaded?.songId == songId) {
+                _selectedSpectrum.value = loaded
+            }
+        }
     }
 
     fun resetFilters() {
@@ -151,6 +188,7 @@ class SongsViewModel @Inject constructor(
 
     private fun buildReadyState(
         allSongs: List<Song>,
+        moodCounts: Map<SongMood, Int>,
         fansBySongId: Map<String, List<Villager>>,
         save: MusicSave,
         filters: SongsFilterState,
@@ -166,7 +204,8 @@ class SongsViewModel @Inject constructor(
                 SongStatusFilter.Owned -> song.id in ownedSet
                 SongStatusFilter.Missing -> song.id !in ownedSet
             }
-            matchesQuery && matchesStatus
+            val matchesMood = filters.mood == null || song.resolvedMood() == filters.mood
+            matchesQuery && matchesStatus && matchesMood
         }
         val sorted = when (filters.sort) {
             SongSortOrder.Default -> filtered
@@ -182,6 +221,7 @@ class SongsViewModel @Inject constructor(
             songs = sorted,
             allSongs = allSongs,
             ownedIds = ownedSet,
+            moodCounts = moodCounts,
             fansBySongId = fansBySongId,
         )
     }

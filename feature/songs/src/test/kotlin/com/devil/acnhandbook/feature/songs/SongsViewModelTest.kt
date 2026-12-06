@@ -5,17 +5,21 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.SavedStateHandle
 import com.devil.acnhandbook.data.ContentDataSource
+import com.devil.acnhandbook.data.SongSpectrumDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.save.KnownIds
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.ContentCodec
 import com.devil.acnhandbook.model.ContentManifest
 import com.devil.acnhandbook.model.Song
+import com.devil.acnhandbook.model.SongMood
+import com.devil.acnhandbook.model.SongSpectrum
 import com.devil.acnhandbook.model.Villager
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,6 +57,7 @@ class SongsViewModelTest {
         val repo = createProgressRepository(catalog)
         val viewModel = SongsViewModel(
             contentRepository = FakeSongsContentSource(catalog),
+            songSpectrumRepository = FakeSongSpectrumSource(),
             progressRepository = repo,
             savedStateHandle = SavedStateHandle(),
         )
@@ -80,6 +85,58 @@ class SongsViewModelTest {
         advanceUntilIdle()
         val sorted = assertIs<SongsUiState.Ready>(viewModel.uiState.value)
         assertTrue((sorted.songs.first().durationSeconds ?: 0) >= (sorted.songs.last().durationSeconds ?: 0))
+        collector.cancel()
+    }
+
+    @Test
+    fun `filters songs by Saturday mood and loads selected spectrum`() = runTest {
+        val catalog = loadSongsCatalog()
+        val repo = createProgressRepository(catalog)
+        val firstSong = catalog.songs.first()
+        val fakeSpectrum = SongSpectrum(
+            songId = firstSong.id,
+            bands = 32,
+            fps = 30,
+            frameCount = 2,
+            durationMs = 1000,
+            frames = ByteArray(64) { 128.toByte() },
+        )
+        val viewModel = SongsViewModel(
+            contentRepository = FakeSongsContentSource(catalog),
+            songSpectrumRepository = FakeSongSpectrumSource(mapOf(firstSong.id to fakeSpectrum)),
+            progressRepository = repo,
+            savedStateHandle = SavedStateHandle(),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val initial = assertIs<SongsUiState.Ready>(viewModel.uiState.value)
+        assertEquals(25, initial.moodCounts[SongMood.Good])
+        assertEquals(3, initial.moodCounts[SongMood.HiddenRequest])
+
+        viewModel.setMoodFilter(SongMood.Good)
+        advanceUntilIdle()
+        val goodOnly = assertIs<SongsUiState.Ready>(viewModel.uiState.value)
+        assertEquals(25, goodOnly.songs.size)
+        assertTrue(goodOnly.songs.all { it.resolvedMood() == SongMood.Good })
+
+        viewModel.setMoodFilter(SongMood.HiddenRequest)
+        advanceUntilIdle()
+        val hiddenOnly = assertIs<SongsUiState.Ready>(viewModel.uiState.value)
+        assertEquals(3, hiddenOnly.songs.size)
+
+        viewModel.resetFilters()
+        advanceUntilIdle()
+        assertEquals(107, assertIs<SongsUiState.Ready>(viewModel.uiState.value).songs.size)
+
+        viewModel.selectSongSpectrum(firstSong.id)
+        advanceUntilIdle()
+        assertEquals(fakeSpectrum, viewModel.selectedSpectrum.value)
+
+        viewModel.selectSongSpectrum(null)
+        advanceUntilIdle()
+        assertNull(viewModel.selectedSpectrum.value)
+
         collector.cancel()
     }
 
@@ -114,6 +171,12 @@ class SongsViewModelTest {
         val found = candidates.firstOrNull { Files.exists(it) }
             ?: error("Could not find $fileName from ${Path.of("").toAbsolutePath()}")
         return Files.readString(found)
+    }
+
+    private class FakeSongSpectrumSource(
+        private val items: Map<String, SongSpectrum> = emptyMap(),
+    ) : SongSpectrumDataSource {
+        override suspend fun loadSpectrum(songId: String): SongSpectrum? = items[songId]
     }
 
     private class FakeSongsContentSource(

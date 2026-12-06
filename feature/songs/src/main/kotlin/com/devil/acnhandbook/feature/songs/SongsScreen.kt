@@ -1,13 +1,8 @@
 package com.devil.acnhandbook.feature.songs
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -48,6 +43,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,19 +55,26 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -83,6 +86,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -100,20 +105,30 @@ import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.model.Song
+import com.devil.acnhandbook.model.SongMood
+import com.devil.acnhandbook.model.SongSpectrum
+import com.devil.acnhandbook.model.SongSpectrumCodec
 import com.devil.acnhandbook.model.Villager
 
 @Composable
 internal fun SongsScreen(
     state: SongsUiState.Ready,
+    selectedSpectrum: SongSpectrum?,
     onQueryChange: (String) -> Unit,
     onStatusFilterChange: (SongStatusFilter) -> Unit,
+    onMoodFilterChange: (SongMood?) -> Unit,
     onSortOrderChange: (SongSortOrder) -> Unit,
+    onInspectSong: (String?) -> Unit,
     onResetFilters: () -> Unit,
     onToggleOwned: (String) -> Unit,
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
-    var selectedSongId by remember { mutableStateOf<String?>(null) }
+    var selectedSongId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(selectedSongId) {
+        onInspectSong(selectedSongId)
+    }
 
     val selectedSong = remember(selectedSongId, state.allSongs) {
         selectedSongId?.let { id -> state.allSongs.firstOrNull { it.id == id } }
@@ -162,7 +177,9 @@ internal fun SongsScreen(
                 )
                 SongsControlsRow(
                     filters = state.filters,
+                    moodCounts = state.moodCounts,
                     onStatusFilterChange = onStatusFilterChange,
+                    onMoodFilterChange = onMoodFilterChange,
                     onSortOrderChange = onSortOrderChange,
                     onOpenRandom = openRandomSong,
                     onReset = onResetFilters,
@@ -186,7 +203,9 @@ internal fun SongsScreen(
                 item(span = { GridItemSpan(maxLineSpan) }, key = "songs_compact_controls") {
                     SongsControlsRow(
                         filters = state.filters,
+                        moodCounts = state.moodCounts,
                         onStatusFilterChange = onStatusFilterChange,
+                        onMoodFilterChange = onMoodFilterChange,
                         onSortOrderChange = onSortOrderChange,
                         onOpenRandom = openRandomSong,
                         onReset = onResetFilters,
@@ -208,12 +227,13 @@ internal fun SongsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val statusHeading = when (state.filters.status) {
+                        SongStatusFilter.All -> "全部唱片"
+                        SongStatusFilter.Owned -> "已拥有唱片"
+                        SongStatusFilter.Missing -> "待收集唱片"
+                    }
                     Text(
-                        text = when (state.filters.status) {
-                            SongStatusFilter.All -> "全部唱片"
-                            SongStatusFilter.Owned -> "已拥有唱片"
-                            SongStatusFilter.Missing -> "待收集唱片"
-                        },
+                        text = state.filters.mood?.let { "$statusHeading · ${it.label}" } ?: statusHeading,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -256,6 +276,7 @@ internal fun SongsScreen(
     selectedSong?.let { song ->
         SongVinylDetailSheet(
             song = song,
+            spectrum = selectedSpectrum?.takeIf { it.songId == song.id },
             owned = song.id in state.ownedIds,
             fans = state.fansBySongId[song.id].orEmpty(),
             onToggleOwned = { onToggleOwned(song.id) },
@@ -372,7 +393,9 @@ private fun SongsStatusSegmentedRow(
 @Composable
 private fun SongsControlsRow(
     filters: SongsFilterState,
+    moodCounts: Map<SongMood, Int>,
     onStatusFilterChange: (SongStatusFilter) -> Unit,
+    onMoodFilterChange: (SongMood?) -> Unit,
     onSortOrderChange: (SongSortOrder) -> Unit,
     onOpenRandom: () -> Unit,
     onReset: () -> Unit,
@@ -402,6 +425,12 @@ private fun SongsControlsRow(
                 label = { Text("随机金曲") },
             )
 
+            MoodFilterDropdownChip(
+                selectedMood = filters.mood,
+                moodCounts = moodCounts,
+                onSelectMood = onMoodFilterChange,
+            )
+
             var sortExpanded by remember { mutableStateOf(false) }
             Box {
                 FilterChip(
@@ -419,6 +448,11 @@ private fun SongsControlsRow(
                     SongSortOrder.entries.forEach { order ->
                         DropdownMenuItem(
                             text = { Text(order.label) },
+                            trailingIcon = if (filters.sort == order) {
+                                { Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                            } else {
+                                null
+                            },
                             onClick = {
                                 sortExpanded = false
                                 onSortOrderChange(order)
@@ -440,6 +474,87 @@ private fun SongsControlsRow(
             }
         }
     }
+}
+
+@Composable
+private fun MoodFilterDropdownChip(
+    selectedMood: SongMood?,
+    moodCounts: Map<SongMood, Int>,
+    onSelectMood: (SongMood?) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val saturdayMoods = remember { SongMood.entries.filter { it.isSaturdayMood } }
+    val specialModes = remember { SongMood.entries.filterNot { it.isSaturdayMood } }
+
+    Box {
+        FilterChip(
+            selected = selectedMood != null,
+            onClick = { expanded = true },
+            label = { Text(selectedMood?.label ?: "全部心情") },
+            trailingIcon = {
+                Icon(AcnhIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
+            },
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text("全部心情 (${moodCounts.values.sum()})") },
+                trailingIcon = if (selectedMood == null) {
+                    { Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                } else {
+                    null
+                },
+                onClick = {
+                    expanded = false
+                    onSelectMood(null)
+                },
+            )
+            HorizontalDivider()
+            saturdayMoods.forEach { mood ->
+                MoodDropdownItem(
+                    mood = mood,
+                    count = moodCounts[mood] ?: 0,
+                    selected = selectedMood == mood,
+                    onClick = {
+                        expanded = false
+                        onSelectMood(mood)
+                    },
+                )
+            }
+            HorizontalDivider()
+            specialModes.forEach { mood ->
+                MoodDropdownItem(
+                    mood = mood,
+                    count = moodCounts[mood] ?: 0,
+                    selected = selectedMood == mood,
+                    onClick = {
+                        expanded = false
+                        onSelectMood(mood)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoodDropdownItem(
+    mood: SongMood,
+    count: Int,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text("${mood.label} ($count)") },
+        trailingIcon = if (selected) {
+            { Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+        } else {
+            null
+        },
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -586,6 +701,7 @@ private fun SongAlbumCard(
 @Composable
 private fun SongVinylDetailSheet(
     song: Song,
+    spectrum: SongSpectrum?,
     owned: Boolean,
     fans: List<Villager>,
     onToggleOwned: () -> Unit,
@@ -595,6 +711,13 @@ private fun SongVinylDetailSheet(
     val haptic = LocalHapticFeedback.current
     var spinning by remember(song.id) { mutableStateOf(true) }
     var turntableAngle by remember(song.id) { mutableFloatStateOf(0f) }
+    var playbackMs by remember(song.id) { mutableFloatStateOf(0f) }
+    var isScrubbing by remember(song.id) { mutableStateOf(false) }
+    var spectrumTick by remember(song.id) { mutableLongStateOf(0L) }
+
+    val rawBands = remember(song.id) { FloatArray(SongSpectrumCodec.DEFAULT_BANDS) }
+    val renderedBands = remember(song.id) { FloatArray(SongSpectrumCodec.DEFAULT_BANDS) }
+    val miniBars = remember(song.id) { FloatArray(MINI_SPECTRUM_BAR_COUNT) }
 
     val angularVelocity by animateFloatAsState(
         targetValue = if (spinning) 45f else 0f,
@@ -602,15 +725,44 @@ private fun SongVinylDetailSheet(
         label = "turntable_velocity",
     )
 
+    val latestSpectrum by rememberUpdatedState(spectrum)
+    val latestSpinning by rememberUpdatedState(spinning)
+    val latestScrubbing by rememberUpdatedState(isScrubbing)
+    val latestAngularVelocity by rememberUpdatedState(angularVelocity)
+
     LaunchedEffect(song.id) {
         var lastNanos = 0L
         while (true) {
             withFrameNanos { frameNanos ->
-                if (lastNanos != 0L && angularVelocity > 0.05f) {
-                    val deltaSec = (frameNanos - lastNanos) / 1_000_000_000f
-                    turntableAngle = (turntableAngle + deltaSec * angularVelocity) % 360f
-                }
+                val rawDelta = if (lastNanos == 0L) 0f else (frameNanos - lastNanos) / 1_000_000_000f
+                val deltaSec = rawDelta.coerceIn(0f, 0.05f)
                 lastNanos = frameNanos
+
+                if (latestAngularVelocity > 0.05f) {
+                    turntableAngle = (turntableAngle + deltaSec * latestAngularVelocity) % 360f
+                }
+
+                val spec = latestSpectrum
+                if (spec != null) {
+                    val totalDurationMs = spec.durationMs.coerceAtLeast(1).toFloat()
+                    if (latestSpinning && !latestScrubbing) {
+                        playbackMs = (playbackMs + deltaSec * 1000f) % totalDurationMs
+                    }
+                    spec.sampleInterpolated(playbackMs, rawBands)
+                } else {
+                    rawBands.fill(IDLE_BAR_ENERGY)
+                }
+
+                val active = latestSpinning || latestScrubbing
+                val attack = 1f - exp(-deltaSec * 28f)
+                val decay = 1f - exp(-deltaSec * 12f)
+                for (i in renderedBands.indices) {
+                    val target = if (spec != null && active) rawBands[i] else IDLE_BAR_ENERGY
+                    val coeff = if (target >= renderedBands[i]) attack else decay
+                    renderedBands[i] = renderedBands[i] + (target - renderedBands[i]) * coeff
+                }
+                SongSpectrum.aggregateBands(renderedBands, MINI_SPECTRUM_BAR_COUNT, miniBars)
+                spectrumTick += 1L
             }
         }
     }
@@ -624,6 +776,11 @@ private fun SongVinylDetailSheet(
         label = "tonearm_angle",
     )
 
+    val songMood = remember(song.mood) { song.resolvedMood() }
+    val elapsedSeconds by remember(song.id) {
+        derivedStateOf { (playbackMs / 1000f).toInt() }
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -633,9 +790,9 @@ private fun SongVinylDetailSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .padding(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             VinylTurntableStage(
                 song = song,
@@ -652,9 +809,12 @@ private fun SongVinylDetailSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (spinning) {
-                    EqualizerPulseBars(color = MaterialTheme.colorScheme.primary)
-                }
+                RealMiniSpectrumBars(
+                    bars = miniBars,
+                    tickProvider = { spectrumTick },
+                    active = spinning || isScrubbing,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Text(
                     text = song.name,
                     style = MaterialTheme.typography.headlineSmall,
@@ -662,17 +822,64 @@ private fun SongVinylDetailSheet(
                 )
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                song.nameEn?.let { AcnhStatusTag(text = it, tone = AcnhTagTone.Accent, large = true) }
-                song.duration?.let { AcnhStatusTag(text = "时长 $it", large = true) }
+                song.nameEn?.let { AcnhStatusTag(text = it, tone = AcnhTagTone.Neutral, large = true) }
+                song.duration?.let { AcnhStatusTag(text = "时长 $it", tone = AcnhTagTone.Neutral, large = true) }
+                songMood?.let { mood ->
+                    val tone = when {
+                        mood.isSaturdayMood -> AcnhTagTone.Accent
+                        mood == SongMood.HiddenRequest -> AcnhTagTone.Caution
+                        else -> AcnhTagTone.Positive
+                    }
+                    AcnhStatusTag(text = mood.detailTag, tone = tone, large = true)
+                }
                 AcnhStatusTag(
                     text = if (owned) "已收录唱片架" else "尚未拥有",
                     tone = if (owned) AcnhTagTone.Positive else AcnhTagTone.Neutral,
                     large = true,
                 )
+            }
+
+            SongSpectrumVisualizerCard(
+                spectrum = spectrum,
+                renderedBands = renderedBands,
+                tickProvider = { spectrumTick },
+                elapsedSeconds = elapsedSeconds,
+                playbackMsProvider = { playbackMs },
+                isScrubbing = isScrubbing,
+                spinning = spinning,
+                onScrub = { newMs ->
+                    isScrubbing = true
+                    playbackMs = newMs
+                },
+                onScrubFinished = { isScrubbing = false },
+            )
+
+            songMood?.let { mood ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = if (mood.isSaturdayMood) "周六点歌心情" else "获取方式",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = mood.promptHint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
 
             if (fans.isNotEmpty()) {
@@ -816,17 +1023,17 @@ private fun VinylTurntableStage(
                     onClickLabel = if (spinning) "暂停唱盘" else "旋转唱盘",
                     onClick = onToggleSpin,
                 )
-                .padding(vertical = 20.dp),
+                .padding(vertical = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                modifier = Modifier.size(212.dp),
+                modifier = Modifier.size(192.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 // Stationary platter shadow + metallic turntable rim
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val discRadius = 98.dp.toPx()
-                    val centerOffset = Offset(center.x + 2.dp.toPx(), center.y + 6.dp.toPx())
+                    val discRadius = 88.dp.toPx()
+                    val centerOffset = Offset(center.x + 2.dp.toPx(), center.y + 5.dp.toPx())
                     drawCircle(
                         brush = Brush.radialGradient(
                             colors = listOf(
@@ -850,7 +1057,7 @@ private fun VinylTurntableStage(
                 // Rotating vinyl record + cover label + micro-grooves
                 Box(
                     modifier = Modifier
-                        .size(196.dp)
+                        .size(176.dp)
                         .graphicsLayer { rotationZ = angleProvider() },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -861,7 +1068,7 @@ private fun VinylTurntableStage(
                         shape = CircleShape,
                         color = Color(0xFFF3EFE2),
                         border = BorderStroke(1.5.dp, Color(0xFFD8D0BA)),
-                        modifier = Modifier.size(96.dp),
+                        modifier = Modifier.size(86.dp),
                     ) {
                         AcnhAssetImage(
                             assetPath = song.icon,
@@ -891,7 +1098,7 @@ private fun VinylTurntableStage(
                 }
 
                 // Stationary world-space specular bowtie + real-time groove shimmer overlay
-                Canvas(modifier = Modifier.size(196.dp)) {
+                Canvas(modifier = Modifier.size(176.dp)) {
                     drawRealtimeVinylLighting(
                         angleDegrees = angleProvider(),
                         spinning = spinning,
@@ -903,7 +1110,7 @@ private fun VinylTurntableStage(
                 Canvas(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .size(76.dp)
+                        .size(70.dp)
                         .graphicsLayer {
                             transformOrigin = TransformOrigin(0.76f, 0.22f)
                             rotationZ = tonearmAngle
@@ -1104,40 +1311,258 @@ private fun DrawScope.drawTonearmAssembly(
     )
 }
 
-@Composable
-private fun EqualizerPulseBars(color: Color) {
-    val transition = rememberInfiniteTransition(label = "eq_pulse")
-    val bar1 by transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(420, easing = LinearEasing), RepeatMode.Reverse),
-        label = "bar1",
-    )
-    val bar2 by transition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 0.3f,
-        animationSpec = infiniteRepeatable(tween(340, easing = LinearEasing), RepeatMode.Reverse),
-        label = "bar2",
-    )
-    val bar3 by transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(tween(500, easing = LinearEasing), RepeatMode.Reverse),
-        label = "bar3",
-    )
+private const val MINI_SPECTRUM_BAR_COUNT = 5
+private const val IDLE_BAR_ENERGY = 0.05f
 
-    Row(
-        modifier = Modifier.height(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.Bottom,
+@Composable
+private fun RealMiniSpectrumBars(
+    bars: FloatArray,
+    tickProvider: () -> Long,
+    active: Boolean,
+    color: Color,
+) {
+    Canvas(
+        modifier = Modifier
+            .width(22.dp)
+            .height(16.dp),
     ) {
-        listOf(bar1, bar2, bar3).forEach { fraction ->
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height(16.dp * fraction)
-                    .background(color, CircleShape),
+        tickProvider()
+        val count = bars.size.coerceAtLeast(1)
+        val gapPx = 2.dp.toPx()
+        val barWidth = (size.width - gapPx * (count - 1)) / count
+        val corner = CornerRadius(barWidth / 2f, barWidth / 2f)
+        val tint = if (active) color else color.copy(alpha = 0.45f)
+
+        for (index in 0 until count) {
+            val energy = bars[index].coerceIn(IDLE_BAR_ENERGY, 1f)
+            val barHeight = (size.height * (0.16f + energy * 0.84f)).coerceIn(3.dp.toPx(), size.height)
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(index * (barWidth + gapPx), size.height - barHeight),
+                size = Size(barWidth, barHeight),
+                cornerRadius = corner,
             )
         }
     }
+}
+
+@Composable
+private fun SongSpectrumVisualizerCard(
+    spectrum: SongSpectrum?,
+    renderedBands: FloatArray,
+    tickProvider: () -> Long,
+    elapsedSeconds: Int,
+    playbackMsProvider: () -> Float,
+    isScrubbing: Boolean,
+    spinning: Boolean,
+    onScrub: (Float) -> Unit,
+    onScrubFinished: () -> Unit,
+) {
+    val barPrimary = MaterialTheme.colorScheme.primary
+    val barSecondary = MaterialTheme.colorScheme.secondary
+    val trackGuideColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+    val idleBarColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val totalMs = spectrum?.durationMs?.coerceAtLeast(1) ?: 1
+    val totalSeconds = (totalMs / 1000f).roundToInt()
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "实况频谱 · ${spectrum?.bands ?: SongSpectrumCodec.DEFAULT_BANDS} 频段",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = when {
+                        spectrum == null -> "加载中"
+                        spinning -> "静音视觉模拟"
+                        else -> "已暂停"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+            ) {
+                tickProvider()
+                val bandCount = renderedBands.size
+                val guideYs = listOf(0.25f, 0.5f, 0.75f)
+                guideYs.forEach { factor ->
+                    val y = size.height * factor
+                    drawLine(
+                        color = trackGuideColor,
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = 0.75.dp.toPx(),
+                    )
+                }
+
+                val slotWidth = size.width / bandCount
+                val barWidth = (slotWidth * 0.68f).coerceAtLeast(2.dp.toPx())
+                val sideInset = (slotWidth - barWidth) / 2f
+                val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
+
+                for (i in 0 until bandCount) {
+                    val x = i * slotWidth + sideInset
+                    val energy = renderedBands[i].coerceIn(0f, 1f)
+                    val barHeight = (size.height * energy).coerceAtLeast(3.dp.toPx())
+                    val topY = size.height - barHeight
+
+                    drawRoundRect(
+                        color = idleBarColor,
+                        topLeft = Offset(x, size.height - 3.dp.toPx()),
+                        size = Size(barWidth, 3.dp.toPx()),
+                        cornerRadius = radius,
+                    )
+
+                    val fraction = i / (bandCount - 1).coerceAtLeast(1).toFloat()
+                    val columnColor = Color(
+                        red = barPrimary.red + (barSecondary.red - barPrimary.red) * fraction * 0.45f,
+                        green = barPrimary.green + (barSecondary.green - barPrimary.green) * fraction * 0.45f,
+                        blue = barPrimary.blue + (barSecondary.blue - barPrimary.blue) * fraction * 0.45f,
+                        alpha = if (spinning) 0.38f + 0.62f * energy else 0.35f,
+                    )
+
+                    drawRoundRect(
+                        color = columnColor,
+                        topLeft = Offset(x, topY),
+                        size = Size(barWidth, barHeight),
+                        cornerRadius = radius,
+                    )
+
+                    if (energy > 0.25f) {
+                        val capHeight = 2.dp.toPx().coerceAtMost(barHeight)
+                        drawRoundRect(
+                            color = barPrimary.copy(alpha = if (spinning) 0.95f else 0.45f),
+                            topLeft = Offset(x, topY),
+                            size = Size(barWidth, capHeight),
+                            cornerRadius = radius,
+                        )
+                    }
+                }
+            }
+
+            if (spectrum != null) {
+                SpectrumTimelineRow(
+                    elapsedSeconds = elapsedSeconds,
+                    totalSeconds = totalSeconds,
+                    totalMs = totalMs,
+                    playbackMsProvider = playbackMsProvider,
+                    isScrubbing = isScrubbing,
+                    onScrub = onScrub,
+                    onScrubFinished = onScrubFinished,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SpectrumTimelineRow(
+    elapsedSeconds: Int,
+    totalSeconds: Int,
+    totalMs: Int,
+    playbackMsProvider: () -> Float,
+    isScrubbing: Boolean,
+    onScrub: (Float) -> Unit,
+    onScrubFinished: () -> Unit,
+) {
+    val activeColor = MaterialTheme.colorScheme.primary
+    val inactiveColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val sliderState = remember(totalMs) {
+        SliderState(
+            value = playbackMsProvider().coerceIn(0f, totalMs.toFloat()),
+            trackRange = 0f..totalMs.toFloat(),
+        )
+    }
+    val currentMs = playbackMsProvider().coerceIn(0f, totalMs.toFloat())
+    if (!isScrubbing && sliderState.value != currentMs) {
+        sliderState.value = currentMs
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = formatSpectrumTime(elapsedSeconds),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Slider(
+            state = sliderState,
+            onValueChange = { newValue ->
+                sliderState.value = newValue
+                onScrub(newValue)
+            },
+            onValueChangeFinished = onScrubFinished,
+            modifier = Modifier
+                .weight(1f)
+                .height(28.dp),
+            thumb = {
+                Box(
+                    modifier = Modifier.size(20.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(activeColor, CircleShape),
+                    )
+                }
+            },
+            track = { state ->
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp),
+                ) {
+                    val fraction = state.coercedValueAsFraction.coerceIn(0f, 1f)
+                    val corner = CornerRadius(size.height / 2f, size.height / 2f)
+                    drawRoundRect(
+                        color = inactiveColor,
+                        cornerRadius = corner,
+                    )
+                    val activeWidth = size.width * fraction
+                    if (activeWidth > 0f) {
+                        drawRoundRect(
+                            color = activeColor,
+                            size = Size(activeWidth, size.height),
+                            cornerRadius = corner,
+                        )
+                    }
+                }
+            },
+        )
+        Text(
+            text = formatSpectrumTime(totalSeconds),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun formatSpectrumTime(seconds: Int): String {
+    val safe = seconds.coerceAtLeast(0)
+    val mins = safe / 60
+    val secs = safe % 60
+    return "%02d:%02d".format(mins, secs)
 }

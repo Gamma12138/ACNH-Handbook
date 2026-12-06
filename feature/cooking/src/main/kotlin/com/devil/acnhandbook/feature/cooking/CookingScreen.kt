@@ -227,7 +227,7 @@ private fun RecipesTabContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 CookingSearchField(
                     query = state.filters.query,
@@ -247,7 +247,7 @@ private fun RecipesTabContent(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 6.dp,
+                top = 10.dp,
                 bottom = 24.dp,
             ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

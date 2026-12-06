@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -205,14 +206,22 @@ internal fun VillagerDetailSheet(
                                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                                     label = "villager_sheet_showcase",
                                 ) { path ->
-                                    AcnhAssetImage(
-                                        assetPath = path,
-                                        contentDescription = if (showHouse) "${villager.name}房屋外观" else "${villager.name}照片",
+                                    Box(
                                         modifier = Modifier
                                             .size(176.dp)
-                                            .clip(RoundedCornerShape(8.dp)),
-                                        contentScale = ContentScale.Fit,
-                                    )
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        AcnhAssetImage(
+                                            assetPath = path,
+                                            contentDescription = if (showHouse) "${villager.name}房屋外观" else "${villager.name}照片",
+                                            modifier = Modifier
+                                                .size(176.dp)
+                                                .then(if (showHouse) Modifier.padding(10.dp) else Modifier),
+                                            contentScale = ContentScale.Fit,
+                                        )
+                                    }
                                 }
                                 if (showcaseCaption != null) {
                                     Text(
@@ -476,13 +485,22 @@ internal fun NpcDetailSheet(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            AcnhAssetImage(
-                                assetPath = photoPath,
-                                contentDescription = "${npc.name}照片",
+                            Box(
                                 modifier = Modifier
                                     .size(168.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                            )
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AcnhAssetImage(
+                                    assetPath = photoPath,
+                                    contentDescription = "${npc.name}照片",
+                                    modifier = Modifier
+                                        .size(168.dp)
+                                        .then(if (canTrackPhoto) Modifier else Modifier.padding(12.dp)),
+                                    contentScale = ContentScale.Fit,
+                                )
+                            }
                             if (photoCaption != null) {
                                 Text(
                                     text = photoCaption,
@@ -509,7 +527,10 @@ internal fun NpcDetailSheet(
                     npc.species?.let { DetailKeyValueRow("种族", it) }
                     DetailKeyValueRow("生日", npc.birthday ?: "生日不明")
                     currentStatusText?.let { DetailKeyValueRow("本作现状", it) }
-                    npc.description?.let { DetailKeyValueRow("服务内容", it) }
+                    npc.description
+                        ?.replace("amiibo", "联动卡片", ignoreCase = true)
+                        ?.takeIf { it != currentStatusText }
+                        ?.let { DetailKeyValueRow("服务内容", it) }
                 }
             }
 

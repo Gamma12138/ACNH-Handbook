@@ -609,7 +609,23 @@ internal fun NpcsTabContent(
             }
 
             item(span = { GridItemSpan(maxLineSpan) }, key = "npc_hero_${isArchive}") {
-                NpcHeroHeader(isArchive = isArchive, progress = state.progress)
+                val spotlights = remember(isArchive, state.allActiveNpcs, state.allArchiveNpcs) {
+                    if (isArchive) {
+                        listOf("Blanca", "Farley", "Serena").mapNotNull { en ->
+                            state.allArchiveNpcs.firstOrNull { it.nameEn == en }
+                        }
+                    } else {
+                        listOf("Isabelle", "Tom Nook", "Blathers").mapNotNull { en ->
+                            state.allActiveNpcs.firstOrNull { it.nameEn == en }
+                        }
+                    }
+                }
+                NpcHeroHeader(
+                    isArchive = isArchive,
+                    progress = state.progress,
+                    spotlights = spotlights,
+                    onSpotlightClick = onOpenNpcDetail,
+                )
             }
 
             if (!isArchive) {
@@ -729,11 +745,13 @@ private fun NpcDirectorySwitch(
 private fun NpcHeroHeader(
     isArchive: Boolean,
     progress: IslandersProgressSummary,
+    spotlights: List<Npc>,
+    onSpotlightClick: (Npc) -> Unit,
 ) {
     AcnhHeroSurface { palette ->
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
@@ -747,13 +765,13 @@ private fun NpcHeroHeader(
                 )
                 Text(
                     text = if (isArchive) "非常驻 NPC 档案" else "NPC 图鉴",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
                 Text(
                     text = if (isArchive) {
-                        "回顾 N64 到 3DS 时期的旧友身影；15 位可通过联动卡片重逢并在快乐家乐园取得照片"
+                        "N64 至 3DS 时期的旧友；15 位可通过联动卡片重逢并在快乐家乐园取得照片"
                     } else {
                         "整理服务处、商店、活动与度假区里的熟悉面孔，记录你遇见过谁"
                     },
@@ -790,11 +808,23 @@ private fun NpcHeroHeader(
                 }
             }
 
-            AcnhAssetImage(
-                assetPath = if (isArchive) "npcs/mka-icon.webp" else "npcs/sza-icon.webp",
-                contentDescription = null,
-                modifier = Modifier.size(76.dp),
-            )
+            if (spotlights.isNotEmpty()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val tilts = listOf(-5f, 1.5f, 5f)
+                    spotlights.forEachIndexed { index, npc ->
+                        HeroPolaroidBadge(
+                            assetPath = npc.icon,
+                            label = npc.name,
+                            tiltDegrees = tilts.getOrElse(index) { 0f },
+                            palette = palette,
+                            onClick = { onSpotlightClick(npc) },
+                        )
+                    }
+                }
+            }
         }
     }
 }

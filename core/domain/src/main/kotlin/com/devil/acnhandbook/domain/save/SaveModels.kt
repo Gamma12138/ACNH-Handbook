@@ -92,3 +92,16 @@ data class BirthdaySave(
         const val VERSION = 1
     }
 }
+
+/** Combined backup bundle holding all four handbook save modules. */
+data class FullBackupBundle(
+    val museum: MuseumSave = MuseumSave.empty(),
+    val songs: MusicSave = MusicSave.empty(),
+    val islanders: IslandersSave = IslandersSave.empty(),
+    val birthday: BirthdaySave? = null,
+) {
+    companion object {
+        const val VERSION = 1
+        const val APP_ID = "Island Field Notes"
+    }
+}

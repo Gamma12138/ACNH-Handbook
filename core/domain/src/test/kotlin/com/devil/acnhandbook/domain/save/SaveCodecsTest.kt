@@ -207,3 +207,42 @@ class BirthdaySaveCodecTest {
         assertEquals(BirthdaySave(2, 29), BirthdaySaveCodec.parse("""{"version":1,"month":2,"day":29}"""))
     }
 }
+
+class FullBackupCodecTest {
+    @Test
+    fun `encodes and parses full backup bundle`() {
+        val bundle = FullBackupBundle(
+            museum = MuseumSave(
+                hemisphere = Hemisphere.South,
+                critters = listOf("fish-2215"),
+                artworks = listOf("art-2"),
+                fossils = listOf("fossil-4664"),
+            ),
+            songs = MusicSave(owned = listOf("song-2405")),
+            islanders = IslandersSave(
+                met = mapOf(
+                    IslandersGroup.Villagers to listOf("villager-cat15"),
+                    IslandersGroup.Npcs to listOf("npc-owl"),
+                    IslandersGroup.Archive to listOf("npc-mka"),
+                ),
+                photos = IslandersSave.emptyTrack(),
+            ),
+            birthday = BirthdaySave(month = 5, day = 20),
+        )
+        val raw = FullBackupCodec.encode(bundle)
+        assertEquals(bundle, FullBackupCodec.parse(raw, KNOWN))
+    }
+
+    @Test
+    fun `rejects bundle with unknown nested entity id`() {
+        val invalid = """
+            {"version":1,"app":"Island Field Notes",
+             "museum":{"version":3,"hemisphere":"north","donated":{"critters":["fish-9999"],"artworks":[],"fossils":[]}},
+             "songs":{"version":1,"owned":[]},
+             "islanders":{"version":1,"met":{"villagers":[],"npcs":[],"archive":[]},"photos":{"villagers":[],"npcs":[],"archive":[]}}}
+        """.trimIndent()
+        assertFailsWith<SaveFormatException> {
+            FullBackupCodec.parse(invalid, KNOWN)
+        }
+    }
+}

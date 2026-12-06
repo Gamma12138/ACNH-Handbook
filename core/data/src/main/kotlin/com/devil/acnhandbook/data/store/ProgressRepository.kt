@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.BirthdaySaveCodec
+import com.devil.acnhandbook.domain.save.FullBackupBundle
+import com.devil.acnhandbook.domain.save.FullBackupCodec
 import com.devil.acnhandbook.domain.save.IslandersSave
 import com.devil.acnhandbook.domain.save.IslandersSaveCodec
 import com.devil.acnhandbook.domain.save.KnownIds
@@ -13,6 +15,8 @@ import com.devil.acnhandbook.domain.save.MuseumSave
 import com.devil.acnhandbook.domain.save.MuseumSaveCodec
 import com.devil.acnhandbook.domain.save.MusicSave
 import com.devil.acnhandbook.domain.save.MusicSaveCodec
+import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.ThemeColorMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -52,6 +56,14 @@ class ProgressRepository(
         (stored[ProgressKeys.friendshipMeter] ?: DEFAULT_FRIENDSHIP_METER_SCORE).coerceIn(0, 255)
     }
 
+    val themeColorMode: Flow<ThemeColorMode> = preferences.map { stored ->
+        ThemeColorMode.fromWire(stored[ProgressKeys.themeColorMode])
+    }
+
+    val appDesignStyle: Flow<AppDesignStyle> = preferences.map { stored ->
+        AppDesignStyle.fromWire(stored[ProgressKeys.appDesignStyle])
+    }
+
     suspend fun saveMuseum(save: MuseumSave) {
         val encoded = MuseumSaveCodec.encode(save)
         MuseumSaveCodec.parse(encoded, knownIds())
@@ -83,6 +95,25 @@ class ProgressRepository(
         dataStore.edit { it[ProgressKeys.friendshipMeter] = clamped }
     }
 
+    suspend fun saveThemeColorMode(mode: ThemeColorMode) {
+        dataStore.edit { it[ProgressKeys.themeColorMode] = mode.wire }
+    }
+
+    suspend fun saveAppDesignStyle(style: AppDesignStyle) {
+        dataStore.edit { it[ProgressKeys.appDesignStyle] = style.wire }
+    }
+
+    /** Clears all island & collection progress ("Start Over") while keeping theme preferences. */
+    suspend fun clearAllProgress() {
+        dataStore.edit { prefs ->
+            prefs.remove(ProgressKeys.museum)
+            prefs.remove(ProgressKeys.songs)
+            prefs.remove(ProgressKeys.islanders)
+            prefs.remove(ProgressKeys.birthday)
+            prefs.remove(ProgressKeys.friendshipMeter)
+        }
+    }
+
     /** Import path: validates the raw backup text, then replaces the whole module atomically. */
     suspend fun importMuseum(text: String) {
         val parsed = MuseumSaveCodec.parse(text, knownIds())
@@ -102,6 +133,34 @@ class ProgressRepository(
     suspend fun importBirthday(text: String) {
         val parsed = BirthdaySaveCodec.parse(text)
         dataStore.edit { it[ProgressKeys.birthday] = BirthdaySaveCodec.encode(parsed) }
+    }
+
+    suspend fun exportFullBundle(): String {
+        val bundle = FullBackupBundle(
+            museum = museum.first(),
+            songs = songs.first(),
+            islanders = islanders.first(),
+            birthday = birthday.first(),
+        )
+        return FullBackupCodec.encode(bundle)
+    }
+
+    suspend fun importFullBundle(text: String) {
+        val bundle = FullBackupCodec.parse(text, knownIds())
+        val encodedMuseum = MuseumSaveCodec.encode(bundle.museum)
+        val encodedSongs = MusicSaveCodec.encode(bundle.songs)
+        val encodedIslanders = IslandersSaveCodec.encode(bundle.islanders)
+        val encodedBirthday = bundle.birthday?.let { BirthdaySaveCodec.encode(it) }
+        dataStore.edit { prefs ->
+            prefs[ProgressKeys.museum] = encodedMuseum
+            prefs[ProgressKeys.songs] = encodedSongs
+            prefs[ProgressKeys.islanders] = encodedIslanders
+            if (encodedBirthday != null) {
+                prefs[ProgressKeys.birthday] = encodedBirthday
+            } else {
+                prefs.remove(ProgressKeys.birthday)
+            }
+        }
     }
 
     /** Exports the stored JSON verbatim, or the empty save when nothing was stored yet. */

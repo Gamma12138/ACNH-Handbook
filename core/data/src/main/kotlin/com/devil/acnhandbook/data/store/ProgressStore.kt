@@ -21,4 +21,6 @@ object ProgressKeys {
     val islanders = stringPreferencesKey("islanders")
     val birthday = stringPreferencesKey("birthday")
     val friendshipMeter = intPreferencesKey("friendship_meter")
+    val themeColorMode = stringPreferencesKey("theme_color_mode")
+    val appDesignStyle = stringPreferencesKey("app_design_style")
 }

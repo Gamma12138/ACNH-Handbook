@@ -10,9 +10,13 @@ import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.KnownIds
 import com.devil.acnhandbook.domain.save.MuseumSave
+import com.devil.acnhandbook.domain.save.MusicSave
 import com.devil.acnhandbook.domain.save.SaveFormatException
+import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.ThemeColorMode
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -91,6 +95,35 @@ class ProgressRepositoryTest {
         assertEquals(255, repository.friendshipMeterScore.first())
         repository.saveFriendshipMeterScore(-5)
         assertEquals(0, repository.friendshipMeterScore.first())
+    }
+
+    @Test
+    fun `persists theme mode, ui style, full bundle backup, and clears progress`() = runTest {
+        val store = InMemoryPreferencesDataStore()
+        val repository = ProgressRepository(dataStore = store, knownIds = { known })
+
+        repository.saveThemeColorMode(ThemeColorMode.Dark)
+        repository.saveAppDesignStyle(AppDesignStyle.Miuix)
+        repository.saveMuseum(MuseumSave(hemisphere = Hemisphere.South, critters = listOf("fish-1")))
+        repository.saveSongs(MusicSave(owned = listOf("song-1")))
+        repository.saveBirthday(BirthdaySave(month = 8, day = 15))
+        repository.saveFriendshipMeterScore(200)
+
+        val bundleJson = repository.exportFullBundle()
+        repository.clearAllProgress()
+
+        assertEquals(MuseumSave.empty(), repository.museum.first())
+        assertEquals(MusicSave.empty(), repository.songs.first())
+        assertNull(repository.birthday.first())
+        assertEquals(ProgressRepository.DEFAULT_FRIENDSHIP_METER_SCORE, repository.friendshipMeterScore.first())
+        assertEquals(ThemeColorMode.Dark, repository.themeColorMode.first())
+        assertEquals(AppDesignStyle.Miuix, repository.appDesignStyle.first())
+
+        repository.importFullBundle(bundleJson)
+        assertEquals(Hemisphere.South, repository.museum.first().hemisphere)
+        assertEquals(listOf("fish-1"), repository.museum.first().critters)
+        assertEquals(listOf("song-1"), repository.songs.first().owned)
+        assertEquals(BirthdaySave(month = 8, day = 15), repository.birthday.first())
     }
 
     private class InMemoryPreferencesDataStore(

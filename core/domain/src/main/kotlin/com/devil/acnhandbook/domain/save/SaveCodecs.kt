@@ -169,7 +169,65 @@ object BirthdaySaveCodec {
     }
 }
 
+/** Combined full-island backup codec wrapping all four web-compatible module saves. */
+object FullBackupCodec {
+    fun parse(text: String, known: KnownIds): FullBackupBundle {
+        val root = parseObject(text, FULL_BACKUP_MESSAGE)
+        when (val version = root.int("version")) {
+            null -> throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            FullBackupBundle.VERSION -> Unit
+            else -> throw SaveFormatException("不支持的完整备份版本：$version")
+        }
+        val museumObj = root["museum"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+        val songsObj = root["songs"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+        val islandersObj = root["islanders"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+        val birthdayElement = root["birthday"]
+        val birthday = if (birthdayElement == null || birthdayElement.toString() == "null") {
+            null
+        } else {
+            val obj = birthdayElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            BirthdaySaveCodec.parse(obj.toString())
+        }
+        return FullBackupBundle(
+            museum = MuseumSaveCodec.parse(museumObj.toString(), known),
+            songs = MusicSaveCodec.parse(songsObj.toString(), known),
+            islanders = IslandersSaveCodec.parse(islandersObj.toString(), known),
+            birthday = birthday,
+        )
+    }
+
+    fun encode(bundle: FullBackupBundle): String = SOURCE_JSON.encodeToString(
+        FullBackupDto.serializer(),
+        FullBackupDto(
+            version = FullBackupBundle.VERSION,
+            app = FullBackupBundle.APP_ID,
+            museum = MuseumV3Dto(
+                version = MuseumSave.VERSION,
+                hemisphere = bundle.museum.hemisphere.wire,
+                donated = DonatedDto(
+                    critters = bundle.museum.critters,
+                    artworks = bundle.museum.artworks,
+                    fossils = bundle.museum.fossils,
+                ),
+            ),
+            songs = MusicDto(
+                version = MusicSave.VERSION,
+                owned = bundle.songs.owned,
+            ),
+            islanders = IslandersDto(
+                version = IslandersSave.VERSION,
+                met = bundle.islanders.met.mapKeys { it.key.wire },
+                photos = bundle.islanders.photos.mapKeys { it.key.wire },
+            ),
+            birthday = bundle.birthday?.let {
+                BirthdayDto(version = BirthdaySave.VERSION, month = it.month, day = it.day)
+            },
+        ),
+    )
+}
+
 private const val MUSEUM_MESSAGE = "无法识别这份博物馆存档的版本、半球或收藏记录。"
+private const val FULL_BACKUP_MESSAGE = "无法识别这份完整进度备份文件的格式或版本。"
 
 private val JSON = Json { ignoreUnknownKeys = true; explicitNulls = false }
 private val SOURCE_JSON = Json { encodeDefaults = true; explicitNulls = false }
@@ -232,3 +290,13 @@ private data class IslandersDto(
 
 @Serializable
 private data class BirthdayDto(val version: Int, val month: Int, val day: Int)
+
+@Serializable
+private data class FullBackupDto(
+    val version: Int,
+    val app: String,
+    val museum: MuseumV3Dto,
+    val songs: MusicDto,
+    val islanders: IslandersDto,
+    val birthday: BirthdayDto? = null,
+)

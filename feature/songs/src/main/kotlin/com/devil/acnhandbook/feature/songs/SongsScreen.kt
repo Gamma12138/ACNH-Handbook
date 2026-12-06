@@ -13,7 +13,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,10 +73,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -581,14 +590,19 @@ private fun SongVinylDetailSheet(
     var spinning by remember(song.id) { mutableStateOf(true) }
     var turntableAngle by remember(song.id) { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(spinning, song.id) {
-        if (!spinning) return@LaunchedEffect
+    val angularVelocity by animateFloatAsState(
+        targetValue = if (spinning) 45f else 0f,
+        animationSpec = tween(durationMillis = 480),
+        label = "turntable_velocity",
+    )
+
+    LaunchedEffect(song.id) {
         var lastNanos = 0L
         while (true) {
             withFrameNanos { frameNanos ->
-                if (lastNanos != 0L) {
+                if (lastNanos != 0L && angularVelocity > 0.05f) {
                     val deltaSec = (frameNanos - lastNanos) / 1_000_000_000f
-                    turntableAngle = (turntableAngle + deltaSec * 45f) % 360f
+                    turntableAngle = (turntableAngle + deltaSec * angularVelocity) % 360f
                 }
                 lastNanos = frameNanos
             }
@@ -617,106 +631,16 @@ private fun SongVinylDetailSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Turntable showcase box with spinning vinyl record + animated tonearm
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 20.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val tonearmColor = MaterialTheme.colorScheme.outline
-                    val primaryColor = MaterialTheme.colorScheme.primary
-
-                    Box(
-                        modifier = Modifier.size(196.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        // Spinning vinyl disc
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer { rotationZ = turntableAngle },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val radius = size.minDimension / 2f
-                                drawCircle(
-                                    color = Color(0xFF1A1E1B),
-                                    radius = radius,
-                                )
-                                drawArc(
-                                    color = Color.White.copy(alpha = 0.08f),
-                                    startAngle = -55f,
-                                    sweepAngle = 42f,
-                                    useCenter = true,
-                                )
-                                drawArc(
-                                    color = Color.White.copy(alpha = 0.08f),
-                                    startAngle = 125f,
-                                    sweepAngle = 42f,
-                                    useCenter = true,
-                                )
-                                listOf(0.91f, 0.82f, 0.73f, 0.64f).forEach { factor ->
-                                    drawCircle(
-                                        color = Color.White.copy(alpha = 0.14f),
-                                        radius = radius * factor,
-                                        style = Stroke(width = 1.25.dp.toPx()),
-                                    )
-                                }
-                            }
-                            AcnhAssetImage(
-                                assetPath = song.icon,
-                                contentDescription = song.name,
-                                modifier = Modifier
-                                    .size(96.dp)
-                                    .clip(CircleShape),
-                                contentScale = ContentScale.Crop,
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .size(14.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surface),
-                            )
-                        }
-
-                        // Pivoting tonearm overlay on top-right
-                        Canvas(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .size(68.dp)
-                                .graphicsLayer {
-                                    rotationZ = tonearmAngle
-                                },
-                        ) {
-                            val pivot = Offset(size.width * 0.78f, size.height * 0.2f)
-                            drawCircle(
-                                color = tonearmColor,
-                                radius = 7.dp.toPx(),
-                                center = pivot,
-                            )
-                            val tip = Offset(size.width * 0.16f, size.height * 0.86f)
-                            drawLine(
-                                color = tonearmColor,
-                                start = pivot,
-                                end = tip,
-                                strokeWidth = 3.5.dp.toPx(),
-                                cap = StrokeCap.Round,
-                            )
-                            drawCircle(
-                                color = primaryColor,
-                                radius = 4.dp.toPx(),
-                                center = tip,
-                            )
-                        }
-                    }
-                }
-            }
+            VinylTurntableStage(
+                song = song,
+                spinning = spinning,
+                angleProvider = { turntableAngle },
+                tonearmAngle = tonearmAngle,
+                onToggleSpin = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    spinning = !spinning
+                },
+            )
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -826,6 +750,352 @@ private fun SongVinylDetailSheet(
             }
         }
     }
+}
+
+@Composable
+private fun VinylTurntableStage(
+    song: Song,
+    spinning: Boolean,
+    angleProvider: () -> Float,
+    tonearmAngle: Float,
+    onToggleSpin: () -> Unit,
+) {
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val platterRimColor = MaterialTheme.colorScheme.outlineVariant
+    val tonearmColor = MaterialTheme.colorScheme.outline
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val interactionSource = remember { MutableInteractionSource() }
+
+    val vinylDiscBrush = remember {
+        Brush.radialGradient(
+            colorStops = arrayOf(
+                0.0f to Color(0xFF1D221E),
+                0.52f to Color(0xFF141815),
+                0.78f to Color(0xFF1A1F1B),
+                0.96f to Color(0xFF111512),
+                1.0f to Color(0xFF2B312C),
+            ),
+        )
+    }
+
+    val specularBowtieBrush = remember {
+        Brush.sweepGradient(
+            colorStops = arrayOf(
+                0.000f to Color.Transparent,
+                0.045f to Color(0xFFA7DCC7).copy(alpha = 0.06f),
+                0.125f to Color.White.copy(alpha = 0.22f),
+                0.200f to Color(0xFFFFE6B8).copy(alpha = 0.06f),
+                0.270f to Color.Transparent,
+                0.500f to Color.Transparent,
+                0.545f to Color(0xFFA7DCC7).copy(alpha = 0.08f),
+                0.625f to Color.White.copy(alpha = 0.30f),
+                0.705f to Color(0xFFFFE6B8).copy(alpha = 0.07f),
+                0.780f to Color.Transparent,
+                1.000f to Color.Transparent,
+            ),
+        )
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClickLabel = if (spinning) "暂停唱盘" else "旋转唱盘",
+                    onClick = onToggleSpin,
+                )
+                .padding(vertical = 20.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier.size(212.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                // Stationary platter shadow + metallic turntable rim
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val discRadius = 98.dp.toPx()
+                    val centerOffset = Offset(center.x + 2.dp.toPx(), center.y + 6.dp.toPx())
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = 0.32f),
+                                Color.Black.copy(alpha = 0.14f),
+                                Color.Transparent,
+                            ),
+                            center = centerOffset,
+                            radius = discRadius + 10.dp.toPx(),
+                        ),
+                        radius = discRadius + 10.dp.toPx(),
+                        center = centerOffset,
+                    )
+                    drawCircle(
+                        color = platterRimColor.copy(alpha = 0.45f),
+                        radius = discRadius + 3.dp.toPx(),
+                        style = Stroke(width = 2.dp.toPx()),
+                    )
+                }
+
+                // Rotating vinyl record + cover label + micro-grooves
+                Box(
+                    modifier = Modifier
+                        .size(196.dp)
+                        .graphicsLayer { rotationZ = angleProvider() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawVinylDiscAndGrooves(vinylDiscBrush)
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xFFF3EFE2),
+                        border = BorderStroke(1.5.dp, Color(0xFFD8D0BA)),
+                        modifier = Modifier.size(96.dp),
+                    ) {
+                        AcnhAssetImage(
+                            assetPath = song.icon,
+                            contentDescription = song.name,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(2.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    // Center spindle hole + metallic collar
+                    Canvas(modifier = Modifier.size(16.dp)) {
+                        drawCircle(
+                            color = Color(0xFF2B2F2B),
+                            radius = size.minDimension / 2f,
+                        )
+                        drawCircle(
+                            color = surfaceColor,
+                            radius = size.minDimension / 2f - 2.dp.toPx(),
+                        )
+                        drawCircle(
+                            color = Color(0xFFC5C9C2),
+                            radius = 2.5.dp.toPx(),
+                        )
+                    }
+                }
+
+                // Stationary world-space specular bowtie + real-time groove shimmer overlay
+                Canvas(modifier = Modifier.size(196.dp)) {
+                    drawRealtimeVinylLighting(
+                        angleDegrees = angleProvider(),
+                        spinning = spinning,
+                        specularBowtieBrush = specularBowtieBrush,
+                    )
+                }
+
+                // Pivoting metallic tonearm with realistic pivot origin and cast shadow
+                Canvas(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(76.dp)
+                        .graphicsLayer {
+                            transformOrigin = TransformOrigin(0.76f, 0.22f)
+                            rotationZ = tonearmAngle
+                        },
+                ) {
+                    drawTonearmAssembly(
+                        tonearmColor = tonearmColor,
+                        stylusAccent = primaryColor,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawVinylDiscAndGrooves(vinylDiscBrush: Brush) {
+    val radius = size.minDimension / 2f
+    drawCircle(
+        brush = vinylDiscBrush,
+        radius = radius,
+    )
+    // Outer beaded lip & inner run-out groove border
+    drawCircle(
+        color = Color.White.copy(alpha = 0.14f),
+        radius = radius - 1.dp.toPx(),
+        style = Stroke(width = 1.dp.toPx()),
+    )
+    drawCircle(
+        color = Color.Black.copy(alpha = 0.5f),
+        radius = radius * 0.535f,
+        style = Stroke(width = 2.dp.toPx()),
+    )
+    // Multi-band concentric vinyl micro-grooves
+    val grooveRadii = listOf(
+        0.95f, 0.92f, 0.89f, 0.86f,
+        0.82f, 0.79f, 0.76f, 0.73f,
+        0.69f, 0.66f, 0.63f, 0.59f,
+    )
+    grooveRadii.forEachIndexed { index, factor ->
+        val alpha = if (index % 3 == 0) 0.11f else 0.055f
+        drawCircle(
+            color = Color.White.copy(alpha = alpha),
+            radius = radius * factor,
+            style = Stroke(width = 0.9.dp.toPx()),
+        )
+    }
+    // Subtle asymmetric radial groove catch-mark so spin stays tangible under lighting
+    drawArc(
+        color = Color.White.copy(alpha = 0.07f),
+        startAngle = 15f,
+        sweepAngle = 24f,
+        useCenter = false,
+        topLeft = Offset(radius * 0.16f, radius * 0.16f),
+        size = Size(radius * 1.68f, radius * 1.68f),
+        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round),
+    )
+}
+
+private fun DrawScope.drawRealtimeVinylLighting(
+    angleDegrees: Float,
+    spinning: Boolean,
+    specularBowtieBrush: Brush,
+) {
+    val radius = size.minDimension / 2f
+    val rad = Math.toRadians(angleDegrees.toDouble())
+    val lightWobble = (sin(rad * 2.0) * 5.5 + sin(rad) * 2.5).toFloat()
+    val shimmerFactor = if (spinning) 0.86f + 0.14f * cos(rad * 3.0).toFloat() else 0.72f
+
+    // Primary anisotropic studio-light bowtie across the vinyl annulus
+    val trackMidRadius = radius * 0.745f
+    val trackStrokeWidth = radius * 0.48f
+    rotate(degrees = lightWobble, pivot = center) {
+        drawCircle(
+            brush = specularBowtieBrush,
+            radius = trackMidRadius,
+            style = Stroke(width = trackStrokeWidth),
+        )
+    }
+
+    // Glistening groove highlight arcs shimmering within the fixed light cones
+    val shimmerRadii = listOf(0.89f, 0.79f, 0.67f)
+    shimmerRadii.forEachIndexed { index, factor ->
+        val arcRadius = radius * factor
+        val phaseShift = if (index % 2 == 0) lightWobble * 1.4f else -lightWobble * 1.1f
+        val topLeft = Offset(center.x - arcRadius, center.y - arcRadius)
+        val arcSize = Size(arcRadius * 2f, arcRadius * 2f)
+        val alpha = (0.14f - index * 0.025f) * shimmerFactor
+        drawArc(
+            color = Color.White.copy(alpha = alpha),
+            startAngle = -148f + phaseShift,
+            sweepAngle = 32f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = 1.25.dp.toPx(), cap = StrokeCap.Round),
+        )
+        drawArc(
+            color = Color.White.copy(alpha = alpha * 0.72f),
+            startAngle = 32f + phaseShift,
+            sweepAngle = 28f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = 1.1.dp.toPx(), cap = StrokeCap.Round),
+        )
+    }
+
+    // Soft glass-like diagonal gloss sheen passing over the rotating cover label
+    val labelRadius = radius * 0.485f
+    drawCircle(
+        brush = Brush.linearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = 0.16f),
+                Color.White.copy(alpha = 0.03f),
+                Color.Transparent,
+                Color.White.copy(alpha = 0.05f),
+            ),
+            start = Offset(center.x - labelRadius, center.y - labelRadius),
+            end = Offset(center.x + labelRadius, center.y + labelRadius),
+        ),
+        radius = labelRadius,
+    )
+
+    // Fixed upper-left bevel edge catchlight on the outer vinyl lip
+    val lipRadius = radius - 1.5.dp.toPx()
+    drawArc(
+        color = Color.White.copy(alpha = 0.28f),
+        startAngle = -155f,
+        sweepAngle = 52f,
+        useCenter = false,
+        topLeft = Offset(center.x - lipRadius, center.y - lipRadius),
+        size = Size(lipRadius * 2f, lipRadius * 2f),
+        style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
+    )
+}
+
+private fun DrawScope.drawTonearmAssembly(
+    tonearmColor: Color,
+    stylusAccent: Color,
+) {
+    val pivot = Offset(size.width * 0.76f, size.height * 0.22f)
+    val counterweight = Offset(size.width * 0.90f, size.height * 0.10f)
+    val tip = Offset(size.width * 0.16f, size.height * 0.85f)
+    val shadowOffset = Offset(3.dp.toPx(), 4.dp.toPx())
+
+    // Soft cast shadow on vinyl surface
+    drawLine(
+        color = Color.Black.copy(alpha = 0.28f),
+        start = pivot + shadowOffset,
+        end = tip + shadowOffset,
+        strokeWidth = 4.5.dp.toPx(),
+        cap = StrokeCap.Round,
+    )
+    // Rear counterweight + gimbal housing
+    drawLine(
+        color = tonearmColor,
+        start = pivot,
+        end = counterweight,
+        strokeWidth = 6.dp.toPx(),
+        cap = StrokeCap.Round,
+    )
+    drawCircle(
+        color = tonearmColor,
+        radius = 8.dp.toPx(),
+        center = pivot,
+    )
+    drawCircle(
+        color = Color.White.copy(alpha = 0.35f),
+        radius = 3.dp.toPx(),
+        center = Offset(pivot.x - 1.5.dp.toPx(), pivot.y - 1.5.dp.toPx()),
+    )
+    // Tonearm wand
+    drawLine(
+        color = tonearmColor,
+        start = pivot,
+        end = tip,
+        strokeWidth = 3.5.dp.toPx(),
+        cap = StrokeCap.Round,
+    )
+    // Metallic highlight along arm edge
+    drawLine(
+        color = Color.White.copy(alpha = 0.38f),
+        start = Offset(pivot.x - 0.8.dp.toPx(), pivot.y - 0.8.dp.toPx()),
+        end = Offset(tip.x - 0.8.dp.toPx(), tip.y - 0.8.dp.toPx()),
+        strokeWidth = 1.dp.toPx(),
+        cap = StrokeCap.Round,
+    )
+    // Headshell cartridge + stylus point
+    drawCircle(
+        color = Color(0xFF232824),
+        radius = 5.dp.toPx(),
+        center = tip,
+    )
+    drawCircle(
+        color = stylusAccent,
+        radius = 3.dp.toPx(),
+        center = tip,
+    )
 }
 
 @Composable

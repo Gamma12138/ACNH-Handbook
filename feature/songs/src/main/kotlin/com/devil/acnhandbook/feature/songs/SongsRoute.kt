@@ -24,7 +24,7 @@ fun SongsRoute(
             )
             is SongsUiState.Ready -> SongsScreen(
                 state = current,
-                selectedSpectrum = selectedSpectrum,
+                spectrumState = selectedSpectrum,
                 onQueryChange = viewModel::setQuery,
                 onStatusFilterChange = viewModel::setStatusFilter,
                 onMoodFilterChange = viewModel::setMoodFilter,

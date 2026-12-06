@@ -70,6 +70,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,7 +114,7 @@ import com.devil.acnhandbook.model.Villager
 @Composable
 internal fun SongsScreen(
     state: SongsUiState.Ready,
-    selectedSpectrum: SongSpectrum?,
+    spectrumState: SongSpectrumUiState,
     onQueryChange: (String) -> Unit,
     onStatusFilterChange: (SongStatusFilter) -> Unit,
     onMoodFilterChange: (SongMood?) -> Unit,
@@ -274,9 +275,14 @@ internal fun SongsScreen(
     }
 
     selectedSong?.let { song ->
+        val scopedSpectrumState = when (spectrumState) {
+            is SongSpectrumUiState.Ready -> if (spectrumState.spectrum.songId == song.id) spectrumState else SongSpectrumUiState.Loading
+            SongSpectrumUiState.Idle -> SongSpectrumUiState.Loading
+            SongSpectrumUiState.Loading, SongSpectrumUiState.Unavailable -> spectrumState
+        }
         SongVinylDetailSheet(
             song = song,
-            spectrum = selectedSpectrum?.takeIf { it.songId == song.id },
+            spectrumState = scopedSpectrumState,
             owned = song.id in state.ownedIds,
             fans = state.fansBySongId[song.id].orEmpty(),
             onToggleOwned = { onToggleOwned(song.id) },
@@ -701,7 +707,7 @@ private fun SongAlbumCard(
 @Composable
 private fun SongVinylDetailSheet(
     song: Song,
-    spectrum: SongSpectrum?,
+    spectrumState: SongSpectrumUiState,
     owned: Boolean,
     fans: List<Villager>,
     onToggleOwned: () -> Unit,
@@ -709,6 +715,7 @@ private fun SongVinylDetailSheet(
 ) {
     val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
+    val spectrum = (spectrumState as? SongSpectrumUiState.Ready)?.spectrum
     var spinning by remember(song.id) { mutableStateOf(true) }
     var turntableAngle by remember(song.id) { mutableFloatStateOf(0f) }
     var playbackMs by remember(song.id) { mutableFloatStateOf(0f) }
@@ -730,16 +737,18 @@ private fun SongVinylDetailSheet(
     val latestScrubbing by rememberUpdatedState(isScrubbing)
     val latestAngularVelocity by rememberUpdatedState(angularVelocity)
 
-    LaunchedEffect(song.id) {
+    LaunchedEffect(song.id, spectrum, spinning, isScrubbing) {
         var lastNanos = 0L
         while (true) {
+            var keepRunning = true
             withFrameNanos { frameNanos ->
                 val rawDelta = if (lastNanos == 0L) 0f else (frameNanos - lastNanos) / 1_000_000_000f
                 val deltaSec = rawDelta.coerceIn(0f, 0.05f)
                 lastNanos = frameNanos
 
-                if (latestAngularVelocity > 0.05f) {
-                    turntableAngle = (turntableAngle + deltaSec * latestAngularVelocity) % 360f
+                val angVel = latestAngularVelocity
+                if (angVel > 0.05f) {
+                    turntableAngle = (turntableAngle + deltaSec * angVel) % 360f
                 }
 
                 val spec = latestSpectrum
@@ -756,14 +765,28 @@ private fun SongVinylDetailSheet(
                 val active = latestSpinning || latestScrubbing
                 val attack = 1f - exp(-deltaSec * 28f)
                 val decay = 1f - exp(-deltaSec * 12f)
+                var allSettled = true
                 for (i in renderedBands.indices) {
                     val target = if (spec != null && active) rawBands[i] else IDLE_BAR_ENERGY
                     val coeff = if (target >= renderedBands[i]) attack else decay
-                    renderedBands[i] = renderedBands[i] + (target - renderedBands[i]) * coeff
+                    val nextValue = renderedBands[i] + (target - renderedBands[i]) * coeff
+                    renderedBands[i] = nextValue
+                    if (kotlin.math.abs(nextValue - IDLE_BAR_ENERGY) > 0.002f) {
+                        allSettled = false
+                    }
                 }
                 SongSpectrum.aggregateBands(renderedBands, MINI_SPECTRUM_BAR_COUNT, miniBars)
                 spectrumTick += 1L
+
+                // Stop ticking at VSYNC once paused and both turntable velocity and bands settle.
+                if (!active && angVel <= 0.05f && allSettled) {
+                    renderedBands.fill(IDLE_BAR_ENERGY)
+                    SongSpectrum.aggregateBands(renderedBands, MINI_SPECTRUM_BAR_COUNT, miniBars)
+                    spectrumTick += 1L
+                    keepRunning = false
+                }
             }
+            if (!keepRunning) break
         }
     }
 
@@ -798,7 +821,7 @@ private fun SongVinylDetailSheet(
                 song = song,
                 spinning = spinning,
                 angleProvider = { turntableAngle },
-                tonearmAngle = tonearmAngle,
+                tonearmAngleProvider = { tonearmAngle },
                 onToggleSpin = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     spinning = !spinning
@@ -844,10 +867,10 @@ private fun SongVinylDetailSheet(
             }
 
             SongSpectrumVisualizerCard(
-                spectrum = spectrum,
+                spectrumState = spectrumState,
                 renderedBands = renderedBands,
                 tickProvider = { spectrumTick },
-                elapsedSeconds = elapsedSeconds,
+                elapsedSecondsProvider = { elapsedSeconds },
                 playbackMsProvider = { playbackMs },
                 isScrubbing = isScrubbing,
                 spinning = spinning,
@@ -970,7 +993,7 @@ private fun VinylTurntableStage(
     song: Song,
     spinning: Boolean,
     angleProvider: () -> Float,
-    tonearmAngle: Float,
+    tonearmAngleProvider: () -> Float,
     onToggleSpin: () -> Unit,
 ) {
     val surfaceColor = MaterialTheme.colorScheme.surface
@@ -1113,7 +1136,7 @@ private fun VinylTurntableStage(
                         .size(70.dp)
                         .graphicsLayer {
                             transformOrigin = TransformOrigin(0.76f, 0.22f)
-                            rotationZ = tonearmAngle
+                            rotationZ = tonearmAngleProvider()
                         },
                 ) {
                     drawTonearmAssembly(
@@ -1348,16 +1371,17 @@ private fun RealMiniSpectrumBars(
 
 @Composable
 private fun SongSpectrumVisualizerCard(
-    spectrum: SongSpectrum?,
+    spectrumState: SongSpectrumUiState,
     renderedBands: FloatArray,
     tickProvider: () -> Long,
-    elapsedSeconds: Int,
+    elapsedSecondsProvider: () -> Int,
     playbackMsProvider: () -> Float,
     isScrubbing: Boolean,
     spinning: Boolean,
     onScrub: (Float) -> Unit,
     onScrubFinished: () -> Unit,
 ) {
+    val spectrum = (spectrumState as? SongSpectrumUiState.Ready)?.spectrum
     val barPrimary = MaterialTheme.colorScheme.primary
     val barSecondary = MaterialTheme.colorScheme.secondary
     val trackGuideColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
@@ -1385,10 +1409,10 @@ private fun SongSpectrumVisualizerCard(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = when {
-                        spectrum == null -> "加载中"
-                        spinning -> "静音视觉模拟"
-                        else -> "已暂停"
+                    text = when (spectrumState) {
+                        SongSpectrumUiState.Idle, SongSpectrumUiState.Loading -> "加载中"
+                        SongSpectrumUiState.Unavailable -> "暂无频谱数据"
+                        is SongSpectrumUiState.Ready -> if (spinning) "静音视觉模拟" else "已暂停"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1460,7 +1484,7 @@ private fun SongSpectrumVisualizerCard(
 
             if (spectrum != null) {
                 SpectrumTimelineRow(
-                    elapsedSeconds = elapsedSeconds,
+                    elapsedSecondsProvider = elapsedSecondsProvider,
                     totalSeconds = totalSeconds,
                     totalMs = totalMs,
                     playbackMsProvider = playbackMsProvider,
@@ -1476,7 +1500,7 @@ private fun SongSpectrumVisualizerCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SpectrumTimelineRow(
-    elapsedSeconds: Int,
+    elapsedSecondsProvider: () -> Int,
     totalSeconds: Int,
     totalMs: Int,
     playbackMsProvider: () -> Float,
@@ -1492,9 +1516,13 @@ private fun SpectrumTimelineRow(
             trackRange = 0f..totalMs.toFloat(),
         )
     }
-    val currentMs = playbackMsProvider().coerceIn(0f, totalMs.toFloat())
-    if (!isScrubbing && sliderState.value != currentMs) {
-        sliderState.value = currentMs
+    LaunchedEffect(sliderState, isScrubbing, totalMs) {
+        snapshotFlow { playbackMsProvider().coerceIn(0f, totalMs.toFloat()) }
+            .collect { currentMs ->
+                if (!isScrubbing) {
+                    sliderState.value = currentMs
+                }
+            }
     }
 
     Row(
@@ -1503,7 +1531,7 @@ private fun SpectrumTimelineRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = formatSpectrumTime(elapsedSeconds),
+            text = formatSpectrumTime(elapsedSecondsProvider()),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

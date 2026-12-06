@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,7 +98,7 @@ internal fun CookingScreen(
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
-    var selectedRecipeId by remember { mutableStateOf<String?>(null) }
+    var selectedRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val selectedRecipe = remember(selectedRecipeId, state.catalog.recipes) {
         selectedRecipeId?.let { id -> state.catalog.recipes.firstOrNull { it.id == id } }
@@ -532,6 +533,7 @@ private fun RecipesFilterStrip(
 private fun RecipeCardItem(
     recipe: Recipe,
     categoryLabel: String,
+    tagTone: AcnhTagTone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
     onClick: () -> Unit,
 ) {
     OutlinedCard(
@@ -603,7 +605,7 @@ private fun RecipeCardItem(
             ) {
                 AcnhStatusTag(
                     text = categoryLabel,
-                    tone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
+                    tone = tagTone,
                 )
                 Text(
                     text = "${recipe.sell} 铃钱",
@@ -683,7 +685,11 @@ private fun IngredientsAtlasTabContent(
                 }
             }
 
-            items(items = group.ingredients, key = { "${group.id}_${it.id}" }) { ing ->
+            items(
+                items = group.ingredients,
+                key = { "${group.id}_${it.id}" },
+                contentType = { "ingredient_card" },
+            ) { ing ->
                 ElevatedCard(
                     onClick = { onIngredientClick(ing) },
                     shape = MaterialTheme.shapes.medium,
@@ -845,10 +851,15 @@ private fun PantryMatchTabContent(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                items(items = state.readyToCook, key = { "ready_${it.recipe.id}" }) { match ->
+                items(
+                    items = state.readyToCook,
+                    key = { "ready_${it.recipe.id}" },
+                    contentType = { "recipe_card" },
+                ) { match ->
                     RecipeCardItem(
                         recipe = match.recipe,
                         categoryLabel = "材料齐备",
+                        tagTone = AcnhTagTone.Positive,
                         onClick = { onOpenRecipe(match.recipe) },
                     )
                 }
@@ -862,10 +873,15 @@ private fun PantryMatchTabContent(
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                items(items = state.oneMissingRecipes, key = { "almost_${it.recipe.id}" }) { match ->
+                items(
+                    items = state.oneMissingRecipes,
+                    key = { "almost_${it.recipe.id}" },
+                    contentType = { "recipe_card" },
+                ) { match ->
                     RecipeCardItem(
                         recipe = match.recipe,
                         categoryLabel = "缺 ${match.missingIngredientNames.firstOrNull().orEmpty()}",
+                        tagTone = AcnhTagTone.Caution,
                         onClick = { onOpenRecipe(match.recipe) },
                     )
                 }

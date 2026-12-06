@@ -15,13 +15,13 @@ import com.devil.acnhandbook.model.Villager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -48,6 +48,13 @@ data class SongsFilterState(
             status != SongStatusFilter.All ||
             mood != null ||
             sort != SongSortOrder.Default
+}
+
+sealed interface SongSpectrumUiState {
+    data object Idle : SongSpectrumUiState
+    data object Loading : SongSpectrumUiState
+    data class Ready(val spectrum: SongSpectrum) : SongSpectrumUiState
+    data object Unavailable : SongSpectrumUiState
 }
 
 sealed interface SongsUiState {
@@ -84,13 +91,22 @@ class SongsViewModel @Inject constructor(
     }
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
+    private var loadJob: Job? = null
     private val filters = MutableStateFlow(
         SongsFilterState(
             query = savedStateHandle.get<String>(KEY_QUERY).orEmpty(),
+            status = savedStateHandle.get<String>(KEY_STATUS)
+                ?.let { name -> SongStatusFilter.entries.firstOrNull { it.name == name } }
+                ?: SongStatusFilter.All,
+            mood = savedStateHandle.get<String>(KEY_MOOD)
+                ?.let { wire -> SongMood.fromWireValue(wire) },
+            sort = savedStateHandle.get<String>(KEY_SORT)
+                ?.let { name -> SongSortOrder.entries.firstOrNull { it.name == name } }
+                ?: SongSortOrder.Default,
         ),
     )
-    private val _selectedSpectrum = MutableStateFlow<SongSpectrum?>(null)
-    val selectedSpectrum: StateFlow<SongSpectrum?> = _selectedSpectrum.asStateFlow()
+    private val _selectedSpectrum = MutableStateFlow<SongSpectrumUiState>(SongSpectrumUiState.Idle)
+    val selectedSpectrum: StateFlow<SongSpectrumUiState> = _selectedSpectrum.asStateFlow()
     private var spectrumLoadJob: Job? = null
 
     val uiState: StateFlow<SongsUiState> = combine(
@@ -120,23 +136,25 @@ class SongsViewModel @Inject constructor(
     }
 
     fun retryLoad() {
+        loadJob?.cancel()
         loadState.value = LoadState.Loading
-        viewModelScope.launch {
-            runCatching { contentRepository.loadCatalog() }
-                .onSuccess { catalog ->
-                    val moodCounts = catalog.songs
-                        .mapNotNull { it.resolvedMood() }
-                        .groupingBy { it }
-                        .eachCount()
-                    loadState.value = LoadState.Loaded(
-                        songs = catalog.songs,
-                        moodCounts = moodCounts,
-                        fansBySongId = indexSongFans(catalog),
-                    )
-                }
-                .onFailure { error ->
-                    loadState.value = LoadState.Failed(error.message ?: "无法加载 K.K. 唱片数据")
-                }
+        loadJob = viewModelScope.launch {
+            try {
+                val catalog = contentRepository.loadCatalog()
+                val moodCounts = catalog.songs
+                    .mapNotNull { it.resolvedMood() }
+                    .groupingBy { it }
+                    .eachCount()
+                loadState.value = LoadState.Loaded(
+                    songs = catalog.songs,
+                    moodCounts = moodCounts,
+                    fansBySongId = indexSongFans(catalog),
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                loadState.value = LoadState.Failed(error.message ?: "无法加载 K.K. 唱片数据")
+            }
         }
     }
 
@@ -146,43 +164,55 @@ class SongsViewModel @Inject constructor(
     }
 
     fun setStatusFilter(status: SongStatusFilter) {
+        savedStateHandle[KEY_STATUS] = status.name
         filters.value = filters.value.copy(status = status)
     }
 
     fun setMoodFilter(mood: SongMood?) {
+        savedStateHandle[KEY_MOOD] = mood?.wireValue
         filters.value = filters.value.copy(mood = mood)
     }
 
     fun setSortOrder(sort: SongSortOrder) {
+        savedStateHandle[KEY_SORT] = sort.name
         filters.value = filters.value.copy(sort = sort)
     }
 
     fun selectSongSpectrum(songId: String?) {
         spectrumLoadJob?.cancel()
-        _selectedSpectrum.value = null
-        if (songId == null) return
+        if (songId == null) {
+            _selectedSpectrum.value = SongSpectrumUiState.Idle
+            return
+        }
+        _selectedSpectrum.value = SongSpectrumUiState.Loading
         spectrumLoadJob = viewModelScope.launch {
             val loaded = songSpectrumRepository.loadSpectrum(songId)
-            if (loaded?.songId == songId) {
-                _selectedSpectrum.value = loaded
+            _selectedSpectrum.value = if (loaded != null && loaded.songId == songId) {
+                SongSpectrumUiState.Ready(loaded)
+            } else {
+                SongSpectrumUiState.Unavailable
             }
         }
     }
 
     fun resetFilters() {
         savedStateHandle[KEY_QUERY] = ""
+        savedStateHandle[KEY_STATUS] = SongStatusFilter.All.name
+        savedStateHandle[KEY_MOOD] = null
+        savedStateHandle[KEY_SORT] = SongSortOrder.Default.name
         filters.value = SongsFilterState()
     }
 
     fun toggleOwned(songId: String) {
         viewModelScope.launch {
-            val current = progressRepository.songs.first()
-            val updatedOwned = if (songId in current.owned) {
-                current.owned - songId
-            } else {
-                current.owned + songId
+            progressRepository.updateSongs { current ->
+                val updatedOwned = if (songId in current.owned) {
+                    current.owned - songId
+                } else {
+                    current.owned + songId
+                }
+                MusicSave(owned = updatedOwned)
             }
-            progressRepository.saveSongs(MusicSave(owned = updatedOwned))
         }
     }
 
@@ -243,5 +273,8 @@ class SongsViewModel @Inject constructor(
 
     private companion object {
         const val KEY_QUERY = "songs_query"
+        const val KEY_STATUS = "songs_status"
+        const val KEY_MOOD = "songs_mood"
+        const val KEY_SORT = "songs_sort"
     }
 }

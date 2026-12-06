@@ -27,11 +27,12 @@ import com.devil.acnhandbook.model.VillagerMeta
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -150,11 +151,21 @@ class IslandersViewModel @Inject constructor(
     }
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
+    private var loadJob: Job? = null
     private val options = MutableStateFlow(
         IslandersViewOptions(
             selectedTab = savedStateHandle.get<String>(KEY_TAB)
                 ?.let { name -> IslandersTab.entries.firstOrNull { it.name == name } }
                 ?: IslandersTab.Villagers,
+            npcMode = savedStateHandle.get<String>(KEY_NPC_MODE)
+                ?.let { name -> NpcDirectoryMode.entries.firstOrNull { it.name == name } }
+                ?: NpcDirectoryMode.Active,
+            flowMode = savedStateHandle.get<String>(KEY_FLOW_MODE)
+                ?.let { name -> FlowGuideMode.entries.firstOrNull { it.name == name } }
+                ?: FlowGuideMode.Villagers,
+            eventsMode = savedStateHandle.get<String>(KEY_EVENTS_MODE)
+                ?.let { name -> EventsGuideMode.entries.firstOrNull { it.name == name } }
+                ?: EventsGuideMode.Festivals,
         ),
     )
 
@@ -195,30 +206,32 @@ class IslandersViewModel @Inject constructor(
     }
 
     fun retryLoad() {
+        loadJob?.cancel()
         loadState.value = LoadState.Loading
-        viewModelScope.launch {
-            runCatching { contentRepository.loadCatalog() }
-                .onSuccess { catalog ->
-                    val meta = catalog.villagerMeta
-                    val speciesLabels = meta.fieldLabels["speciesEn"].orEmpty()
-                    val personalityLabels = meta.fieldLabels["personalityEn"].orEmpty()
-                    val genderLabels = meta.fieldLabels["genderEn"].orEmpty()
-                    val hobbyLabels = meta.fieldLabels["hobbyEn"].orEmpty()
-                    val activeNpcs = catalog.activeNpcs
-                    val archiveNpcs = catalog.archiveNpcs
-                    loadState.value = LoadState.Loaded(
-                        catalog = catalog,
-                        speciesOptions = distinctOptions(catalog.villagers.mapNotNull { it.speciesEn }, speciesLabels),
-                        personalityOptions = distinctOptions(catalog.villagers.mapNotNull { it.personalityEn }, personalityLabels),
-                        genderOptions = distinctOptions(catalog.villagers.mapNotNull { it.genderEn }, genderLabels),
-                        hobbyOptions = distinctOptions(catalog.villagers.mapNotNull { it.hobbyEn }, hobbyLabels),
-                        activeNpcCategories = activeNpcs.mapNotNull { it.category }.distinct(),
-                        archivePlatforms = archiveNpcs.flatMap { npc -> npc.functionalHistory.map { it.platform } }.distinct(),
-                    )
-                }
-                .onFailure { error ->
-                    loadState.value = LoadState.Failed(error.message ?: "无法读取岛民与活动数据")
-                }
+        loadJob = viewModelScope.launch {
+            try {
+                val catalog = contentRepository.loadCatalog()
+                val meta = catalog.villagerMeta
+                val speciesLabels = meta.fieldLabels["speciesEn"].orEmpty()
+                val personalityLabels = meta.fieldLabels["personalityEn"].orEmpty()
+                val genderLabels = meta.fieldLabels["genderEn"].orEmpty()
+                val hobbyLabels = meta.fieldLabels["hobbyEn"].orEmpty()
+                val activeNpcs = catalog.activeNpcs
+                val archiveNpcs = catalog.archiveNpcs
+                loadState.value = LoadState.Loaded(
+                    catalog = catalog,
+                    speciesOptions = distinctOptions(catalog.villagers.mapNotNull { it.speciesEn }, speciesLabels),
+                    personalityOptions = distinctOptions(catalog.villagers.mapNotNull { it.personalityEn }, personalityLabels),
+                    genderOptions = distinctOptions(catalog.villagers.mapNotNull { it.genderEn }, genderLabels),
+                    hobbyOptions = distinctOptions(catalog.villagers.mapNotNull { it.hobbyEn }, hobbyLabels),
+                    activeNpcCategories = activeNpcs.mapNotNull { it.category }.distinct(),
+                    archivePlatforms = archiveNpcs.flatMap { npc -> npc.functionalHistory.map { it.platform } }.distinct(),
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                loadState.value = LoadState.Failed(error.message ?: "无法读取岛民与活动数据")
+            }
         }
     }
 
@@ -234,14 +247,17 @@ class IslandersViewModel @Inject constructor(
     }
 
     fun selectNpcMode(mode: NpcDirectoryMode) {
+        savedStateHandle[KEY_NPC_MODE] = mode.name
         options.value = options.value.copy(npcMode = mode)
     }
 
     fun selectFlowMode(mode: FlowGuideMode) {
+        savedStateHandle[KEY_FLOW_MODE] = mode.name
         options.value = options.value.copy(flowMode = mode)
     }
 
     fun selectEventsMode(mode: EventsGuideMode) {
+        savedStateHandle[KEY_EVENTS_MODE] = mode.name
         options.value = options.value.copy(eventsMode = mode)
     }
 
@@ -291,31 +307,29 @@ class IslandersViewModel @Inject constructor(
 
     fun toggleMet(group: IslandersGroup, id: String) {
         viewModelScope.launch {
-            val current = progressRepository.islanders.first()
-            val updatedIds = toggleId(current.metIds(group), id)
-            progressRepository.saveIslanders(
-                current.copy(met = current.met + (group to updatedIds)),
-            )
+            progressRepository.updateIslanders { current ->
+                val updatedIds = toggleId(current.metIds(group), id)
+                current.copy(met = current.met + (group to updatedIds))
+            }
         }
     }
 
     fun togglePhoto(group: IslandersGroup, id: String) {
         if (group != IslandersGroup.Villagers && !NpcPhotoSources.hasPhoto(id)) return
         viewModelScope.launch {
-            val current = progressRepository.islanders.first()
-            val updatedPhotos = toggleId(current.photoIds(group), id)
-            // Getting a villager's photo implies having met them, unless user explicitly turns met off.
-            val updatedMet = if (id in updatedPhotos && id !in current.metIds(group)) {
-                current.metIds(group) + id
-            } else {
-                current.metIds(group)
-            }
-            progressRepository.saveIslanders(
+            progressRepository.updateIslanders { current ->
+                val updatedPhotos = toggleId(current.photoIds(group), id)
+                // Getting a villager's photo implies having met them, unless user explicitly turns met off.
+                val updatedMet = if (id in updatedPhotos && id !in current.metIds(group)) {
+                    current.metIds(group) + id
+                } else {
+                    current.metIds(group)
+                }
                 current.copy(
                     met = current.met + (group to updatedMet),
                     photos = current.photos + (group to updatedPhotos),
-                ),
-            )
+                )
+            }
         }
     }
 
@@ -440,5 +454,8 @@ class IslandersViewModel @Inject constructor(
 
     private companion object {
         const val KEY_TAB = "islanders_tab"
+        const val KEY_NPC_MODE = "islanders_npc_mode"
+        const val KEY_FLOW_MODE = "islanders_flow_mode"
+        const val KEY_EVENTS_MODE = "islanders_events_mode"
     }
 }

@@ -161,7 +161,8 @@ private fun LazyListScope.calculatorResultItems(
 
     items(
         items = state.calculationResult.outcomes,
-        key = { "${state.selectedSpeciesId}_${state.parentA.source.key}_${state.parentB.source.key}_${it.color}" },
+        key = { it.color },
+        contentType = { "flower_outcome_card" },
     ) { outcome ->
         val hasRoute = outcome.color in state.selectedSpecies.targets ||
             state.selectedSpecies.nodes.values.any { it.color == outcome.color }

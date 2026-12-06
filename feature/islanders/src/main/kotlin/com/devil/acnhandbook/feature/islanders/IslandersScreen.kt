@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,17 +63,17 @@ internal fun IslandersScreen(
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
 
-    var selectedVillagerId by remember { mutableStateOf<String?>(null) }
-    var selectedNpcId by remember { mutableStateOf<String?>(null) }
-    var showVillagerFilterSheet by remember { mutableStateOf(false) }
+    var selectedVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedNpcId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showVillagerFilterSheet by rememberSaveable { mutableStateOf(false) }
 
     val selectedVillager = remember(selectedVillagerId, state.allVillagers) {
         selectedVillagerId?.let { id -> state.allVillagers.firstOrNull { it.id == id } }
     }
-    val selectedNpc = remember(selectedNpcId, state.allActiveNpcs, state.archiveNpcs) {
+    val selectedNpc = remember(selectedNpcId, state.allActiveNpcs, state.allArchiveNpcs) {
         selectedNpcId?.let { id ->
             state.allActiveNpcs.firstOrNull { it.id == id }
-                ?: state.archiveNpcs.firstOrNull { it.id == id }
+                ?: state.allArchiveNpcs.firstOrNull { it.id == id }
         }
     }
 

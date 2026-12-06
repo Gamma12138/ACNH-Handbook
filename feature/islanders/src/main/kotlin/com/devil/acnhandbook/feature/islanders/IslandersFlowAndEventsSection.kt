@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -45,6 +47,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -412,19 +415,24 @@ internal fun FlowsTabContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FriendshipMeterCard(
     savedScore: Int,
     onSaveScore: (Int) -> Unit,
 ) {
-    var sliderFloat by remember { mutableFloatStateOf(savedScore.toFloat()) }
-    var isDragging by remember { mutableStateOf(false) }
+    val sliderState = remember {
+        SliderState(
+            value = savedScore.toFloat(),
+            trackRange = 0f..255f,
+        )
+    }
     LaunchedEffect(savedScore) {
-        if (!isDragging) {
-            sliderFloat = savedScore.toFloat()
+        if (!sliderState.isDragging) {
+            sliderState.value = savedScore.coerceIn(0, 255).toFloat()
         }
     }
-    val score = sliderFloat.roundToInt().coerceIn(0, 255)
+    val score = sliderState.value.roundToInt().coerceIn(0, 255)
     val photoChanceText = remember(score) {
         when {
             score < 150 -> "0% (需先达到 150 点)"
@@ -467,16 +475,11 @@ private fun FriendshipMeterCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Slider(
-                value = sliderFloat,
-                onValueChange = {
-                    isDragging = true
-                    sliderFloat = it
-                },
+                state = sliderState,
+                onValueChange = { sliderState.value = it },
                 onValueChangeFinished = {
-                    isDragging = false
-                    onSaveScore(sliderFloat.roundToInt())
+                    onSaveScore(sliderState.value.roundToInt())
                 },
-                valueRange = 0f..255f,
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -486,8 +489,7 @@ private fun FriendshipMeterCard(
                     FilterChip(
                         selected = score == preset,
                         onClick = {
-                            isDragging = false
-                            sliderFloat = preset.toFloat()
+                            sliderState.value = preset.toFloat()
                             onSaveScore(preset)
                         },
                         label = { Text(label, maxLines = 1) },
@@ -799,7 +801,7 @@ private fun FestivalCard(
     npcs: List<Npc>,
     onNpcClick: (Npc) -> Unit,
 ) {
-    var expanded by remember(festival.id) { mutableStateOf(false) }
+    var expanded by rememberSaveable(festival.id) { mutableStateOf(false) }
     val resolved = remember(festival.id, year) { EventCalendar.resolveFestival(festival, year) }
     val activeRanges = if (hemisphere == Hemisphere.South) resolved.southern else resolved.northern
     val status = EventCalendar.statusOf(activeRanges, today, year)
@@ -1121,7 +1123,7 @@ private fun RequestAccordionCard(
     npcs: List<Npc>,
     onNpcClick: (Npc) -> Unit,
 ) {
-    var expanded by remember(request.id) { mutableStateOf(false) }
+    var expanded by rememberSaveable(request.id) { mutableStateOf(false) }
 
     ElevatedCard(
         onClick = { expanded = !expanded },

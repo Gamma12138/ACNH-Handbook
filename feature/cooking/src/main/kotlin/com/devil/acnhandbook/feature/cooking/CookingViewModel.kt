@@ -12,6 +12,8 @@ import com.devil.acnhandbook.model.Recipe
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -96,11 +98,21 @@ class CookingViewModel @Inject constructor(
     }
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
+    private var loadJob: Job? = null
     private val filters = MutableStateFlow(
         CookingFilterState(
             selectedTab = savedStateHandle.get<String>(KEY_TAB)
                 ?.let { name -> CookingTab.entries.firstOrNull { it.name == name } }
                 ?: CookingTab.Recipes,
+            query = savedStateHandle.get<String>(KEY_QUERY).orEmpty(),
+            category = savedStateHandle.get<String>(KEY_CATEGORY)
+                ?.let { name -> CookingCategoryFilter.entries.firstOrNull { it.name == name } }
+                ?: CookingCategoryFilter.All,
+            selectedIngredientEn = savedStateHandle.get<String>(KEY_INGREDIENT),
+            sort = savedStateHandle.get<String>(KEY_SORT)
+                ?.let { name -> CookingSortOrder.entries.firstOrNull { it.name == name } }
+                ?: CookingSortOrder.NameZh,
+            pantryIngredientNames = savedStateHandle.get<List<String>>(KEY_PANTRY).orEmpty().toSet(),
         ),
     )
 
@@ -124,29 +136,31 @@ class CookingViewModel @Inject constructor(
     }
 
     fun retryLoad() {
+        loadJob?.cancel()
         loadState.value = LoadState.Loading
-        viewModelScope.launch {
-            runCatching { contentRepository.loadCatalog() }
-                .onSuccess { catalog ->
-                    val ingredientMap = catalog.cooking.ingredients.mapNotNull { ing ->
-                        ing.nameEn?.let { it to ing }
-                    }.toMap()
-                    val atlasGroups = catalog.cookingGroups.ingredientAtlasCategories.map { group ->
-                        IngredientAtlasGroupUi(
-                            id = group.id,
-                            label = group.label,
-                            ingredients = group.names.mapNotNull { ingredientMap[it] },
-                        )
-                    }
-                    loadState.value = LoadState.Loaded(
-                        catalog = catalog,
-                        ingredientsByNameEn = ingredientMap,
-                        atlasGroups = atlasGroups,
+        loadJob = viewModelScope.launch {
+            try {
+                val catalog = contentRepository.loadCatalog()
+                val ingredientMap = catalog.cooking.ingredients.mapNotNull { ing ->
+                    ing.nameEn?.let { it to ing }
+                }.toMap()
+                val atlasGroups = catalog.cookingGroups.ingredientAtlasCategories.map { group ->
+                    IngredientAtlasGroupUi(
+                        id = group.id,
+                        label = group.label,
+                        ingredients = group.names.mapNotNull { ingredientMap[it] },
                     )
                 }
-                .onFailure { error ->
-                    loadState.value = LoadState.Failed(error.message ?: "无法加载料理图鉴数据")
-                }
+                loadState.value = LoadState.Loaded(
+                    catalog = catalog,
+                    ingredientsByNameEn = ingredientMap,
+                    atlasGroups = atlasGroups,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                loadState.value = LoadState.Failed(error.message ?: "无法加载料理图鉴数据")
+            }
         }
     }
 
@@ -156,22 +170,30 @@ class CookingViewModel @Inject constructor(
     }
 
     fun setQuery(query: String) {
+        savedStateHandle[KEY_QUERY] = query
         filters.value = filters.value.copy(query = query)
     }
 
     fun setCategory(category: CookingCategoryFilter) {
+        savedStateHandle[KEY_CATEGORY] = category.name
         filters.value = filters.value.copy(category = category)
     }
 
     fun setSelectedIngredient(nameEn: String?) {
+        savedStateHandle[KEY_INGREDIENT] = nameEn
         filters.value = filters.value.copy(selectedIngredientEn = nameEn)
     }
 
     fun setSortOrder(sort: CookingSortOrder) {
+        savedStateHandle[KEY_SORT] = sort.name
         filters.value = filters.value.copy(sort = sort)
     }
 
     fun resetRecipeFilters() {
+        savedStateHandle[KEY_QUERY] = ""
+        savedStateHandle[KEY_CATEGORY] = CookingCategoryFilter.All.name
+        savedStateHandle[KEY_INGREDIENT] = null
+        savedStateHandle[KEY_SORT] = CookingSortOrder.NameZh.name
         filters.value = filters.value.copy(
             query = "",
             category = CookingCategoryFilter.All,
@@ -183,15 +205,20 @@ class CookingViewModel @Inject constructor(
     fun togglePantryIngredient(nameEn: String) {
         val current = filters.value.pantryIngredientNames
         val updated = if (nameEn in current) current - nameEn else current + nameEn
+        savedStateHandle[KEY_PANTRY] = updated.toList()
         filters.value = filters.value.copy(pantryIngredientNames = updated)
     }
 
     fun clearPantryIngredients() {
+        savedStateHandle[KEY_PANTRY] = emptyList<String>()
         filters.value = filters.value.copy(pantryIngredientNames = emptySet())
     }
 
     fun inspectRecipesUsingIngredient(nameEn: String) {
         savedStateHandle[KEY_TAB] = CookingTab.Recipes.name
+        savedStateHandle[KEY_INGREDIENT] = nameEn
+        savedStateHandle[KEY_CATEGORY] = CookingCategoryFilter.All.name
+        savedStateHandle[KEY_QUERY] = ""
         filters.value = filters.value.copy(
             selectedTab = CookingTab.Recipes,
             selectedIngredientEn = nameEn,
@@ -268,5 +295,10 @@ class CookingViewModel @Inject constructor(
 
     private companion object {
         const val KEY_TAB = "cooking_tab"
+        const val KEY_QUERY = "cooking_query"
+        const val KEY_CATEGORY = "cooking_category"
+        const val KEY_INGREDIENT = "cooking_ingredient"
+        const val KEY_SORT = "cooking_sort"
+        const val KEY_PANTRY = "cooking_pantry"
     }
 }

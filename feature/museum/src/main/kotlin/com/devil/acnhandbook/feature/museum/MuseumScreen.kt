@@ -217,49 +217,58 @@ fun MuseumScreen(
             MuseumTab.Critters -> state.critters.isEmpty()
             MuseumTab.Fossils -> state.fossils.isEmpty()
         }
+        val critterDisplayMonth = state.filters.critterMonth ?: state.currentMonth
+        val critterDisplayHour = state.filters.critterHour ?: state.currentHour
 
-        if (isTabEmpty) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                if (compactHeight) {
+        LazyVerticalGrid(
+            columns = columns,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = 16.dp,
+                vertical = if (compactHeight) 8.dp else 12.dp,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (compactHeight) {
+                item(
+                    key = "compact_filters_${state.filters.selectedTab.name}",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
                     tabFiltersContent()
                 }
+            }
+            item(
+                key = "hero_${state.filters.selectedTab.name}",
+                span = { GridItemSpan(maxLineSpan) },
+            ) {
                 when (state.filters.selectedTab) {
-                    MuseumTab.Artworks -> {
-                        ArtHeroHeader(
-                            progress = state.progress,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        )
-                        AcnhEmptyState(
+                    MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
+                    MuseumTab.Critters -> CritterHeroHeader(progress = state.progress)
+                    MuseumTab.Fossils -> FossilHeroHeader(progress = state.progress)
+                }
+            }
+            if (isTabEmpty) {
+                item(
+                    key = "empty_${state.filters.selectedTab.name}",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    when (state.filters.selectedTab) {
+                        MuseumTab.Artworks -> AcnhEmptyState(
                             title = "没有匹配的艺术品",
                             subtitle = "调整搜索关键词或真伪/捐赠筛选条件试试看",
                             icon = AcnhIcons.Museum,
                             actionLabel = "清除筛选",
                             onAction = onResetArtworkFilters,
                         )
-                    }
-                    MuseumTab.Critters -> {
-                        CritterHeroHeader(
-                            progress = state.progress,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        )
-                        AcnhEmptyState(
+                        MuseumTab.Critters -> AcnhEmptyState(
                             title = "没有匹配的生物",
                             subtitle = "当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物",
                             icon = AcnhIcons.Museum,
                             actionLabel = "清除筛选",
                             onAction = onResetCritterFilters,
                         )
-                    }
-                    MuseumTab.Fossils -> {
-                        FossilHeroHeader(
-                            progress = state.progress,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        )
-                        AcnhEmptyState(
+                        MuseumTab.Fossils -> AcnhEmptyState(
                             title = "没有匹配的化石",
                             subtitle = "调整搜索关键词或捐赠状态筛选试试看",
                             icon = AcnhIcons.Museum,
@@ -268,38 +277,13 @@ fun MuseumScreen(
                         )
                     }
                 }
-            }
-        } else {
-            LazyVerticalGrid(
-                columns = columns,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = if (compactHeight) 8.dp else 12.dp,
-                ),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (compactHeight) {
-                    item(
-                        key = "compact_filters_${state.filters.selectedTab.name}",
-                        span = { GridItemSpan(maxLineSpan) },
-                    ) {
-                        tabFiltersContent()
-                    }
-                }
-                item(
-                    key = "hero_${state.filters.selectedTab.name}",
-                    span = { GridItemSpan(maxLineSpan) },
-                ) {
-                    when (state.filters.selectedTab) {
-                        MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
-                        MuseumTab.Critters -> CritterHeroHeader(progress = state.progress)
-                        MuseumTab.Fossils -> FossilHeroHeader(progress = state.progress)
-                    }
-                }
+            } else {
                 when (state.filters.selectedTab) {
-                    MuseumTab.Artworks -> items(state.artworks, key = { it.id }) { artwork ->
+                    MuseumTab.Artworks -> items(
+                        items = state.artworks,
+                        key = { it.id },
+                        contentType = { "artwork_card" },
+                    ) { artwork ->
                         ArtworkCard(
                             artwork = artwork,
                             isDonated = artwork.id in state.donatedArtworkIds,
@@ -307,19 +291,27 @@ fun MuseumScreen(
                             onToggleDonated = { onToggleArtworkDonated(artwork.id) },
                         )
                     }
-                    MuseumTab.Critters -> items(state.critters, key = { it.id }) { critter ->
+                    MuseumTab.Critters -> items(
+                        items = state.critters,
+                        key = { it.id },
+                        contentType = { "critter_card" },
+                    ) { critter ->
                         CritterCard(
                             critter = critter,
                             scientificName = state.scientificNames.forCritter(critter.kind, critter.num),
                             hemisphere = state.progress.hemisphere,
-                            currentMonth = state.currentMonth,
-                            currentHour = state.currentHour,
+                            currentMonth = critterDisplayMonth,
+                            currentHour = critterDisplayHour,
                             isDonated = critter.id in state.donatedCritterIds,
                             onClick = { selectedCritterId = critter.id },
                             onToggleDonated = { onToggleCritterDonated(critter.id) },
                         )
                     }
-                    MuseumTab.Fossils -> items(state.fossils, key = { it.id }) { fossil ->
+                    MuseumTab.Fossils -> items(
+                        items = state.fossils,
+                        key = { it.id },
+                        contentType = { "fossil_card" },
+                    ) { fossil ->
                         FossilCard(
                             fossil = fossil,
                             isDonated = fossil.id in state.donatedFossilIds,
@@ -333,22 +325,18 @@ fun MuseumScreen(
     }
 
     selectedArtworkId?.let { id ->
-        val artwork = state.artworks.firstOrNull { it.id == id }
-        if (artwork != null) {
+        state.allArtworks.firstOrNull { it.id == id }?.let { artwork ->
             ArtworkDetailSheet(
                 artwork = artwork,
                 isDonated = artwork.id in state.donatedArtworkIds,
                 onToggleDonated = { onToggleArtworkDonated(artwork.id) },
                 onDismiss = { selectedArtworkId = null },
             )
-        } else {
-            selectedArtworkId = null
         }
     }
 
     selectedCritterId?.let { id ->
-        val critter = state.critters.firstOrNull { it.id == id }
-        if (critter != null) {
+        state.allCritters.firstOrNull { it.id == id }?.let { critter ->
             CritterDetailSheet(
                 critter = critter,
                 scientificName = state.scientificNames.forCritter(critter.kind, critter.num),
@@ -359,14 +347,11 @@ fun MuseumScreen(
                 onToggleDonated = { onToggleCritterDonated(critter.id) },
                 onDismiss = { selectedCritterId = null },
             )
-        } else {
-            selectedCritterId = null
         }
     }
 
     selectedFossilId?.let { id ->
-        val fossil = state.fossils.firstOrNull { it.id == id }
-        if (fossil != null) {
+        state.allFossils.firstOrNull { it.id == id }?.let { fossil ->
             val groupParts = fossil.group?.let { state.fossilGroups[it] }.orEmpty()
             FossilDetailSheet(
                 fossil = fossil,
@@ -375,8 +360,6 @@ fun MuseumScreen(
                 onToggleFossilDonated = onToggleFossilDonated,
                 onDismiss = { selectedFossilId = null },
             )
-        } else {
-            selectedFossilId = null
         }
     }
 
@@ -497,7 +480,11 @@ private fun ArtworkFilterRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(ArtworkForgeryFilter.entries.filter { it != ArtworkForgeryFilter.All }) { item ->
+            items(
+                items = ArtworkForgeryFilter.entries.filter { it != ArtworkForgeryFilter.All },
+                key = { it.name },
+                contentType = { "artwork_forgery_chip" },
+            ) { item ->
                 val selected = forgery == item
                 FilterChip(
                     selected = selected,

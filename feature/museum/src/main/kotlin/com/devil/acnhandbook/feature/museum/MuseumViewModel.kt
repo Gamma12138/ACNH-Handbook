@@ -24,11 +24,12 @@ import com.devil.acnhandbook.model.ScientificNameTable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDateTime
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -80,6 +81,9 @@ sealed interface MuseumUiState {
         val artworks: List<Artwork>,
         val critters: List<Critter>,
         val fossils: List<Fossil>,
+        val allArtworks: List<Artwork> = artworks,
+        val allCritters: List<Critter> = critters,
+        val allFossils: List<Fossil> = fossils,
         val fossilGroups: Map<String, List<Fossil>>,
         val scientificNames: ScientificNameTable,
         val currentMonth: Int,
@@ -101,6 +105,7 @@ class MuseumViewModel @Inject constructor(
     }
 
     private val catalogState = MutableStateFlow<CatalogLoadState>(CatalogLoadState.Loading)
+    private var loadJob: Job? = null
     private val filterState = MutableStateFlow(readFilterStateFromSavedState())
 
     val uiState: StateFlow<MuseumUiState> = combine(
@@ -133,9 +138,8 @@ class MuseumViewModel @Inject constructor(
 
     fun setHemisphere(hemisphere: Hemisphere) {
         viewModelScope.launch {
-            val current = progressRepository.museum.first()
-            if (current.hemisphere != hemisphere) {
-                progressRepository.saveMuseum(current.copy(hemisphere = hemisphere))
+            progressRepository.updateMuseum { current ->
+                if (current.hemisphere == hemisphere) current else current.copy(hemisphere = hemisphere)
             }
         }
     }
@@ -169,9 +173,9 @@ class MuseumViewModel @Inject constructor(
 
     fun toggleArtworkDonated(id: String) {
         viewModelScope.launch {
-            val current = progressRepository.museum.first()
-            val updated = toggleOrderedId(current.artworks, id)
-            progressRepository.saveMuseum(current.copy(artworks = updated))
+            progressRepository.updateMuseum { current ->
+                current.copy(artworks = toggleOrderedId(current.artworks, id))
+            }
         }
     }
 
@@ -225,9 +229,9 @@ class MuseumViewModel @Inject constructor(
 
     fun toggleCritterDonated(id: String) {
         viewModelScope.launch {
-            val current = progressRepository.museum.first()
-            val updated = toggleOrderedId(current.critters, id)
-            progressRepository.saveMuseum(current.copy(critters = updated))
+            progressRepository.updateMuseum { current ->
+                current.copy(critters = toggleOrderedId(current.critters, id))
+            }
         }
     }
 
@@ -255,22 +259,25 @@ class MuseumViewModel @Inject constructor(
 
     fun toggleFossilDonated(id: String) {
         viewModelScope.launch {
-            val current = progressRepository.museum.first()
-            val updated = toggleOrderedId(current.fossils, id)
-            progressRepository.saveMuseum(current.copy(fossils = updated))
+            progressRepository.updateMuseum { current ->
+                current.copy(fossils = toggleOrderedId(current.fossils, id))
+            }
         }
     }
 
     private fun loadCatalog() {
+        loadJob?.cancel()
         catalogState.value = CatalogLoadState.Loading
-        viewModelScope.launch {
-            runCatching { contentRepository.loadCatalog() }
-                .onSuccess { catalogState.value = CatalogLoadState.Loaded(it) }
-                .onFailure { error ->
-                    catalogState.value = CatalogLoadState.Error(
-                        error.message ?: "无法读取博物馆图鉴数据",
-                    )
-                }
+        loadJob = viewModelScope.launch {
+            try {
+                catalogState.value = CatalogLoadState.Loaded(contentRepository.loadCatalog())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: Throwable) {
+                catalogState.value = CatalogLoadState.Error(
+                    error.message ?: "无法读取博物馆图鉴数据",
+                )
+            }
         }
     }
 
@@ -334,6 +341,9 @@ class MuseumViewModel @Inject constructor(
             artworks = filteredArtworks,
             critters = filteredCritters,
             fossils = filteredFossils,
+            allArtworks = catalog.artworks,
+            allCritters = catalog.critters,
+            allFossils = catalog.fossils,
             fossilGroups = fossilGroups,
             scientificNames = catalog.scientificNames,
             currentMonth = now.monthValue,

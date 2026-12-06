@@ -86,7 +86,12 @@ class FlowersViewModel @Inject constructor(
 
     fun selectTab(tab: FlowersTab) {
         savedStateHandle[KEY_TAB] = tab.name
-        rebuildReadyState()
+        val ready = _uiState.value as? FlowersUiState.Ready
+        if (ready != null) {
+            _uiState.value = ready.copy(selectedTab = tab)
+        } else {
+            rebuildReadyState()
+        }
     }
 
     fun selectSpecies(speciesId: String) {
@@ -129,6 +134,7 @@ class FlowersViewModel @Inject constructor(
         savedStateHandle[KEY_PARENT_A_SOURCE] = bSource
         savedStateHandle[KEY_PARENT_B_COLOR] = aColor
         savedStateHandle[KEY_PARENT_B_SOURCE] = aSource
+        savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
         rebuildReadyState()
     }
 
@@ -167,19 +173,25 @@ class FlowersViewModel @Inject constructor(
         val current = savedStateHandle.get<List<String>>(KEY_EXPANDED_COLORS).orEmpty().toMutableSet()
         if (!current.add(color)) current.remove(color)
         savedStateHandle[KEY_EXPANDED_COLORS] = current.toList()
-        rebuildReadyState()
+        val ready = _uiState.value as? FlowersUiState.Ready
+        if (ready != null) {
+            _uiState.value = ready.copy(expandedOutcomeColors = current)
+        } else {
+            rebuildReadyState()
+        }
     }
 
     private fun loadData() {
         _uiState.value = FlowersUiState.Loading
         viewModelScope.launch {
-            runCatching {
+            try {
                 val loadedCatalog = contentRepository.loadCatalog()
                 catalog = loadedCatalog.flowers
                 phenotypes = loadedCatalog.phenotypes
-            }.onSuccess {
                 rebuildReadyState()
-            }.onFailure { error ->
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (error: Throwable) {
                 _uiState.value = FlowersUiState.Error(
                     error.message ?: "无法读取花卉配置数据",
                 )

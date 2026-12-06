@@ -200,7 +200,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                                 AcnhAssetImage(
                                     assetPath = FlowersViewModel.flowerImageAsset(
                                         speciesId,
-                                        species.icon ?: species.seeds.keys.first(),
+                                        species.icon ?: species.seeds.keys.firstOrNull() ?: "red",
                                     ),
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
@@ -253,7 +253,9 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                     ) {
                         OutlinedButton(
                             onClick = {
-                                uriHandler.openUri("https://aiterusawato.github.io/satogu/acnh/flowers/advanced.html")
+                                runCatching {
+                                    uriHandler.openUri("https://aiterusawato.github.io/satogu/acnh/flowers/advanced.html")
+                                }
                             },
                             modifier = Modifier
                                 .weight(1f)
@@ -268,7 +270,9 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                         }
                         OutlinedButton(
                             onClick = {
-                                uriHandler.openUri("https://yuexr.github.io/acnh/bluerose.html")
+                                runCatching {
+                                    uriHandler.openUri("https://yuexr.github.io/acnh/bluerose.html")
+                                }
                             },
                             modifier = Modifier
                                 .weight(1f)

@@ -131,11 +131,15 @@ class SongsViewModelTest {
 
         viewModel.selectSongSpectrum(firstSong.id)
         advanceUntilIdle()
-        assertEquals(fakeSpectrum, viewModel.selectedSpectrum.value)
+        assertEquals(SongSpectrumUiState.Ready(fakeSpectrum), viewModel.selectedSpectrum.value)
+
+        viewModel.selectSongSpectrum("missing-song-id")
+        advanceUntilIdle()
+        assertEquals(SongSpectrumUiState.Unavailable, viewModel.selectedSpectrum.value)
 
         viewModel.selectSongSpectrum(null)
         advanceUntilIdle()
-        assertNull(viewModel.selectedSpectrum.value)
+        assertEquals(SongSpectrumUiState.Idle, viewModel.selectedSpectrum.value)
 
         collector.cancel()
     }

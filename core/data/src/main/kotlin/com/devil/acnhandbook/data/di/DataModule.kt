@@ -1,10 +1,12 @@
 package com.devil.acnhandbook.data.di
 
 import android.content.Context
+import com.devil.acnhandbook.data.AcnhTimeSource
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.ContentRepository
 import com.devil.acnhandbook.data.SongSpectrumDataSource
 import com.devil.acnhandbook.data.SongSpectrumRepository
+import com.devil.acnhandbook.data.SystemAcnhTimeSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.data.store.progressDataStore
 import com.devil.acnhandbook.domain.save.KnownIds
@@ -41,6 +43,10 @@ object DataModule {
     fun provideSongSpectrumDataSource(
         repository: SongSpectrumRepository,
     ): SongSpectrumDataSource = repository
+
+    @Provides
+    @Singleton
+    fun provideAcnhTimeSource(): AcnhTimeSource = SystemAcnhTimeSource()
 
     @Provides
     @Singleton

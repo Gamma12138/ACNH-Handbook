@@ -7,6 +7,8 @@ import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.IslandersGroup
+import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.ThemeColorMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +24,7 @@ enum class BackupModule(
     val label: String,
     val defaultFileName: String,
 ) {
+    All("全部合集", "acnh-handbook-backup.json"),
     Museum("博物馆", "acnh-museum-save.json"),
     Songs("K.K. 唱片", "acnh-songs-save.json"),
     Islanders("岛民与 NPC", "acnh-islanders-save.json"),
@@ -48,8 +51,9 @@ data class ArchiveSummaryUiState(
     val villagersMet: Int = 0,
     val villagersTotal: Int = 417,
     val villagerPhotos: Int = 0,
+    val recipesTotal: Int = 141,
     val birthday: BirthdaySave? = null,
-    val sourceCommit: String = "c003505",
+    val sourceCommit: String = "b4710f5",
 )
 
 @HiltViewModel
@@ -60,6 +64,18 @@ class AppShellViewModel @Inject constructor(
     private val totals = MutableStateFlow(ContentTotals())
     private val _backupFeedback = MutableStateFlow<BackupFeedback?>(null)
     val backupFeedback: StateFlow<BackupFeedback?> = _backupFeedback.asStateFlow()
+
+    val themeColorMode: StateFlow<ThemeColorMode> = progressRepository.themeColorMode.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ThemeColorMode.System,
+    )
+
+    val appDesignStyle: StateFlow<AppDesignStyle> = progressRepository.appDesignStyle.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = AppDesignStyle.Material3,
+    )
 
     init {
         viewModelScope.launch {
@@ -72,6 +88,7 @@ class AppShellViewModel @Inject constructor(
                     fossils = manifest.counts["fossils"] ?: 73,
                     songs = manifest.counts["songs"] ?: 107,
                     villagers = manifest.counts["villagers"] ?: 417,
+                    recipes = manifest.counts["recipes"] ?: 141,
                     sourceCommit = manifest.sourceCommit,
                 )
             }.onSuccess { totals.value = it }
@@ -102,6 +119,7 @@ class AppShellViewModel @Inject constructor(
             villagersMet = islanders.metIds(IslandersGroup.Villagers).size,
             villagersTotal = counts.villagers,
             villagerPhotos = islanders.photoIds(IslandersGroup.Villagers).size,
+            recipesTotal = counts.recipes,
             birthday = birthday,
             sourceCommit = counts.sourceCommit,
         )
@@ -119,8 +137,60 @@ class AppShellViewModel @Inject constructor(
         }
     }
 
+    fun setHemisphere(hemisphere: Hemisphere) {
+        viewModelScope.launch {
+            val current = progressRepository.museum.first()
+            if (current.hemisphere != hemisphere) {
+                progressRepository.saveMuseum(current.copy(hemisphere = hemisphere))
+            }
+        }
+    }
+
+    fun setThemeColorMode(mode: ThemeColorMode) {
+        viewModelScope.launch {
+            progressRepository.saveThemeColorMode(mode)
+        }
+    }
+
+    fun setAppDesignStyle(style: AppDesignStyle) {
+        viewModelScope.launch {
+            progressRepository.saveAppDesignStyle(style)
+        }
+    }
+
+    fun saveBirthday(month: Int, day: Int) {
+        viewModelScope.launch {
+            progressRepository.saveBirthday(BirthdaySave(month = month, day = day))
+            _backupFeedback.value = BackupFeedback(
+                isError = false,
+                message = "已保存玩家生日：$month 月 $day 日",
+            )
+        }
+    }
+
+    fun clearBirthday() {
+        viewModelScope.launch {
+            progressRepository.clearBirthday()
+            _backupFeedback.value = BackupFeedback(
+                isError = false,
+                message = "已清除玩家生日记录",
+            )
+        }
+    }
+
+    fun resetAllData() {
+        viewModelScope.launch {
+            progressRepository.clearAllProgress()
+            _backupFeedback.value = BackupFeedback(
+                isError = false,
+                message = "已从头开始：全部小岛收集记录与进度已清空",
+            )
+        }
+    }
+
     suspend fun prepareExportJson(module: BackupModule): String? {
         return when (module) {
+            BackupModule.All -> progressRepository.exportFullBundle()
             BackupModule.Museum -> progressRepository.exportMuseum()
             BackupModule.Songs -> progressRepository.exportSongs()
             BackupModule.Islanders -> progressRepository.exportIslanders()
@@ -129,7 +199,7 @@ class AppShellViewModel @Inject constructor(
                 if (raw == null) {
                     _backupFeedback.value = BackupFeedback(
                         isError = true,
-                        message = "尚未设置玩家生日，可先在岛民活动页的生日日历保存后再导出",
+                        message = "尚未设置玩家生日，可先在上方设置后再导出",
                     )
                 }
                 raw
@@ -149,6 +219,7 @@ class AppShellViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching {
                 when (module) {
+                    BackupModule.All -> progressRepository.importFullBundle(rawText)
                     BackupModule.Museum -> progressRepository.importMuseum(rawText)
                     BackupModule.Songs -> progressRepository.importSongs(rawText)
                     BackupModule.Islanders -> progressRepository.importIslanders(rawText)
@@ -162,7 +233,7 @@ class AppShellViewModel @Inject constructor(
             }.onFailure { error ->
                 _backupFeedback.value = BackupFeedback(
                     isError = true,
-                    message = error.message ?: "无法识别该${module.label} JSON 备份文件",
+                    message = error.message?.trimEnd('。') ?: "无法识别该${module.label} JSON 备份文件",
                 )
             }
         }
@@ -187,6 +258,7 @@ class AppShellViewModel @Inject constructor(
         val fossils: Int = 73,
         val songs: Int = 107,
         val villagers: Int = 417,
-        val sourceCommit: String = "c003505",
+        val recipes: Int = 141,
+        val sourceCommit: String = "b4710f5",
     )
 }

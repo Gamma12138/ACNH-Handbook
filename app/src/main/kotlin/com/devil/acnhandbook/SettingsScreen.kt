@@ -1,0 +1,818 @@
+package com.devil.acnhandbook
+
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhContentContainer
+import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhProgressBar
+import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhStyleRegistry
+import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.domain.save.BirthdaySave
+import com.devil.acnhandbook.domain.save.Hemisphere
+import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.ThemeColorMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    themeColorMode: ThemeColorMode,
+    appDesignStyle: AppDesignStyle,
+    summary: ArchiveSummaryUiState,
+    feedback: BackupFeedback?,
+    coroutineScope: CoroutineScope,
+    onSelectThemeColorMode: (ThemeColorMode) -> Unit,
+    onSelectAppDesignStyle: (AppDesignStyle) -> Unit,
+    onSelectHemisphere: (Hemisphere) -> Unit,
+    onSaveBirthday: (Int, Int) -> Unit,
+    onClearBirthday: () -> Unit,
+    onPrepareExport: suspend (BackupModule) -> String?,
+    onReportExport: (Boolean, BackupModule, String?) -> Unit,
+    onImportJson: (BackupModule, String) -> Unit,
+    onBuildShareText: () -> String,
+    onResetAllData: () -> Unit,
+) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    var selectedModule by remember { mutableStateOf(BackupModule.All) }
+    var pendingExportJson by remember { mutableStateOf<String?>(null) }
+    var showBirthdayDialog by remember { mutableStateOf(false) }
+    var showResetConfirmDialog by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        val json = pendingExportJson
+        pendingExportJson = null
+        if (uri == null || json == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                writer.write(json)
+            } ?: error("无法写入目标文件")
+        }.onSuccess {
+            onReportExport(true, selectedModule, null)
+        }.onFailure { err ->
+            onReportExport(false, selectedModule, err.message)
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: error("无法读取所选文件")
+        }.onSuccess { raw ->
+            onImportJson(selectedModule, raw)
+        }.onFailure { err ->
+            onReportExport(false, selectedModule, err.message)
+        }
+    }
+
+    AcnhContentContainer {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item(key = "section_appearance") {
+                SettingsSectionCard(
+                    title = "外观与风格",
+                    icon = AcnhIcons.Palette,
+                ) {
+                    Text(
+                        text = "颜色模式",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        ThemeColorMode.entries.forEachIndexed { index, mode ->
+                            SegmentedButton(
+                                selected = themeColorMode == mode,
+                                onClick = {
+                                    if (themeColorMode != mode) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSelectThemeColorMode(mode)
+                                    }
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = ThemeColorMode.entries.size,
+                                ),
+                                icon = {
+                                    Icon(
+                                        imageVector = mode.iconVector(),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                            ) {
+                                Text(mode.label(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "应用界面风格",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        AcnhStyleRegistry.renderers.forEach { renderer ->
+                            UiStyleOptionRow(
+                                displayName = renderer.displayName,
+                                summary = renderer.summary,
+                                badgeText = if (renderer.isAvailable) "当前默认" else "接口预留",
+                                selected = appDesignStyle == renderer.style,
+                                onClick = {
+                                    if (appDesignStyle != renderer.style) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onSelectAppDesignStyle(renderer.style)
+                                    }
+                                },
+                            )
+                        }
+
+                        val activeRenderer = AcnhStyleRegistry.resolve(appDesignStyle)
+                        AnimatedVisibility(visible = !activeRenderer.isAvailable) {
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                            ) {
+                                Text(
+                                    text = "已选中 ${activeRenderer.displayName} 风格接口；当前未引入外部组件库，暂以 Material Design 3 兼容渲染",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(10.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "section_island") {
+                SettingsSectionCard(
+                    title = "小岛与玩家偏好",
+                    icon = AcnhIcons.CalendarToday,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "所在半球",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            Hemisphere.entries.forEachIndexed { index, hemisphere ->
+                                val selected = summary.hemisphere == hemisphere
+                                SegmentedButton(
+                                    selected = selected,
+                                    onClick = {
+                                        if (!selected) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onSelectHemisphere(hemisphere)
+                                        }
+                                    },
+                                    shape = SegmentedButtonDefaults.itemShape(
+                                        index = index,
+                                        count = Hemisphere.entries.size,
+                                    ),
+                                ) {
+                                    Text(if (hemisphere == Hemisphere.North) "北半球" else "南半球")
+                                }
+                            }
+                        }
+                        Text(
+                            text = "同步作用于右上角半球切换、图鉴可抓时段与岛民活动日历",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = "玩家生日",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = summary.birthday?.let { "${it.month} 月 ${it.day} 日" } ?: "未设置（用于岛民生日日历倒计时）",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (summary.birthday != null) {
+                                TextButton(onClick = onClearBirthday) {
+                                    Text("清除")
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = { showBirthdayDialog = true },
+                                modifier = Modifier.heightIn(min = 42.dp),
+                            ) {
+                                Text(if (summary.birthday == null) "设置" else "修改")
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "section_backup") {
+                SettingsSectionCard(
+                    title = "存档概览与导入导出",
+                    icon = AcnhIcons.Archive,
+                ) {
+                    ProgressRow(
+                        label = "博物馆收集 (${if (summary.hemisphere == Hemisphere.North) "北半球" else "南半球"})",
+                        current = summary.museumDonatedCount,
+                        total = summary.museumTotalCount,
+                        detail = "生物 ${summary.crittersDonated}/${summary.crittersTotal} · 艺术品 ${summary.artworksDonated}/${summary.artworksTotal} · 化石 ${summary.fossilsDonated}/${summary.fossilsTotal}",
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ProgressRow(
+                        label = "K.K. 唱片",
+                        current = summary.songsOwned,
+                        total = summary.songsTotal,
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ProgressRow(
+                        label = "岛民档案",
+                        current = summary.villagersMet,
+                        total = summary.villagersTotal,
+                        detail = "已相遇 ${summary.villagersMet}/${summary.villagersTotal} · 已获照片 ${summary.villagerPhotos}/${summary.villagersTotal}",
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "JSON 备份导出与恢复",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "支持导出全部进度合集，或单独导出与网页版互通的分模块 JSON 文件",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            BackupModule.entries.forEach { module ->
+                                FilterChip(
+                                    selected = selectedModule == module,
+                                    onClick = { selectedModule = module },
+                                    label = { Text(module.label) },
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Button(
+                                onClick = {
+                                    coroutineScope.launch {
+                                        val json = onPrepareExport(selectedModule)
+                                        if (json != null) {
+                                            pendingExportJson = json
+                                            exportLauncher.launch(selectedModule.defaultFileName)
+                                        }
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
+                            ) {
+                                Text("导出 JSON")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp),
+                            ) {
+                                Text("导入恢复")
+                            }
+                        }
+
+                        TextButton(
+                            onClick = {
+                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, onBuildShareText())
+                                }
+                                context.startActivity(Intent.createChooser(sendIntent, "分享小岛图鉴进度"))
+                            },
+                            modifier = Modifier.align(Alignment.End),
+                        ) {
+                            Icon(
+                                imageVector = AcnhIcons.Share,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.size(6.dp))
+                            Text("分享小岛进度摘要")
+                        }
+
+                        AnimatedVisibility(visible = feedback != null) {
+                            feedback?.let { fb ->
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = if (fb.isError) {
+                                        MaterialTheme.colorScheme.errorContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    },
+                                ) {
+                                    Text(
+                                        text = fb.message,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (fb.isError) {
+                                            MaterialTheme.colorScheme.onErrorContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(10.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "section_reset") {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = AcnhIcons.RestartAlt,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Text(
+                                    text = "从头开始",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                            Text(
+                                text = "清空全部收集记录、岛民档案、好感度与玩家生日，并重置半球为北半球",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.86f),
+                            )
+                        }
+                        Button(
+                            onClick = { showResetConfirmDialog = true },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError,
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text("清空数据")
+                        }
+                    }
+                }
+            }
+
+            item(key = "section_about") {
+                SettingsSectionCard(
+                    title = "关于动森小手册",
+                    icon = AcnhIcons.Info,
+                ) {
+                    AboutKeyValueRow(label = "应用名称", value = "动森小手册 · Island Field Notes")
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AboutKeyValueRow(label = "应用版本", value = "v${BuildConfig.VERSION_NAME}")
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AboutKeyValueRow(label = "数据快照", value = summary.sourceCommit)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Text(
+                        text = "已内置 ${summary.crittersTotal} 种生物、${summary.artworksTotal} 件艺术品、${summary.fossilsTotal} 件化石、${summary.songsTotal} 张唱片、${summary.villagersTotal} 位岛民与 ${summary.recipesTotal} 道料理食谱；全本地运行且零网络权限，你的进度仅保存于本机 DataStore",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            item(key = "bottom_spacer") {
+                Spacer(Modifier.height(12.dp))
+            }
+        }
+    }
+
+    if (showBirthdayDialog) {
+        BirthdayPickerDialog(
+            initial = summary.birthday,
+            onDismiss = { showBirthdayDialog = false },
+            onConfirm = { month, day ->
+                showBirthdayDialog = false
+                onSaveBirthday(month, day)
+            },
+        )
+    }
+
+    if (showResetConfirmDialog) {
+        ResetProgressConfirmDialog(
+            onDismiss = { showResetConfirmDialog = false },
+            onConfirm = {
+                showResetConfirmDialog = false
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onResetAllData()
+            },
+        )
+    }
+}
+
+@Composable
+private fun SettingsSectionCard(
+    title: String,
+    icon: ImageVector,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun UiStyleOptionRow(
+    displayName: String,
+    summary: String,
+    badgeText: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val borderColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        Color.Transparent
+    }
+
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = displayName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    AcnhStatusTag(
+                        text = badgeText,
+                        tone = if (selected) AcnhTagTone.Positive else AcnhTagTone.Neutral,
+                    )
+                }
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProgressRow(
+    label: String,
+    current: Int,
+    total: Int,
+    detail: String? = null,
+) {
+    val progress = if (total > 0) current.toFloat() / total.toFloat() else 0f
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "$current / $total",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        AcnhProgressBar(
+            progress = { progress.coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (detail != null) {
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AboutKeyValueRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BirthdayPickerDialog(
+    initial: BirthdaySave?,
+    onDismiss: () -> Unit,
+    onConfirm: (Int, Int) -> Unit,
+) {
+    var selectedMonth by remember { mutableIntStateOf(initial?.month ?: 1) }
+    var selectedDay by remember { mutableIntStateOf(initial?.day ?: 1) }
+    val maxDay = maxDayOfMonth(selectedMonth)
+    if (selectedDay > maxDay) {
+        selectedDay = maxDay
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("设置玩家生日") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "选择月份",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    (1..12).forEach { month ->
+                        FilterChip(
+                            selected = selectedMonth == month,
+                            onClick = { selectedMonth = month },
+                            label = { Text("${month}月") },
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "日期：$selectedMonth 月 $selectedDay 日",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = { selectedDay = if (selectedDay <= 1) maxDay else selectedDay - 1 },
+                        ) {
+                            Text("-")
+                        }
+                        OutlinedButton(
+                            onClick = { selectedDay = if (selectedDay >= maxDay) 1 else selectedDay + 1 },
+                        ) {
+                            Text("+")
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onConfirm(selectedMonth, selectedDay) }) {
+                Text("保存")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("取消")
+            }
+        },
+    )
+}
+
+@Composable
+private fun ResetProgressConfirmDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = AcnhIcons.Warning,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+            )
+        },
+        title = { Text("确定要从头开始吗") },
+        text = {
+            Text(
+                text = "此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、玩家生日与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份",
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) {
+                Text("确认从头开始")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("取消")
+            }
+        },
+    )
+}
+
+private fun maxDayOfMonth(month: Int): Int = when (month) {
+    2 -> 29
+    4, 6, 9, 11 -> 30
+    else -> 31
+}
+
+private fun ThemeColorMode.label(): String = when (this) {
+    ThemeColorMode.System -> "跟随系统"
+    ThemeColorMode.Light -> "亮色"
+    ThemeColorMode.Dark -> "深色"
+}
+
+private fun ThemeColorMode.iconVector(): ImageVector = when (this) {
+    ThemeColorMode.System -> AcnhIcons.BrightnessAuto
+    ThemeColorMode.Light -> AcnhIcons.LightMode
+    ThemeColorMode.Dark -> AcnhIcons.DarkMode
+}

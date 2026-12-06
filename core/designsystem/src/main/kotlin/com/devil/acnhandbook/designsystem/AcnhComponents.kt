@@ -46,16 +46,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import androidx.compose.runtime.remember
 
 /** Adaptive width breakpoints following Material Design 3 window size classes. */
 enum class AcnhWidthClass {
@@ -583,36 +588,25 @@ fun AcnhAssetImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
 ) {
-    val normalized = assetPath.removePrefix("assets/").let {
-        if (it.startsWith("images/")) it else "images/$it"
+    val context = LocalContext.current
+    val request = remember(assetPath, context) {
+        val normalized = assetPath.removePrefix("assets/").let {
+            if (it.startsWith("images/")) it else "images/$it"
+        }
+        ImageRequest.Builder(context)
+            .data("file:///android_asset/$normalized")
+            .crossfade(false)
+            .build()
     }
-    SubcomposeAsyncImage(
-        model = "file:///android_asset/$normalized",
+    val fallbackColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
+    val placeholderPainter = remember(fallbackColor) { ColorPainter(fallbackColor) }
+    AsyncImage(
+        model = request,
         contentDescription = contentDescription,
         modifier = modifier,
         contentScale = contentScale,
-        loading = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            )
-        },
-        error = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = AcnhIcons.Flower,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        },
+        placeholder = placeholderPainter,
+        error = placeholderPainter,
     )
 }
 

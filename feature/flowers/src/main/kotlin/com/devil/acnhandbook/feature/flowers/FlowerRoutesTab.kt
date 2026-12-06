@@ -44,10 +44,16 @@ internal fun RoutesTabContent(
 ) {
     val selectedTarget = state.targetOptions.firstOrNull { it.colorKey == state.selectedTargetColor }
     val finalStep = state.routeSteps.lastOrNull()
-    val seedLabels = remember(state.selectedSpecies, state.catalog) {
+    val seedLabels = remember(state.selectedSpeciesId, state.selectedSpecies, state.catalog) {
         state.selectedSpecies.seeds.keys.map { colorKey ->
-            state.catalog.color(colorKey)?.label ?: colorKey
+            GeneticsEngine.displayColorLabel(state.selectedSpeciesId, colorKey, state.catalog)
         }
+    }
+    val gardenFlowerAsset = remember(state.selectedSpeciesId, state.selectedSpecies) {
+        val colorKey = state.selectedSpecies.icon
+            ?: state.selectedSpecies.seeds.keys.firstOrNull()
+            ?: "red"
+        FlowersViewModel.flowerImageAsset(state.selectedSpeciesId, colorKey)
     }
 
     LazyColumn(
@@ -154,7 +160,11 @@ internal fun RoutesTabContent(
         }
 
         item(key = "garden_note") {
-            GardenNoteCard(onOpenGuide = onOpenGuide)
+            GardenNoteCard(
+                speciesName = state.selectedSpecies.name,
+                flowerAssetPath = gardenFlowerAsset,
+                onOpenGuide = onOpenGuide,
+            )
         }
 
         item(key = "bottom_spacer") {

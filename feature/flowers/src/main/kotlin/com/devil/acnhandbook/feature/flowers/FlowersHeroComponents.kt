@@ -177,6 +177,8 @@ private fun HeroSeedPackRow(
 
 @Composable
 internal fun GardenNoteCard(
+    speciesName: String,
+    flowerAssetPath: String,
     onOpenGuide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -234,7 +236,11 @@ internal fun GardenNoteCard(
                     )
                 }
 
-                GardenPlotDiagram(modifier = Modifier.fillMaxWidth())
+                GardenPlotDiagram(
+                    speciesName = speciesName,
+                    flowerAssetPath = flowerAssetPath,
+                    modifier = Modifier.fillMaxWidth(),
+                )
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
@@ -274,6 +280,8 @@ internal fun GardenNoteCard(
  */
 @Composable
 private fun GardenPlotDiagram(
+    speciesName: String,
+    flowerAssetPath: String,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -327,8 +335,8 @@ private fun GardenPlotDiagram(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         AcnhAssetImage(
-                                            assetPath = "images/flowers/rose-red.webp",
-                                            contentDescription = "相邻亲本花朵",
+                                            assetPath = flowerAssetPath,
+                                            contentDescription = "相邻亲本${speciesName}",
                                             modifier = Modifier.size(28.dp),
                                         )
                                     }

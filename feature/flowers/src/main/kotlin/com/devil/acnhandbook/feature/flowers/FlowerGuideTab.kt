@@ -212,7 +212,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                                 )
                             }
                             val seedLine = species.seeds.entries.joinToString("  ·  ") { (colorKey, gene) ->
-                                val label = state.catalog.color(colorKey)?.label ?: colorKey
+                                val label = GeneticsEngine.displayColorLabel(speciesId, colorKey, state.catalog)
                                 "$label $gene (${GeneticsEngine.alleleFormula(gene)})"
                             }
                             Text(

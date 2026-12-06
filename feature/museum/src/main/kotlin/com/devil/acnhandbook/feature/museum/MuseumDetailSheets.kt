@@ -362,6 +362,13 @@ internal fun CritterDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     MetadataLine("出现地点", critter.place ?: "未知")
+                    if (critter.sell > 0) {
+                        MetadataLine("商店售价", "${formatBells(critter.sell)} 铃钱")
+                        when (critter.kind) {
+                            "fish" -> MetadataLine("俞司廷收购", "${formatBells((critter.sell * 1.5).toInt())} 铃钱")
+                            "bug" -> MetadataLine("龙克斯收购", "${formatBells((critter.sell * 1.5).toInt())} 铃钱")
+                        }
+                    }
                     if (!critter.weather.isNullOrBlank()) {
                         MetadataLine("天气要求", critter.weather.orEmpty())
                     }

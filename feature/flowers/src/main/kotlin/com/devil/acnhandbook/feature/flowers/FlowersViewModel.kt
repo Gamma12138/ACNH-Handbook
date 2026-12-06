@@ -327,7 +327,7 @@ class FlowersViewModel @Inject constructor(
         val color = cat.color(colorKey)
         return TargetColorOption(
             colorKey = colorKey,
-            label = color?.label ?: colorKey,
+            label = GeneticsEngine.displayColorLabel(speciesId, colorKey, cat),
             hex = color?.hex ?: "#888888",
             assetPath = flowerImageAsset(speciesId, colorKey),
         )

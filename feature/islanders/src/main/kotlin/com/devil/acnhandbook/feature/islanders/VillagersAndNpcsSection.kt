@@ -1,11 +1,8 @@
 package com.devil.acnhandbook.feature.islanders
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +33,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -170,6 +166,7 @@ internal fun VillagersTabContent(
                 items(
                     items = state.villagers,
                     key = { it.id },
+                    contentType = { "villager_card" },
                 ) { villager ->
                     VillagerGridCard(
                         villager = villager,
@@ -383,19 +380,14 @@ private fun VillagerGridCard(
     onTogglePhoto: () -> Unit,
     onClick: () -> Unit,
 ) {
-    val badgeScale by animateFloatAsState(
-        targetValue = if (met) 1f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "villager_met_badge",
-    )
-
-    ElevatedCard(
+    OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.elevatedCardColors(
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        ),
+        colors = CardDefaults.outlinedCardColors(
             containerColor = if (met) {
                 MaterialTheme.colorScheme.surfaceContainerLow
             } else {
@@ -424,17 +416,13 @@ private fun VillagerGridCard(
                             modifier = Modifier.padding(6.dp),
                         )
                     }
-                    if (badgeScale > 0.05f) {
+                    if (met) {
                         Surface(
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .size(22.dp)
-                                .graphicsLayer {
-                                    scaleX = badgeScale
-                                    scaleY = badgeScale
-                                },
+                                .size(22.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -641,7 +629,7 @@ internal fun NpcsTabContent(
                         )
                     }
                 } else {
-                    items(items = state.activeNpcs, key = { it.id }) { npc ->
+                    items(items = state.activeNpcs, key = { it.id }, contentType = { "npc_card" }) { npc ->
                         NpcGridCard(
                             npc = npc,
                             access = state.npcAccess[npc.id],
@@ -674,7 +662,7 @@ internal fun NpcsTabContent(
                                 summary = "通过 amiibo 可在本作打卡 (${cameo.size} 位)",
                             )
                         }
-                        items(items = cameo, key = { it.id }) { npc ->
+                        items(items = cameo, key = { it.id }, contentType = { "npc_card" }) { npc ->
                             NpcGridCard(
                                 npc = npc,
                                 access = null,
@@ -693,7 +681,7 @@ internal fun NpcsTabContent(
                                 summary = "未在《集合啦！动物森友会》登场 (${absent.size} 位)",
                             )
                         }
-                        items(items = absent, key = { it.id }) { npc ->
+                        items(items = absent, key = { it.id }, contentType = { "npc_card" }) { npc ->
                             NpcGridCard(
                                 npc = npc,
                                 access = null,
@@ -900,19 +888,15 @@ private fun NpcGridCard(
     onClick: () -> Unit,
 ) {
     val canTrack = npc.isActive || npc.archiveStatus == Npc.ARCHIVE_CAMEO
-    val badgeScale by animateFloatAsState(
-        targetValue = if (met) 1f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "npc_met_badge",
-    )
 
-    ElevatedCard(
+    OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.elevatedCardColors(
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        ),
+        colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
@@ -937,17 +921,13 @@ private fun NpcGridCard(
                             modifier = Modifier.padding(6.dp),
                         )
                     }
-                    if (badgeScale > 0.05f) {
+                    if (met) {
                         Surface(
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .size(22.dp)
-                                .graphicsLayer {
-                                    scaleX = badgeScale
-                                    scaleY = badgeScale
-                                },
+                                .size(22.dp),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -1021,14 +1001,13 @@ private fun NpcGridCard(
             }
 
             if (npc.isArchive && npc.functionalHistory.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    npc.functionalHistory.take(3).forEach { entry ->
-                        AcnhStatusTag(text = "${entry.platform} · ${entry.game}")
-                    }
-                }
+                Text(
+                    text = npc.functionalHistory.take(2).joinToString(" · ") { "${it.platform}·${it.game}" },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
 
             if (canTrack) {
@@ -1166,65 +1145,44 @@ private fun ProgressTogglePill(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    val scale by animateFloatAsState(
-        targetValue = if (checked) 1f else 0.98f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "pill_scale",
-    )
-    val bgColor by animateColorAsState(
-        targetValue = if (checked) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
-        label = "pill_bg",
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (checked) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        label = "pill_fg",
-    )
+    val bgColor = if (checked) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (checked) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
 
-    Surface(
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            onClick()
-        },
+    Row(
         modifier = modifier
             .height(38.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            },
-        shape = MaterialTheme.shapes.small,
-        color = bgColor,
+            .clip(MaterialTheme.shapes.small)
+            .background(bgColor)
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
+            .padding(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(15.dp),
-            )
-            Spacer(Modifier.width(5.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Medium,
-                color = contentColor,
-                maxLines = 1,
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(15.dp),
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Medium,
+            color = contentColor,
+            maxLines = 1,
+        )
     }
 }
 

@@ -1,7 +1,6 @@
 package com.devil.acnhandbook.feature.songs
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -11,6 +10,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -44,7 +44,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -52,6 +51,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
@@ -230,6 +230,7 @@ internal fun SongsScreen(
                 items(
                     items = state.songs,
                     key = { it.id },
+                    contentType = { "song_card" },
                 ) { song ->
                     SongAlbumCard(
                         song = song,
@@ -435,35 +436,25 @@ private fun SongAlbumCard(
     onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val checkScale by animateFloatAsState(
-        targetValue = if (owned) 1f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "song_owned_badge",
-    )
-    val toggleBg by animateColorAsState(
-        targetValue = if (owned) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        },
-        label = "song_toggle_bg",
-    )
-    val toggleFg by animateColorAsState(
-        targetValue = if (owned) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        label = "song_toggle_fg",
-    )
+    val toggleBg = if (owned) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val toggleFg = if (owned) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
 
-    ElevatedCard(
+    OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.elevatedCardColors(
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        ),
+        colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
@@ -501,18 +492,14 @@ private fun SongAlbumCard(
                     }
                 }
 
-                if (checkScale > 0.05f) {
+                if (owned) {
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(6.dp)
-                            .size(24.dp)
-                            .graphicsLayer {
-                                scaleX = checkScale
-                                scaleY = checkScale
-                            },
+                            .size(24.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(

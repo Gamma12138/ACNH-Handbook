@@ -132,7 +132,15 @@ class IslandersViewModel @Inject constructor(
 
     private sealed interface LoadState {
         data object Loading : LoadState
-        data class Loaded(val catalog: ContentCatalog) : LoadState
+        data class Loaded(
+            val catalog: ContentCatalog,
+            val speciesOptions: List<NamedFilterOption>,
+            val personalityOptions: List<NamedFilterOption>,
+            val genderOptions: List<NamedFilterOption>,
+            val hobbyOptions: List<NamedFilterOption>,
+            val activeNpcCategories: List<String>,
+            val archivePlatforms: List<String>,
+        ) : LoadState
         data class Failed(val message: String) : LoadState
     }
 
@@ -156,7 +164,7 @@ class IslandersViewModel @Inject constructor(
             is LoadState.Loading -> IslandersUiState.Loading
             is LoadState.Failed -> IslandersUiState.Error(catalogState.message)
             is LoadState.Loaded -> buildReadyState(
-                catalog = catalogState.catalog,
+                loaded = catalogState,
                 save = islandersSave,
                 birthday = birthdaySave,
                 hemisphere = museumSave.hemisphere,
@@ -177,7 +185,24 @@ class IslandersViewModel @Inject constructor(
         loadState.value = LoadState.Loading
         viewModelScope.launch {
             runCatching { contentRepository.loadCatalog() }
-                .onSuccess { loadState.value = LoadState.Loaded(it) }
+                .onSuccess { catalog ->
+                    val meta = catalog.villagerMeta
+                    val speciesLabels = meta.fieldLabels["speciesEn"].orEmpty()
+                    val personalityLabels = meta.fieldLabels["personalityEn"].orEmpty()
+                    val genderLabels = meta.fieldLabels["genderEn"].orEmpty()
+                    val hobbyLabels = meta.fieldLabels["hobbyEn"].orEmpty()
+                    val activeNpcs = catalog.activeNpcs
+                    val archiveNpcs = catalog.archiveNpcs
+                    loadState.value = LoadState.Loaded(
+                        catalog = catalog,
+                        speciesOptions = distinctOptions(catalog.villagers.mapNotNull { it.speciesEn }, speciesLabels),
+                        personalityOptions = distinctOptions(catalog.villagers.mapNotNull { it.personalityEn }, personalityLabels),
+                        genderOptions = distinctOptions(catalog.villagers.mapNotNull { it.genderEn }, genderLabels),
+                        hobbyOptions = distinctOptions(catalog.villagers.mapNotNull { it.hobbyEn }, hobbyLabels),
+                        activeNpcCategories = activeNpcs.mapNotNull { it.category }.distinct(),
+                        archivePlatforms = archiveNpcs.flatMap { npc -> npc.functionalHistory.map { it.platform } }.distinct(),
+                    )
+                }
                 .onFailure { error ->
                     loadState.value = LoadState.Failed(error.message ?: "无法读取岛民与活动数据")
                 }
@@ -309,12 +334,13 @@ class IslandersViewModel @Inject constructor(
     }
 
     private fun buildReadyState(
-        catalog: ContentCatalog,
+        loaded: LoadState.Loaded,
         save: IslandersSave,
         birthday: BirthdaySave?,
         hemisphere: Hemisphere,
         options: IslandersViewOptions,
     ): IslandersUiState.Ready {
+        val catalog = loaded.catalog
         val activeNpcs = catalog.activeNpcs
         val archiveNpcs = catalog.archiveNpcs
         val archiveCameo = catalog.archiveCameoNpcs
@@ -335,11 +361,6 @@ class IslandersViewModel @Inject constructor(
             save = save,
             group = IslandersGroup.Archive,
         )
-        val meta = catalog.villagerMeta
-        val speciesLabels = meta.fieldLabels["speciesEn"].orEmpty()
-        val personalityLabels = meta.fieldLabels["personalityEn"].orEmpty()
-        val genderLabels = meta.fieldLabels["genderEn"].orEmpty()
-        val hobbyLabels = meta.fieldLabels["hobbyEn"].orEmpty()
 
         return IslandersUiState.Ready(
             options = options,
@@ -369,13 +390,13 @@ class IslandersViewModel @Inject constructor(
             photoActiveNpcs = save.photoIds(IslandersGroup.Npcs).toHashSet(),
             metArchiveNpcs = save.metIds(IslandersGroup.Archive).toHashSet(),
             photoArchiveNpcs = save.photoIds(IslandersGroup.Archive).toHashSet(),
-            villagerMeta = meta,
-            speciesOptions = distinctOptions(catalog.villagers.mapNotNull { it.speciesEn }, speciesLabels),
-            personalityOptions = distinctOptions(catalog.villagers.mapNotNull { it.personalityEn }, personalityLabels),
-            genderOptions = distinctOptions(catalog.villagers.mapNotNull { it.genderEn }, genderLabels),
-            hobbyOptions = distinctOptions(catalog.villagers.mapNotNull { it.hobbyEn }, hobbyLabels),
-            activeNpcCategories = activeNpcs.mapNotNull { it.category }.distinct(),
-            archivePlatforms = archiveNpcs.flatMap { npc -> npc.functionalHistory.map { it.platform } }.distinct(),
+            villagerMeta = catalog.villagerMeta,
+            speciesOptions = loaded.speciesOptions,
+            personalityOptions = loaded.personalityOptions,
+            genderOptions = loaded.genderOptions,
+            hobbyOptions = loaded.hobbyOptions,
+            activeNpcCategories = loaded.activeNpcCategories,
+            archivePlatforms = loaded.archivePlatforms,
             npcFlow = catalog.npcFlow,
             villagerFlow = catalog.villagerFlow,
             npcAccess = catalog.npcAccess,

@@ -135,15 +135,12 @@ internal fun CookingScreen(
             )
         }
 
-        AnimatedContent(
-            targetState = state.filters.selectedTab,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            label = "cooking_tab_content",
-        ) { tab ->
-            when (tab) {
+        ) {
+            when (state.filters.selectedTab) {
                 CookingTab.Recipes -> RecipesTabContent(
                     state = state,
                     compactHeight = compactHeight,
@@ -315,7 +312,11 @@ private fun RecipesTabContent(
                     )
                 }
             } else {
-                items(items = state.recipes, key = { it.id }) { recipe ->
+                items(
+                    items = state.recipes,
+                    key = { it.id },
+                    contentType = { "recipe_card" },
+                ) { recipe ->
                     RecipeCardItem(
                         recipe = recipe,
                         categoryLabel = state.groups.categoryLabels[recipe.category] ?: "料理",
@@ -533,10 +534,14 @@ private fun RecipeCardItem(
     categoryLabel: String,
     onClick: () -> Unit,
 ) {
-    ElevatedCard(
+    OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.elevatedCardColors(
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        ),
+        colors = CardDefaults.outlinedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
@@ -581,17 +586,15 @@ private fun RecipeCardItem(
                 }
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                recipe.ingredients.forEach { ing ->
-                    AcnhStatusTag(
-                        text = "${ing.nameZh ?: ing.nameEn ?: ""} ×${ing.quantity}",
-                        tone = AcnhTagTone.Neutral,
-                    )
-                }
-            }
+            Text(
+                text = recipe.ingredients.joinToString(" · ") {
+                    "${it.nameZh ?: it.nameEn ?: ""}×${it.quantity}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

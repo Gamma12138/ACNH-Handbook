@@ -1,10 +1,7 @@
 package com.devil.acnhandbook.feature.islanders
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -128,15 +125,12 @@ internal fun IslandersScreen(
             )
         }
 
-        AnimatedContent(
-            targetState = state.options.selectedTab,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            label = "islanders_tab_content",
-        ) { tab ->
-            when (tab) {
+        ) {
+            when (state.options.selectedTab) {
                 IslandersTab.Villagers -> VillagersTabContent(
                     state = state,
                     compactHeight = compactHeight,

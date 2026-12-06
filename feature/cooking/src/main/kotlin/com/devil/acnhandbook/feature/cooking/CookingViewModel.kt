@@ -87,7 +87,11 @@ class CookingViewModel @Inject constructor(
 
     private sealed interface LoadState {
         data object Loading : LoadState
-        data class Loaded(val catalog: ContentCatalog) : LoadState
+        data class Loaded(
+            val catalog: ContentCatalog,
+            val ingredientsByNameEn: Map<String, Ingredient>,
+            val atlasGroups: List<IngredientAtlasGroupUi>,
+        ) : LoadState
         data class Failed(val message: String) : LoadState
     }
 
@@ -107,7 +111,7 @@ class CookingViewModel @Inject constructor(
         when (state) {
             is LoadState.Loading -> CookingUiState.Loading
             is LoadState.Failed -> CookingUiState.Error(state.message)
-            is LoadState.Loaded -> buildReadyState(state.catalog, currentFilters)
+            is LoadState.Loaded -> buildReadyState(state, currentFilters)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -123,7 +127,23 @@ class CookingViewModel @Inject constructor(
         loadState.value = LoadState.Loading
         viewModelScope.launch {
             runCatching { contentRepository.loadCatalog() }
-                .onSuccess { loadState.value = LoadState.Loaded(it) }
+                .onSuccess { catalog ->
+                    val ingredientMap = catalog.cooking.ingredients.mapNotNull { ing ->
+                        ing.nameEn?.let { it to ing }
+                    }.toMap()
+                    val atlasGroups = catalog.cookingGroups.ingredientAtlasCategories.map { group ->
+                        IngredientAtlasGroupUi(
+                            id = group.id,
+                            label = group.label,
+                            ingredients = group.names.mapNotNull { ingredientMap[it] },
+                        )
+                    }
+                    loadState.value = LoadState.Loaded(
+                        catalog = catalog,
+                        ingredientsByNameEn = ingredientMap,
+                        atlasGroups = atlasGroups,
+                    )
+                }
                 .onFailure { error ->
                     loadState.value = LoadState.Failed(error.message ?: "无法加载料理图鉴数据")
                 }
@@ -181,14 +201,13 @@ class CookingViewModel @Inject constructor(
     }
 
     private fun buildReadyState(
-        catalog: ContentCatalog,
+        loaded: LoadState.Loaded,
         filters: CookingFilterState,
     ): CookingUiState.Ready {
+        val catalog = loaded.catalog
         val cooking = catalog.cooking
         val groups = catalog.cookingGroups
-        val ingredientMap = cooking.ingredients.mapNotNull { ing ->
-            ing.nameEn?.let { it to ing }
-        }.toMap()
+        val ingredientMap = loaded.ingredientsByNameEn
 
         val query = filters.query.trim().lowercase(Locale.ROOT)
         val filteredRecipes = cooking.recipes.filter { recipe ->
@@ -217,13 +236,7 @@ class CookingViewModel @Inject constructor(
             CookingSortOrder.NameEn -> filteredRecipes.sortedBy { it.nameEn ?: it.nameZh }
         }
 
-        val atlasGroups = groups.ingredientAtlasCategories.map { group ->
-            IngredientAtlasGroupUi(
-                id = group.id,
-                label = group.label,
-                ingredients = group.names.mapNotNull { ingredientMap[it] },
-            )
-        }
+        val atlasGroups = loaded.atlasGroups
 
         val selectedPantry = filters.pantryIngredientNames
         val readyToCook = mutableListOf<FridgeMatchResult>()

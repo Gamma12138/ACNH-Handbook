@@ -48,15 +48,28 @@ class EventCalendarTest {
     }
 
     @Test
-    fun `fixed new year wraps across december to january`() {
+    fun `fixed new year includes both active january rollover and year-end spans`() {
         val ranges = EventCalendar.resolveRanges(
             DateRule(type = "fixed", start = listOf(12, 22), end = listOf(1, 5)),
             year = 2026,
         )
         assertEquals(
-            listOf(DateRange(LocalDate.of(2026, 12, 22), LocalDate.of(2027, 1, 5))),
+            listOf(
+                DateRange(LocalDate.of(2025, 12, 22), LocalDate.of(2026, 1, 5)),
+                DateRange(LocalDate.of(2026, 12, 22), LocalDate.of(2027, 1, 5)),
+            ),
             ranges,
         )
+        assertEquals(EventStatus.Live, EventCalendar.statusOf(ranges, LocalDate.of(2026, 1, 3), 2026))
+        assertTrue(ranges.any { it.intersectsMonth(2026, 1) })
+    }
+
+    @Test
+    fun `lunar rule resolves corrected 2027 and 2030 chinese new year dates`() {
+        val cny2027 = EventCalendar.resolveRanges(DateRule(type = "lunar", month = 1, day = 1), year = 2027)
+        val cny2030 = EventCalendar.resolveRanges(DateRule(type = "lunar", month = 1, day = 1), year = 2030)
+        assertEquals(listOf(DateRange(LocalDate.of(2027, 2, 6), LocalDate.of(2027, 2, 6))), cny2027)
+        assertEquals(listOf(DateRange(LocalDate.of(2030, 2, 3), LocalDate.of(2030, 2, 3))), cny2030)
     }
 
     @Test

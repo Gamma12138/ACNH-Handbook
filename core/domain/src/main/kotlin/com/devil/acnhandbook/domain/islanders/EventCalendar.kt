@@ -125,12 +125,26 @@ object EventCalendar {
             val startPair = rule.start
             val endPair = rule.end
             if (startPair != null && startPair.size >= 2 && endPair != null && endPair.size >= 2) {
-                val start = LocalDate.of(year, startPair[0], startPair[1])
-                var end = LocalDate.of(year, endPair[0], endPair[1])
-                if (end.isBefore(start)) {
-                    end = LocalDate.of(year + 1, endPair[0], endPair[1])
+                val startMonth = startPair[0]
+                val startDay = startPair[1]
+                val endMonth = endPair[0]
+                val endDay = endPair[1]
+                val start = LocalDate.of(year, startMonth, startDay)
+                val sameYearEnd = LocalDate.of(year, endMonth, endDay)
+                if (sameYearEnd.isBefore(start)) {
+                    listOf(
+                        DateRange(
+                            start = LocalDate.of(year - 1, startMonth, startDay),
+                            end = sameYearEnd,
+                        ),
+                        DateRange(
+                            start = start,
+                            end = LocalDate.of(year + 1, endMonth, endDay),
+                        ),
+                    )
+                } else {
+                    listOf(DateRange(start, sameYearEnd))
                 }
-                listOf(DateRange(start, end))
             } else emptyList()
         }
         "easter" -> {
@@ -194,10 +208,10 @@ object EventCalendar {
         2024 to lunarEntry(2024, 2, 10, 6, 10, 8, 10, 9, 17),
         2025 to lunarEntry(2025, 1, 29, 5, 31, 8, 29, 10, 6),
         2026 to lunarEntry(2026, 2, 17, 6, 19, 8, 19, 9, 25),
-        2027 to lunarEntry(2027, 2, 7, 6, 9, 8, 8, 9, 15),
+        2027 to lunarEntry(2027, 2, 6, 6, 9, 8, 8, 9, 15),
         2028 to lunarEntry(2028, 1, 26, 5, 28, 8, 26, 10, 3),
         2029 to lunarEntry(2029, 2, 13, 6, 16, 8, 16, 9, 22),
-        2030 to lunarEntry(2030, 2, 2, 6, 5, 8, 5, 9, 12),
+        2030 to lunarEntry(2030, 2, 3, 6, 5, 8, 5, 9, 12),
         2031 to lunarEntry(2031, 1, 23, 6, 24, 8, 24, 10, 1),
         2032 to lunarEntry(2032, 2, 11, 6, 12, 8, 12, 9, 19),
         2033 to lunarEntry(2033, 1, 31, 6, 1, 8, 1, 9, 8),

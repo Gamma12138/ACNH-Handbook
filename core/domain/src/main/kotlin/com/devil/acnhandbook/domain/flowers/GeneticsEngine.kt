@@ -523,17 +523,6 @@ object GeneticsEngine {
         return nodeDisplayLabel(sourceRef, colorLabel, species.name)
     }
 
-    fun sourceDisplayLabel(
-        sourceRef: String,
-        species: FlowerSpecies,
-        catalog: FlowerCatalog,
-    ): String = sourceDisplayLabel(
-        speciesId = catalog.species.entries.firstOrNull { it.value == species }?.key.orEmpty(),
-        sourceRef = sourceRef,
-        species = species,
-        catalog = catalog,
-    )
-
     fun sourceColor(sourceRef: String, species: FlowerSpecies): String {
         if (sourceRef.startsWith("seed:")) return sourceRef.removePrefix("seed:")
         return species.nodes[sourceRef]?.color ?: sourceRef

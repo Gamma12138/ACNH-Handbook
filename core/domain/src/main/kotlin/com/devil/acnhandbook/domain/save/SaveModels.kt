@@ -40,11 +40,6 @@ enum class IslandersGroup(val wire: String) {
     Villagers("villagers"),
     Npcs("npcs"),
     Archive("archive"),
-    ;
-
-    companion object {
-        fun fromWire(value: String): IslandersGroup? = entries.firstOrNull { it.wire == value }
-    }
 }
 
 data class MuseumSave(

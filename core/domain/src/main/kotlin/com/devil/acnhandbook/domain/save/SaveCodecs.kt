@@ -73,13 +73,13 @@ object MuseumSaveCodec {
 /** K.K. records backup, version 1. */
 object MusicSaveCodec {
     fun parse(text: String, known: KnownIds): MusicSave {
-        val root = parseObject(text, "无法识别这份 K.K. 唱片存档。")
+        val root = parseObject(text, "无法识别这份 K.K. 唱片存档")
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别这份 K.K. 唱片存档。")
+            null -> throw SaveFormatException("无法识别这份 K.K. 唱片存档")
             MusicSave.VERSION -> Unit
             else -> throw SaveFormatException("不支持的唱片存档版本：$version")
         }
-        val owned = root["owned"] ?: throw SaveFormatException("无法识别这份 K.K. 唱片存档。")
+        val owned = root["owned"] ?: throw SaveFormatException("无法识别这份 K.K. 唱片存档")
         return MusicSave(owned = validate(asStringList(owned), known.songs, "唱片"))
     }
 
@@ -94,9 +94,9 @@ object MusicSaveCodec {
 /** Islanders backup, version 1: met and photo progress for villagers, NPCs and archive entries. */
 object IslandersSaveCodec {
     fun parse(text: String, known: KnownIds): IslandersSave {
-        val root = parseObject(text, "无法识别这份岛民存档的版本。")
+        val root = parseObject(text, "无法识别这份岛民存档的版本")
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别这份岛民存档的版本。")
+            null -> throw SaveFormatException("无法识别这份岛民存档的版本")
             IslandersSave.VERSION -> Unit
             else -> throw SaveFormatException("不支持的岛民存档版本：$version")
         }
@@ -122,9 +122,9 @@ object IslandersSaveCodec {
         label: String,
         known: KnownIds,
     ): Map<IslandersGroup, List<String>> {
-        val track = element as? JsonObject ?: throw SaveFormatException("备份缺少${label}记录。")
+        val track = element as? JsonObject ?: throw SaveFormatException("备份缺少${label}记录")
         return IslandersGroup.entries.associateWith { group ->
-            val ids = track[group.wire] ?: throw SaveFormatException("备份缺少${label}记录。")
+            val ids = track[group.wire] ?: throw SaveFormatException("备份缺少${label}记录")
             validate(asStringList(ids), known.forGroup(group), groupLabel(group) + label)
         }
     }
@@ -139,16 +139,16 @@ object IslandersSaveCodec {
 /** Player birthday backup, version 1. */
 object BirthdaySaveCodec {
     fun parse(text: String): BirthdaySave {
-        val root = parseObject(text, "无法识别玩家生日存档。")
+        val root = parseObject(text, "无法识别玩家生日存档")
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别玩家生日存档。")
+            null -> throw SaveFormatException("无法识别玩家生日存档")
             BirthdaySave.VERSION -> Unit
             else -> throw SaveFormatException("不支持的玩家生日存档版本：$version")
         }
         val month = root.int("month")
         val day = root.int("day")
         if (month == null || day == null || !isValidBirthday(month, day)) {
-            throw SaveFormatException("无法识别玩家生日存档。")
+            throw SaveFormatException("无法识别玩家生日存档")
         }
         return BirthdaySave(month = month, day = day)
     }
@@ -226,8 +226,8 @@ object FullBackupCodec {
     )
 }
 
-private const val MUSEUM_MESSAGE = "无法识别这份博物馆存档的版本、半球或收藏记录。"
-private const val FULL_BACKUP_MESSAGE = "无法识别这份完整进度备份文件的格式或版本。"
+private const val MUSEUM_MESSAGE = "无法识别这份博物馆存档的版本、半球或收藏记录"
+private const val FULL_BACKUP_MESSAGE = "无法识别这份完整进度备份文件的格式或版本"
 
 private val JSON = Json { ignoreUnknownKeys = true; explicitNulls = false }
 private val SOURCE_JSON = Json { encodeDefaults = true; explicitNulls = false }
@@ -249,11 +249,11 @@ private fun hemisphereOf(root: JsonObject): Hemisphere =
 private fun asStringList(element: JsonElement): List<String> =
     runCatching {
         JSON.decodeFromJsonElement(ListSerializer(String.serializer()), element)
-    }.getOrElse { throw SaveFormatException("备份中的记录格式无法识别。") }
+    }.getOrElse { throw SaveFormatException("备份中的记录格式无法识别") }
 
 private fun validate(ids: List<String>, valid: Set<String>, label: String): List<String> {
     if (ids.any { it !in valid } || ids.distinct().size != ids.size) {
-        throw SaveFormatException("无法识别备份中的${label}记录。")
+        throw SaveFormatException("无法识别备份中的${label}记录")
     }
     return ids
 }

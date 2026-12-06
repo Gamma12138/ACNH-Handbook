@@ -1,6 +1,5 @@
 package com.devil.acnhandbook.model
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Content bundle metadata that ships inside the APK assets. */
@@ -31,13 +30,6 @@ object ContentFiles {
     const val FLOWERS = "flowers.json"
     const val SCIENTIFIC_NAMES = "scientific-names.json"
     const val COOKING_GROUPS = "cooking-groups.json"
+    const val VILLAGER_META = "villager-meta.json"
     const val MANIFEST = "content-manifest.json"
 }
-
-/** A single record count as reported by [ContentManifest]. */
-@Serializable
-data class ContentCounts(
-    @SerialName("villagers") val villagers: Int,
-    @SerialName("npcs") val npcs: Int,
-    @SerialName("critters") val critters: Int,
-)

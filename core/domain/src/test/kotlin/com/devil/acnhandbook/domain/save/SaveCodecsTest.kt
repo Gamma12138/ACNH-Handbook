@@ -58,7 +58,7 @@ class MuseumSaveCodecTest {
                 KNOWN,
             )
         }
-        assertEquals("无法识别备份中的生物记录。", error.message)
+        assertEquals("无法识别备份中的生物记录", error.message)
     }
 
     @Test
@@ -161,7 +161,7 @@ class IslandersSaveCodecTest {
                 KNOWN,
             )
         }
-        assertEquals("无法识别备份中的历代 NPC 相遇记录。", error.message)
+        assertEquals("无法识别备份中的历代 NPC 相遇记录", error.message)
     }
 
     @Test

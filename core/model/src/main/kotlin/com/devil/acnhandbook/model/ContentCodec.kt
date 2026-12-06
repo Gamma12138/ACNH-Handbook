@@ -35,7 +35,7 @@ object ContentCodec {
         flowers = decode(read(ContentFiles.FLOWERS)),
         scientificNames = decode(read(ContentFiles.SCIENTIFIC_NAMES)),
         cookingGroups = decode(read(ContentFiles.COOKING_GROUPS)),
-        villagerMeta = decode(read("villager-meta.json")),
+        villagerMeta = decode(read(ContentFiles.VILLAGER_META)),
     )
 
     fun decodeManifest(text: String): ContentManifest = decode(text)

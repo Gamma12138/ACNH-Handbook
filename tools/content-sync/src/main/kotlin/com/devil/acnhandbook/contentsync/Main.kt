@@ -114,7 +114,7 @@ private val DIRECT_COPY = listOf(
     "flowers.json",
     "scientific-names.json",
     "cooking-groups.json",
-    "villager-meta.json",
+    com.devil.acnhandbook.model.ContentFiles.VILLAGER_META,
 )
 
 private fun recordCounts(fileName: String, element: JsonElement, counts: MutableMap<String, Int>) {
@@ -143,7 +143,8 @@ private fun recordCounts(fileName: String, element: JsonElement, counts: Mutable
             val obj = element as JsonObject
             counts["flowerSpecies"] = (obj["species"] as? JsonObject)?.size ?: 0
         }
-        "npc-access.json", "phenotypes.json", "scientific-names.json", "cooking-groups.json", "villager-meta.json" -> {
+        "npc-access.json", "phenotypes.json", "scientific-names.json", "cooking-groups.json",
+        com.devil.acnhandbook.model.ContentFiles.VILLAGER_META -> {
             counts[fileName.substringBefore(".json")] = (element as JsonObject).size
         }
         else -> {

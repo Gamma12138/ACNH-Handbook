@@ -270,42 +270,48 @@ private fun SongsHeroHeader(
     totalCount: Int,
 ) {
     AcnhHeroSurface { palette ->
-        Row(
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            AcnhHeroEyebrowPill(
+                text = "K.K. SLIDER AIRCHECKS",
+                palette = palette,
+                showAccentDot = true,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                AcnhHeroEyebrowPill(
-                    text = "K.K. SLIDER AIRCHECKS",
-                    palette = palette,
-                    showAccentDot = true,
-                )
-                Text(
-                    text = "K.K. 唱片收藏",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.content,
-                )
-                Text(
-                    text = "把广场现场旋律收进黑胶唱片架，点击封面可打开旋转唱盘详情",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.content.copy(alpha = 0.88f),
-                )
-                AcnhHeroEyebrowPill(
-                    text = "已拥有 $ownedCount / $totalCount",
-                    palette = palette,
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = "K.K. 唱片收藏",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.content,
+                    )
+                    Text(
+                        text = "收集岛上现场旋律，填满你的唱片架",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.content.copy(alpha = 0.88f),
+                    )
+                    AcnhHeroEyebrowPill(
+                        text = "已拥有 $ownedCount / $totalCount",
+                        palette = palette,
+                    )
+                }
+
+                AcnhAssetImage(
+                    assetPath = "songs/kk.webp",
+                    contentDescription = "K.K.",
+                    modifier = Modifier.size(96.dp),
                 )
             }
-
-            AcnhAssetImage(
-                assetPath = "songs/kk.webp",
-                contentDescription = "K.K.",
-                modifier = Modifier.size(92.dp),
-            )
         }
     }
 }

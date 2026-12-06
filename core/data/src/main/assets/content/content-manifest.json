@@ -29,7 +29,7 @@
         "artworks.json": "sha256-d9fa0f3b1bf01c7e5f525e67454221004a35efdb95bf2858c8ec380918b9a468",
         "cooking-groups.json": "sha256-b967700636b4f2e0470cebfafe62229198548be42ceb7774e407387ccd9ae928",
         "cooking.json": "sha256-7cf70da5e7a8a96cdfa69a1155ed314b6314b7a623cbf239a459b538cc26dc8c",
-        "critters.json": "sha256-a806c778714bcc64ca247e7d86eac8c3673ab17a797231b95fdd0fa884fe7a82",
+        "critters.json": "sha256-e8aa9a3511f9082d290c8bc5b37701cd03f7dd51e9c3f0117f0b3ec4dddfe32f",
         "event-guide.json": "sha256-ec85a77575f72c83a2fff8cf0cf6d9ea1e6869b20e1dd08cef2c385504cc0cbe",
         "flowers.json": "sha256-08ff81e841e79f217f982a2c88bf7a4b3863a55d0dacbf05633128812035ae6c",
         "fossils.json": "sha256-3afe3862d43bb31e0cae9b0867f631d991785e23009027db95a0f0c2916b7dae",
@@ -41,6 +41,6 @@
         "songs.json": "sha256-df5aec55b65126194e7472b060929d50268a3493d5bed53bcd64b9e3b1fda153",
         "villager-flow.json": "sha256-12f6b1f63959266d98e717750a58245f5c085a3aec163eb5b6428bce142817a7",
         "villager-meta.json": "sha256-ab55f02b98f9ddea26be116d3a4b22356c285ded1a24d3dd65219290bd541a41",
-        "villagers.json": "sha256-31c27f4bbe7ed65808def7034d08f84602a115e391b13a6763391964aef52514"
+        "villagers.json": "sha256-77a5b99c7fcdd67df84e0ad05c845984349e4e1630a4e95443db4c02251c41e0"
     }
 }

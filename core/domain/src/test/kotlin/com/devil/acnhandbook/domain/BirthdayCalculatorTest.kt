@@ -4,6 +4,7 @@ import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class BirthdayCalculatorTest {
@@ -47,5 +48,19 @@ class BirthdayCalculatorTest {
     fun `uses february 29 in leap years`() {
         val next = BirthdayCalculator.nextBirthday(LocalDate.of(2028, 1, 1), month = 2, day = 29)
         assertEquals(LocalDate.of(2028, 2, 29), next)
+    }
+
+    @Test
+    fun `formats slash dates and maps zodiac signs accurately`() {
+        assertEquals("10月15日", BirthdayCalculator.formatMonthDayZh("10/15"))
+        assertEquals("3月7日", BirthdayCalculator.formatMonthDayZh("3/7"))
+        assertEquals(ZodiacSign.Libra, BirthdayCalculator.zodiacSign("10/15"))
+        assertEquals(ZodiacSign.Scorpio, BirthdayCalculator.zodiacSign("10/24"))
+        assertEquals(ZodiacSign.Capricorn, BirthdayCalculator.zodiacSign("12/25"))
+        assertEquals(ZodiacSign.Capricorn, BirthdayCalculator.zodiacSign("1/19"))
+        assertEquals(ZodiacSign.Aquarius, BirthdayCalculator.zodiacSign("1/20"))
+        assertEquals(ZodiacSign.Pisces, BirthdayCalculator.zodiacSign("3/7"))
+        assertNull(BirthdayCalculator.formatMonthDayZh("invalid"))
+        assertNull(BirthdayCalculator.zodiacSign(2, 30))
     }
 }

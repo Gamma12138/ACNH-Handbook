@@ -47,6 +47,11 @@ class ProgressRepository(
         runCatching { BirthdaySaveCodec.parse(raw) }.getOrNull()
     }
 
+    /** Last simulated villager friendship score (0..255), defaulting to the photo threshold 150. */
+    val friendshipMeterScore: Flow<Int> = preferences.map { stored ->
+        (stored[ProgressKeys.friendshipMeter] ?: DEFAULT_FRIENDSHIP_METER_SCORE).coerceIn(0, 255)
+    }
+
     suspend fun saveMuseum(save: MuseumSave) {
         val encoded = MuseumSaveCodec.encode(save)
         MuseumSaveCodec.parse(encoded, knownIds())
@@ -71,6 +76,11 @@ class ProgressRepository(
 
     suspend fun clearBirthday() {
         dataStore.edit { it.remove(ProgressKeys.birthday) }
+    }
+
+    suspend fun saveFriendshipMeterScore(score: Int) {
+        val clamped = score.coerceIn(0, 255)
+        dataStore.edit { it[ProgressKeys.friendshipMeter] = clamped }
     }
 
     /** Import path: validates the raw backup text, then replaces the whole module atomically. */
@@ -111,4 +121,8 @@ class ProgressRepository(
 
     private suspend fun storedOrEmpty(key: Preferences.Key<String>, empty: String): String =
         preferences.first()[key] ?: empty
+
+    companion object {
+        const val DEFAULT_FRIENDSHIP_METER_SCORE = 150
+    }
 }

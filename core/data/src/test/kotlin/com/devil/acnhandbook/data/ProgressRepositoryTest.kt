@@ -79,6 +79,20 @@ class ProgressRepositoryTest {
         assertEquals(MuseumSave.empty(), repository.museum.first())
     }
 
+    @Test
+    fun `persists and clamps friendship meter score`() = runTest {
+        val store = InMemoryPreferencesDataStore()
+        val repository = ProgressRepository(dataStore = store, knownIds = { known })
+
+        assertEquals(ProgressRepository.DEFAULT_FRIENDSHIP_METER_SCORE, repository.friendshipMeterScore.first())
+        repository.saveFriendshipMeterScore(212)
+        assertEquals(212, repository.friendshipMeterScore.first())
+        repository.saveFriendshipMeterScore(999)
+        assertEquals(255, repository.friendshipMeterScore.first())
+        repository.saveFriendshipMeterScore(-5)
+        assertEquals(0, repository.friendshipMeterScore.first())
+    }
+
     private class InMemoryPreferencesDataStore(
         initial: Preferences = emptyPreferences(),
     ) : DataStore<Preferences> {

@@ -143,6 +143,20 @@ class GeneticsEngineTest {
         assertEquals("1.5625%", GeneticsEngine.formatPercent(1.0 / 64.0))
     }
 
+    @Test
+    fun `pansy orange uses official red-yellow naming instead of orange`() {
+        assertEquals("红黄", GeneticsEngine.displayColorLabel("pansy", "orange", catalog))
+        assertEquals("橙", GeneticsEngine.displayColorLabel("rose", "orange", catalog))
+        val pansyVariants = GeneticsEngine.variants("pansy", "orange", catalog, phenotypes)
+        assertTrue(pansyVariants.any { it.label.contains("红黄三色堇") })
+        val orangeSteps = GeneticsEngine.breedingRoute("pansy", "orange", catalog, phenotypes)
+        assertEquals("红黄", orangeSteps.last().targetColorLabel)
+        val seedRed = GeneticsEngine.variants("pansy", "red", catalog, phenotypes).first { it.source is ParentSource.Seed }
+        val seedYellow = GeneticsEngine.variants("pansy", "yellow", catalog, phenotypes).first { it.source is ParentSource.Seed }
+        val calcResult = GeneticsEngine.calculate("pansy", seedRed, seedYellow, catalog, phenotypes)
+        assertEquals("红黄", calcResult.outcomes.first { it.color == "orange" }.colorLabel)
+    }
+
     private fun readContentAsset(fileName: String): String {
         val candidates = listOf(
             Path.of("core/data/src/main/assets/content/$fileName"),

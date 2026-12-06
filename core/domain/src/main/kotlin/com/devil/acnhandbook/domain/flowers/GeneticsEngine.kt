@@ -91,6 +91,17 @@ object GeneticsEngine {
     private val FOUR_LOCI = charArrayOf('R', 'Y', 'W', 'S')
     private val THREE_LOCI = charArrayOf('R', 'Y', 'W')
     private val STANDARD_DENOMINATORS = intArrayOf(1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 64, 128, 256)
+    private val OFFICIAL_SPECIES_COLOR_LABELS = mapOf(
+        "pansy" to mapOf("orange" to "红黄"),
+    )
+
+    fun displayColorLabel(
+        speciesId: String,
+        color: String,
+        catalog: FlowerCatalog,
+    ): String = OFFICIAL_SPECIES_COLOR_LABELS[speciesId]?.get(color)
+        ?: catalog.color(color)?.label
+        ?: color
 
     fun alleleFormula(gene: String): String {
         val loci = when (gene.length) {
@@ -192,7 +203,7 @@ object GeneticsEngine {
     ): List<ParentVariant> {
         val species = catalog.species[speciesId] ?: return emptyList()
         val table = phenotypes[speciesId].orEmpty()
-        val colorLabel = catalog.color(color)?.label ?: color
+        val colorLabel = displayColorLabel(speciesId, color, catalog)
         val result = mutableListOf<ParentVariant>()
 
         val seedGene = species.seeds[color]
@@ -210,8 +221,8 @@ object GeneticsEngine {
         species.nodes.forEach { (nodeId, node) ->
             if (node.color == color && node.parents.size == 2) {
                 val pool = resolveSource(speciesId, nodeId, species, phenotypes)
-                val parentALabel = sourceDisplayLabel(node.parents[0], species, catalog)
-                val parentBLabel = sourceDisplayLabel(node.parents[1], species, catalog)
+                val parentALabel = sourceDisplayLabel(speciesId, node.parents[0], species, catalog)
+                val parentBLabel = sourceDisplayLabel(speciesId, node.parents[1], species, catalog)
                 val nodeLabel = nodeDisplayLabel(nodeId, colorLabel, species.name)
                 result += ParentVariant(
                     source = ParentSource.BredNode(
@@ -241,7 +252,7 @@ object GeneticsEngine {
                 detail = if (allColorGenes.size == 1) {
                     "唯一可能基因型 (${allColorGenes.first()})"
                 } else {
-                    val readableColor = if (colorLabel.endsWith("色")) colorLabel else "${colorLabel}色"
+                    val readableColor = if (colorLabel.endsWith("色") || colorLabel.length > 1) colorLabel else "${colorLabel}色"
                     "覆盖 ${allColorGenes.size} 种${readableColor}基因型"
                 },
                 formulaSummary = if (allColorGenes.size <= 3) {
@@ -289,7 +300,7 @@ object GeneticsEngine {
                 val flowerColor = catalog.color(color)
                 ColorOutcome(
                     color = color,
-                    colorLabel = flowerColor?.label ?: color,
+                    colorLabel = displayColorLabel(speciesId, color, catalog),
                     colorHex = flowerColor?.hex ?: "#888888",
                     minProbability = prob,
                     maxProbability = prob,
@@ -363,7 +374,7 @@ object GeneticsEngine {
 
             ColorOutcome(
                 color = color,
-                colorLabel = flowerColor?.label ?: color,
+                colorLabel = displayColorLabel(speciesId, color, catalog),
                 colorHex = flowerColor?.hex ?: "#888888",
                 minProbability = minP,
                 maxProbability = maxP,
@@ -447,13 +458,13 @@ object GeneticsEngine {
                 stepNumber = index + 1,
                 targetNodeId = nodeId,
                 targetColor = node.color,
-                targetColorLabel = flowerColor?.label ?: node.color,
+                targetColorLabel = displayColorLabel(speciesId, node.color, catalog),
                 targetColorHex = flowerColor?.hex ?: "#888888",
                 parentARef = parentARef,
-                parentALabel = sourceDisplayLabel(parentARef, species, catalog),
+                parentALabel = sourceDisplayLabel(speciesId, parentARef, species, catalog),
                 parentAColor = sourceColor(parentARef, species),
                 parentBRef = parentBRef,
-                parentBLabel = sourceDisplayLabel(parentBRef, species, catalog),
+                parentBLabel = sourceDisplayLabel(speciesId, parentBRef, species, catalog),
                 parentBColor = sourceColor(parentBRef, species),
                 probability = stepProb,
                 targetGenotypes = targetPool,
@@ -497,19 +508,31 @@ object GeneticsEngine {
     }
 
     fun sourceDisplayLabel(
+        speciesId: String,
         sourceRef: String,
         species: FlowerSpecies,
         catalog: FlowerCatalog,
     ): String {
         if (sourceRef.startsWith("seed:")) {
             val color = sourceRef.removePrefix("seed:")
-            val label = catalog.color(color)?.label ?: color
+            val label = displayColorLabel(speciesId, color, catalog)
             return "商店${label}${species.name}"
         }
         val node = species.nodes[sourceRef]
-        val colorLabel = node?.let { catalog.color(it.color)?.label ?: it.color } ?: sourceRef
+        val colorLabel = node?.let { displayColorLabel(speciesId, it.color, catalog) } ?: sourceRef
         return nodeDisplayLabel(sourceRef, colorLabel, species.name)
     }
+
+    fun sourceDisplayLabel(
+        sourceRef: String,
+        species: FlowerSpecies,
+        catalog: FlowerCatalog,
+    ): String = sourceDisplayLabel(
+        speciesId = catalog.species.entries.firstOrNull { it.value == species }?.key.orEmpty(),
+        sourceRef = sourceRef,
+        species = species,
+        catalog = catalog,
+    )
 
     fun sourceColor(sourceRef: String, species: FlowerSpecies): String {
         if (sourceRef.startsWith("seed:")) return sourceRef.removePrefix("seed:")

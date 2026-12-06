@@ -56,8 +56,7 @@ internal fun IslandersScreen(
     onSetShoppingMonth: (Int?) -> Unit,
     onSetShoppingType: (String?) -> Unit,
     onSetBirthdayBrowseMonth: (Int) -> Unit,
-    onSaveBirthday: (Int, Int) -> Unit,
-    onClearBirthday: () -> Unit,
+    onOpenSettings: () -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
@@ -66,7 +65,6 @@ internal fun IslandersScreen(
     var selectedVillagerId by remember { mutableStateOf<String?>(null) }
     var selectedNpcId by remember { mutableStateOf<String?>(null) }
     var showVillagerFilterSheet by remember { mutableStateOf(false) }
-    var showBirthdayPicker by remember { mutableStateOf(false) }
 
     val selectedVillager = remember(selectedVillagerId, state.allVillagers) {
         selectedVillagerId?.let { id -> state.allVillagers.firstOrNull { it.id == id } }
@@ -182,7 +180,7 @@ internal fun IslandersScreen(
                     onSetShoppingMonth = onSetShoppingMonth,
                     onSetShoppingType = onSetShoppingType,
                     onSetBirthdayBrowseMonth = onSetBirthdayBrowseMonth,
-                    onOpenBirthdayPicker = { showBirthdayPicker = true },
+                    onOpenSettings = onOpenSettings,
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onOpenNpcDetail = { selectedNpcId = it.id },
                 )
@@ -232,16 +230,6 @@ internal fun IslandersScreen(
             onSpeciesChange = onVillagerSpeciesChange,
             onReset = onResetVillagerFilters,
             onDismiss = { showVillagerFilterSheet = false },
-        )
-    }
-
-    if (showBirthdayPicker) {
-        BirthdayPickerSheet(
-            initialMonth = state.playerBirthday?.month ?: state.today.monthValue,
-            initialDay = state.playerBirthday?.day,
-            onSave = onSaveBirthday,
-            onClear = onClearBirthday,
-            onDismiss = { showBirthdayPicker = false },
         )
     }
 }

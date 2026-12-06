@@ -581,7 +581,7 @@ internal fun EventsTabContent(
     onSetShoppingMonth: (Int?) -> Unit,
     onSetShoppingType: (String?) -> Unit,
     onSetBirthdayBrowseMonth: (Int) -> Unit,
-    onOpenBirthdayPicker: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
@@ -624,7 +624,7 @@ internal fun EventsTabContent(
                 showPinnedControls = showPinnedControls,
                 onSelectEventsMode = onSelectEventsMode,
                 onSetBirthdayBrowseMonth = onSetBirthdayBrowseMonth,
-                onOpenBirthdayPicker = onOpenBirthdayPicker,
+                onOpenSettings = onOpenSettings,
                 onOpenVillagerDetail = onOpenVillagerDetail,
             )
         }
@@ -1184,7 +1184,7 @@ private fun BirthdaysContent(
     showPinnedControls: Boolean,
     onSelectEventsMode: (EventsGuideMode) -> Unit,
     onSetBirthdayBrowseMonth: (Int) -> Unit,
-    onOpenBirthdayPicker: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
 ) {
     val browseMonth = state.options.birthdayBrowseMonth
@@ -1235,7 +1235,7 @@ private fun BirthdaysContent(
                         color = palette.content,
                     )
                     Text(
-                        text = "保存你的小岛生日并按月份浏览每位岛民生日，提前准备贺卡与包装礼物",
+                        text = "按月份浏览每位岛民生日，提前准备贺卡与包装礼物；设置玩家生日后还可查看倒计时与同天岛民",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
@@ -1263,28 +1263,28 @@ private fun BirthdaysContent(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = playerBday?.let { "${it.month} 月 ${it.day} 日" } ?: "把生日放进岛历",
+                                text = playerBday?.let { "我的生日 · ${it.month} 月 ${it.day} 日" } ?: "尚未设置玩家生日",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = when (countdownDays) {
-                                    null -> "设置后会在首页和此处显示你的生日倒计时"
+                                    null -> "请前往设置保存你的生日，即可在此查看倒计时与同天过生日的岛民"
                                     0 -> "今天就是你的生日，记得出门赴约听 K.K. 生日歌"
-                                    1 -> "距离你的生日还有 1 天"
-                                    else -> "距离你的生日还有 $countdownDays 天"
+                                    1 -> "距离你的生日还有 1 天 · 可前往设置调整"
+                                    else -> "距离你的生日还有 $countdownDays 天 · 可前往设置调整"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (playerBday != null) {
-                            OutlinedButton(onClick = onOpenBirthdayPicker) {
-                                Text("修改")
+                            OutlinedButton(onClick = onOpenSettings) {
+                                Text("去设置")
                             }
                         } else {
-                            Button(onClick = onOpenBirthdayPicker) {
-                                Text("设置生日")
+                            Button(onClick = onOpenSettings) {
+                                Text("去设置")
                             }
                         }
                     }

@@ -10,6 +10,7 @@ import com.devil.acnhandbook.designsystem.AcnhLoadingState
 
 @Composable
 fun IslandersRoute(
+    onOpenSettings: () -> Unit = {},
     viewModel: IslandersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,8 +50,7 @@ fun IslandersRoute(
                 onSetShoppingMonth = viewModel::setShoppingMonth,
                 onSetShoppingType = viewModel::setShoppingType,
                 onSetBirthdayBrowseMonth = viewModel::setBirthdayBrowseMonth,
-                onSaveBirthday = viewModel::saveBirthday,
-                onClearBirthday = viewModel::clearBirthday,
+                onOpenSettings = onOpenSettings,
                 onSetFriendshipMeterScore = viewModel::setFriendshipMeterScore,
             )
         }

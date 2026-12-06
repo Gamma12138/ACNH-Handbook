@@ -1,30 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.78"
+        android:scaleY="0.78"
+        android:translateY="-0.78">
+        <!-- Ground shadow -->
+        <path
+            android:fillColor="#470A1E13"
+            android:pathData="M31.5,27H75.5A6.5,6.5 0,0 1,82 33.5V78.5A6.5,6.5 0,0 1,75.5 85H31.5A3.5,3.5 0,0 1,28 81.5V30.5A3.5,3.5 0,0 1,31.5 27Z" />
+        <!-- Back cover and page-stack edge -->
+        <path
+            android:fillColor="#FFCEC5AF"
+            android:pathData="M31,26H73.5A6,6 0,0 1,79.5 32V76.5A6,6 0,0 1,73.5 82.5H31A3.5,3.5 0,0 1,27.5 79V29.5A3.5,3.5 0,0 1,31 26Z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M36,79.8H74.2A2.5,2.5 0,0 0,76.8 77.3V31.5"
+            android:strokeAlpha="0.85"
+            android:strokeColor="#FFFAF6EA"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.4" />
+        <!-- Golden ribbon bookmark -->
+        <path
+            android:fillColor="#FFF2B948"
+            android:pathData="M61,76.5H69.5V89.5L65.25,85.7L61,89.5Z" />
+        <path
+            android:fillColor="#FFD49A2A"
+            android:pathData="M61,76.5H69.5V80H61Z" />
+        <!-- Front cream hardcover -->
+        <path
+            android:fillColor="#FFFCF8EE"
+            android:pathData="M30.5,22.5H71A6,6 0,0 1,77 28.5V72A6,6 0,0 1,71 78H30.5A3,3 0,0 1,27.5 75V25.5A3,3 0,0 1,30.5 22.5Z" />
+        <!-- Left forest-green spine band -->
+        <path
+            android:fillColor="#FF1E402E"
+            android:pathData="M30.5,22.5H36.8V78H30.5A3,3 0,0 1,27.5 75V25.5A3,3 0,0 1,30.5 22.5Z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M36.8,22.5V78"
+            android:strokeColor="#FFD8D0BD"
+            android:strokeWidth="0.9" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M39,22.5V78"
+            android:strokeColor="#FFEFEAD9"
+            android:strokeWidth="0.7" />
+        <!-- Iconic notched ACNH leaf with cutout center vein -->
+        <path
+            android:fillColor="#FF367952"
+            android:fillType="evenOdd"
+            android:pathData="M47.2,59.5C41.8,51.8 45.2,37.8 64.2,35.6C67.5,35.2 69.2,36.8 69.0,39.8C68.8,41.6 68.5,43.0 68.1,44.2A4.6,4.6 0,0 0,65.8 52.8C63.0,58.8 55.2,63.2 47.2,59.5ZM49.4,57.8L60.4,46.8A1.2,1.2 0,1 0,58.7 45.1L47.7,56.1A1.2,1.2 0,1 0,49.4 57.8Z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M48.2,58.6C46.2,60.6 44.6,62.8 43.8,64.8"
+            android:strokeColor="#FF367952"
+            android:strokeLineCap="round"
+            android:strokeWidth="2.9" />
+    </group>
 </vector>

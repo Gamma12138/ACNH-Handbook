@@ -174,7 +174,7 @@ class AppShellViewModel @Inject constructor(
 
     fun formatShareSummary(summary: ArchiveSummaryUiState): String = buildString {
         val hemi = if (summary.hemisphere == Hemisphere.North) "北半球" else "南半球"
-        appendLine("动森岛屿手册进度概览 ($hemi)")
+        appendLine("动森小手册进度概览 ($hemi)")
         appendLine("博物馆：${summary.museumDonatedCount} / ${summary.museumTotalCount}（生物 ${summary.crittersDonated}/${summary.crittersTotal} · 艺术品 ${summary.artworksDonated}/${summary.artworksTotal} · 化石 ${summary.fossilsDonated}/${summary.fossilsTotal}）")
         appendLine("K.K. 唱片：${summary.songsOwned} / ${summary.songsTotal}")
         appendLine("岛民档案：已相遇 ${summary.villagersMet}/${summary.villagersTotal} · 已获照片 ${summary.villagerPhotos}/${summary.villagersTotal}")

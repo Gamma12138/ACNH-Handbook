@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">ACNH Handbook</string>
-    <string name="nav_flowers">花卉</string>
-    <string name="nav_museum">博物馆</string>
-    <string name="nav_islanders">岛民</string>
-    <string name="nav_songs">唱片</string>
-    <string name="nav_cooking">料理</string>
-    <string name="action_help">使用帮助</string>
-    <string name="action_archive">存档与备份</string>
+    <string name="app_name">Island Field Notes</string>
+    <string name="nav_flowers" translatable="false">花卉</string>
+    <string name="nav_museum" translatable="false">博物馆</string>
+    <string name="nav_islanders" translatable="false">岛民</string>
+    <string name="nav_songs" translatable="false">唱片</string>
+    <string name="nav_cooking" translatable="false">料理</string>
+    <string name="action_help" translatable="false">使用帮助</string>
+    <string name="action_archive" translatable="false">存档与备份</string>
 </resources>

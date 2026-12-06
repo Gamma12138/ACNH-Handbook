@@ -1,6 +1,5 @@
 package com.devil.acnhandbook.designsystem
 
-import android.content.res.Configuration
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -61,8 +60,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,9 +94,12 @@ data class AcnhAdaptiveLayout(
 fun rememberAcnhAdaptiveLayout(): AcnhAdaptiveLayout {
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val sizeClass = adaptiveInfo.windowSizeClass
-    val configuration = LocalConfiguration.current
-    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val isCompactHeight = configuration.screenHeightDp < 520
+    val containerSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val containerWidthDp = with(density) { containerSize.width.toDp() }
+    val containerHeightDp = with(density) { containerSize.height.toDp() }
+    val isLandscape = containerWidthDp > containerHeightDp
+    val isCompactHeight = containerHeightDp < 520.dp
 
     val widthClass = when {
         sizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) -> AcnhWidthClass.Expanded
@@ -116,13 +119,15 @@ fun rememberAcnhAdaptiveLayout(): AcnhAdaptiveLayout {
         AcnhWidthClass.Expanded -> 1080.dp
     }
 
-    return AcnhAdaptiveLayout(
-        widthClass = widthClass,
-        isLandscape = isLandscape,
-        isCompactHeight = isCompactHeight,
-        navigationSuiteType = navigationSuiteType,
-        contentMaxWidth = contentMaxWidth,
-    )
+    return remember(widthClass, isLandscape, isCompactHeight, navigationSuiteType, contentMaxWidth) {
+        AcnhAdaptiveLayout(
+            widthClass = widthClass,
+            isLandscape = isLandscape,
+            isCompactHeight = isCompactHeight,
+            navigationSuiteType = navigationSuiteType,
+            contentMaxWidth = contentMaxWidth,
+        )
+    }
 }
 
 /** Constrains page content on tablets and landscape screens so cards stay readable. */
@@ -254,7 +259,7 @@ fun AcnhEmptyState(
 
 @Composable
 fun AcnhLoadingState(
-    message: String = "正在加载图鉴数据…",
+    message: String,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -329,14 +334,16 @@ data class AcnhHeroPalette(
 @Composable
 fun rememberAcnhHeroPalette(): AcnhHeroPalette {
     val colorScheme = MaterialTheme.colorScheme
-    val isDark = colorScheme.surface.luminance() < 0.5f
-    val container = if (isDark) colorScheme.primaryContainer else colorScheme.primary
-    val content = if (isDark) colorScheme.onPrimaryContainer else colorScheme.onPrimary
-    return AcnhHeroPalette(
-        container = container,
-        content = content,
-        pill = content.copy(alpha = 0.11f),
-    )
+    return remember(colorScheme) {
+        val isDark = colorScheme.surface.luminance() < 0.5f
+        val container = if (isDark) colorScheme.primaryContainer else colorScheme.primary
+        val content = if (isDark) colorScheme.onPrimaryContainer else colorScheme.onPrimary
+        AcnhHeroPalette(
+            container = container,
+            content = content,
+            pill = content.copy(alpha = 0.11f),
+        )
+    }
 }
 
 /**
@@ -671,6 +678,7 @@ fun AcnhHemisphereGlobeIcon(
     isNorth: Boolean,
     tint: Color,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isNorth) 0f else 180f,
@@ -680,15 +688,28 @@ fun AcnhHemisphereGlobeIcon(
         ),
         label = "hemisphere_rotation",
     )
+    val density = LocalDensity.current
+    val strokeWidthPx = remember(density) { with(density) { 1.75.dp.toPx() } }
+    val outerStroke = remember(strokeWidthPx) { Stroke(width = strokeWidthPx) }
+    val meridianStroke = remember(strokeWidthPx) { Stroke(width = strokeWidthPx * 0.7f) }
 
     Canvas(
-        modifier = modifier.graphicsLayer {
-            rotationZ = rotation
-        },
+        modifier = modifier
+            .then(
+                if (contentDescription != null) {
+                    Modifier.semantics {
+                        this.contentDescription = contentDescription
+                    }
+                } else {
+                    Modifier
+                },
+            )
+            .graphicsLayer {
+                rotationZ = rotation
+            },
     ) {
-        val strokeWidth = 1.75.dp.toPx()
-        val inset = strokeWidth / 2f
-        val diameter = size.minDimension - strokeWidth
+        val inset = strokeWidthPx / 2f
+        val diameter = size.minDimension - strokeWidthPx
         val topLeft = Offset(
             x = (size.width - diameter) / 2f,
             y = (size.height - diameter) / 2f,
@@ -722,19 +743,19 @@ fun AcnhHemisphereGlobeIcon(
             color = tint.copy(alpha = 0.55f),
             topLeft = Offset(center.x - radius * 0.42f, inset),
             size = Size(radius * 0.84f, diameter),
-            style = Stroke(width = strokeWidth * 0.7f),
+            style = meridianStroke,
         )
         drawCircle(
             color = tint,
             radius = radius,
             center = center,
-            style = Stroke(width = strokeWidth),
+            style = outerStroke,
         )
         drawLine(
             color = tint,
             start = Offset(center.x - radius, center.y),
             end = Offset(center.x + radius, center.y),
-            strokeWidth = strokeWidth * 0.85f,
+            strokeWidth = strokeWidthPx * 0.85f,
             cap = StrokeCap.Round,
         )
     }

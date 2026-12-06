@@ -4,6 +4,7 @@ import android.content.res.AssetManager
 import com.devil.acnhandbook.model.SongSpectrum
 import com.devil.acnhandbook.model.SongSpectrumCodec
 import com.devil.acnhandbook.model.SongSpectrumManifest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -49,7 +50,7 @@ class SongSpectrumRepository internal constructor(
 
         val manifest = getOrLoadManifest() ?: return null
         val entry = manifest.songs[songId] ?: return null
-        val decoded = runCatching {
+        val decoded = try {
             withContext(ioDispatcher) {
                 val bytes = assetReader.readBytes("${SongSpectrumCodec.DIRECTORY}/${entry.file}")
                 SongSpectrumCodec.decode(
@@ -58,7 +59,11 @@ class SongSpectrumRepository internal constructor(
                     expectedFrames = entry.frames,
                 )
             }
-        }.getOrNull() ?: return null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            return null
+        }
 
         return mutex.withLock {
             lruCache[songId]?.let { return@withLock it }
@@ -75,14 +80,18 @@ class SongSpectrumRepository internal constructor(
         mutex.withLock {
             cachedManifest?.let { return it }
         }
-        val decoded = runCatching {
+        val decoded = try {
             withContext(ioDispatcher) {
                 val bytes = assetReader.readBytes(
                     "${SongSpectrumCodec.DIRECTORY}/${SongSpectrumCodec.MANIFEST_FILE}",
                 )
                 SongSpectrumCodec.decodeManifest(bytes.decodeToString())
             }
-        }.getOrNull() ?: return null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            return null
+        }
 
         return mutex.withLock {
             cachedManifest ?: decoded.also { cachedManifest = it }

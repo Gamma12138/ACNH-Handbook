@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.devil.acnhandbook.model.AppDesignStyle
@@ -71,7 +73,7 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
 
 /** Central registry for active and reserved UI style renderers. */
 object AcnhStyleRegistry {
-    private val mutableRenderers = linkedMapOf<AppDesignStyle, AcnhStyleRenderer>(
+    private val mutableRenderers = mutableStateMapOf<AppDesignStyle, AcnhStyleRenderer>(
         AppDesignStyle.Material3 to Material3StyleRenderer,
         AppDesignStyle.Miuix to MiuixStyleRenderer,
     )

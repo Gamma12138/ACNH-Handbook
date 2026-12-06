@@ -17,6 +17,7 @@ import com.devil.acnhandbook.domain.save.MusicSave
 import com.devil.acnhandbook.domain.save.MusicSaveCodec
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -48,7 +49,13 @@ class ProgressRepository(
     /** Null when the player never set a birthday. */
     val birthday: Flow<BirthdaySave?> = preferences.map { stored ->
         val raw = stored[ProgressKeys.birthday] ?: return@map null
-        runCatching { BirthdaySaveCodec.parse(raw) }.getOrNull()
+        try {
+            BirthdaySaveCodec.parse(raw)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     /** Last simulated villager friendship score (0..255), defaulting to the photo threshold 150. */
@@ -64,16 +71,68 @@ class ProgressRepository(
         AppDesignStyle.fromWire(stored[ProgressKeys.appDesignStyle])
     }
 
+    suspend fun updateMuseum(transform: (MuseumSave) -> MuseumSave) {
+        val known = knownIds()
+        dataStore.edit { prefs ->
+            val raw = prefs[ProgressKeys.museum]
+            val current = raw?.let {
+                try {
+                    MuseumSaveCodec.parse(it, known)
+                } catch (_: Throwable) {
+                    MuseumSave.empty()
+                }
+            } ?: MuseumSave.empty()
+            val updated = transform(current)
+            val encoded = MuseumSaveCodec.encode(updated)
+            MuseumSaveCodec.parse(encoded, known)
+            prefs[ProgressKeys.museum] = encoded
+        }
+    }
+
     suspend fun saveMuseum(save: MuseumSave) {
         val encoded = MuseumSaveCodec.encode(save)
         MuseumSaveCodec.parse(encoded, knownIds())
         dataStore.edit { it[ProgressKeys.museum] = encoded }
     }
 
+    suspend fun updateSongs(transform: (MusicSave) -> MusicSave) {
+        val known = knownIds()
+        dataStore.edit { prefs ->
+            val raw = prefs[ProgressKeys.songs]
+            val current = raw?.let {
+                try {
+                    MusicSaveCodec.parse(it, known)
+                } catch (_: Throwable) {
+                    MusicSave.empty()
+                }
+            } ?: MusicSave.empty()
+            val encoded = MusicSaveCodec.encode(transform(current))
+            MusicSaveCodec.parse(encoded, known)
+            prefs[ProgressKeys.songs] = encoded
+        }
+    }
+
     suspend fun saveSongs(save: MusicSave) {
         val encoded = MusicSaveCodec.encode(save)
         MusicSaveCodec.parse(encoded, knownIds())
         dataStore.edit { it[ProgressKeys.songs] = encoded }
+    }
+
+    suspend fun updateIslanders(transform: (IslandersSave) -> IslandersSave) {
+        val known = knownIds()
+        dataStore.edit { prefs ->
+            val raw = prefs[ProgressKeys.islanders]
+            val current = raw?.let {
+                try {
+                    IslandersSaveCodec.parse(it, known)
+                } catch (_: Throwable) {
+                    IslandersSave.empty()
+                }
+            } ?: IslandersSave.empty()
+            val encoded = IslandersSaveCodec.encode(transform(current))
+            IslandersSaveCodec.parse(encoded, known)
+            prefs[ProgressKeys.islanders] = encoded
+        }
     }
 
     suspend fun saveIslanders(save: IslandersSave) {
@@ -83,6 +142,9 @@ class ProgressRepository(
     }
 
     suspend fun saveBirthday(save: BirthdaySave) {
+        require(BirthdaySaveCodec.isValidBirthday(save.month, save.day)) {
+            "Invalid birthday: ${save.month}/${save.day}"
+        }
         dataStore.edit { it[ProgressKeys.birthday] = BirthdaySaveCodec.encode(save) }
     }
 
@@ -175,7 +237,13 @@ class ProgressRepository(
         transform: suspend (String) -> T,
     ): Flow<T> = preferences.map { stored ->
         val raw = stored[key] ?: return@map empty
-        runCatching { transform(raw) }.getOrDefault(empty)
+        try {
+            transform(raw)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            empty
+        }
     }
 
     private suspend fun storedOrEmpty(key: Preferences.Key<String>, empty: String): String =

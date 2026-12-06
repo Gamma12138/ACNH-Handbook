@@ -7,19 +7,35 @@
     <group
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.68"
-        android:scaleY="0.68">
-        <!-- Notebook silhouette: spine (27.5..36.4), cover + short bookmark (38.8..77, y: 22.5..85.5, center=54), leaf void -->
+        android:scaleX="0.66"
+        android:scaleY="0.66"
+        android:translateY="-0.5">
+        <!-- Solid left spine bar matching the notebook binding -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M33,24H38V78H33A4,4 0,0 1,29 74V28A4,4 0,0 1,33 24Z" />
+        <!-- Outlined hardcover notebook frame -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M33,24H73A6,6 0,0 1,79 30V72A6,6 0,0 1,73 78H33A4,4 0,0 1,29 74V28A4,4 0,0 1,33 24Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.6" />
+        <!-- Crisp bottom-right bookmark ribbon tab -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M61.5,78V84.8L65.5,82L69.5,84.8V78Z" />
+        <!-- Plump notched ACNH leaf with legible cutout center vein -->
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M30.5,22.5H36.4V78H30.5A3,3 0,0 1,27.5 75V25.5A3,3 0,0 1,30.5 22.5ZM38.8,22.5H71A6,6 0,0 1,77 28.5V72A6,6 0,0 1,71 78H69.5V85.5L65.25,82.4L61,85.5V78H38.8V22.5ZM47.2,59.5C41.8,51.8 45.2,37.8 64.2,35.6C67.5,35.2 69.2,36.8 69.0,39.8C68.8,41.6 68.5,43.0 68.1,44.2A4.6,4.6 0,0 0,65.8 52.8C63.0,58.8 55.2,63.2 47.2,59.5Z" />
-        <!-- Clean center leaf vein seamlessly anchored into the cover edge -->
+            android:pathData="M49.1,59.5C44.1,52.2 47.3,39.2 64.9,37.2C67.9,36.8 69.5,38.3 69.3,41.1C69.1,42.8 68.8,44.0 68.4,45.2A4.3,4.3 0,0 0,66.3 53.2C63.7,58.8 56.5,62.9 49.1,59.5ZM51.1,57.8L61.5,47.4A1.4,1.4 0,1 0,59.5 45.4L49.1,55.8A1.4,1.4 0,1 0,51.1 57.8Z" />
+        <!-- Curved leaf stem -->
         <path
             android:fillColor="#00000000"
-            android:pathData="M46.8,59.9L59.5,47.2"
+            android:pathData="M49.9,58.7C48.1,60.6 46.7,62.5 46.0,64.2"
             android:strokeColor="#FFFFFFFF"
             android:strokeLineCap="round"
-            android:strokeWidth="2.5" />
+            android:strokeWidth="3.0" />
     </group>
 </vector>

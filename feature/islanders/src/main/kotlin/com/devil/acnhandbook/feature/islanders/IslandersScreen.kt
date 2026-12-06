@@ -58,6 +58,7 @@ internal fun IslandersScreen(
     onSetBirthdayBrowseMonth: (Int) -> Unit,
     onSaveBirthday: (Int, Int) -> Unit,
     onClearBirthday: () -> Unit,
+    onSetFriendshipMeterScore: (Int) -> Unit,
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
@@ -167,6 +168,7 @@ internal fun IslandersScreen(
                     compactHeight = compactHeight,
                     showPinnedControls = !compactHeight,
                     onSelectFlowMode = onSelectFlowMode,
+                    onSetFriendshipMeterScore = onSetFriendshipMeterScore,
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onOpenNpcDetail = { selectedNpcId = it.id },
                 )

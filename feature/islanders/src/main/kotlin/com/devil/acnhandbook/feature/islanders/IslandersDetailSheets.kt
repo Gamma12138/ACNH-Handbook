@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -48,9 +50,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -245,8 +251,11 @@ internal fun VillagerDetailSheet(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    val villagerZodiac = remember(villager.birthdayMonth, villager.birthdayDay) {
+                        BirthdayCalculator.zodiacSign(villager.birthdayMonth, villager.birthdayDay)
+                    }
                     val birthdayLabel = buildString {
-                        append(villager.birthday ?: "${villager.birthdayMonth}月${villager.birthdayDay}日")
+                        append(villager.birthday ?: BirthdayCalculator.formatMonthDayZh(villager.birthdayMonth, villager.birthdayDay))
                         daysUntilBirthday?.let { days ->
                             when (days) {
                                 0 -> append(" · 今天生日")
@@ -255,7 +264,11 @@ internal fun VillagerDetailSheet(
                             }
                         }
                     }
-                    DetailKeyValueRow("生日", birthdayLabel)
+                    BirthdayDetailRow(
+                        label = "生日",
+                        dateText = birthdayLabel,
+                        zodiacSign = villagerZodiac,
+                    )
                     DetailKeyValueRow("性别", villager.gender ?: "未知")
                     DetailKeyValueRow("爱好", villager.hobby ?: "未知")
                     val catchphraseText = listOfNotNull(
@@ -269,24 +282,18 @@ internal fun VillagerDetailSheet(
                     if (songText.isNotEmpty()) {
                         DetailKeyValueRow("喜欢的歌", songText)
                     }
-                }
-            }
-
-            if (villager.styles.isNotEmpty() || villager.colors.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    villager.styles.forEach { style ->
-                        AcnhStatusTag(text = "风格 · $style", tone = AcnhTagTone.Accent, large = true)
+                    if (villager.styles.isNotEmpty()) {
+                        DetailKeyValueRow("风格", villager.styles.joinToString("  "))
                     }
-                    villager.colors.forEach { color ->
-                        AcnhStatusTag(text = "偏好 · $color", tone = AcnhTagTone.Neutral, large = true)
+                    if (villager.colors.isNotEmpty()) {
+                        VillagerPreferenceColorsRow(colors = villager.colors)
                     }
                 }
             }
 
-            villager.favoriteSaying?.let { saying ->
+            val sayingZh = villager.favoriteSayingZh?.takeIf { it.isNotBlank() }
+            val sayingEn = villager.favoriteSaying?.takeIf { it.isNotBlank() }
+            if (sayingZh != null || sayingEn != null) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
@@ -302,12 +309,22 @@ internal fun VillagerDetailSheet(
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Text(
-                            text = "“$saying”",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontStyle = FontStyle.Italic,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        if (sayingZh != null) {
+                            Text(
+                                text = "“$sayingZh”",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        if (sayingEn != null) {
+                            Text(
+                                text = "“$sayingEn”",
+                                style = if (sayingZh != null) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                                fontStyle = FontStyle.Italic,
+                                color = if (sayingZh != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
             }
@@ -524,7 +541,17 @@ internal fun NpcDetailSheet(
                     npc.role?.let { DetailKeyValueRow("职责", it) }
                     npc.location?.let { DetailKeyValueRow("地点", it) }
                     npc.species?.let { DetailKeyValueRow("种族", it) }
-                    DetailKeyValueRow("生日", npc.birthday ?: "生日不明")
+                    val npcBirthdayText = remember(npc.birthday) {
+                        BirthdayCalculator.formatMonthDayZh(npc.birthday) ?: npc.birthday ?: "生日不明"
+                    }
+                    val npcZodiac = remember(npc.birthday) {
+                        BirthdayCalculator.zodiacSign(npc.birthday)
+                    }
+                    BirthdayDetailRow(
+                        label = "生日",
+                        dateText = npcBirthdayText,
+                        zodiacSign = npcZodiac,
+                    )
                     npc.currentStatus?.let { DetailKeyValueRow("本作现状", it) }
                     npc.description
                         ?.takeIf { it != npc.currentStatus }
@@ -1028,6 +1055,209 @@ private fun FilterSectionLabel(text: String) {
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+@Composable
+private fun BirthdayDetailRow(
+    label: String,
+    dateText: String,
+    zodiacSign: com.devil.acnhandbook.domain.ZodiacSign?,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(68.dp),
+        )
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = dateText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (zodiacSign != null) {
+                ZodiacBadge(sign = zodiacSign)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VillagerPreferenceColorsRow(colors: List<String>) {
+    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "偏好",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(68.dp),
+        )
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            colors.forEach { colorName ->
+                VillagerColorTextBadge(colorName = colorName, darkTheme = darkTheme)
+            }
+        }
+    }
+}
+
+@Composable
+private fun VillagerColorTextBadge(
+    colorName: String,
+    darkTheme: Boolean,
+) {
+    val palette = villagerColorStyle(colorName = colorName, darkTheme = darkTheme)
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = palette.container,
+        border = palette.border?.let { BorderStroke(1.dp, it) },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (palette.rainbowBrush != null) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(palette.rainbowBrush),
+                )
+                Text(
+                    text = colorName,
+                    style = MaterialTheme.typography.bodyMedium.merge(
+                        TextStyle(
+                            brush = palette.rainbowBrush,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                    ),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(palette.dot)
+                        .border(0.75.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                )
+                Text(
+                    text = colorName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.text,
+                )
+            }
+        }
+    }
+}
+
+private data class VillagerColorPalette(
+    val text: Color,
+    val dot: Color,
+    val container: Color,
+    val border: Color? = null,
+    val rainbowBrush: Brush? = null,
+)
+
+private fun villagerColorStyle(colorName: String, darkTheme: Boolean): VillagerColorPalette {
+    val rainbow = if (darkTheme) {
+        listOf(Color(0xFFFF7B7B), Color(0xFFFFB74D), Color(0xFF81C784), Color(0xFF64B5F6), Color(0xFFCE93D8))
+    } else {
+        listOf(Color(0xFFD32F2F), Color(0xFFE65100), Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFF7B1FA2))
+    }
+    return when (colorName) {
+        "粉色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFFF96BC) else Color(0xFFC2185B),
+            dot = Color(0xFFF06292),
+            container = if (darkTheme) Color(0xFF3E222E) else Color(0xFFFCE4EC),
+        )
+        "红色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFFF8686) else Color(0xFFC62828),
+            dot = Color(0xFFE53935),
+            container = if (darkTheme) Color(0xFF412121) else Color(0xFFFFEBEE),
+        )
+        "橙色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFFFAE5C) else Color(0xFFC65102),
+            dot = Color(0xFFFB8C00),
+            container = if (darkTheme) Color(0xFF402B19) else Color(0xFFFFF3E0),
+        )
+        "黄色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFFFDC5E) else Color(0xFF9C6900),
+            dot = Color(0xFFFBC02D),
+            container = if (darkTheme) Color(0xFF3C3318) else Color(0xFFFFF8E1),
+        )
+        "绿色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFF7FE394) else Color(0xFF1E7E34),
+            dot = Color(0xFF43A047),
+            container = if (darkTheme) Color(0xFF1D3824) else Color(0xFFE8F5E9),
+        )
+        "蓝色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFF80BEFF) else Color(0xFF1565C0),
+            dot = Color(0xFF1E88E5),
+            container = if (darkTheme) Color(0xFF1D3044) else Color(0xFFE3F2FD),
+        )
+        "紫色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFD69EFF) else Color(0xFF6A1B9A),
+            dot = Color(0xFF8E24AA),
+            container = if (darkTheme) Color(0xFF332140) else Color(0xFFF3E5F5),
+        )
+        "棕色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFD6A891) else Color(0xFF6D4C41),
+            dot = Color(0xFF8D6E63),
+            container = if (darkTheme) Color(0xFF382A24) else Color(0xFFEFEBE9),
+        )
+        "米色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFEBD2A9) else Color(0xFF85653B),
+            dot = Color(0xFFD7BC91),
+            container = if (darkTheme) Color(0xFF383227) else Color(0xFFF7F0E2),
+        )
+        "灰色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFC2C9D2) else Color(0xFF525A64),
+            dot = Color(0xFF8C949E),
+            container = if (darkTheme) Color(0xFF2D3136) else Color(0xFFECEFF2),
+        )
+        "黑色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFE6EAF0) else Color(0xFF1E2329),
+            dot = Color(0xFF181B20),
+            container = if (darkTheme) Color(0xFF23272D) else Color(0xFFE4E7EB),
+            border = if (darkTheme) Color(0xFF525A65) else Color(0xFFBDC3CB),
+        )
+        "白色" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFF8FAFC) else Color(0xFF475569),
+            dot = Color(0xFFFFFFFF),
+            container = if (darkTheme) Color(0xFF353A42) else Color(0xFFF8FAFC),
+            border = if (darkTheme) Color(0xFF646D7A) else Color(0xFFCBD5E1),
+        )
+        "彩色" -> VillagerColorPalette(
+            text = rainbow.first(),
+            dot = rainbow.first(),
+            container = if (darkTheme) Color(0xFF2D2835) else Color(0xFFF5EFFA),
+            rainbowBrush = Brush.linearGradient(rainbow),
+        )
+        else -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFFDCE0E5) else Color(0xFF374151),
+            dot = Color(0xFF9CA3AF),
+            container = if (darkTheme) Color(0xFF2E3238) else Color(0xFFF3F4F6),
+        )
+    }
 }
 
 @Composable

@@ -2,6 +2,7 @@ package com.devil.acnhandbook.feature.islanders
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +78,7 @@ internal fun FlowsTabContent(
     compactHeight: Boolean,
     showPinnedControls: Boolean,
     onSelectFlowMode: (FlowGuideMode) -> Unit,
+    onSetFriendshipMeterScore: (Int) -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
@@ -130,7 +133,10 @@ internal fun FlowsTabContent(
                 }
 
                 item(key = "vf_friendship_meter") {
-                    FriendshipMeterCard()
+                    FriendshipMeterCard(
+                        savedScore = state.friendshipMeterScore,
+                        onSaveScore = onSetFriendshipMeterScore,
+                    )
                 }
 
                 if (caseVillager != null) {
@@ -407,9 +413,18 @@ internal fun FlowsTabContent(
 }
 
 @Composable
-private fun FriendshipMeterCard() {
-    var scoreFloat by remember { mutableFloatStateOf(150f) }
-    val score = scoreFloat.roundToInt()
+private fun FriendshipMeterCard(
+    savedScore: Int,
+    onSaveScore: (Int) -> Unit,
+) {
+    var sliderFloat by remember { mutableFloatStateOf(savedScore.toFloat()) }
+    var isDragging by remember { mutableStateOf(false) }
+    LaunchedEffect(savedScore) {
+        if (!isDragging) {
+            sliderFloat = savedScore.toFloat()
+        }
+    }
+    val score = sliderFloat.roundToInt().coerceIn(0, 255)
     val photoChanceText = remember(score) {
         when {
             score < 150 -> "0% (需先达到 150 点)"
@@ -452,8 +467,15 @@ private fun FriendshipMeterCard() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Slider(
-                value = scoreFloat,
-                onValueChange = { scoreFloat = it },
+                value = sliderFloat,
+                onValueChange = {
+                    isDragging = true
+                    sliderFloat = it
+                },
+                onValueChangeFinished = {
+                    isDragging = false
+                    onSaveScore(sliderFloat.roundToInt())
+                },
                 valueRange = 0f..255f,
             )
             Row(
@@ -463,7 +485,11 @@ private fun FriendshipMeterCard() {
                 listOf(30 to "30 可送礼", 150 to "150 照片", 255 to "255 上限").forEach { (preset, label) ->
                     FilterChip(
                         selected = score == preset,
-                        onClick = { scoreFloat = preset.toFloat() },
+                        onClick = {
+                            isDragging = false
+                            sliderFloat = preset.toFloat()
+                            onSaveScore(preset)
+                        },
                         label = { Text(label, maxLines = 1) },
                         modifier = Modifier.weight(1f),
                     )
@@ -625,17 +651,25 @@ private fun FestivalsContent(
         state.eventGuide.shoppingItems.associateBy { it.id }
     }
 
-    val filteredFestivals = remember(state.eventGuide.festivals, festivalMonth, year) {
+    val filteredFestivals = remember(state.eventGuide.festivals, festivalMonth, year, state.hemisphere) {
         state.eventGuide.festivals.filter { fest ->
-            if (festivalMonth == null) true
-            else EventCalendar.resolveFestival(fest, year).all.any { it.intersectsMonth(year, festivalMonth) }
+            if (festivalMonth == null) {
+                true
+            } else {
+                val resolved = EventCalendar.resolveFestival(fest, year)
+                val active = if (state.hemisphere == Hemisphere.South) resolved.southern else resolved.northern
+                active.any { it.intersectsMonth(year, festivalMonth) }
+            }
         }
     }
 
-    val filteredShopping = remember(state.eventGuide.shoppingEvents, shoppingMonth, shoppingType, year) {
+    val filteredShopping = remember(state.eventGuide.shoppingEvents, shoppingMonth, shoppingType, year, state.hemisphere) {
         state.eventGuide.shoppingEvents.filter { ev ->
-            val inMonth = shoppingMonth == null ||
-                EventCalendar.resolveShopping(ev, year).all.any { it.intersectsMonth(year, shoppingMonth) }
+            val inMonth = shoppingMonth == null || run {
+                val resolved = EventCalendar.resolveShopping(ev, year)
+                val active = if (state.hemisphere == Hemisphere.South) resolved.southern else resolved.northern
+                active.any { it.intersectsMonth(year, shoppingMonth) }
+            }
             val hasType = shoppingType == null ||
                 ev.itemIds.any { itemsById[it]?.type == shoppingType }
             inMonth && hasType
@@ -745,6 +779,7 @@ private fun FestivalsContent(
                 event = event,
                 year = year,
                 today = state.today,
+                hemisphere = state.hemisphere,
                 items = event.itemIds
                     .mapNotNull { itemsById[it] }
                     .filter { shoppingType == null || it.type == shoppingType },
@@ -767,7 +802,7 @@ private fun FestivalCard(
     var expanded by remember(festival.id) { mutableStateOf(false) }
     val resolved = remember(festival.id, year) { EventCalendar.resolveFestival(festival, year) }
     val activeRanges = if (hemisphere == Hemisphere.South) resolved.southern else resolved.northern
-    val status = EventCalendar.statusOf(resolved.all, today, year)
+    val status = EventCalendar.statusOf(activeRanges, today, year)
     val statusTone = when (status) {
         EventStatus.Live -> AcnhTagTone.Positive
         EventStatus.Upcoming -> AcnhTagTone.Accent
@@ -822,7 +857,7 @@ private fun FestivalCard(
             }
 
             val dateText = if (resolved.differsByHemisphere) {
-                "北 ${EventCalendar.formatRanges(resolved.northern, year)} · 南 ${EventCalendar.formatRanges(resolved.southern, year)}"
+                "${if (hemisphere == Hemisphere.South) "南半球" else "北半球"} · ${EventCalendar.formatRanges(activeRanges, year)}"
             } else {
                 EventCalendar.formatRanges(activeRanges, year)
             }
@@ -900,16 +935,38 @@ private fun FestivalCard(
 
                     if (festival.tips.isNotEmpty()) {
                         Surface(
+                            modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
                         ) {
                             Column(
-                                modifier = Modifier.padding(10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                Text("容易错过", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = AcnhIcons.Warning,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.error,
+                                    )
+                                    Text(
+                                        text = "容易错过",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
+                                }
                                 festival.tips.forEach { tip ->
-                                    Text("• $tip", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
+                                    Text(
+                                        text = "• $tip",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                    )
                                 }
                             }
                         }
@@ -926,14 +983,16 @@ private fun ShoppingEventCard(
     event: ShoppingEvent,
     year: Int,
     today: java.time.LocalDate,
+    hemisphere: Hemisphere,
     items: List<ShoppingItem>,
 ) {
     val resolved = remember(event.id, year) { EventCalendar.resolveShopping(event, year) }
-    val status = EventCalendar.statusOf(resolved.all, today, year)
+    val activeRanges = if (hemisphere == Hemisphere.South) resolved.southern else resolved.northern
+    val status = EventCalendar.statusOf(activeRanges, today, year)
     val dateLabel = if (resolved.differsByHemisphere) {
-        "北 ${EventCalendar.formatRanges(resolved.northern, year)} · 南 ${EventCalendar.formatRanges(resolved.southern, year)}"
+        "${if (hemisphere == Hemisphere.South) "南半球" else "北半球"} ${EventCalendar.formatRanges(activeRanges, year)}"
     } else {
-        EventCalendar.formatRanges(resolved.northern, year)
+        EventCalendar.formatRanges(activeRanges, year)
     }
 
     OutlinedCard(shape = MaterialTheme.shapes.medium) {

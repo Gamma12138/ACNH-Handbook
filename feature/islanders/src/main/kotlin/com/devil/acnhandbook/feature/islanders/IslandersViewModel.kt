@@ -124,6 +124,7 @@ sealed interface IslandersUiState {
         val villagerFlow: VillagerFlow,
         val npcAccess: Map<String, NpcAccessEntry>,
         val eventGuide: EventGuide,
+        val friendshipMeterScore: Int,
     ) : IslandersUiState
 }
 
@@ -157,13 +158,20 @@ class IslandersViewModel @Inject constructor(
         ),
     )
 
+    private val viewPrefs = combine(
+        options,
+        progressRepository.friendshipMeterScore,
+    ) { viewOptions, friendshipScore ->
+        viewOptions to friendshipScore
+    }
+
     val uiState: StateFlow<IslandersUiState> = combine(
         loadState,
         progressRepository.islanders,
         progressRepository.birthday,
         progressRepository.museum,
-        options,
-    ) { catalogState, islandersSave, birthdaySave, museumSave, viewOptions ->
+        viewPrefs,
+    ) { catalogState, islandersSave, birthdaySave, museumSave, (viewOptions, friendshipScore) ->
         when (catalogState) {
             is LoadState.Loading -> IslandersUiState.Loading
             is LoadState.Failed -> IslandersUiState.Error(catalogState.message)
@@ -173,6 +181,7 @@ class IslandersViewModel @Inject constructor(
                 birthday = birthdaySave,
                 hemisphere = museumSave.hemisphere,
                 options = viewOptions,
+                friendshipMeterScore = friendshipScore,
             )
         }
     }.stateIn(
@@ -216,6 +225,12 @@ class IslandersViewModel @Inject constructor(
     fun selectTab(tab: IslandersTab) {
         savedStateHandle[KEY_TAB] = tab.name
         options.value = options.value.copy(selectedTab = tab)
+    }
+
+    fun setFriendshipMeterScore(score: Int) {
+        viewModelScope.launch {
+            progressRepository.saveFriendshipMeterScore(score)
+        }
     }
 
     fun selectNpcMode(mode: NpcDirectoryMode) {
@@ -344,6 +359,7 @@ class IslandersViewModel @Inject constructor(
         birthday: BirthdaySave?,
         hemisphere: Hemisphere,
         options: IslandersViewOptions,
+        friendshipMeterScore: Int,
     ): IslandersUiState.Ready {
         val catalog = loaded.catalog
         val activeNpcs = catalog.activeNpcs
@@ -411,6 +427,7 @@ class IslandersViewModel @Inject constructor(
             villagerFlow = catalog.villagerFlow,
             npcAccess = catalog.npcAccess,
             eventGuide = catalog.eventGuide,
+            friendshipMeterScore = friendshipMeterScore,
         )
     }
 

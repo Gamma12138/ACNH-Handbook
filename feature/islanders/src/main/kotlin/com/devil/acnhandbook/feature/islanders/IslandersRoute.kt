@@ -51,6 +51,7 @@ fun IslandersRoute(
                 onSetBirthdayBrowseMonth = viewModel::setBirthdayBrowseMonth,
                 onSaveBirthday = viewModel::saveBirthday,
                 onClearBirthday = viewModel::clearBirthday,
+                onSetFriendshipMeterScore = viewModel::setFriendshipMeterScore,
             )
         }
     }

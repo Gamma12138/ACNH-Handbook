@@ -3,6 +3,8 @@ package com.devil.acnhandbook.contentsync
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.ContentCodec
 import com.devil.acnhandbook.model.ContentManifest
+import com.devil.acnhandbook.model.SongMood
+import com.devil.acnhandbook.model.SongSpectrumCodec
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.exists
@@ -26,6 +28,8 @@ internal fun verifyContent(assets: Path) {
     problems += checkUniqueIds(catalog)
     problems += checkImages(catalog, assets)
     problems += checkReferences(catalog)
+    problems += checkSongMoods(catalog)
+    problems += checkSpectra(catalog, assets)
 
     if (problems.isNotEmpty()) {
         val report = problems.joinToString(separator = "\n") { " - $it" }
@@ -137,5 +141,60 @@ private fun checkReferences(catalog: ContentCatalog): List<String> {
         problems += "villager flow heroes reference unknown villagers: $it"
     }
 
+    return problems
+}
+
+private fun checkSongMoods(catalog: ContentCatalog): List<String> =
+    catalog.songs.mapNotNull { song ->
+        val mood = SongMood.fromWireValue(song.mood)
+        if (mood == null) {
+            "song ${song.id} (${song.name}) has missing/invalid mood: ${song.mood}"
+        } else {
+            null
+        }
+    }
+
+private fun checkSpectra(catalog: ContentCatalog, assets: Path): List<String> {
+    val spectraDir = assets.resolve(SongSpectrumCodec.DIRECTORY)
+    val manifestPath = spectraDir.resolve(SongSpectrumCodec.MANIFEST_FILE)
+    if (!manifestPath.exists()) {
+        return listOf("missing spectra manifest: $manifestPath")
+    }
+
+    val manifest = runCatching {
+        SongSpectrumCodec.decodeManifest(Files.readString(manifestPath))
+    }.getOrElse { error ->
+        return listOf("invalid spectra manifest: ${error.message}")
+    }
+
+    val problems = mutableListOf<String>()
+    val songIds = catalog.songs.map { it.id }.toSet()
+    val extraManifestIds = manifest.songs.keys - songIds
+    if (extraManifestIds.isNotEmpty()) {
+        problems += "spectra manifest contains unknown song ids: ${extraManifestIds.take(5)}"
+    }
+
+    for (song in catalog.songs) {
+        val entry = manifest.songs[song.id]
+        if (entry == null) {
+            problems += "spectra manifest missing entry for ${song.id}"
+            continue
+        }
+        val kksPath = spectraDir.resolve(entry.file)
+        if (!kksPath.exists()) {
+            problems += "missing spectrum file for ${song.id}: ${entry.file}"
+            continue
+        }
+        runCatching {
+            val bytes = Files.readAllBytes(kksPath)
+            SongSpectrumCodec.decode(
+                songId = song.id,
+                bytes = bytes,
+                expectedFrames = entry.frames,
+            )
+        }.onFailure { error ->
+            problems += "invalid spectrum binary for ${song.id}: ${error.message}"
+        }
+    }
     return problems
 }

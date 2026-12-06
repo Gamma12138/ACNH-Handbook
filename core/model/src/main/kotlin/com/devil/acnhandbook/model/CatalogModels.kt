@@ -139,4 +139,82 @@ data class Song(
     val durationSeconds: Int? = null,
     val duration: String? = null,
     val icon: String,
-)
+    val mood: String? = null,
+) {
+    fun resolvedMood(): SongMood? = SongMood.fromWireValue(mood)
+}
+
+/**
+ * Saturday K.K. request mood or special acquisition category for each song.
+ */
+enum class SongMood(
+    val wireValue: String,
+    val label: String,
+    val detailTag: String,
+    val promptHint: String,
+    val isSaturdayMood: Boolean,
+) {
+    Good(
+        wireValue = "good",
+        label = "心情舒畅",
+        detailTag = "周六点歌 · 心情舒畅",
+        promptHint = "周六听 K.K. 演出时回答「心情舒畅」可随机获得",
+        isSaturdayMood = true,
+    ),
+    Grumpy(
+        wireValue = "grumpy",
+        label = "不开心",
+        detailTag = "周六点歌 · 不开心",
+        promptHint = "周六听 K.K. 演出时回答「不开心」可随机获得",
+        isSaturdayMood = true,
+    ),
+    Lazy(
+        wireValue = "lazy",
+        label = "很悠闲",
+        detailTag = "周六点歌 · 很悠闲",
+        promptHint = "周六听 K.K. 演出时回答「很悠闲」可随机获得",
+        isSaturdayMood = true,
+    ),
+    Blue(
+        wireValue = "blue",
+        label = "忧郁",
+        detailTag = "周六点歌 · 忧郁",
+        promptHint = "周六听 K.K. 演出时回答「忧郁」可随机获得",
+        isSaturdayMood = true,
+    ),
+    Unsure(
+        wireValue = "unsure",
+        label = "不太清楚",
+        detailTag = "周六点歌 · 不太清楚",
+        promptHint = "周六听 K.K. 演出时回答「不太清楚」可随机获得",
+        isSaturdayMood = true,
+    ),
+    HiddenRequest(
+        wireValue = "hidden_request",
+        label = "隐藏点歌",
+        detailTag = "隐藏点歌 · 需输入歌名",
+        promptHint = "隐藏曲目不会随机演奏，周六需向 K.K. 输入完整歌名点播",
+        isSaturdayMood = false,
+    ),
+    FirstLive(
+        wireValue = "first_live",
+        label = "首次演出",
+        detailTag = "首次演出赠送",
+        promptHint = "岛屿评价达到三星后，K.K. 首次登岛演出结束后赠送",
+        isSaturdayMood = false,
+    ),
+    Birthday(
+        wireValue = "birthday",
+        label = "生日限定",
+        detailTag = "生日演出赠送",
+        promptHint = "生日当天前往广场观看 K.K. 献唱后即可获得",
+        isSaturdayMood = false,
+    ),
+    ;
+
+    companion object {
+        private val byWireValue = entries.associateBy { it.wireValue }
+
+        fun fromWireValue(value: String?): SongMood? = value?.let { byWireValue[it] }
+    }
+}

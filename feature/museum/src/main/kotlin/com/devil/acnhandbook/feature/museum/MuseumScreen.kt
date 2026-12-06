@@ -493,7 +493,7 @@ private fun ArtworkFilterRow(
         }
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -505,7 +505,6 @@ private fun ArtworkFilterRow(
                         onForgeryChange(if (selected) ArtworkForgeryFilter.All else item)
                     },
                     label = { Text(item.label) },
-                    modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
             item {
@@ -573,7 +572,7 @@ private fun CritterFilterRow(
         }
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -582,7 +581,6 @@ private fun CritterFilterRow(
                     selected = isNowSelected,
                     onClick = onApplyNowPreset,
                     label = { Text("此刻可抓") },
-                    modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
             item {
@@ -597,7 +595,6 @@ private fun CritterFilterRow(
                             modifier = Modifier.size(18.dp),
                         )
                     },
-                    modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
             item {
@@ -605,7 +602,6 @@ private fun CritterFilterRow(
                     selected = filters.critterLeavingSoonOnly,
                     onClick = { onLeavingSoonChange(!filters.critterLeavingSoonOnly) },
                     label = { Text("下月离开") },
-                    modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
             item {
@@ -635,7 +631,7 @@ private fun FossilFilterRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -671,7 +667,6 @@ private fun ResetFiltersChip(onClick: () -> Unit) {
                 modifier = Modifier.size(16.dp),
             )
         },
-        modifier = Modifier.heightIn(min = 48.dp),
     )
 }
 
@@ -725,7 +720,6 @@ private fun <T> EnumMenuChip(
                     modifier = Modifier.size(18.dp),
                 )
             },
-            modifier = Modifier.heightIn(min = 48.dp),
         )
         DropdownMenu(
             expanded = expanded,

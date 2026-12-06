@@ -594,24 +594,28 @@ private fun RecipeCardItem(
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = 2,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AcnhStatusTag(
-                    text = categoryLabel,
-                    tone = tagTone,
-                )
+                Box(modifier = Modifier.weight(1f)) {
+                    AcnhStatusTag(
+                        text = categoryLabel,
+                        tone = tagTone,
+                    )
+                }
                 Text(
                     text = "${recipe.sell} 铃钱",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
                 )
             }
         }

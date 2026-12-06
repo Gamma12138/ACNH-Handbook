@@ -114,7 +114,7 @@ fun MuseumScreen(
     }
     val searchPlaceholder = when (state.filters.selectedTab) {
         MuseumTab.Artworks -> "搜索名画、雕塑、原作或真伪线索"
-        MuseumTab.Critters -> "搜索生物名称、地点、鱼影或拉丁学名"
+        MuseumTab.Critters -> "搜索生物名称、地点或学名"
         MuseumTab.Fossils -> "搜索化石名称或所属恐龙骨架组"
     }
     val onSearchChange: (String) -> Unit = when (state.filters.selectedTab) {

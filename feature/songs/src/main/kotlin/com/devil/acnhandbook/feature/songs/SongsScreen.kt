@@ -55,7 +55,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -97,6 +96,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhCompactSlider
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
@@ -1508,8 +1508,6 @@ private fun SpectrumTimelineRow(
     onScrub: (Float) -> Unit,
     onScrubFinished: () -> Unit,
 ) {
-    val activeColor = MaterialTheme.colorScheme.primary
-    val inactiveColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val sliderState = remember(totalMs) {
         SliderState(
             value = playbackMsProvider().coerceIn(0f, totalMs.toFloat()),
@@ -1535,7 +1533,7 @@ private fun SpectrumTimelineRow(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Slider(
+        AcnhCompactSlider(
             state = sliderState,
             onValueChange = { newValue ->
                 sliderState.value = newValue
@@ -1545,40 +1543,8 @@ private fun SpectrumTimelineRow(
             modifier = Modifier
                 .weight(1f)
                 .height(28.dp),
-            thumb = {
-                Box(
-                    modifier = Modifier.size(20.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(activeColor, CircleShape),
-                    )
-                }
-            },
-            track = { state ->
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp),
-                ) {
-                    val fraction = state.coercedValueAsFraction.coerceIn(0f, 1f)
-                    val corner = CornerRadius(size.height / 2f, size.height / 2f)
-                    drawRoundRect(
-                        color = inactiveColor,
-                        cornerRadius = corner,
-                    )
-                    val activeWidth = size.width * fraction
-                    if (activeWidth > 0f) {
-                        drawRoundRect(
-                            color = activeColor,
-                            size = Size(activeWidth, size.height),
-                            cornerRadius = corner,
-                        )
-                    }
-                }
-            },
+            trackHeight = 4.dp,
+            thumbSize = 12.dp,
         )
         Text(
             text = formatSpectrumTime(totalSeconds),

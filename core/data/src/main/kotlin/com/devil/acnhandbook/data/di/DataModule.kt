@@ -3,6 +3,8 @@ package com.devil.acnhandbook.data.di
 import android.content.Context
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.ContentRepository
+import com.devil.acnhandbook.data.SongSpectrumDataSource
+import com.devil.acnhandbook.data.SongSpectrumRepository
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.data.store.progressDataStore
 import com.devil.acnhandbook.domain.save.KnownIds
@@ -27,6 +29,18 @@ object DataModule {
     fun provideContentDataSource(
         repository: ContentRepository,
     ): ContentDataSource = repository
+
+    @Provides
+    @Singleton
+    fun provideSongSpectrumRepository(
+        @ApplicationContext context: Context,
+    ): SongSpectrumRepository = SongSpectrumRepository(context.assets)
+
+    @Provides
+    @Singleton
+    fun provideSongSpectrumDataSource(
+        repository: SongSpectrumRepository,
+    ): SongSpectrumDataSource = repository
 
     @Provides
     @Singleton

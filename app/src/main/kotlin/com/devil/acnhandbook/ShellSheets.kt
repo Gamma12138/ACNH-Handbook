@@ -409,9 +409,9 @@ private fun helpContentFor(destination: AcnhDestination): HelpContent = when (de
     )
     AcnhDestination.Islanders -> HelpContent(
         title = "岛民与活动帮助",
-        summary = "涵盖 417 位岛民、52 位固定 NPC、19 位历代角色档案、好感与解锁流程、节日日历与生日记录",
+        summary = "涵盖 417 位岛民、52 位 NPC、19 位非常驻 NPC 档案、好感与解锁流程、节日日历与生日记录",
         tips = listOf(
-            HelpTip("独立进度", "岛民、固定 NPC 与可客串的历代 NPC 档案分开记录“相遇”与“照片”，互不干扰"),
+            HelpTip("独立进度", "岛民、NPC（46 位含照片）与 15 位可短暂重逢的非常驻 NPC 分开记录“相遇”与“照片”，互不干扰"),
             HelpTip("好感与解锁", "流程页提供 0–255 好感度与照片判定概率模拟器，以及本体、免费更新与 DLC 解锁路线"),
             HelpTip("日历与生日", "支持按所在半球与农历/复活节算法自动换算节日排期，并支持记录你的小岛生日倒计时"),
         ),

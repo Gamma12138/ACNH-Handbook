@@ -1006,6 +1006,6 @@ private fun DonatedToggleChip(
         } else {
             null
         },
-        label = { Text(if (isDonated) "已捐" else "捐赠") },
+        label = { Text(if (isDonated) "已捐" else "捐赠", maxLines = 1, softWrap = false) },
     )
 }

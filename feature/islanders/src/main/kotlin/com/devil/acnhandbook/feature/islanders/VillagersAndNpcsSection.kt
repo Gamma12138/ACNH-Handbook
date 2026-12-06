@@ -69,6 +69,7 @@ import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.NpcFilterState
+import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
 import com.devil.acnhandbook.domain.save.IslandersGroup
@@ -659,7 +660,7 @@ internal fun NpcsTabContent(
                         item(span = { GridItemSpan(maxLineSpan) }, key = "archive_cameo_head") {
                             ResultCountHeader(
                                 title = "仍能短暂重逢",
-                                summary = "通过 amiibo 可在本作打卡 (${cameo.size} 位)",
+                                summary = "联动卡片可重逢 · 快乐家乐园可获照片 (${cameo.size} 位)",
                             )
                         }
                         items(items = cameo, key = { it.id }, contentType = { "npc_card" }) { npc ->
@@ -713,16 +714,17 @@ private fun NpcDirectorySwitch(
         Tab(
             selected = selected == NpcDirectoryMode.Active,
             onClick = { onSelect(NpcDirectoryMode.Active) },
-            text = { Text("固定 NPC ($activeCount)", maxLines = 1) },
+            text = { Text("${NpcDirectoryMode.Active.label} ($activeCount)", maxLines = 1) },
         )
         Tab(
             selected = selected == NpcDirectoryMode.Archive,
             onClick = { onSelect(NpcDirectoryMode.Archive) },
-            text = { Text("历代档案 ($archiveCount)", maxLines = 1) },
+            text = { Text("${NpcDirectoryMode.Archive.label} ($archiveCount)", maxLines = 1) },
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NpcHeroHeader(
     isArchive: Boolean,
@@ -739,29 +741,36 @@ private fun NpcHeroHeader(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 AcnhHeroEyebrowPill(
-                    text = if (isArchive) "LEGACY ARCHIVE" else "ISLAND SERVICE DIRECTORY",
+                    text = if (isArchive) "LEGACY FRIENDS • SERIES ARCHIVE" else "ISLAND SERVICE DIRECTORY",
                     palette = palette,
                     showAccentDot = true,
                 )
                 Text(
-                    text = if (isArchive) "历代缺席 NPC 档案" else "固定 NPC 图鉴",
+                    text = if (isArchive) "非常驻 NPC 档案" else "NPC 图鉴",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
                 Text(
                     text = if (isArchive) {
-                        "回望 N64 到 3DS 时期的店铺主人与活动主持"
+                        "回顾 N64 到 3DS 时期的旧友身影；15 位可通过联动卡片重逢并在快乐家乐园取得照片"
                     } else {
-                        "整理服务处、商店、活动与度假区里的熟悉面孔"
+                        "整理服务处、商店、活动与度假区里的熟悉面孔，记录你遇见过谁"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.content.copy(alpha = 0.88f),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     if (isArchive) {
                         AcnhHeroEyebrowPill(
-                            text = "重逢 ${progress.archiveCameoMet} / ${progress.archiveCameoTotal}",
+                            text = "相遇 ${progress.archiveCameoMet} / ${progress.archiveCameoTotal}",
+                            palette = palette,
+                        )
+                        AcnhHeroEyebrowPill(
+                            text = "照片 ${progress.archiveCameoPhotos} / ${progress.archiveCameoPhotosTotal}",
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
@@ -774,7 +783,7 @@ private fun NpcHeroHeader(
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
-                            text = "照片 ${progress.activeNpcsPhotos} / ${progress.activeNpcsTotal}",
+                            text = "照片 ${progress.activeNpcsPhotos} / ${progress.activeNpcsPhotosTotal}",
                             palette = palette,
                         )
                     }
@@ -782,7 +791,7 @@ private fun NpcHeroHeader(
             }
 
             AcnhAssetImage(
-                assetPath = if (isArchive) "npcs/blk-icon.webp" else "npcs/sza-icon.webp",
+                assetPath = if (isArchive) "npcs/mka-icon.webp" else "npcs/sza-icon.webp",
                 contentDescription = null,
                 modifier = Modifier.size(76.dp),
             )
@@ -951,7 +960,7 @@ private fun NpcGridCard(
                     ) {
                         if (npc.isArchive) {
                             AcnhStatusTag(
-                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "amiibo 客串" else "本作完全缺席",
+                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "可短暂重逢" else "本作完全缺席",
                                 tone = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) AcnhTagTone.Positive else AcnhTagTone.Caution,
                             )
                         } else {
@@ -963,30 +972,17 @@ private fun NpcGridCard(
                             AcnhStatusTag(text = "Ver. $ver")
                         }
                     }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.Bottom,
-                    ) {
-                        Text(
-                            text = npc.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        npc.nameEn?.takeIf { it != npc.name }?.let { en ->
-                            Text(
-                                text = en,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+                    Text(
+                        text = npc.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val statusSummary = npc.currentStatus?.replace("amiibo", "联动卡片", ignoreCase = true)
                     val detailSummary = listOfNotNull(
                         npc.role,
-                        npc.location ?: npc.currentStatus,
+                        npc.location ?: statusSummary,
                     ).joinToString(" · ")
                     if (detailSummary.isNotEmpty()) {
                         Text(
@@ -1010,6 +1006,7 @@ private fun NpcGridCard(
                 )
             }
 
+            val canTrackPhoto = NpcPhotoSources.hasPhoto(npc.id)
             if (canTrack) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1022,13 +1019,15 @@ private fun NpcGridCard(
                         onClick = onToggleMet,
                         modifier = Modifier.weight(1f),
                     )
-                    ProgressTogglePill(
-                        checked = hasPhoto,
-                        label = if (hasPhoto) "已有照片" else "照片",
-                        icon = if (hasPhoto) AcnhIcons.Check else AcnhIcons.PhotoCamera,
-                        onClick = onTogglePhoto,
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (canTrackPhoto) {
+                        ProgressTogglePill(
+                            checked = hasPhoto,
+                            label = if (hasPhoto) "已有照片" else "照片",
+                            icon = if (hasPhoto) AcnhIcons.Check else AcnhIcons.PhotoCamera,
+                            onClick = onTogglePhoto,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             } else {
                 AcnhStatusTag(

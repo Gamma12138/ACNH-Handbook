@@ -9,6 +9,7 @@ import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.IslandersFilters
 import com.devil.acnhandbook.domain.islanders.NpcFilterState
+import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
 import com.devil.acnhandbook.domain.save.BirthdaySave
@@ -42,8 +43,8 @@ enum class IslandersTab(val label: String) {
 }
 
 enum class NpcDirectoryMode(val label: String) {
-    Active("固定 NPC"),
-    Archive("历代档案"),
+    Active("NPC 图鉴"),
+    Archive("非常驻档案"),
 }
 
 enum class FlowGuideMode(val label: String) {
@@ -69,9 +70,11 @@ data class IslandersProgressSummary(
     val activeNpcsMet: Int,
     val activeNpcsPhotos: Int,
     val activeNpcsTotal: Int,
+    val activeNpcsPhotosTotal: Int,
     val archiveCameoMet: Int,
     val archiveCameoPhotos: Int,
     val archiveCameoTotal: Int,
+    val archiveCameoPhotosTotal: Int,
     val archiveAbsentTotal: Int,
 )
 
@@ -282,6 +285,7 @@ class IslandersViewModel @Inject constructor(
     }
 
     fun togglePhoto(group: IslandersGroup, id: String) {
+        if (group != IslandersGroup.Villagers && !NpcPhotoSources.hasPhoto(id)) return
         viewModelScope.launch {
             val current = progressRepository.islanders.first()
             val updatedPhotos = toggleId(current.photoIds(group), id)
@@ -369,11 +373,13 @@ class IslandersViewModel @Inject constructor(
                 villagersPhotos = save.photoIds(IslandersGroup.Villagers).size,
                 villagersTotal = catalog.villagers.size,
                 activeNpcsMet = save.metIds(IslandersGroup.Npcs).size,
-                activeNpcsPhotos = save.photoIds(IslandersGroup.Npcs).size,
+                activeNpcsPhotos = save.photoIds(IslandersGroup.Npcs).count { NpcPhotoSources.hasPhoto(it) },
                 activeNpcsTotal = activeNpcs.size,
+                activeNpcsPhotosTotal = activeNpcs.count { NpcPhotoSources.hasPhoto(it.id) },
                 archiveCameoMet = save.metIds(IslandersGroup.Archive).size,
-                archiveCameoPhotos = save.photoIds(IslandersGroup.Archive).size,
+                archiveCameoPhotos = save.photoIds(IslandersGroup.Archive).count { NpcPhotoSources.hasPhoto(it) },
                 archiveCameoTotal = archiveCameo.size,
+                archiveCameoPhotosTotal = archiveCameo.count { NpcPhotoSources.hasPhoto(it.id) },
                 archiveAbsentTotal = archiveNpcs.size - archiveCameo.size,
             ),
             hemisphere = hemisphere,
@@ -387,9 +393,11 @@ class IslandersViewModel @Inject constructor(
             metVillagers = save.metIds(IslandersGroup.Villagers).toHashSet(),
             photoVillagers = save.photoIds(IslandersGroup.Villagers).toHashSet(),
             metActiveNpcs = save.metIds(IslandersGroup.Npcs).toHashSet(),
-            photoActiveNpcs = save.photoIds(IslandersGroup.Npcs).toHashSet(),
+            photoActiveNpcs = save.photoIds(IslandersGroup.Npcs)
+                .filterTo(HashSet()) { NpcPhotoSources.hasPhoto(it) },
             metArchiveNpcs = save.metIds(IslandersGroup.Archive).toHashSet(),
-            photoArchiveNpcs = save.photoIds(IslandersGroup.Archive).toHashSet(),
+            photoArchiveNpcs = save.photoIds(IslandersGroup.Archive)
+                .filterTo(HashSet()) { NpcPhotoSources.hasPhoto(it) },
             villagerMeta = catalog.villagerMeta,
             speciesOptions = loaded.speciesOptions,
             personalityOptions = loaded.personalityOptions,

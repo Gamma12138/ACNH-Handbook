@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,6 +60,7 @@ import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.domain.BirthdayCalculator
+import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.NpcAccessEntry
@@ -169,40 +172,56 @@ internal fun VillagerDetailSheet(
                 }
 
                 val assetToShow = if (showHouse) villager.house ?: villager.photo else villager.photo ?: villager.house
+                val showcaseCaption = when {
+                    showHouse -> "岛上住宅外观"
+                    hasPhoto -> "照片已归档"
+                    else -> null
+                }
                 assetToShow?.let { assetPath ->
-                    Surface(
+                    Box(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                            ),
                         ) {
-                            AnimatedContent(
-                                targetState = assetPath,
-                                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                                label = "villager_sheet_showcase",
-                            ) { path ->
-                                AcnhAssetImage(
-                                    assetPath = path,
-                                    contentDescription = if (showHouse) "${villager.name}房屋外观" else "${villager.name}照片",
-                                    modifier = Modifier
-                                        .size(180.dp)
-                                        .clip(MaterialTheme.shapes.medium),
-                                    contentScale = ContentScale.Fit,
-                                )
+                            Column(
+                                modifier = Modifier.padding(
+                                    start = 10.dp,
+                                    top = 10.dp,
+                                    end = 10.dp,
+                                    bottom = if (showcaseCaption != null) 10.dp else 18.dp,
+                                ),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                AnimatedContent(
+                                    targetState = assetPath,
+                                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                                    label = "villager_sheet_showcase",
+                                ) { path ->
+                                    AcnhAssetImage(
+                                        assetPath = path,
+                                        contentDescription = if (showHouse) "${villager.name}房屋外观" else "${villager.name}照片",
+                                        modifier = Modifier
+                                            .size(176.dp)
+                                            .clip(RoundedCornerShape(8.dp)),
+                                        contentScale = ContentScale.Fit,
+                                    )
+                                }
+                                if (showcaseCaption != null) {
+                                    Text(
+                                        text = showcaseCaption,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
-                            Text(
-                                text = when {
-                                    showHouse -> "岛上住宅外观"
-                                    hasPhoto -> "已收集该居民照片"
-                                    else -> "亲密度达到 150 点后有机会收到居民照片"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
                     }
                 }
@@ -360,6 +379,9 @@ internal fun NpcDetailSheet(
     val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
     val canTrack = npc.isActive || npc.archiveStatus == Npc.ARCHIVE_CAMEO
+    val photoSources = remember(npc.id) { NpcPhotoSources.sourcesFor(npc.id) }
+    val canTrackPhoto = photoSources.isNotEmpty()
+    val currentStatusText = npc.currentStatus?.replace("amiibo", "联动卡片", ignoreCase = true)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -399,7 +421,7 @@ internal fun NpcDetailSheet(
                     ) {
                         if (npc.isArchive) {
                             AcnhStatusTag(
-                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "amiibo 客串" else "本作完全缺席",
+                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "可短暂重逢" else "本作完全缺席",
                                 tone = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) AcnhTagTone.Positive else AcnhTagTone.Caution,
                             )
                         } else {
@@ -427,28 +449,48 @@ internal fun NpcDetailSheet(
             }
 
             npc.photo?.let { photoPath ->
-                Surface(
+                val photoCaption = when {
+                    hasPhoto -> "照片已归档"
+                    npc.isArchive && !canTrack -> "旧日档案"
+                    else -> null
+                }
+                Box(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        ),
                     ) {
-                        AcnhAssetImage(
-                            assetPath = photoPath,
-                            contentDescription = "${npc.name}照片",
-                            modifier = Modifier
-                                .size(172.dp)
-                                .clip(MaterialTheme.shapes.medium),
-                        )
-                        Text(
-                            text = "官方角色写真",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Column(
+                            modifier = Modifier.padding(
+                                start = 10.dp,
+                                top = 10.dp,
+                                end = 10.dp,
+                                bottom = if (photoCaption != null) 10.dp else 18.dp,
+                            ),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            AcnhAssetImage(
+                                assetPath = photoPath,
+                                contentDescription = "${npc.name}照片",
+                                modifier = Modifier
+                                    .size(168.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                            )
+                            if (photoCaption != null) {
+                                Text(
+                                    text = photoCaption,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -466,8 +508,35 @@ internal fun NpcDetailSheet(
                     npc.location?.let { DetailKeyValueRow("地点", it) }
                     npc.species?.let { DetailKeyValueRow("种族", it) }
                     DetailKeyValueRow("生日", npc.birthday ?: "生日不明")
-                    npc.currentStatus?.let { DetailKeyValueRow("本作现状", it) }
+                    currentStatusText?.let { DetailKeyValueRow("本作现状", it) }
                     npc.description?.let { DetailKeyValueRow("服务内容", it) }
+                }
+            }
+
+            if (canTrackPhoto) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "照片来源",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = photoSources.joinToString("、"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
 
@@ -592,32 +661,41 @@ internal fun NpcDetailSheet(
                         }
                     }
 
-                    val photoMod = Modifier.weight(1f).heightIn(min = 48.dp)
-                    if (hasPhoto) {
-                        FilledTonalButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onTogglePhoto()
-                            },
-                            modifier = photoMod,
-                        ) {
-                            Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("已有照片")
-                        }
-                    } else {
-                        OutlinedButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onTogglePhoto()
-                            },
-                            modifier = photoMod,
-                        ) {
-                            Icon(AcnhIcons.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("获得照片")
+                    if (canTrackPhoto) {
+                        val photoMod = Modifier.weight(1f).heightIn(min = 48.dp)
+                        if (hasPhoto) {
+                            FilledTonalButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onTogglePhoto()
+                                },
+                                modifier = photoMod,
+                            ) {
+                                Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("已有照片")
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onTogglePhoto()
+                                },
+                                modifier = photoMod,
+                            ) {
+                                Icon(AcnhIcons.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("获得照片")
+                            }
                         }
                     }
+                }
+                if (!canTrackPhoto) {
+                    AcnhStatusTag(
+                        text = "该角色在本作无官方照片道具，仅可记录相遇",
+                        tone = AcnhTagTone.Neutral,
+                        large = true,
+                    )
                 }
             } else {
                 AcnhStatusTag(

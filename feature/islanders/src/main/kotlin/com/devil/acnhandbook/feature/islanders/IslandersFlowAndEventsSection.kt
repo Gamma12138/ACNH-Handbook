@@ -580,7 +580,7 @@ internal fun EventsTabContent(
     onSetFestivalMonth: (Int?) -> Unit,
     onSetShoppingMonth: (Int?) -> Unit,
     onSetShoppingType: (String?) -> Unit,
-    onSetBirthdayBrowseMonth: (Int) -> Unit,
+    onSetBirthdayBrowseMonth: (Int?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenNpcDetail: (Npc) -> Unit,
@@ -1183,11 +1183,12 @@ private fun BirthdaysContent(
     compactHeight: Boolean,
     showPinnedControls: Boolean,
     onSelectEventsMode: (EventsGuideMode) -> Unit,
-    onSetBirthdayBrowseMonth: (Int) -> Unit,
+    onSetBirthdayBrowseMonth: (Int?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
 ) {
-    val browseMonth = state.options.birthdayBrowseMonth
+    val selectedMonth = state.options.birthdayBrowseMonth
+    val browseMonth = selectedMonth ?: state.today.monthValue
     val monthVillagers = remember(state.allVillagers, browseMonth) {
         state.allVillagers
             .filter { it.birthdayMonth == browseMonth }
@@ -1258,7 +1259,7 @@ private fun BirthdaysContent(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1335,7 +1336,7 @@ private fun BirthdaysContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "${browseMonth} 月出生的岛民",
+                        text = if (selectedMonth == null) "本月出生的岛民" else "${browseMonth} 月出生的岛民",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -1346,9 +1347,10 @@ private fun BirthdaysContent(
                     )
                 }
                 MonthFilterBar(
-                    selectedMonth = browseMonth,
-                    includeAll = false,
-                    onSelect = { it?.let(onSetBirthdayBrowseMonth) },
+                    selectedMonth = selectedMonth,
+                    includeAll = true,
+                    allLabel = "本月",
+                    onSelect = onSetBirthdayBrowseMonth,
                 )
             }
         }
@@ -1448,6 +1450,7 @@ private fun EventsModeSwitch(
 private fun MonthFilterBar(
     selectedMonth: Int?,
     includeAll: Boolean,
+    allLabel: String = "全年",
     onSelect: (Int?) -> Unit,
 ) {
     Row(
@@ -1460,13 +1463,13 @@ private fun MonthFilterBar(
             FilterChip(
                 selected = selectedMonth == null,
                 onClick = { onSelect(null) },
-                label = { Text("全年") },
+                label = { Text(allLabel) },
             )
         }
         (1..12).forEach { month ->
             FilterChip(
                 selected = selectedMonth == month,
-                onClick = { onSelect(month) },
+                onClick = { onSelect(if (selectedMonth == month && includeAll) null else month) },
                 label = { Text("${month}月") },
             )
         }

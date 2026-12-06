@@ -89,7 +89,7 @@ data class IslandersViewOptions(
     val festivalMonth: Int? = null,
     val shoppingMonth: Int? = LocalDate.now().monthValue,
     val shoppingType: String? = null,
-    val birthdayBrowseMonth: Int = LocalDate.now().monthValue,
+    val birthdayBrowseMonth: Int? = null,
 )
 
 sealed interface IslandersUiState {
@@ -284,10 +284,9 @@ class IslandersViewModel @Inject constructor(
         options.value = options.value.copy(shoppingType = type)
     }
 
-    fun setBirthdayBrowseMonth(month: Int) {
-        if (month in 1..12) {
-            options.value = options.value.copy(birthdayBrowseMonth = month)
-        }
+    fun setBirthdayBrowseMonth(month: Int?) {
+        val next = month?.coerceIn(1, 12)
+        options.value = options.value.copy(birthdayBrowseMonth = next)
     }
 
     fun toggleMet(group: IslandersGroup, id: String) {

@@ -55,7 +55,7 @@ internal fun IslandersScreen(
     onSetFestivalMonth: (Int?) -> Unit,
     onSetShoppingMonth: (Int?) -> Unit,
     onSetShoppingType: (String?) -> Unit,
-    onSetBirthdayBrowseMonth: (Int) -> Unit,
+    onSetBirthdayBrowseMonth: (Int?) -> Unit,
     onOpenSettings: () -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
 ) {

@@ -37,6 +37,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -48,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -759,4 +762,68 @@ fun AcnhHemisphereGlobeIcon(
             cap = StrokeCap.Round,
         )
     }
+}
+
+/**
+ * Compact Material 3 slider using a sleek pill track (without trailing stop dots) and circular
+ * thumb instead of the tall bar handle, matching mobile player timelines and interactive meters.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AcnhCompactSlider(
+    state: SliderState,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
+    trackHeight: Dp = 5.dp,
+    thumbSize: Dp = 14.dp,
+) {
+    val activeColor = MaterialTheme.colorScheme.primary
+    val inactiveColor = MaterialTheme.colorScheme.surfaceContainerHighest
+
+    Slider(
+        state = state,
+        onValueChange = onValueChange,
+        modifier = modifier.heightIn(min = 32.dp),
+        enabled = enabled,
+        onValueChangeFinished = onValueChangeFinished,
+        thumb = {
+            Box(
+                modifier = Modifier.size(thumbSize + 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(thumbSize)
+                        .background(
+                            if (enabled) activeColor else activeColor.copy(alpha = 0.38f),
+                            CircleShape,
+                        ),
+                )
+            }
+        },
+        track = { sliderState ->
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(trackHeight),
+            ) {
+                val fraction = sliderState.coercedValueAsFraction.coerceIn(0f, 1f)
+                val corner = CornerRadius(size.height / 2f, size.height / 2f)
+                drawRoundRect(
+                    color = inactiveColor,
+                    cornerRadius = corner,
+                )
+                val activeWidth = size.width * fraction
+                if (activeWidth > 0f) {
+                    drawRoundRect(
+                        color = if (enabled) activeColor else activeColor.copy(alpha = 0.38f),
+                        size = Size(activeWidth, size.height),
+                        cornerRadius = corner,
+                    )
+                }
+            }
+        },
+    )
 }

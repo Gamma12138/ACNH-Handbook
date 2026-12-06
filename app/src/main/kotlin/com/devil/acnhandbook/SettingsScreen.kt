@@ -302,13 +302,16 @@ fun SettingsScreen(
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             if (summary.birthday != null) {
-                                TextButton(onClick = onClearBirthday) {
+                                TextButton(
+                                    onClick = onClearBirthday,
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
                                     Text("清除")
                                 }
                             }
                             OutlinedButton(
                                 onClick = { showBirthdayDialog = true },
-                                modifier = Modifier.heightIn(min = 42.dp),
+                                modifier = Modifier.heightIn(min = 48.dp),
                             ) {
                                 Text(if (summary.birthday == null) "设置" else "修改")
                             }

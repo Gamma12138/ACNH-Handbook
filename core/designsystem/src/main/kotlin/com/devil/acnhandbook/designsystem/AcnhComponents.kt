@@ -24,8 +24,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -171,90 +174,103 @@ fun AcnhEmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 24.dp),
+        modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
         val horizontalPadding = if (maxWidth >= 600.dp) 32.dp else 24.dp
-        AcnhCard(
-            modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
-            cornerRadius = 20.dp,
-            shape = MaterialTheme.shapes.large,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            tonalElevation = 1.dp,
-            contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = 28.dp),
+        val containerModifier = if (constraints.hasBoundedHeight) {
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 24.dp)
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 24.dp)
+        }
+        Box(
+            modifier = containerModifier,
+            contentAlignment = Alignment.Center,
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            AcnhCard(
+                modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
+                cornerRadius = 20.dp,
+                shape = MaterialTheme.shapes.large,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                tonalElevation = 1.dp,
+                contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = 28.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(30.dp),
-                    )
-                }
-
-                if (badgeText != null) {
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = badgeText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(30.dp),
                         )
                     }
-                }
 
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-
-                if (highlights.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        highlights.forEach { item ->
-                            AcnhStatusTag(
-                                text = item,
-                                tone = AcnhTagTone.Neutral,
-                                large = true,
+                    if (badgeText != null) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                        ) {
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             )
                         }
                     }
-                }
 
-                if (actionLabel != null && onAction != null) {
-                    Spacer(Modifier.height(4.dp))
-                    AcnhButton(
-                        onClick = onAction,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(actionLabel)
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    if (highlights.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            highlights.forEach { item ->
+                                AcnhStatusTag(
+                                    text = item,
+                                    tone = AcnhTagTone.Neutral,
+                                    large = true,
+                                )
+                            }
+                        }
+                    }
+
+                    if (actionLabel != null && onAction != null) {
+                        Spacer(Modifier.height(4.dp))
+                        AcnhButton(
+                            onClick = onAction,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(actionLabel)
+                        }
                     }
                 }
             }
@@ -293,6 +309,7 @@ fun AcnhErrorState(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -318,9 +335,13 @@ fun AcnhErrorState(
                     textAlign = TextAlign.Center,
                 )
                 if (onRetry != null) {
-                    AcnhOutlinedButton(
+                    OutlinedButton(
                         onClick = onRetry,
                         modifier = Modifier.heightIn(min = 48.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.5f)),
                     ) {
                         Text("重试")
                     }
@@ -424,7 +445,7 @@ fun AcnhHeroEyebrowPill(
                     fontSize = 10.sp,
                     letterSpacing = 0.7.sp,
                 ),
-                color = palette.content.copy(alpha = 0.72f),
+                color = palette.content.copy(alpha = 0.86f),
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -822,19 +843,24 @@ fun AcnhCompactSlider(
     thumbSize: Dp = 14.dp,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
-        top.yukonga.miuix.kmp.basic.Slider(
-            value = state.value,
-            onValueChange = { next ->
-                state.value = next
-                onValueChange(next)
-            },
-            modifier = modifier,
-            enabled = enabled,
-            valueRange = state.trackRange,
-            steps = state.steps,
-            onValueChangeFinished = onValueChangeFinished,
-            height = 22.dp,
-        )
+        Box(
+            modifier = modifier.heightIn(min = 44.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            top.yukonga.miuix.kmp.basic.Slider(
+                value = state.value,
+                onValueChange = { next ->
+                    state.value = next
+                    onValueChange(next)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = enabled,
+                valueRange = state.trackRange,
+                steps = state.steps,
+                onValueChangeFinished = onValueChangeFinished,
+                height = 24.dp,
+            )
+        }
         return
     }
     val activeColor = MaterialTheme.colorScheme.primary
@@ -843,7 +869,7 @@ fun AcnhCompactSlider(
     Slider(
         state = state,
         onValueChange = onValueChange,
-        modifier = modifier.heightIn(min = 32.dp),
+        modifier = modifier.heightIn(min = 44.dp),
         enabled = enabled,
         onValueChangeFinished = onValueChangeFinished,
         thumb = {

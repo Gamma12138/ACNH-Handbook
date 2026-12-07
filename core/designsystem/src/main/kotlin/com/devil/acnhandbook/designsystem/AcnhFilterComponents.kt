@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected as semanticsSelected
@@ -89,7 +90,9 @@ fun AcnhSearchField(
         MiuixTextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier
+                .fillMaxWidth()
+                .testTag(AcnhTestTags.SEARCH_FIELD),
             insideMargin = DpSize(12.dp, 11.dp),
             backgroundColor = MiuixTheme.colorScheme.surfaceContainer,
             cornerRadius = 16.dp,
@@ -110,7 +113,9 @@ fun AcnhSearchField(
                 {
                     MiuixIconButton(
                         onClick = { onQueryChange("") },
-                        modifier = Modifier.padding(end = 4.dp),
+                        modifier = Modifier
+                            .padding(end = 4.dp)
+                            .testTag(AcnhTestTags.SEARCH_CLEAR),
                     ) {
                         Icon(
                             imageVector = MiuixIcons.Basic.SearchCleanup,
@@ -128,7 +133,7 @@ fun AcnhSearchField(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            modifier = modifier,
+            modifier = modifier.testTag(AcnhTestTags.SEARCH_FIELD),
             singleLine = true,
             shape = shape,
             leadingIcon = {
@@ -139,7 +144,10 @@ fun AcnhSearchField(
             },
             trailingIcon = {
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
+                    IconButton(
+                        onClick = { onQueryChange("") },
+                        modifier = Modifier.testTag(AcnhTestTags.SEARCH_CLEAR),
+                    ) {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = clearContentDescription,
@@ -175,6 +183,7 @@ fun AcnhFilterChip(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     unselectedContainerColor: Color? = null,
+    role: Role = Role.Checkbox,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
         val containerColor = if (selected) {
@@ -193,8 +202,10 @@ fun AcnhFilterChip(
             color = containerColor,
             contentColor = contentColor,
             modifier = modifier.semantics {
-                role = Role.Checkbox
-                semanticsSelected = selected
+                this.role = role
+                if (role == Role.Checkbox || role == Role.RadioButton || role == Role.Tab) {
+                    semanticsSelected = selected
+                }
             },
         ) {
             Box(
@@ -249,6 +260,7 @@ fun <T> AcnhDropdownFilterChip(
         AcnhFilterChip(
             selected = selected,
             onClick = { expanded = true },
+            role = Role.Button,
             label = {
                 Text(
                     text = label,
@@ -327,6 +339,7 @@ fun AcnhResetFiltersChip(
         selected = false,
         onClick = onClick,
         modifier = modifier,
+        role = Role.Button,
         leadingIcon = {
             Icon(
                 imageVector = Icons.Filled.Close,
@@ -387,7 +400,8 @@ fun AcnhSelectableCard(
         onLongClick = onLongClick,
         cornerRadius = 16.dp,
         shape = if (isMiuix) acnhRoundedShape(16.dp) else shape,
-        containerColor = if (isMiuix && !selected) MiuixTheme.colorScheme.surfaceContainer else containerColor,
+        containerColor = containerColor,
+        contentColor = contentColor,
         border = if (isMiuix && !selected) null else border,
         tonalElevation = 0.dp,
         content = content,
@@ -443,10 +457,10 @@ fun AcnhCollectionCountHeader(
                 )
             }
             if (!batchActive && onEnterBatchMode != null) {
-                TextButton(
+                AcnhTextButton(
                     onClick = onEnterBatchMode,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                    modifier = Modifier.heightIn(min = 36.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.heightIn(min = 40.dp),
                 ) {
                     Icon(
                         imageVector = AcnhIcons.Check,
@@ -525,7 +539,8 @@ fun AcnhBatchSelectionBar(
             Surface(
                 modifier = Modifier
                     .widthIn(max = if (isCompactHeight) 760.dp else 560.dp)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .testTag(AcnhTestTags.BATCH_BAR),
                 shape = acnhRoundedShape(22.dp),
                 tonalElevation = if (isMiuix) 0.dp else 6.dp,
                 shadowElevation = 6.dp,
@@ -537,13 +552,13 @@ fun AcnhBatchSelectionBar(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        IconButton(
+                        AcnhIconButton(
                             onClick = onExitBatchMode,
-                            modifier = Modifier.size(34.dp),
+                            modifier = Modifier.testTag(AcnhTestTags.BATCH_EXIT),
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
@@ -559,17 +574,18 @@ fun AcnhBatchSelectionBar(
                             maxLines = 1,
                         )
                         if (selectedCount > 0 && !allVisibleSelected) {
-                            TextButton(
+                            AcnhTextButton(
                                 onClick = onClearSelection,
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                             ) {
                                 Text("清空", maxLines = 1, softWrap = false)
                             }
                         }
-                        TextButton(
+                        AcnhTextButton(
                             onClick = onToggleSelectAllVisible,
                             enabled = totalVisibleCount > 0,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.testTag(AcnhTestTags.BATCH_SELECT_ALL),
                         ) {
                             Text(
                                 text = if (allVisibleSelected) "取消全选" else "全选 ($totalVisibleCount)",
@@ -583,7 +599,7 @@ fun AcnhBatchSelectionBar(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Row(
@@ -591,9 +607,9 @@ fun AcnhBatchSelectionBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            IconButton(
+                            AcnhIconButton(
                                 onClick = onExitBatchMode,
-                                modifier = Modifier.size(36.dp),
+                                modifier = Modifier.testTag(AcnhTestTags.BATCH_EXIT),
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
@@ -610,17 +626,18 @@ fun AcnhBatchSelectionBar(
                             )
                             Spacer(Modifier.weight(1f))
                             if (selectedCount > 0 && !allVisibleSelected) {
-                                TextButton(
+                                AcnhTextButton(
                                     onClick = onClearSelection,
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 ) {
                                     Text("清空", maxLines = 1, softWrap = false)
                                 }
                             }
-                            TextButton(
+                            AcnhTextButton(
                                 onClick = onToggleSelectAllVisible,
                                 enabled = totalVisibleCount > 0,
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                modifier = Modifier.testTag(AcnhTestTags.BATCH_SELECT_ALL),
                             ) {
                                 Text(
                                     text = if (allVisibleSelected) "取消全选" else "全选当前 ($totalVisibleCount)",

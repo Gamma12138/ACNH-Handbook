@@ -18,15 +18,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -38,13 +46,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.onLongClick as semanticsOnLongClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -53,8 +67,11 @@ import com.devil.acnhandbook.model.AppDesignStyle
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
+import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.TabRow as MiuixTabRow
 import top.yukonga.miuix.kmp.basic.TabRowWithContour as MiuixTabRowWithContour
+import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.extra.WindowBottomSheet
 import top.yukonga.miuix.kmp.extra.WindowDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -90,6 +107,7 @@ fun AcnhCard(
     cornerRadius: Dp = 16.dp,
     shape: Shape = acnhRoundedShape(cornerRadius),
     containerColor: Color? = null,
+    contentColor: Color? = null,
     border: BorderStroke? = null,
     tonalElevation: Dp = 1.dp,
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -99,19 +117,33 @@ fun AcnhCard(
     val haptics = LocalHapticFeedback.current
     if (isMiuix) {
         val resolvedColor = containerColor ?: MiuixTheme.colorScheme.surfaceContainer
-        val resolvedContentColor = if (containerColor == null) {
-            MiuixTheme.colorScheme.onSurfaceContainer
-        } else {
-            contentColorFor(resolvedColor)
-        }
+        val resolvedContentColor = contentColor?.takeOrElse { MiuixTheme.colorScheme.onSurfaceContainer }
+            ?: if (containerColor == null) {
+                MiuixTheme.colorScheme.onSurfaceContainer
+            } else {
+                contentColorFor(resolvedColor).takeOrElse { MiuixTheme.colorScheme.onSurfaceContainer }
+            }
         val resolvedShape = miuixShape(cornerRadius)
-        val borderModifier = if (border != null) modifier.border(border, resolvedShape) else modifier
         val longPressCallback: (() -> Unit)? = onLongClick?.let { callback ->
             {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 callback()
             }
         }
+        val styledModifier = modifier
+            .then(if (border != null) Modifier.border(border, resolvedShape) else Modifier)
+            .then(
+                if (longPressCallback != null) {
+                    Modifier.semantics {
+                        semanticsOnLongClick {
+                            longPressCallback()
+                            true
+                        }
+                    }
+                } else {
+                    Modifier
+                },
+            )
         val colors = MiuixCardDefaults.defaultColors(
             color = resolvedColor,
             contentColor = resolvedContentColor,
@@ -123,7 +155,7 @@ fun AcnhCard(
         }
         if (onClick != null || longPressCallback != null) {
             MiuixCard(
-                modifier = borderModifier,
+                modifier = styledModifier,
                 cornerRadius = cornerRadius,
                 insideMargin = contentPadding,
                 colors = colors,
@@ -135,7 +167,7 @@ fun AcnhCard(
             )
         } else {
             MiuixCard(
-                modifier = borderModifier,
+                modifier = styledModifier,
                 cornerRadius = cornerRadius,
                 insideMargin = contentPadding,
                 colors = colors,
@@ -144,6 +176,8 @@ fun AcnhCard(
         }
     } else {
         val resolvedColor = containerColor ?: MaterialTheme.colorScheme.surfaceContainerLow
+        val resolvedContentColor = contentColor?.takeOrElse { contentColorFor(resolvedColor) }
+            ?: contentColorFor(resolvedColor).takeOrElse { MaterialTheme.colorScheme.onSurface }
         val interactiveModifier = if (onClick != null || onLongClick != null) {
             modifier
                 .clip(shape)
@@ -163,7 +197,7 @@ fun AcnhCard(
             modifier = interactiveModifier,
             shape = shape,
             color = resolvedColor,
-            contentColor = contentColorFor(resolvedColor),
+            contentColor = resolvedContentColor,
             tonalElevation = tonalElevation,
             border = border,
         ) {
@@ -329,6 +363,7 @@ fun AcnhSecondaryTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 16.dp,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
         MiuixTabRowWithContour(
@@ -337,10 +372,10 @@ fun AcnhSecondaryTabs(
             onTabSelected = onSelect,
             modifier = modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = horizontalPadding, vertical = 4.dp),
             minWidth = 48.dp,
             maxWidth = 220.dp,
-            height = 38.dp,
+            height = 40.dp,
         )
     } else {
         SecondaryTabRow(
@@ -401,8 +436,20 @@ fun AcnhModalBottomSheet(
             modifier = modifier,
             shape = MaterialTheme.shapes.extraLarge,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            content = content,
-        )
+        ) {
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 12.dp),
+                )
+            }
+            content()
+        }
     }
 }
 
@@ -422,6 +469,7 @@ fun AcnhAlertDialog(
     onDismissButton: (() -> Unit)? = onDismissRequest,
     confirmEnabled: Boolean = true,
     isDestructive: Boolean = false,
+    isNeutralConfirm: Boolean = false,
     body: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
@@ -455,13 +503,13 @@ fun AcnhAlertDialog(
                         text = confirmLabel,
                         onClick = onConfirm,
                         enabled = confirmEnabled,
-                        colors = if (isDestructive) {
-                            MiuixButtonDefaults.textButtonColors(
+                        colors = when {
+                            isDestructive -> MiuixButtonDefaults.textButtonColors(
                                 color = MiuixTheme.colorScheme.errorContainer,
                                 textColor = MiuixTheme.colorScheme.onErrorContainer,
                             )
-                        } else {
-                            MiuixButtonDefaults.textButtonColorsPrimary()
+                            isNeutralConfirm -> MiuixButtonDefaults.textButtonColors()
+                            else -> MiuixButtonDefaults.textButtonColorsPrimary()
                         },
                         modifier = Modifier
                             .weight(1f)
@@ -509,6 +557,165 @@ fun AcnhAlertDialog(
             } else {
                 null
             },
+        )
+    }
+}
+
+/** Style-adaptive checkbox: circular HyperOS [MiuixCheckbox] under Miuix and Material 3 [Checkbox] otherwise. */
+@Composable
+fun AcnhCheckbox(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        MiuixCheckbox(
+            state = ToggleableState(checked),
+            onClick = onCheckedChange?.let { callback -> { callback(!checked) } },
+            modifier = modifier,
+            enabled = enabled,
+        )
+    } else {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = modifier,
+            enabled = enabled,
+        )
+    }
+}
+
+/** Style-adaptive text input using borderless [MiuixTextField] under Miuix and [OutlinedTextField] in MD3. */
+@Composable
+fun AcnhTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    label: String? = null,
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    trailingIcon: (@Composable () -> Unit)? = null,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        MiuixTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier,
+            insideMargin = DpSize(12.dp, 10.dp),
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            cornerRadius = 14.dp,
+            label = label ?: placeholder,
+            useLabelAsPlaceholder = label == null,
+            enabled = enabled,
+            singleLine = singleLine,
+            maxLines = maxLines,
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            trailingIcon = trailingIcon,
+        )
+    } else {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier,
+            enabled = enabled,
+            singleLine = singleLine,
+            maxLines = maxLines,
+            label = label?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+            placeholder = if (placeholder.isNotEmpty()) {
+                { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            } else {
+                null
+            },
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            trailingIcon = trailingIcon,
+            shape = MaterialTheme.shapes.medium,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            ),
+        )
+    }
+}
+
+/** Style-adaptive lightweight text action button with bridged content color under Miuix. */
+@Composable
+fun AcnhTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isDestructive: Boolean = false,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val contentColor = when {
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        isDestructive -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.primary
+    }
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        Surface(
+            onClick = onClick,
+            enabled = enabled,
+            shape = acnhRoundedShape(12.dp),
+            color = Color.Transparent,
+            contentColor = contentColor,
+            modifier = modifier.heightIn(min = 40.dp),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                    Row(
+                        modifier = Modifier.padding(contentPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        content = content,
+                    )
+                }
+            }
+        }
+    } else {
+        TextButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            contentPadding = contentPadding,
+            colors = if (isDestructive) {
+                ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+            } else {
+                ButtonDefaults.textButtonColors()
+            },
+            content = content,
+        )
+    }
+}
+
+/** Style-adaptive icon button preserving >= 48dp accessible hit target across both styles. */
+@Composable
+fun AcnhIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        MiuixIconButton(
+            onClick = onClick,
+            modifier = modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+            enabled = enabled,
+            content = content,
+        )
+    } else {
+        IconButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            content = content,
         )
     }
 }

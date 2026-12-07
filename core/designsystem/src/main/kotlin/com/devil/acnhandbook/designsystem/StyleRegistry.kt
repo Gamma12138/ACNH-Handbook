@@ -5,6 +5,8 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -14,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
@@ -131,16 +134,28 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
             val mc = MiuixTheme.colorScheme
             val miuixIndication = LocalIndication.current
             val miuixShapes = rememberMiuixShapes()
-            val baseScheme = if (darkTheme) DarkColors else LightColors
+            val context = LocalContext.current
+            val baseScheme = when {
+                useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && darkTheme ->
+                    dynamicDarkColorScheme(context)
+                useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                    dynamicLightColorScheme(context)
+                darkTheme -> DarkColors
+                else -> LightColors
+            }
+            val darkCardInset = if (useDynamic) baseScheme.surfaceContainerHigh else Color(0xFF2C2C2E)
+            val darkCardHighest = if (useDynamic) baseScheme.surfaceContainerHighest else Color(0xFF3A3A3C)
             val bridgedScheme = baseScheme.copy(
                 primary = mc.primary,
                 onPrimary = mc.onPrimary,
                 primaryContainer = mc.primaryContainer,
                 onPrimaryContainer = mc.onPrimaryContainer,
-                secondary = if (useDynamic) mc.secondary else baseScheme.secondary,
-                onSecondary = if (useDynamic) mc.onSecondary else baseScheme.onSecondary,
-                secondaryContainer = if (useDynamic) mc.secondaryContainer else baseScheme.secondaryContainer,
-                onSecondaryContainer = if (useDynamic) mc.onSecondaryContainer else baseScheme.onSecondaryContainer,
+                // Preserve baseScheme's semantic secondary palette (brand green or Android Monet)
+                // instead of leaking Miuix's neutral button gray (`mc.secondary`) into M3 accents.
+                secondary = baseScheme.secondary,
+                onSecondary = baseScheme.onSecondary,
+                secondaryContainer = baseScheme.secondaryContainer,
+                onSecondaryContainer = baseScheme.onSecondaryContainer,
                 tertiary = mc.primaryVariant,
                 onTertiary = mc.onPrimaryVariant,
                 tertiaryContainer = mc.tertiaryContainer,
@@ -155,13 +170,13 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
                 onBackground = mc.onSurface,
                 surface = mc.surface,
                 onSurface = mc.onSurface,
-                surfaceVariant = if (darkTheme) Color(0xFF2C2C2E) else mc.surfaceContainerHigh,
+                surfaceVariant = if (darkTheme) darkCardInset else mc.surfaceContainerHigh,
                 onSurfaceVariant = mc.onSurfaceVariantSummary,
                 surfaceContainerLowest = mc.surfaceContainer,
                 surfaceContainerLow = mc.surfaceContainer,
                 surfaceContainer = mc.surfaceContainer,
-                surfaceContainerHigh = if (darkTheme) Color(0xFF2C2C2E) else mc.surfaceContainerHigh,
-                surfaceContainerHighest = if (darkTheme) Color(0xFF3A3A3C) else mc.surfaceContainerHighest,
+                surfaceContainerHigh = if (darkTheme) darkCardInset else mc.surfaceContainerHigh,
+                surfaceContainerHighest = if (darkTheme) darkCardHighest else mc.surfaceContainerHighest,
                 outline = mc.outline,
                 outlineVariant = mc.dividerLine,
             )

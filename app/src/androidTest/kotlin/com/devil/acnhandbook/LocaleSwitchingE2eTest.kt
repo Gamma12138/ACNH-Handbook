@@ -94,9 +94,11 @@ class LocaleSwitchingE2eTest {
         expectedSettingsSectionTitle: String,
     ) {
         composeRule.openSettings()
-        val optionTag = AcnhTestTags.settingsLanguageOption(language.wire)
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_LIST)
-            .performScrollToNode(hasTestTag(optionTag))
+            .performScrollToNode(hasTestTag(AcnhTestTags.SETTINGS_LANGUAGE_ACTION))
+        composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_LANGUAGE_ACTION).performClick()
+        val optionTag = AcnhTestTags.settingsLanguageOption(language.wire)
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(optionTag), timeoutMillis = 5_000)
         composeRule.onNodeWithTag(optionTag).performClick()
         composeRule.waitUntilAtLeastOneExists(
             hasText(expectedSettingsSectionTitle),

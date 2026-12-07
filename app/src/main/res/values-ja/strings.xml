@@ -37,6 +37,12 @@
     <string name="settings_language">表示言語</string>
     <string name="settings_language_summary">UI表示と任天堂公式ゲーム名称を一括切り替え</string>
     <string name="settings_language_system">システムに従う</string>
+    <string name="settings_language_system_resolved">%1$s · %2$s</string>
+    <string name="settings_language_system_subtitle">現在のシステム言語：%1$s</string>
+    <string name="settings_language_sub_zh_hans">中国語（簡体字）</string>
+    <string name="settings_language_sub_zh_hant">中国語（繁体字）</string>
+    <string name="settings_language_sub_ja">任天堂公式名称</string>
+    <string name="settings_language_sub_en">英語（任天堂公式名称）</string>
     <string name="settings_dynamic_color">Material You ダイナミックカラー</string>
     <string name="settings_dynamic_color_miuix_summary">Miuix スタイルでは HyperOS 固定配色を使用するため Material Design 3 時のみ有効です</string>
     <string name="settings_dynamic_color_md3_summary">壁紙に合わせた配色を適用（オフで標準の島グリーンに戻ります）</string>

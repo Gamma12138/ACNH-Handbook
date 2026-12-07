@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Intent
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +17,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,8 +145,18 @@ fun SettingsScreen(
     val haptic = LocalHapticFeedback.current
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     var selectedModule by rememberSaveable { mutableStateOf(BackupModule.All) }
+    var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
     var showBirthdayDialog by rememberSaveable { mutableStateOf(false) }
     var showResetConfirmDialog by rememberSaveable { mutableStateOf(false) }
+    val systemResolvedLanguageLabel = resolveSystemNativeLanguageLabel()
+    val currentLanguageValue = when (appLanguage) {
+        AppLanguage.System -> stringResource(
+            R.string.settings_language_system_resolved,
+            stringResource(R.string.settings_language_system),
+            systemResolvedLanguageLabel,
+        )
+        else -> appLanguage.displayLabel()
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -205,42 +217,49 @@ fun SettingsScreen(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(R.string.settings_language),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_language_summary),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                    if (isMiuix) {
+                        SuperArrow(
+                            title = stringResource(R.string.settings_language),
+                            summary = currentLanguageValue,
+                            onClick = { showLanguageSheet = true },
+                            insideMargin = PaddingValues(vertical = 4.dp),
+                            modifier = Modifier.testTag(AcnhTestTags.SETTINGS_LANGUAGE_ACTION),
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(acnhRoundedShape(12.dp))
+                                .clickable(role = Role.Button) { showLanguageSheet = true }
+                                .heightIn(min = 48.dp)
+                                .padding(vertical = 4.dp)
+                                .testTag(AcnhTestTags.SETTINGS_LANGUAGE_ACTION),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            AppLanguage.entries.forEach { lang ->
-                                AcnhFilterChip(
-                                    selected = appLanguage == lang,
-                                    onClick = {
-                                        if (appLanguage != lang) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onSelectAppLanguage(lang)
-                                        }
-                                    },
-                                    label = { Text(lang.displayLabel()) },
-                                    unselectedContainerColor = if (isMiuix) {
-                                        MiuixTheme.colorScheme.surfaceContainerHigh
-                                    } else {
-                                        null
-                                    },
-                                    modifier = Modifier.testTag(AcnhTestTags.settingsLanguageOption(lang.wire)),
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_language),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = currentLanguageValue,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                            Icon(
+                                imageVector = AcnhIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
 
@@ -845,6 +864,21 @@ fun SettingsScreen(
         }
     }
 
+    if (showLanguageSheet) {
+        LanguagePickerSheet(
+            selectedLanguage = appLanguage,
+            systemResolvedLanguageLabel = systemResolvedLanguageLabel,
+            onDismiss = { showLanguageSheet = false },
+            onSelect = { language ->
+                showLanguageSheet = false
+                if (appLanguage != language) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelectAppLanguage(language)
+                }
+            },
+        )
+    }
+
     if (showBirthdayDialog) {
         BirthdayPickerSheet(
             initial = summary.birthday,
@@ -1239,6 +1273,74 @@ private fun BirthdayPickerSheet(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun LanguagePickerSheet(
+    selectedLanguage: AppLanguage,
+    systemResolvedLanguageLabel: String,
+    onDismiss: () -> Unit,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_language),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.settings_language_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppLanguage.entries.forEach { lang ->
+                    val summary = when (lang) {
+                        AppLanguage.System -> stringResource(
+                            R.string.settings_language_system_subtitle,
+                            systemResolvedLanguageLabel,
+                        )
+                        AppLanguage.ZhHans -> stringResource(R.string.settings_language_sub_zh_hans)
+                        AppLanguage.ZhHant -> stringResource(R.string.settings_language_sub_zh_hant)
+                        AppLanguage.Japanese -> stringResource(R.string.settings_language_sub_ja)
+                        AppLanguage.English -> stringResource(R.string.settings_language_sub_en)
+                    }
+                    UiStyleOptionRow(
+                        displayName = lang.displayLabel(),
+                        summary = summary,
+                        badgeText = null,
+                        selected = selectedLanguage == lang,
+                        onClick = { onSelect(lang) },
+                        modifier = Modifier.testTag(AcnhTestTags.settingsLanguageOption(lang.wire)),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun resolveSystemNativeLanguageLabel(): String {
+    val systemLocale = Resources.getSystem().configuration.locales.let { list ->
+        if (!list.isEmpty) list[0] else Locale.getDefault()
+    }
+    return when (AppLanguage.resolveOverlayKey(systemLocale)) {
+        "zh-Hans" -> "简体中文"
+        "zh-Hant" -> "繁體中文"
+        "ja" -> "日本語"
+        else -> "English"
     }
 }
 

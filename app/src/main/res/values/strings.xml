@@ -37,6 +37,12 @@
     <string name="settings_language">Language</string>
     <string name="settings_language_summary">Applies to UI labels and official Nintendo game names</string>
     <string name="settings_language_system">Follow System</string>
+    <string name="settings_language_system_resolved">%1$s · %2$s</string>
+    <string name="settings_language_system_subtitle">System locale: %1$s</string>
+    <string name="settings_language_sub_zh_hans">Simplified Chinese</string>
+    <string name="settings_language_sub_zh_hant">Traditional Chinese</string>
+    <string name="settings_language_sub_ja">Japanese</string>
+    <string name="settings_language_sub_en">Official US/EN Nintendo names</string>
     <string name="settings_dynamic_color">Material You Dynamic Color</string>
     <string name="settings_dynamic_color_miuix_summary">Miuix uses a fixed HyperOS neutral canvas and brand green; available under Material Design 3 only</string>
     <string name="settings_dynamic_color_md3_summary">Matches your wallpaper palette; turn off to restore the default island green theme</string>

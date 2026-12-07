@@ -14,6 +14,7 @@ object AcnhTestTags {
     const val SETTINGS_LIST = "settings_list"
     const val SETTINGS_SNACKBAR = "settings_snackbar"
     const val SETTINGS_BIRTHDAY_ACTION = "settings_birthday_action"
+    const val SETTINGS_LANGUAGE_ACTION = "settings_language_action"
     const val SETTINGS_DYNAMIC_COLOR = "settings_dynamic_color"
     const val SETTINGS_RESET_BUTTON = "settings_reset_button"
 

@@ -37,6 +37,12 @@
     <string name="settings_language">应用语言</string>
     <string name="settings_language_summary">同步切换界面文案与任天堂官方游戏译名</string>
     <string name="settings_language_system">跟随系统</string>
+    <string name="settings_language_system_resolved">%1$s · %2$s</string>
+    <string name="settings_language_system_subtitle">当前系统语言：%1$s</string>
+    <string name="settings_language_sub_zh_hans">中国大陆任天堂官方译名</string>
+    <string name="settings_language_sub_zh_hant">繁体中文（港台任天堂官方译名）</string>
+    <string name="settings_language_sub_ja">日语（任天堂官方名称）</string>
+    <string name="settings_language_sub_en">英语（任天堂官方名称）</string>
     <string name="settings_dynamic_color">Material You 动态配色</string>
     <string name="settings_dynamic_color_miuix_summary">Miuix 风格固定使用 HyperOS 中性画布与品牌绿，仅在 Material Design 3 下生效</string>
     <string name="settings_dynamic_color_md3_summary">提取当前系统壁纸色系，关闭后恢复默认动森绿主题</string>

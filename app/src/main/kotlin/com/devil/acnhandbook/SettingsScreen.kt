@@ -31,21 +31,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -61,24 +52,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhAlertDialog
+import com.devil.acnhandbook.designsystem.AcnhButton
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhContentContainer
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHemisphereGlobeIcon
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
+import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStyleRegistry
 import com.devil.acnhandbook.designsystem.AcnhSwitch
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
-import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.SmallTitle as MiuixSmallTitle
+import top.yukonga.miuix.kmp.extra.SuperArrow
+import top.yukonga.miuix.kmp.extra.SuperSwitch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
@@ -106,9 +108,11 @@ fun SettingsScreen(
     onImportFromRawText: (BackupModule, String?) -> Unit,
     onBuildShareText: () -> String,
     onResetAllData: () -> Unit,
+    nestedScrollConnection: NestedScrollConnection? = null,
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     var selectedModule by rememberSaveable { mutableStateOf(BackupModule.All) }
     var showBirthdayDialog by rememberSaveable { mutableStateOf(false) }
     var showResetConfirmDialog by rememberSaveable { mutableStateOf(false) }
@@ -131,7 +135,10 @@ fun SettingsScreen(
 
     AcnhContentContainer {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .then(nestedScrollConnection?.let { Modifier.nestedScroll(it) } ?: Modifier)
+                .acnhVerticalScroll(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -145,64 +152,64 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        ThemeColorMode.entries.forEachIndexed { index, mode ->
-                            SegmentedButton(
-                                selected = themeColorMode == mode,
-                                onClick = {
-                                    if (themeColorMode != mode) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onSelectThemeColorMode(mode)
-                                    }
-                                },
-                                shape = SegmentedButtonDefaults.itemShape(
-                                    index = index,
-                                    count = ThemeColorMode.entries.size,
-                                ),
-                                icon = {
-                                    Icon(
-                                        imageVector = mode.iconVector(),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                },
-                            ) {
-                                Text(mode.label(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    AcnhSegmentedTabs(
+                        options = ThemeColorMode.entries.map { it.label() },
+                        selectedIndex = ThemeColorMode.entries.indexOf(themeColorMode),
+                        onSelect = { index ->
+                            val mode = ThemeColorMode.entries[index]
+                            if (themeColorMode != mode) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelectThemeColorMode(mode)
                             }
-                        }
-                    }
+                        },
+                        leadingIcons = ThemeColorMode.entries.map { it.iconVector() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(end = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = "Material You 动态配色",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = "提取当前系统壁纸色系，关闭后恢复默认动森绿主题",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            AcnhSwitch(
+                        if (isMiuix) {
+                            SuperSwitch(
                                 checked = dynamicColor,
                                 onCheckedChange = { enabled ->
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onToggleDynamicColor(enabled)
                                 },
+                                title = "Material You 动态配色",
+                                summary = "提取当前系统壁纸色系，关闭后恢复默认动森绿主题",
+                                insideMargin = PaddingValues(vertical = 4.dp),
                             )
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = "Material You 动态配色",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = "提取当前系统壁纸色系，关闭后恢复默认动森绿主题",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                AcnhSwitch(
+                                    checked = dynamicColor,
+                                    onCheckedChange = { enabled ->
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onToggleDynamicColor(enabled)
+                                    },
+                                )
+                            }
                         }
                     }
 
@@ -307,64 +314,65 @@ fun SettingsScreen(
                                 }
                             }
                         }
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            Hemisphere.entries.forEachIndexed { index, hemisphere ->
-                                val selected = summary.hemisphere == hemisphere
-                                SegmentedButton(
-                                    selected = selected,
-                                    onClick = {
-                                        if (!selected) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onSelectHemisphere(hemisphere)
-                                        }
-                                    },
-                                    shape = SegmentedButtonDefaults.itemShape(
-                                        index = index,
-                                        count = Hemisphere.entries.size,
-                                    ),
-                                ) {
-                                    Text(if (hemisphere == Hemisphere.North) "北半球" else "南半球")
+                        AcnhSegmentedTabs(
+                            options = listOf("北半球", "南半球"),
+                            selectedIndex = if (summary.hemisphere == Hemisphere.North) 0 else 1,
+                            onSelect = { index ->
+                                val hemisphere = Hemisphere.entries[index]
+                                if (summary.hemisphere != hemisphere) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectHemisphere(hemisphere)
                                 }
-                            }
-                        }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                    if (isMiuix) {
+                        SuperArrow(
+                            title = "玩家生日",
+                            summary = summary.birthday?.let { "${it.month} 月 ${it.day} 日" } ?: "未设置（用于岛民生日日历倒计时）",
+                            onClick = { showBirthdayDialog = true },
+                            insideMargin = PaddingValues(vertical = 4.dp),
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = "玩家生日",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = summary.birthday?.let { "${it.month} 月 ${it.day} 日" } ?: "未设置（用于岛民生日日历倒计时）",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (summary.birthday != null) {
-                                TextButton(
-                                    onClick = onClearBirthday,
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = "玩家生日",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = summary.birthday?.let { "${it.month} 月 ${it.day} 日" } ?: "未设置（用于岛民生日日历倒计时）",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                if (summary.birthday != null) {
+                                    TextButton(
+                                        onClick = onClearBirthday,
+                                        modifier = Modifier.heightIn(min = 48.dp),
+                                    ) {
+                                        Text("清除")
+                                    }
+                                }
+                                AcnhOutlinedButton(
+                                    onClick = { showBirthdayDialog = true },
                                     modifier = Modifier.heightIn(min = 48.dp),
                                 ) {
-                                    Text("清除")
+                                    Text(if (summary.birthday == null) "设置" else "修改")
                                 }
-                            }
-                            OutlinedButton(
-                                onClick = { showBirthdayDialog = true },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) {
-                                Text(if (summary.birthday == null) "设置" else "修改")
                             }
                         }
                     }
@@ -422,10 +430,15 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             BackupModule.entries.forEach { module ->
-                                FilterChip(
+                                AcnhFilterChip(
                                     selected = selectedModule == module,
                                     onClick = { selectedModule = module },
                                     label = { Text(module.label) },
+                                    unselectedContainerColor = if (isMiuix) {
+                                        MiuixTheme.colorScheme.surfaceContainerHigh
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
                         }
@@ -434,7 +447,7 @@ fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Button(
+                            AcnhButton(
                                 onClick = {
                                     if (selectedModule == BackupModule.Birthday && summary.birthday == null) {
                                         onNotifyBirthdayRequiredForExport()
@@ -448,7 +461,7 @@ fun SettingsScreen(
                             ) {
                                 Text("导出 JSON")
                             }
-                            OutlinedButton(
+                            AcnhOutlinedButton(
                                 onClick = {
                                     importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                                 },
@@ -464,7 +477,7 @@ fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            FilledTonalButton(
+                            AcnhOutlinedButton(
                                 onClick = {
                                     if (selectedModule == BackupModule.Birthday && summary.birthday == null) {
                                         onNotifyBirthdayRequiredForExport()
@@ -486,7 +499,7 @@ fun SettingsScreen(
                             ) {
                                 Text("复制 JSON")
                             }
-                            OutlinedButton(
+                            AcnhOutlinedButton(
                                 onClick = {
                                     val clipManager = context.getSystemService(ClipboardManager::class.java)
                                     val clipText = clipManager?.primaryClip
@@ -664,39 +677,20 @@ private fun SettingsSectionCard(
     icon: ImageVector,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sectionHeaderAndBody: @Composable ColumnScope.() -> Unit = {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Spacer(Modifier.height(14.dp))
-        content()
-    }
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
-        MiuixCard(
-            colors = MiuixCardDefaults.defaultColors(
-                color = MiuixTheme.colorScheme.surface,
-            ),
-            insideMargin = PaddingValues(16.dp),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
+        Column(modifier = Modifier.fillMaxWidth()) {
+            MiuixSmallTitle(
+                text = title,
+                insideMargin = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+            )
+            MiuixCard(
+                insideMargin = PaddingValues(16.dp),
             ) {
-                sectionHeaderAndBody()
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    content = content,
+                )
             }
         }
     } else {
@@ -742,10 +736,11 @@ private fun UiStyleOptionRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    val containerColor = when {
+        selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        isMiuix -> MiuixTheme.colorScheme.surfaceContainerHigh
+        else -> MaterialTheme.colorScheme.surfaceContainer
     }
     val borderColor = if (selected) {
         MaterialTheme.colorScheme.primary
@@ -754,9 +749,9 @@ private fun UiStyleOptionRow(
     }
 
     Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = acnhRoundedShape(14.dp),
         color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
+        border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
             .selectable(
@@ -867,7 +862,6 @@ private fun AboutKeyValueRow(label: String, value: String) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BirthdayPickerSheet(
     initial: BirthdaySave?,
@@ -875,7 +869,6 @@ private fun BirthdayPickerSheet(
     onSave: (Int, Int) -> Unit,
     onClear: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
     var month by remember(initial) { mutableIntStateOf((initial?.month ?: 1).coerceIn(1, 12)) }
     val maxDay = maxDayOfMonth(month)
@@ -884,13 +877,13 @@ private fun BirthdayPickerSheet(
         mutableIntStateOf((initial?.day ?: 1).coerceIn(1, maxDayOfMonth(initialMonth)))
     }
 
-    ModalBottomSheet(
+    AcnhModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -931,7 +924,7 @@ private fun BirthdayPickerSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         rowMonths.forEach { m ->
-                            FilterChip(
+                            AcnhFilterChip(
                                 selected = month == m,
                                 onClick = {
                                     month = m
@@ -939,6 +932,11 @@ private fun BirthdayPickerSheet(
                                     if (day > newMax) day = newMax
                                 },
                                 label = { Text("${m}月") },
+                                unselectedContainerColor = if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+                                    MiuixTheme.colorScheme.surfaceContainerHigh
+                                } else {
+                                    null
+                                },
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -996,7 +994,7 @@ private fun BirthdayPickerSheet(
                 }
             }
 
-            Button(
+            AcnhButton(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onSave(month, day)
@@ -1016,37 +1014,14 @@ private fun ResetProgressConfirmDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    AlertDialog(
+    AcnhAlertDialog(
         onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = AcnhIcons.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-            )
-        },
-        title = { Text("确定要从头开始吗") },
-        text = {
-            Text(
-                text = "此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、玩家生日与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份",
-            )
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-            ) {
-                Text("确认从头开始")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("取消")
-            }
-        },
+        title = "确定要从头开始吗",
+        summary = "此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、玩家生日与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份",
+        confirmLabel = "确认从头开始",
+        onConfirm = onConfirm,
+        dismissLabel = "取消",
+        isDestructive = true,
     )
 }
 

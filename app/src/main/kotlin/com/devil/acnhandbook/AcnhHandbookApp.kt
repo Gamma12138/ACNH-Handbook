@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -74,6 +75,8 @@ import com.devil.acnhandbook.feature.songs.SongsRoute
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.navigation.AcnhDestination
 import kotlinx.coroutines.CancellationException
+import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.NavigationBar as MiuixNavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarDisplayMode
 import top.yukonga.miuix.kmp.basic.NavigationBarItem as MiuixNavigationBarItem
@@ -82,6 +85,7 @@ import top.yukonga.miuix.kmp.basic.NavigationRailDisplayMode
 import top.yukonga.miuix.kmp.basic.NavigationRailItem as MiuixNavigationRailItem
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.basic.SmallTopAppBar as MiuixSmallTopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -213,15 +217,15 @@ fun AcnhHandbookApp(
         ) {
             if (isMiuix) {
                 val topBarActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
-                    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
-                    IconButton(onClick = { showHelpSheet = true }) {
+                    val iconTint = MiuixTheme.colorScheme.onBackgroundVariant
+                    MiuixIconButton(onClick = { showHelpSheet = true }) {
                         Icon(
                             imageVector = AcnhIcons.Help,
                             contentDescription = stringResource(R.string.action_help),
                             tint = iconTint,
                         )
                     }
-                    IconButton(onClick = openSettings) {
+                    MiuixIconButton(onClick = openSettings) {
                         Icon(
                             imageVector = AcnhIcons.Settings,
                             contentDescription = stringResource(R.string.action_settings),
@@ -234,7 +238,7 @@ fun AcnhHandbookApp(
                         topBar = {
                             MiuixSmallTopAppBar(
                                 title = stringResource(current.labelRes),
-                                color = MiuixTheme.colorScheme.background,
+                                color = MiuixTheme.colorScheme.surface,
                                 actions = topBarActions,
                             )
                         },
@@ -266,7 +270,7 @@ fun AcnhHandbookApp(
                                 }
                             }
                         },
-                        containerColor = MiuixTheme.colorScheme.background,
+                        containerColor = MiuixTheme.colorScheme.surface,
                         contentWindowInsets = scaffoldInsets,
                     ) { innerPadding ->
                         Box(
@@ -281,7 +285,7 @@ fun AcnhHandbookApp(
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(MiuixTheme.colorScheme.background),
+                            .background(MiuixTheme.colorScheme.surface),
                     ) {
                         MiuixNavigationRail(
                             color = MiuixTheme.colorScheme.surface,
@@ -314,11 +318,11 @@ fun AcnhHandbookApp(
                             topBar = {
                                 MiuixSmallTopAppBar(
                                     title = stringResource(current.labelRes),
-                                    color = MiuixTheme.colorScheme.background,
+                                    color = MiuixTheme.colorScheme.surface,
                                     actions = topBarActions,
                                 )
                             },
-                            containerColor = MiuixTheme.colorScheme.background,
+                            containerColor = MiuixTheme.colorScheme.surface,
                             contentWindowInsets = scaffoldInsets,
                         ) { innerPadding ->
                             Box(
@@ -459,7 +463,7 @@ fun AcnhHandbookApp(
                         detectTapGestures {}
                     },
             ) {
-                val settingsBody: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit = { settingsPadding ->
+                val settingsBody: @Composable (androidx.compose.foundation.layout.PaddingValues, NestedScrollConnection?) -> Unit = { settingsPadding, nestedScroll ->
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -484,35 +488,52 @@ fun AcnhHandbookApp(
                             onImportFromRawText = shellViewModel::importFromRawText,
                             onBuildShareText = { shellViewModel.formatShareSummary(archiveSummary) },
                             onResetAllData = shellViewModel::resetAllData,
+                            nestedScrollConnection = nestedScroll,
                         )
                     }
                 }
                 if (isMiuix) {
+                    val settingsScrollBehavior = MiuixScrollBehavior()
+                    val useLargeSettingsBar = !adaptiveLayout.isCompactHeight
                     MiuixScaffold(
                         topBar = {
-                            MiuixSmallTopAppBar(
-                                title = stringResource(R.string.action_settings),
-                                color = MiuixTheme.colorScheme.background,
-                                navigationIcon = {
-                                    IconButton(
-                                        onClick = {
-                                            backSwipeEdge = BackEventCompat.EDGE_LEFT
-                                            closeSettings()
-                                        },
-                                    ) {
-                                        Icon(
-                                            imageVector = AcnhIcons.ArrowBack,
-                                            contentDescription = stringResource(R.string.action_back),
-                                            tint = MaterialTheme.colorScheme.onSurface,
-                                        )
-                                    }
-                                },
-                            )
+                            val navIcon: @Composable () -> Unit = {
+                                MiuixIconButton(
+                                    onClick = {
+                                        backSwipeEdge = BackEventCompat.EDGE_LEFT
+                                        closeSettings()
+                                    },
+                                ) {
+                                    Icon(
+                                        imageVector = AcnhIcons.ArrowBack,
+                                        contentDescription = stringResource(R.string.action_back),
+                                        tint = MiuixTheme.colorScheme.onBackground,
+                                    )
+                                }
+                            }
+                            if (useLargeSettingsBar) {
+                                MiuixTopAppBar(
+                                    title = stringResource(R.string.action_settings),
+                                    color = MiuixTheme.colorScheme.surface,
+                                    navigationIcon = navIcon,
+                                    scrollBehavior = settingsScrollBehavior,
+                                )
+                            } else {
+                                MiuixSmallTopAppBar(
+                                    title = stringResource(R.string.action_settings),
+                                    color = MiuixTheme.colorScheme.surface,
+                                    navigationIcon = navIcon,
+                                )
+                            }
                         },
-                        containerColor = MiuixTheme.colorScheme.background,
+                        containerColor = MiuixTheme.colorScheme.surface,
                         contentWindowInsets = WindowInsets.safeDrawing,
-                        content = settingsBody,
-                    )
+                    ) { settingsPadding ->
+                        settingsBody(
+                            settingsPadding,
+                            if (useLargeSettingsBar) settingsScrollBehavior.nestedScrollConnection else null,
+                        )
+                    }
                 } else {
                     Scaffold(
                         topBar = {
@@ -546,8 +567,9 @@ fun AcnhHandbookApp(
                             )
                         },
                         contentWindowInsets = WindowInsets.safeDrawing,
-                        content = settingsBody,
-                    )
+                    ) { settingsPadding ->
+                        settingsBody(settingsPadding, null)
+                    }
                 }
             }
         }

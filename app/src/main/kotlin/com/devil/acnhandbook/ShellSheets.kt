@@ -6,40 +6,35 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
+import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.navigation.AcnhDestination
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HelpBottomSheet(
     destination: AcnhDestination,
     sourceCommit: String,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val content = helpContentFor(destination)
 
-    ModalBottomSheet(
+    AcnhModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp),
@@ -56,29 +51,29 @@ fun HelpBottomSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Surface(
+            AcnhCard(
+                cornerRadius = 16.dp,
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 0.dp,
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    content.tips.forEachIndexed { index, tip ->
-                        ListItem(
-                            supportingContent = {
-                                Text(
-                                    text = tip.body,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        ) {
+                content.tips.forEachIndexed { index, tip ->
+                    ListItem(
+                        supportingContent = {
                             Text(
-                                text = tip.heading,
-                                style = MaterialTheme.typography.titleSmall,
+                                text = tip.body,
+                                style = MaterialTheme.typography.bodyMedium,
                             )
-                        }
-                        if (index < content.tips.lastIndex) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    ) {
+                        Text(
+                            text = tip.heading,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+                    if (index < content.tips.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }

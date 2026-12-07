@@ -1,6 +1,7 @@
 package com.devil.acnhandbook
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -116,7 +117,7 @@ class AppUiEndToEndTest {
         composeRule.onNodeWithContentDescription("设置").performClick()
         composeRule.waitUntilAtLeastOneExists(hasText("外观与风格"), timeoutMillis = 5_000)
 
-        composeRule.onNode(hasScrollToNodeAction())
+        composeRule.onNode(verticalScrollListMatcher)
             .performScrollToNode(hasText("复制 JSON"))
         composeRule.onNodeWithText("复制 JSON")
             .performScrollTo()
@@ -143,7 +144,7 @@ class AppUiEndToEndTest {
 
         composeRule.onNode(hasText("大头菜预测") and hasClickAction()).performClick()
         composeRule.waitUntilAtLeastOneExists(hasText("本周基础设置"), timeoutMillis = 5_000)
-        composeRule.onNode(hasScrollToNodeAction())
+        composeRule.onNode(verticalScrollListMatcher)
             .performScrollToNode(hasText("周日曹卖买入价", substring = true))
         composeRule.onNode(hasText("周日曹卖买入价", substring = true)).assertIsDisplayed()
     }
@@ -161,15 +162,52 @@ class AppUiEndToEndTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNode(hasText("Material Design 3") and isSelectable()).performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodes(hasText("Material Design 3") and isSelected())
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        try {
+            // Verify Miuix Settings native controls, WindowBottomSheet, and WindowDialog.
+            composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("玩家生日"))
+            composeRule.onNode(hasText("玩家生日") and hasClickAction()).performClick()
+            composeRule.waitUntilAtLeastOneExists(hasText("设置玩家生日"), timeoutMillis = 5_000)
+            composeRule.runOnUiThread {
+                composeRule.activity.onBackPressedDispatcher.onBackPressed()
+            }
+            composeRule.waitUntilDoesNotExist(hasText("设置玩家生日"), timeoutMillis = 5_000)
 
-        composeRule.onNodeWithContentDescription("返回").performClick()
-        composeRule.waitUntilDoesNotExist(hasText("外观与风格"), timeoutMillis = 5_000)
+            composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("清空数据"))
+            composeRule.onNodeWithText("清空数据").performScrollTo().performClick()
+            composeRule.waitUntilAtLeastOneExists(hasText("确定要从头开始吗"), timeoutMillis = 5_000)
+            composeRule.onNodeWithText("取消").performClick()
+            composeRule.waitUntilDoesNotExist(hasText("确定要从头开始吗"), timeoutMillis = 5_000)
+
+            // Verify Miuix main screens and bottom sheet render cleanly.
+            composeRule.onNodeWithContentDescription("返回").performClick()
+            composeRule.waitUntilDoesNotExist(hasText("外观与风格"), timeoutMillis = 5_000)
+
+            navigateToTab("博物馆")
+            composeRule.waitUntilAtLeastOneExists(hasText("艺术品"), timeoutMillis = 10_000)
+            composeRule.onNode(hasText("生物") and hasClickAction()).performClick()
+            composeRule.waitUntilAtLeastOneExists(hasText("此刻可抓"), timeoutMillis = 5_000)
+
+            composeRule.onNodeWithContentDescription("设置").performClick()
+            composeRule.waitUntilAtLeastOneExists(hasText("外观与风格"), timeoutMillis = 5_000)
+        } finally {
+            // Restore Material Design 3 default even if an assertion above fails.
+            if (composeRule.onAllNodes(hasText("外观与风格")).fetchSemanticsNodes().isEmpty()) {
+                composeRule.onNodeWithContentDescription("设置").performClick()
+                composeRule.waitUntilAtLeastOneExists(hasText("外观与风格"), timeoutMillis = 5_000)
+            }
+            composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("Material Design 3"))
+            composeRule.onNode(hasText("Material Design 3") and isSelectable()).performClick()
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                composeRule.onAllNodes(hasText("Material Design 3") and isSelected())
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithContentDescription("返回").performClick()
+            composeRule.waitUntilDoesNotExist(hasText("外观与风格"), timeoutMillis = 5_000)
+        }
     }
+
+    private val verticalScrollListMatcher: SemanticsMatcher =
+        hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
     private fun navigateToTab(label: String) {
         val matcher = hasText(label) and hasClickAction()

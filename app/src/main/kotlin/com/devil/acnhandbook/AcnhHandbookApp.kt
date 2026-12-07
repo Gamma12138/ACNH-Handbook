@@ -17,9 +17,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -51,10 +54,12 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -66,6 +71,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.feature.cooking.CookingRoute
 import com.devil.acnhandbook.feature.flowers.FlowersRoute
@@ -116,12 +122,15 @@ fun AcnhHandbookApp(
 
     LaunchedEffect(initialOpenToday) {
         if (initialOpenToday) {
+            showSettingsPage = false
+            showHelpSheet = false
             pendingOpenToday = true
             navController.navigateToTopLevel(AcnhDestination.Islanders)
             onConsumeInitialOpenToday()
         }
     }
 
+    val settingsListState = rememberLazyListState()
     val settingsReveal = remember { Animatable(if (showSettingsPage) 1f else 0f) }
     val predictiveBackProgress = remember { Animatable(0f) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
@@ -145,23 +154,29 @@ fun AcnhHandbookApp(
         }
     }
 
-    val openSettings = {
-        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        backSwipeEdge = BackEventCompat.EDGE_LEFT
-        showSettingsPage = true
+    val openSettings = remember(haptic) {
+        {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            backSwipeEdge = BackEventCompat.EDGE_LEFT
+            showSettingsPage = true
+        }
     }
 
-    val closeSettings = {
-        shellViewModel.clearBackupFeedback()
-        showSettingsPage = false
+    val closeSettings = remember(shellViewModel) {
+        {
+            shellViewModel.clearBackupFeedback()
+            showSettingsPage = false
+        }
     }
 
     val scaffoldInsets = if (adaptiveLayout.navigationSuiteType == NavigationSuiteType.NavigationBar) {
-        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+        WindowInsets.safeDrawing
+            .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+            .union(WindowInsets.ime)
     } else {
-        WindowInsets.safeDrawing.only(
-            WindowInsetsSides.End + WindowInsetsSides.Top + WindowInsetsSides.Bottom,
-        )
+        WindowInsets.safeDrawing
+            .only(WindowInsetsSides.End + WindowInsetsSides.Top + WindowInsetsSides.Bottom)
+            .union(WindowInsets.ime)
     }
 
     val topBarExpandedHeight = if (adaptiveLayout.isCompactHeight) {
@@ -218,14 +233,20 @@ fun AcnhHandbookApp(
             if (isMiuix) {
                 val topBarActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                     val iconTint = MiuixTheme.colorScheme.onBackgroundVariant
-                    MiuixIconButton(onClick = { showHelpSheet = true }) {
+                    MiuixIconButton(
+                        onClick = { showHelpSheet = true },
+                        modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_HELP),
+                    ) {
                         Icon(
                             imageVector = AcnhIcons.Help,
                             contentDescription = stringResource(R.string.action_help),
                             tint = iconTint,
                         )
                     }
-                    MiuixIconButton(onClick = openSettings) {
+                    MiuixIconButton(
+                        onClick = openSettings,
+                        modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_SETTINGS),
+                    ) {
                         Icon(
                             imageVector = AcnhIcons.Settings,
                             contentDescription = stringResource(R.string.action_settings),
@@ -249,23 +270,27 @@ fun AcnhHandbookApp(
                             ) {
                                 AcnhDestination.entries.forEach { destination ->
                                     val navLabel = stringResource(destination.labelRes)
+                                    val isSelected = current == destination
                                     val onSelectDest = {
-                                        if (current != destination) {
+                                        if (!isSelected) {
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             navController.navigateToTopLevel(destination)
                                         }
                                     }
                                     MiuixNavigationBarItem(
-                                        selected = current == destination,
+                                        selected = isSelected,
                                         onClick = onSelectDest,
                                         icon = destination.icon,
                                         label = navLabel,
-                                        modifier = Modifier.semantics(mergeDescendants = true) {
-                                            onClick {
-                                                onSelectDest()
-                                                true
-                                            }
-                                        },
+                                        modifier = Modifier
+                                            .testTag(AcnhTestTags.navTab(destination.route))
+                                            .semantics(mergeDescendants = true) {
+                                                semanticsSelected = isSelected
+                                                onClick {
+                                                    onSelectDest()
+                                                    true
+                                                }
+                                            },
                                     )
                                 }
                             }
@@ -289,27 +314,35 @@ fun AcnhHandbookApp(
                     ) {
                         MiuixNavigationRail(
                             color = MiuixTheme.colorScheme.surface,
-                            mode = NavigationRailDisplayMode.IconAndText,
+                            mode = if (adaptiveLayout.isCompactHeight) {
+                                NavigationRailDisplayMode.IconOnly
+                            } else {
+                                NavigationRailDisplayMode.IconAndText
+                            },
                         ) {
                             AcnhDestination.entries.forEach { destination ->
                                 val navLabel = stringResource(destination.labelRes)
+                                val isSelected = current == destination
                                 val onSelectDest = {
-                                    if (current != destination) {
+                                    if (!isSelected) {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         navController.navigateToTopLevel(destination)
                                     }
                                 }
                                 MiuixNavigationRailItem(
-                                    selected = current == destination,
+                                    selected = isSelected,
                                     onClick = onSelectDest,
                                     icon = destination.icon,
                                     label = navLabel,
-                                    modifier = Modifier.semantics(mergeDescendants = true) {
-                                        onClick {
-                                            onSelectDest()
-                                            true
-                                        }
-                                    },
+                                    modifier = Modifier
+                                        .testTag(AcnhTestTags.navTab(destination.route))
+                                        .semantics(mergeDescendants = true) {
+                                            semanticsSelected = isSelected
+                                            onClick {
+                                                onSelectDest()
+                                                true
+                                            }
+                                        },
                                 )
                             }
                         }
@@ -348,10 +381,11 @@ fun AcnhHandbookApp(
                                         navController.navigateToTopLevel(destination)
                                     }
                                 },
+                                modifier = Modifier.testTag(AcnhTestTags.navTab(destination.route)),
                                 icon = {
                                     Icon(
                                         imageVector = destination.icon,
-                                        contentDescription = stringResource(destination.labelRes),
+                                        contentDescription = null,
                                     )
                                 },
                                 label = { Text(stringResource(destination.labelRes)) },
@@ -370,13 +404,19 @@ fun AcnhHandbookApp(
                                 },
                                 expandedHeight = topBarExpandedHeight,
                                 actions = {
-                                    IconButton(onClick = { showHelpSheet = true }) {
+                                    IconButton(
+                                        onClick = { showHelpSheet = true },
+                                        modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_HELP),
+                                    ) {
                                         Icon(
                                             imageVector = AcnhIcons.Help,
                                             contentDescription = stringResource(R.string.action_help),
                                         )
                                     }
-                                    IconButton(onClick = openSettings) {
+                                    IconButton(
+                                        onClick = openSettings,
+                                        modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_SETTINGS),
+                                    ) {
                                         Icon(
                                             imageVector = AcnhIcons.Settings,
                                             contentDescription = stringResource(R.string.action_settings),
@@ -482,12 +522,15 @@ fun AcnhHandbookApp(
                             onSaveBirthday = shellViewModel::saveBirthday,
                             onClearBirthday = shellViewModel::clearBirthday,
                             onNotifyBirthdayRequiredForExport = shellViewModel::notifyBirthdayRequiredForExport,
+                            onNotifyClipboardUnavailable = shellViewModel::notifyClipboardUnavailable,
+                            onDismissFeedback = shellViewModel::clearBackupFeedback,
                             onExportToUri = shellViewModel::exportToUri,
                             onImportFromUri = shellViewModel::importFromUri,
                             onExportToClipboard = shellViewModel::exportToClipboard,
                             onImportFromRawText = shellViewModel::importFromRawText,
                             onBuildShareText = { shellViewModel.formatShareSummary(archiveSummary) },
                             onResetAllData = shellViewModel::resetAllData,
+                            listState = settingsListState,
                             nestedScrollConnection = nestedScroll,
                         )
                     }
@@ -503,6 +546,7 @@ fun AcnhHandbookApp(
                                         backSwipeEdge = BackEventCompat.EDGE_LEFT
                                         closeSettings()
                                     },
+                                    modifier = Modifier.testTag(AcnhTestTags.SETTINGS_BACK),
                                 ) {
                                     Icon(
                                         imageVector = AcnhIcons.ArrowBack,
@@ -550,6 +594,7 @@ fun AcnhHandbookApp(
                                             backSwipeEdge = BackEventCompat.EDGE_LEFT
                                             closeSettings()
                                         },
+                                        modifier = Modifier.testTag(AcnhTestTags.SETTINGS_BACK),
                                     ) {
                                         Icon(
                                             imageVector = AcnhIcons.ArrowBack,

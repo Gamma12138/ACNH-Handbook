@@ -12,6 +12,7 @@ import com.devil.acnhandbook.domain.save.IslandersGroup
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -216,12 +217,19 @@ class AppShellViewModel @Inject constructor(
         )
     }
 
+    fun notifyClipboardUnavailable() {
+        _backupFeedback.value = BackupFeedback(
+            isError = true,
+            message = "当前系统剪贴板不可用，请改用导出 JSON 文件",
+        )
+    }
+
     fun exportToUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {
         viewModelScope.launch {
             try {
                 val json = prepareExportJson(module) ?: return@launch
                 withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
+                    contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { writer ->
                         writer.write(json)
                     } ?: error("无法写入目标文件")
                 }
@@ -244,8 +252,21 @@ class AppShellViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val rawText = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                        ?: error("无法读取所选文件")
+                    contentResolver.openInputStream(uri)?.use { stream ->
+                        val buffer = ByteArray(8 * 1024)
+                        val out = ByteArrayOutputStream()
+                        var total = 0
+                        while (true) {
+                            val read = stream.read(buffer)
+                            if (read <= 0) break
+                            total += read
+                            if (total > MAX_IMPORT_BYTES) {
+                                error("所选文件体积超过 5 MB 上限，请确认选择了正确的 JSON 备份文件")
+                            }
+                            out.write(buffer, 0, read)
+                        }
+                        out.toString(Charsets.UTF_8.name())
+                    } ?: error("无法读取所选文件")
                 }
                 applyImportedJson(module, rawText)
             } catch (e: CancellationException) {
@@ -364,4 +385,8 @@ class AppShellViewModel @Inject constructor(
         val recipes: Int = 141,
         val sourceCommit: String = "b4710f5",
     )
+
+    companion object {
+        private const val MAX_IMPORT_BYTES = 5 * 1024 * 1024
+    }
 }

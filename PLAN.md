@@ -1,12 +1,12 @@
 # 动森小手册（ACNH-Handbook）后续规划与功能路线图
 
-> 本文件基于当前已落地的离线原生架构（`:app` + 5 个 `:feature:*` + 4 个 `:core:*` + `:tools:content-sync`），整理后续高价值新功能规划与 **Miuix UI** 第二套设计风格接入方案
+> 本文件基于当前已落地的离线原生架构（`:app` + 5 个 `:feature:*` + 4 个 `:core:*` + `:tools:content-sync`），记录已落地的高价值新功能里程碑与 **Miuix / HyperOS UI** 第二套设计风格实现总结
 
 ---
 
-## 一、值得新增的功能方向（按玩家价值排序）
+## 一、已落地的功能方向（按玩家价值排序）
 
-### 1.「我的小岛」现居 10 位邻居标记 + 今日待办看板（最高优先级）
+### 1.「我的小岛」现居 10 位邻居标记 + 今日待办看板（已完成）
 
 **解决的核心痛点**
 目前图鉴已支持记录全 417 位小动物的「相遇」与「获得照片」，但缺少“这 10 只目前正住在我岛上”的现居标记，导致日常游玩时仍需反复搜名字查偏好
@@ -23,7 +23,7 @@
 
 ---
 
-### 2.「料理食谱已学会」收集度 & DIY 图鉴扩展
+### 2.「料理食谱已学会」收集度 & DIY 图鉴扩展（已完成食谱进度，DIY 保留扩展口）
 
 **解决的核心痛点**
 目前 5 个模块中，花卉、博物馆（316）、K.K. 唱片（107）、岛民（417 + NPC）均具备收集进度追踪与备份能力，唯独 141 道料理目前仅提供查询与冰箱反查，缺少「已学会 / 未学会」进度追踪
@@ -35,7 +35,7 @@
 
 ---
 
-### 3. 花卉培育步骤打卡（「我的杂交苗圃进度」）
+### 3. 花卉培育步骤打卡（「我的杂交苗圃进度」）（已完成）
 
 **解决的核心痛点**
 蓝玫瑰、紫风信子等 4–5 步培育路线周期较长，玩家常常忘记岛上花田正处于路线第几步，或混淆商店白花与杂交中间代白花
@@ -46,7 +46,7 @@
 
 ---
 
-### 4. 大头菜价格预测计算器
+### 4. 大头菜价格预测计算器（已完成）
 
 **解决的核心痛点**
 每周一至周六上下午大头菜报价波动计算是玩家高频离线刚需，纯数学区间推演非常适合完全无网环境
@@ -58,7 +58,7 @@
 
 ---
 
-### 5. Android 系统级原生体验与跨模块联动
+### 5. Android 系统级原生体验与跨模块联动（已完成）
 
 - **岛民 ↔ 唱片双向直达跳转**
   - 在 `SongVinylDetailSheet` 的「最喜欢这首歌的岛民」列表中点击任意岛民头像/姓名，直接拉起该岛民详情或跳转定位
@@ -70,9 +70,9 @@
 
 ---
 
-## 二、Miuix UI 风格适配规划
+## 二、Miuix UI 风格适配（已完成）
 
-项目已在 `:core:designsystem` 的 [StyleRegistry.kt](file:///c:/Users/jinpe/Workspaces/ACNH-Handbook/core/designsystem/src/main/kotlin/com/devil/acnhandbook/designsystem/StyleRegistry.kt) 中预留了可扩展接口 `AcnhStyleRenderer` 与 `MiuixStyleRenderer`（设置页已展示「Material Design 3 / Miuix」切换卡片）。接入真实 Miuix 组件库时，按以下架构分层推进，保证业务 `feature:*` 模块零侵入或最小化适配
+项目已在 `:core:designsystem` 的 [StyleRegistry.kt](file:///c:/Users/jinpe/Workspaces/ACNH-Handbook/core/designsystem/src/main/kotlin/com/devil/acnhandbook/designsystem/StyleRegistry.kt) 与 [AcnhAdaptiveComponents.kt](file:///c:/Users/jinpe/Workspaces/ACNH-Handbook/core/designsystem/src/main/kotlin/com/devil/acnhandbook/designsystem/AcnhAdaptiveComponents.kt) 中完成 **Miuix (`0.8.8`) / HyperOS** 深度适配，同时保持业务 `:feature:*` 模块零 Miuix 直接依赖，默认维持 Material Design 3，可在设置页随时无缝切换
 
 ### 1. 架构目标与边界
 

@@ -7,11 +7,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -25,6 +29,7 @@ import com.devil.acnhandbook.model.ThemeColorMode
 import com.devil.acnhandbook.widget.AcnhTodayWidget
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -37,10 +42,18 @@ class MainActivity : ComponentActivity() {
 
     private var openTodayFromIntent by mutableStateOf(false)
 
+    private data class InitialUiPreferences(
+        val themeColorMode: ThemeColorMode,
+        val appDesignStyle: AppDesignStyle,
+        val dynamicColor: Boolean,
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        openTodayFromIntent = intent?.getBooleanExtra(AcnhTodayWidget.EXTRA_OPEN_TODAY, false) == true
+        if (savedInstanceState == null) {
+            openTodayFromIntent = intent?.getBooleanExtra(AcnhTodayWidget.EXTRA_OPEN_TODAY, false) == true
+        }
 
         setContent {
             val lifecycleOwner = LocalLifecycleOwner.current
@@ -48,8 +61,11 @@ class MainActivity : ComponentActivity() {
                 val observer = LifecycleEventObserver { _, event ->
                     when (event) {
                         Lifecycle.Event.ON_RESUME -> timeSource.refresh()
-                        Lifecycle.Event.ON_STOP -> lifecycleScope.launch {
-                            AcnhTodayWidget.refreshAll(applicationContext)
+                        Lifecycle.Event.ON_STOP -> {
+                            val appScope = (application as? AcnhApplication)?.applicationScope ?: lifecycleScope
+                            appScope.launch {
+                                AcnhTodayWidget.refreshAll(applicationContext)
+                            }
                         }
                         else -> Unit
                     }
@@ -58,20 +74,26 @@ class MainActivity : ComponentActivity() {
                 onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
             }
 
-            val themeColorMode by progressRepository.themeColorMode.collectAsStateWithLifecycle(
-                initialValue = ThemeColorMode.System,
-            )
-            val appDesignStyle by progressRepository.appDesignStyle.collectAsStateWithLifecycle(
-                initialValue = AppDesignStyle.Material3,
-            )
-            val dynamicColor by progressRepository.dynamicColor.collectAsStateWithLifecycle(
-                initialValue = false,
-            )
+            val uiPreferencesFlow = remember(progressRepository) {
+                combine(
+                    progressRepository.themeColorMode,
+                    progressRepository.appDesignStyle,
+                    progressRepository.dynamicColor,
+                ) { mode, style, dynamic ->
+                    InitialUiPreferences(mode, style, dynamic)
+                }
+            }
+            val uiPreferences by uiPreferencesFlow.collectAsStateWithLifecycle(initialValue = null)
+            val resolvedPrefs = uiPreferences
+            if (resolvedPrefs == null) {
+                Box(modifier = Modifier.fillMaxSize())
+                return@setContent
+            }
 
             AcnhAppThemeHost(
-                themeColorMode = themeColorMode,
-                designStyle = appDesignStyle,
-                dynamicColor = dynamicColor,
+                themeColorMode = resolvedPrefs.themeColorMode,
+                designStyle = resolvedPrefs.appDesignStyle,
+                dynamicColor = resolvedPrefs.dynamicColor,
             ) { isDark ->
                 LaunchedEffect(isDark) {
                     val barStyle = if (isDark) {
@@ -86,7 +108,10 @@ class MainActivity : ComponentActivity() {
                 }
                 AcnhHandbookApp(
                     initialOpenToday = openTodayFromIntent,
-                    onConsumeInitialOpenToday = { openTodayFromIntent = false },
+                    onConsumeInitialOpenToday = {
+                        openTodayFromIntent = false
+                        intent?.removeExtra(AcnhTodayWidget.EXTRA_OPEN_TODAY)
+                    },
                 )
             }
         }

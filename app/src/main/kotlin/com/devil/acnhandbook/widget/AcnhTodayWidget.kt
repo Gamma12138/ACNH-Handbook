@@ -36,11 +36,13 @@ import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.designsystem.DarkColors
 import com.devil.acnhandbook.designsystem.LightColors
 import com.devil.acnhandbook.domain.islanders.TodayDashboardCalculator
+import com.devil.acnhandbook.domain.islanders.TodayDashboardData
 import com.devil.acnhandbook.domain.save.Hemisphere
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -53,7 +55,7 @@ interface AcnhWidgetEntryPoint {
     fun timeSource(): AcnhTimeSource
 }
 
-private data class TodayWidgetSummary(
+internal data class TodayWidgetSummary(
     val dateLine: String,
     val residentBadge: String,
     val birthdayLine: String,
@@ -62,16 +64,71 @@ private data class TodayWidgetSummary(
     val bottomLine: String,
 )
 
+internal fun buildTodayWidgetSummary(
+    today: LocalDate,
+    hemisphere: Hemisphere,
+    residentCount: Int,
+    dashboard: TodayDashboardData,
+    museumDonated: Int,
+    museumTotal: Int,
+    cookingLearned: Int,
+    cookingTotal: Int,
+): TodayWidgetSummary {
+    val hemiLabel = if (hemisphere == Hemisphere.North) "北半球" else "南半球"
+    val topBirthday = dashboard.birthdayHighlights.firstOrNull()
+    val birthdayLine = when {
+        topBirthday == null -> "近期无邻居生日"
+        topBirthday.daysUntil == 0 && topBirthday.isPlayer -> "今天是你的生日"
+        topBirthday.daysUntil == 0 -> "今天是 ${topBirthday.title} 生日"
+        topBirthday.isPlayer -> "${topBirthday.daysUntil} 天后是你的生日"
+        else -> "${topBirthday.daysUntil} 天后 ${topBirthday.title} 生日"
+    }
+
+    val crittersLine = when {
+        dashboard.urgentLeavingSoonCount > 0 ->
+            "可抓 ${dashboard.urgentCatchableNowCount} 未捐 · 下月离开 ${dashboard.urgentLeavingSoonCount}"
+        else ->
+            "此刻可抓 ${dashboard.urgentCatchableNowCount} 种未捐生物"
+    }
+
+    val liveFestival = dashboard.liveFestivals.firstOrNull()?.name
+    val bottomLine = if (liveFestival != null) {
+        "今日活动：$liveFestival"
+    } else {
+        "博物馆 $museumDonated/$museumTotal · 料理 $cookingLearned/$cookingTotal"
+    }
+
+    return TodayWidgetSummary(
+        dateLine = "${today.monthValue}月${today.dayOfMonth}日 · $hemiLabel",
+        residentBadge = "现居 $residentCount/10",
+        birthdayLine = birthdayLine,
+        crittersLine = crittersLine,
+        hasLeavingUrgent = dashboard.urgentLeavingSoonCount > 0,
+        bottomLine = bottomLine,
+    )
+}
+
 class AcnhTodayWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val summary = withContext(Dispatchers.IO) {
-            loadSummary(context.applicationContext)
+            runCatching { loadSummary(context.applicationContext) }.getOrElse {
+                TodayWidgetSummary(
+                    dateLine = "动森小手册",
+                    residentBadge = "今日岛务",
+                    birthdayLine = "点按查看今日生日与送礼",
+                    crittersLine = "离线生物出没与岛屿进度",
+                    hasLeavingUrgent = false,
+                    bottomLine = "打开应用查看完整图鉴",
+                )
+            }
         }
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             putExtra(EXTRA_OPEN_TODAY, true)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         val colorProviders = ColorProviders(
             light = LightColors,
@@ -115,37 +172,17 @@ class AcnhTodayWidget : GlanceAppWidget() {
             scientificNames = catalog.scientificNames,
         )
 
-        val hemiLabel = if (museum.hemisphere == Hemisphere.North) "北半球" else "南半球"
-        val topBirthday = dashboard.birthdayHighlights.firstOrNull()
-        val birthdayLine = when {
-            topBirthday == null -> "近期无邻居生日"
-            topBirthday.daysUntil == 0 -> "今天是 ${topBirthday.title} 生日"
-            else -> "${topBirthday.daysUntil} 天后 ${topBirthday.title} 生日"
-        }
-
-        val crittersLine = when {
-            dashboard.urgentLeavingSoonCount > 0 ->
-                "此刻可抓 ${dashboard.urgentCatchableNowCount} 种未捐 · 下月离开 ${dashboard.urgentLeavingSoonCount} 种"
-            else ->
-                "此刻可抓 ${dashboard.urgentCatchableNowCount} 种未捐生物"
-        }
-
         val museumTotal = catalog.critters.size + catalog.artworks.size + catalog.fossils.size
         val museumDonated = museum.critters.size + museum.artworks.size + museum.fossils.size
-        val liveFestival = dashboard.liveFestivals.firstOrNull()?.name
-        val bottomLine = if (liveFestival != null) {
-            "今日活动：$liveFestival"
-        } else {
-            "博物馆 $museumDonated/$museumTotal · 料理 ${cooking.learned.size}/${catalog.cooking.recipes.size}"
-        }
-
-        return TodayWidgetSummary(
-            dateLine = "${today.monthValue}月${today.dayOfMonth}日 · $hemiLabel",
-            residentBadge = "现居 ${islanders.residents.size}/10",
-            birthdayLine = birthdayLine,
-            crittersLine = crittersLine,
-            hasLeavingUrgent = dashboard.urgentLeavingSoonCount > 0,
-            bottomLine = bottomLine,
+        return buildTodayWidgetSummary(
+            today = today,
+            hemisphere = museum.hemisphere,
+            residentCount = islanders.residents.size,
+            dashboard = dashboard,
+            museumDonated = museumDonated,
+            museumTotal = museumTotal,
+            cookingLearned = cooking.learned.size,
+            cookingTotal = catalog.cooking.recipes.size,
         )
     }
 
@@ -242,7 +279,7 @@ private fun AcnhTodayWidgetContent(
                 fontSize = 12.sp,
                 fontWeight = if (summary.hasLeavingUrgent) FontWeight.Bold else FontWeight.Normal,
             ),
-            maxLines = 1,
+            maxLines = 2,
         )
 
         Spacer(GlanceModifier.height(4.dp))
@@ -253,7 +290,7 @@ private fun AcnhTodayWidgetContent(
                 color = GlanceTheme.colors.onSurfaceVariant,
                 fontSize = 11.sp,
             ),
-            maxLines = 1,
+            maxLines = 2,
         )
     }
 }

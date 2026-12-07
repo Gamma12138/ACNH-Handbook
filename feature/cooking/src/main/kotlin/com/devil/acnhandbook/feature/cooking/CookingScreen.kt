@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,7 +66,7 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
-import com.devil.acnhandbook.designsystem.AcnhBatchToggleChip
+import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
@@ -76,6 +75,8 @@ import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
+import com.devil.acnhandbook.designsystem.AcnhSelectableCard
+import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
@@ -242,9 +243,9 @@ private fun RecipesTabContent(
     val toggleBatchId: (String) -> Unit = { id ->
         selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
     }
-    val onToggleBatchMode: () -> Unit = {
-        batchMode = !batchMode
-        if (!batchMode) selectedBatchIds = emptySet()
+    val enterBatchWithItem: (String) -> Unit = { id ->
+        batchMode = true
+        selectedBatchIds = selectedBatchIds + id
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -268,143 +269,146 @@ private fun RecipesTabContent(
             }
         }
 
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 156.dp),
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = 10.dp,
-                bottom = 24.dp,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (compactHeight) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "recipes_compact_tabs") {
-                    CookingCategoryTabs(
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 156.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 10.dp,
+                    bottom = if (batchMode) 112.dp else 24.dp,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (compactHeight) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "recipes_compact_tabs") {
+                        CookingCategoryTabs(
+                            state = state,
+                            onCategoryChange = onCategoryChange,
+                        )
+                    }
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }, key = "recipes_secondary_chips") {
+                    RecipesFilterStrip(
                         state = state,
-                        onCategoryChange = onCategoryChange,
+                        onStatusFilterChange = onStatusFilterChange,
+                        onSelectedIngredientChange = onSelectedIngredientChange,
+                        onSortOrderChange = onSortOrderChange,
+                        onReset = onResetFilters,
                     )
                 }
-            }
 
-            item(span = { GridItemSpan(maxLineSpan) }, key = "recipes_secondary_chips") {
-                RecipesFilterStrip(
-                    state = state,
-                    batchMode = batchMode,
-                    onStatusFilterChange = onStatusFilterChange,
-                    onSelectedIngredientChange = onSelectedIngredientChange,
-                    onSortOrderChange = onSortOrderChange,
-                    onToggleBatchMode = onToggleBatchMode,
-                    onReset = onResetFilters,
-                )
-            }
-
-            item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_hero") {
-                CookingHeroHeader(
-                    learnedCount = state.learnedCount,
-                    totalCount = state.totalCount,
-                    heroDishes = heroDishes,
-                    onDishClick = onOpenRecipe,
-                )
-            }
-
-            item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_count") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = when (state.filters.category) {
-                            CookingCategoryFilter.All -> "全部料理"
-                            CookingCategoryFilter.Savory -> "咸味料理"
-                            CookingCategoryFilter.Sweet -> "甜味料理"
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = "匹配 ${state.recipes.size} / ${state.catalog.counts.recipes} 道",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_hero") {
+                    CookingHeroHeader(
+                        learnedCount = state.learnedCount,
+                        totalCount = state.totalCount,
+                        heroDishes = heroDishes,
+                        onDishClick = onOpenRecipe,
                     )
                 }
-            }
 
-            if (state.recipes.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_empty") {
-                    AcnhEmptyState(
-                        title = "没有找到符合条件的料理",
-                        subtitle = "试试清除指定食材或关键词后再看",
-                        icon = AcnhIcons.Cooking,
-                        actionLabel = if (state.filters.hasRecipeFilter) "重置筛选" else null,
-                        onAction = if (state.filters.hasRecipeFilter) onResetFilters else null,
-                    )
-                }
-            } else {
-                items(
-                    items = state.recipes,
-                    key = { it.id },
-                    contentType = { "recipe_card" },
-                ) { recipe ->
-                    RecipeCardItem(
-                        recipe = recipe,
-                        categoryLabel = state.groups.categoryLabels[recipe.category] ?: "料理",
-                        learned = recipe.id in state.learnedIds,
-                        batchMode = batchMode,
-                        selected = recipe.id in selectedBatchIds,
-                        onToggleLearned = {
-                            if (batchMode) toggleBatchId(recipe.id) else onToggleLearned(recipe.id)
-                        },
-                        onClick = {
-                            if (batchMode) toggleBatchId(recipe.id) else onOpenRecipe(recipe)
+                item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_count") {
+                    val categoryTitle = when (state.filters.category) {
+                        CookingCategoryFilter.All -> "全部料理"
+                        CookingCategoryFilter.Savory -> "咸味料理"
+                        CookingCategoryFilter.Sweet -> "甜味料理"
+                    }
+                    AcnhCollectionCountHeader(
+                        title = categoryTitle,
+                        countSummary = "匹配 ${state.recipes.size} / ${state.catalog.counts.recipes} 道",
+                        batchActive = batchMode,
+                        onEnterBatchMode = if (state.recipes.isNotEmpty()) {
+                            { batchMode = true }
+                        } else {
+                            null
                         },
                     )
                 }
-            }
-        }
 
-        val visibleIds = state.recipes.map { it.id }
-        val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
-        AcnhBatchSelectionBar(
-            visible = batchMode,
-            selectedCount = selectedBatchIds.size,
-            totalVisibleCount = visibleIds.size,
-            allVisibleSelected = allVisibleSelected,
-            onToggleSelectAllVisible = {
-                selectedBatchIds = if (allVisibleSelected) {
-                    selectedBatchIds - visibleIds.toSet()
+                if (state.recipes.isEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_empty") {
+                        AcnhEmptyState(
+                            title = "没有找到符合条件的料理",
+                            subtitle = "试试清除指定食材或关键词后再看",
+                            icon = AcnhIcons.Cooking,
+                            actionLabel = if (state.filters.hasRecipeFilter) "重置筛选" else null,
+                            onAction = if (state.filters.hasRecipeFilter) onResetFilters else null,
+                        )
+                    }
                 } else {
-                    selectedBatchIds + visibleIds
+                    items(
+                        items = state.recipes,
+                        key = { it.id },
+                        contentType = { "recipe_card" },
+                    ) { recipe ->
+                        RecipeCardItem(
+                            recipe = recipe,
+                            categoryLabel = state.groups.categoryLabels[recipe.category] ?: "料理",
+                            learned = recipe.id in state.learnedIds,
+                            batchMode = batchMode,
+                            selected = recipe.id in selectedBatchIds,
+                            onToggleLearned = {
+                                if (batchMode) toggleBatchId(recipe.id) else onToggleLearned(recipe.id)
+                            },
+                            onClick = {
+                                if (batchMode) toggleBatchId(recipe.id) else onOpenRecipe(recipe)
+                            },
+                            onLongClick = {
+                                if (!batchMode) enterBatchWithItem(recipe.id)
+                            },
+                        )
+                    }
                 }
-            },
-            onClearSelection = { selectedBatchIds = emptySet() },
-            onExitBatchMode = {
-                batchMode = false
-                selectedBatchIds = emptySet()
-            },
-            actions = listOf(
-                AcnhBatchAction(
-                    label = "标为已学会",
-                    emphasized = true,
-                    onClick = {
-                        onBatchSetLearned(selectedBatchIds, true)
-                        selectedBatchIds = emptySet()
-                    },
+            }
+
+            val visibleIds = state.recipes.map { it.id }
+            val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
+            AcnhBatchSelectionBar(
+                visible = batchMode,
+                selectedCount = selectedBatchIds.size,
+                totalVisibleCount = visibleIds.size,
+                allVisibleSelected = allVisibleSelected,
+                onToggleSelectAllVisible = {
+                    selectedBatchIds = if (allVisibleSelected) {
+                        selectedBatchIds - visibleIds.toSet()
+                    } else {
+                        selectedBatchIds + visibleIds
+                    }
+                },
+                onClearSelection = { selectedBatchIds = emptySet() },
+                onExitBatchMode = {
+                    batchMode = false
+                    selectedBatchIds = emptySet()
+                },
+                actions = listOf(
+                    AcnhBatchAction(
+                        label = "标为已学会",
+                        emphasized = true,
+                        onClick = {
+                            onBatchSetLearned(selectedBatchIds, true)
+                            selectedBatchIds = emptySet()
+                            batchMode = false
+                        },
+                    ),
+                    AcnhBatchAction(
+                        label = "取消学会",
+                        onClick = {
+                            onBatchSetLearned(selectedBatchIds, false)
+                            selectedBatchIds = emptySet()
+                            batchMode = false
+                        },
+                    ),
                 ),
-                AcnhBatchAction(
-                    label = "取消学会",
-                    onClick = {
-                        onBatchSetLearned(selectedBatchIds, false)
-                        selectedBatchIds = emptySet()
-                    },
-                ),
-            ),
-        )
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }
 
@@ -532,11 +536,9 @@ private fun HeroDishMiniCard(
 @Composable
 private fun RecipesFilterStrip(
     state: CookingUiState.Ready,
-    batchMode: Boolean,
     onStatusFilterChange: (CookingStatusFilter) -> Unit,
     onSelectedIngredientChange: (String?) -> Unit,
     onSortOrderChange: (CookingSortOrder) -> Unit,
-    onToggleBatchMode: () -> Unit,
     onReset: () -> Unit,
 ) {
     Row(
@@ -585,11 +587,6 @@ private fun RecipesFilterStrip(
             onSelect = onSortOrderChange,
         )
 
-        AcnhBatchToggleChip(
-            active = batchMode,
-            onToggle = onToggleBatchMode,
-        )
-
         AnimatedVisibility(visible = state.filters.hasRecipeFilter) {
             AcnhResetFiltersChip(onClick = onReset)
         }
@@ -606,27 +603,21 @@ private fun RecipeCardItem(
     selected: Boolean,
     onToggleLearned: () -> Unit,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     tagTone: AcnhTagTone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
 ) {
     val isBatchSelected = batchMode && selected
-    OutlinedCard(
+    AcnhSelectableCard(
+        selected = isBatchSelected,
         onClick = onClick,
+        onLongClick = onLongClick,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(
-            width = if (isBatchSelected) 2.dp else 1.dp,
-            color = if (isBatchSelected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-            },
-        ),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (isBatchSelected) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
-        ),
+        border = AcnhSelectableCardDefaults.border(isBatchSelected),
+        containerColor = if (isBatchSelected) {
+            AcnhSelectableCardDefaults.containerColor(true)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
     ) {
         Column(
             modifier = Modifier.padding(12.dp),

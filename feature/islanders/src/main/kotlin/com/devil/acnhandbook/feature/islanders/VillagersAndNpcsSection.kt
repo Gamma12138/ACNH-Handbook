@@ -1,7 +1,6 @@
 package com.devil.acnhandbook.feature.islanders
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -27,12 +26,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -56,13 +53,15 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
-import com.devil.acnhandbook.designsystem.AcnhBatchToggleChip
+import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
+import com.devil.acnhandbook.designsystem.AcnhSelectableCard
+import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
@@ -106,163 +105,177 @@ internal fun VillagersTabContent(
     val toggleBatchId: (String) -> Unit = { id ->
         selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
     }
-    val onToggleBatchMode: () -> Unit = {
-        batchMode = !batchMode
-        if (!batchMode) selectedBatchIds = emptySet()
+    val enterBatchWithItem: (String) -> Unit = { id ->
+        batchMode = true
+        selectedBatchIds = selectedBatchIds + id
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (showPinnedControls) {
             VillagerFilterControls(
                 filters = filters,
-                batchMode = batchMode,
                 onQueryChange = onQueryChange,
                 onResidentFilterChange = onResidentFilterChange,
                 onMetFilterChange = onMetFilterChange,
                 onPhotoFilterChange = onPhotoFilterChange,
                 onOpenFilterSheet = onOpenFilterSheet,
-                onToggleBatchMode = onToggleBatchMode,
                 onResetFilters = onResetFilters,
                 showSearch = true,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
         }
 
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 300.dp),
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = if (compactHeight) 6.dp else 8.dp,
-                bottom = 24.dp,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!showPinnedControls) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_inline_controls") {
-                    VillagerFilterControls(
-                        filters = filters,
-                        batchMode = batchMode,
-                        onQueryChange = onQueryChange,
-                        onResidentFilterChange = onResidentFilterChange,
-                        onMetFilterChange = onMetFilterChange,
-                        onPhotoFilterChange = onPhotoFilterChange,
-                        onOpenFilterSheet = onOpenFilterSheet,
-                        onToggleBatchMode = onToggleBatchMode,
-                        onResetFilters = onResetFilters,
-                        showSearch = false,
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 300.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = if (compactHeight) 6.dp else 8.dp,
+                    bottom = if (batchMode) 112.dp else 24.dp,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (!showPinnedControls) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_inline_controls") {
+                        VillagerFilterControls(
+                            filters = filters,
+                            onQueryChange = onQueryChange,
+                            onResidentFilterChange = onResidentFilterChange,
+                            onMetFilterChange = onMetFilterChange,
+                            onPhotoFilterChange = onPhotoFilterChange,
+                            onOpenFilterSheet = onOpenFilterSheet,
+                            onResetFilters = onResetFilters,
+                            showSearch = false,
+                        )
+                    }
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_hero") {
+                    VillagersHeroHeader(
+                        progress = state.progress,
+                        spotlight = heroVillager,
+                        onSpotlightClick = onOpenVillagerDetail,
                     )
                 }
-            }
 
-            item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_hero") {
-                VillagersHeroHeader(
-                    progress = state.progress,
-                    spotlight = heroVillager,
-                    onSpotlightClick = onOpenVillagerDetail,
-                )
-            }
-
-            item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_count") {
-                ResultCountHeader(
-                    title = "岛民名单",
-                    summary = "匹配 ${state.villagers.size} / ${state.progress.villagersTotal} 位",
-                )
-            }
-
-            if (state.villagers.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_empty") {
-                    AcnhEmptyState(
-                        title = "没有符合条件的岛民",
-                        subtitle = "调整种族、性格、兴趣或清除关键词后即可恢复浏览",
-                        icon = AcnhIcons.Islanders,
-                        actionLabel = if (filters.hasAnyFilter) "重置筛选条件" else null,
-                        onAction = if (filters.hasAnyFilter) onResetFilters else null,
-                    )
-                }
-            } else {
-                items(
-                    items = state.villagers,
-                    key = { it.id },
-                    contentType = { "villager_card" },
-                ) { villager ->
-                    VillagerGridCard(
-                        villager = villager,
-                        resident = villager.id in state.residentVillagers,
-                        met = villager.id in state.metVillagers,
-                        hasPhoto = villager.id in state.photoVillagers,
-                        batchMode = batchMode,
-                        selected = villager.id in selectedBatchIds,
-                        onToggleMet = {
-                            if (batchMode) toggleBatchId(villager.id) else onToggleMet(villager.id)
-                        },
-                        onTogglePhoto = {
-                            if (batchMode) toggleBatchId(villager.id) else onTogglePhoto(villager.id)
-                        },
-                        onClick = {
-                            if (batchMode) toggleBatchId(villager.id) else onOpenVillagerDetail(villager)
+                item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_count") {
+                    AcnhCollectionCountHeader(
+                        title = "岛民名单",
+                        countSummary = "匹配 ${state.villagers.size} / ${state.progress.villagersTotal} 位",
+                        batchActive = batchMode,
+                        onEnterBatchMode = if (state.villagers.isNotEmpty()) {
+                            { batchMode = true }
+                        } else {
+                            null
                         },
                     )
                 }
-            }
-        }
 
-        val visibleIds = state.villagers.map { it.id }
-        val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
-        AcnhBatchSelectionBar(
-            visible = batchMode,
-            selectedCount = selectedBatchIds.size,
-            totalVisibleCount = visibleIds.size,
-            allVisibleSelected = allVisibleSelected,
-            onToggleSelectAllVisible = {
-                selectedBatchIds = if (allVisibleSelected) {
-                    selectedBatchIds - visibleIds.toSet()
+                if (state.villagers.isEmpty()) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_empty") {
+                        AcnhEmptyState(
+                            title = "没有符合条件的岛民",
+                            subtitle = "调整种族、性格、兴趣或清除关键词后即可恢复浏览",
+                            icon = AcnhIcons.Islanders,
+                            actionLabel = if (filters.hasAnyFilter) "重置筛选条件" else null,
+                            onAction = if (filters.hasAnyFilter) onResetFilters else null,
+                        )
+                    }
                 } else {
-                    selectedBatchIds + visibleIds
+                    items(
+                        items = state.villagers,
+                        key = { it.id },
+                        contentType = { "villager_card" },
+                    ) { villager ->
+                        VillagerGridCard(
+                            villager = villager,
+                            resident = villager.id in state.residentVillagers,
+                            met = villager.id in state.metVillagers,
+                            hasPhoto = villager.id in state.photoVillagers,
+                            batchMode = batchMode,
+                            selected = villager.id in selectedBatchIds,
+                            onToggleMet = {
+                                if (batchMode) toggleBatchId(villager.id) else onToggleMet(villager.id)
+                            },
+                            onTogglePhoto = {
+                                if (batchMode) toggleBatchId(villager.id) else onTogglePhoto(villager.id)
+                            },
+                            onClick = {
+                                if (batchMode) toggleBatchId(villager.id) else onOpenVillagerDetail(villager)
+                            },
+                            onLongClick = {
+                                if (!batchMode) enterBatchWithItem(villager.id)
+                            },
+                        )
+                    }
                 }
-            },
-            onClearSelection = { selectedBatchIds = emptySet() },
-            onExitBatchMode = {
-                batchMode = false
-                selectedBatchIds = emptySet()
-            },
-            actions = listOf(
-                AcnhBatchAction(
-                    label = "标为已相遇",
-                    emphasized = true,
-                    onClick = {
-                        onBatchSetMet(selectedBatchIds, true)
-                        selectedBatchIds = emptySet()
-                    },
+            }
+
+            val visibleIds = state.villagers.map { it.id }
+            val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
+            AcnhBatchSelectionBar(
+                visible = batchMode,
+                selectedCount = selectedBatchIds.size,
+                totalVisibleCount = visibleIds.size,
+                allVisibleSelected = allVisibleSelected,
+                onToggleSelectAllVisible = {
+                    selectedBatchIds = if (allVisibleSelected) {
+                        selectedBatchIds - visibleIds.toSet()
+                    } else {
+                        selectedBatchIds + visibleIds
+                    }
+                },
+                onClearSelection = { selectedBatchIds = emptySet() },
+                onExitBatchMode = {
+                    batchMode = false
+                    selectedBatchIds = emptySet()
+                },
+                actions = listOf(
+                    AcnhBatchAction(
+                        label = "标为已相遇",
+                        emphasized = true,
+                        onClick = {
+                            onBatchSetMet(selectedBatchIds, true)
+                            selectedBatchIds = emptySet()
+                            batchMode = false
+                        },
+                    ),
+                    AcnhBatchAction(
+                        label = "已有照片",
+                        emphasized = true,
+                        onClick = {
+                            onBatchSetPhoto(selectedBatchIds, true)
+                            selectedBatchIds = emptySet()
+                            batchMode = false
+                        },
+                    ),
+                    AcnhBatchAction(
+                        label = "取消相遇",
+                        onClick = {
+                            onBatchSetMet(selectedBatchIds, false)
+                            selectedBatchIds = emptySet()
+                            batchMode = false
+                        },
+                    ),
+                    AcnhBatchAction(
+                        label = "取消照片",
+                        onClick = {
+                            onBatchSetPhoto(selectedBatchIds, false)
+                            selectedBatchIds = emptySet()
+                            batchMode = false
+                        },
+                    ),
                 ),
-                AcnhBatchAction(
-                    label = "已有照片",
-                    emphasized = true,
-                    onClick = {
-                        onBatchSetPhoto(selectedBatchIds, true)
-                        selectedBatchIds = emptySet()
-                    },
-                ),
-                AcnhBatchAction(
-                    label = "取消相遇",
-                    onClick = {
-                        onBatchSetMet(selectedBatchIds, false)
-                        selectedBatchIds = emptySet()
-                    },
-                ),
-                AcnhBatchAction(
-                    label = "取消照片",
-                    onClick = {
-                        onBatchSetPhoto(selectedBatchIds, false)
-                        selectedBatchIds = emptySet()
-                    },
-                ),
-            ),
-        )
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }
 
@@ -333,13 +346,11 @@ private fun VillagersHeroHeader(
 @Composable
 private fun VillagerFilterControls(
     filters: VillagerFilterState,
-    batchMode: Boolean,
     onQueryChange: (String) -> Unit,
     onResidentFilterChange: (ProgressFilter) -> Unit,
     onMetFilterChange: (ProgressFilter) -> Unit,
     onPhotoFilterChange: (ProgressFilter) -> Unit,
     onOpenFilterSheet: () -> Unit,
-    onToggleBatchMode: () -> Unit,
     onResetFilters: () -> Unit,
     showSearch: Boolean,
     modifier: Modifier = Modifier,
@@ -413,11 +424,6 @@ private fun VillagerFilterControls(
                 onSelect = onPhotoFilterChange,
             )
 
-            AcnhBatchToggleChip(
-                active = batchMode,
-                onToggle = onToggleBatchMode,
-            )
-
             AnimatedVisibility(visible = filters.hasAnyFilter) {
                 AcnhResetFiltersChip(onClick = onResetFilters)
             }
@@ -436,26 +442,20 @@ private fun VillagerGridCard(
     onToggleMet: () -> Unit,
     onTogglePhoto: () -> Unit,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
     val isBatchSelected = batchMode && selected
-    OutlinedCard(
+    AcnhSelectableCard(
+        selected = isBatchSelected,
         onClick = onClick,
+        onLongClick = onLongClick,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(
-            width = if (isBatchSelected) 2.dp else 1.dp,
-            color = if (isBatchSelected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-            },
-        ),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = when {
-                isBatchSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-                met || resident -> MaterialTheme.colorScheme.surfaceContainerLow
-                else -> MaterialTheme.colorScheme.surfaceContainerLowest
-            },
-        ),
+        border = AcnhSelectableCardDefaults.border(isBatchSelected),
+        containerColor = when {
+            isBatchSelected -> AcnhSelectableCardDefaults.containerColor(true)
+            met || resident -> MaterialTheme.colorScheme.surfaceContainerLow
+            else -> MaterialTheme.colorScheme.surfaceContainerLowest
+        },
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -618,14 +618,22 @@ internal fun NpcsTabContent(
         mutableStateOf(emptySet())
     }
     LaunchedEffect(state.options.npcMode) {
+        batchMode = false
         selectedBatchIds = emptySet()
     }
     val toggleBatchId: (String) -> Unit = { id ->
         selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
     }
-    val onToggleBatchMode: () -> Unit = {
-        batchMode = !batchMode
-        if (!batchMode) selectedBatchIds = emptySet()
+    val enterBatchWithItem: (String) -> Unit = { id ->
+        batchMode = true
+        selectedBatchIds = selectedBatchIds + id
+    }
+    val selectableIds = remember(isArchive, state.activeNpcs, state.archiveNpcs) {
+        if (isArchive) {
+            state.archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO }.map { it.id }
+        } else {
+            state.activeNpcs.map { it.id }
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -647,255 +655,270 @@ internal fun NpcsTabContent(
                     filters = filters,
                     categories = state.activeNpcCategories,
                     platforms = state.archivePlatforms,
-                    batchMode = batchMode,
                     onQueryChange = onQueryChange,
                     onCategoryChange = onCategoryChange,
                     onArchiveScopeChange = onArchiveScopeChange,
                     onPlatformChange = onPlatformChange,
                     onMetFilterChange = onMetFilterChange,
                     onPhotoFilterChange = onPhotoFilterChange,
-                    onToggleBatchMode = onToggleBatchMode,
                     onResetFilters = onResetFilters,
                     showSearch = true,
                 )
             }
         }
 
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 300.dp),
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = if (compactHeight) 6.dp else 8.dp,
-                bottom = 24.dp,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!showPinnedControls) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "npc_inline_controls") {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        NpcDirectorySwitch(
-                            selected = state.options.npcMode,
-                            activeCount = state.progress.activeNpcsTotal,
-                            archiveCount = state.progress.archiveCameoTotal + state.progress.archiveAbsentTotal,
-                            onSelect = onSelectNpcMode,
-                        )
-                        NpcFilterControls(
-                            isArchive = isArchive,
-                            filters = filters,
-                            categories = state.activeNpcCategories,
-                            platforms = state.archivePlatforms,
-                            batchMode = batchMode,
-                            onQueryChange = onQueryChange,
-                            onCategoryChange = onCategoryChange,
-                            onArchiveScopeChange = onArchiveScopeChange,
-                            onPlatformChange = onPlatformChange,
-                            onMetFilterChange = onMetFilterChange,
-                            onPhotoFilterChange = onPhotoFilterChange,
-                            onToggleBatchMode = onToggleBatchMode,
-                            onResetFilters = onResetFilters,
-                            showSearch = false,
-                        )
-                    }
-                }
-            }
-
-            item(span = { GridItemSpan(maxLineSpan) }, key = "npc_hero_${isArchive}") {
-                val heroNpc = remember(isArchive, state.allActiveNpcs, state.allArchiveNpcs) {
-                    if (isArchive) {
-                        state.allArchiveNpcs.firstOrNull { it.nameEn == "Blanca" }
-                            ?: state.allArchiveNpcs.firstOrNull()
-                    } else {
-                        state.allActiveNpcs.firstOrNull { it.nameEn == "Tom Nook" }
-                            ?: state.allActiveNpcs.firstOrNull()
-                    }
-                }
-                NpcHeroHeader(
-                    isArchive = isArchive,
-                    progress = state.progress,
-                    spotlight = heroNpc,
-                    onSpotlightClick = onOpenNpcDetail,
-                )
-            }
-
-            if (!isArchive) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "npc_active_count") {
-                    ResultCountHeader(
-                        title = "岛上熟悉的面孔",
-                        summary = "匹配 ${state.activeNpcs.size} / ${state.progress.activeNpcsTotal} 位",
-                    )
-                }
-                if (state.activeNpcs.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "npc_active_empty") {
-                        AcnhEmptyState(
-                            title = "没有符合条件的 NPC",
-                            subtitle = "清除职责分类或关键词后再试",
-                            icon = AcnhIcons.Islanders,
-                            actionLabel = if (filters.hasAnyFilter) "重置筛选" else null,
-                            onAction = if (filters.hasAnyFilter) onResetFilters else null,
-                        )
-                    }
-                } else {
-                    items(items = state.activeNpcs, key = { it.id }, contentType = { "npc_card" }) { npc ->
-                        NpcGridCard(
-                            npc = npc,
-                            access = state.npcAccess[npc.id],
-                            met = npc.id in state.metActiveNpcs,
-                            hasPhoto = npc.id in state.photoActiveNpcs,
-                            batchMode = batchMode,
-                            selected = npc.id in selectedBatchIds,
-                            onToggleMet = {
-                                if (batchMode) toggleBatchId(npc.id) else onToggleMet(IslandersGroup.Npcs, npc.id)
-                            },
-                            onTogglePhoto = {
-                                if (batchMode) toggleBatchId(npc.id) else onTogglePhoto(IslandersGroup.Npcs, npc.id)
-                            },
-                            onClick = {
-                                if (batchMode) toggleBatchId(npc.id) else onOpenNpcDetail(npc)
-                            },
-                        )
-                    }
-                }
-            } else {
-                val cameo = state.archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO }
-                val absent = state.archiveNpcs.filter { it.archiveStatus != Npc.ARCHIVE_CAMEO }
-                if (cameo.isEmpty() && absent.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "npc_archive_empty") {
-                        AcnhEmptyState(
-                            title = "没有符合条件的历代角色",
-                            subtitle = "调整平台、状态或关键词后重试",
-                            icon = AcnhIcons.Islanders,
-                            actionLabel = if (filters.hasAnyFilter) "重置筛选" else null,
-                            onAction = if (filters.hasAnyFilter) onResetFilters else null,
-                        )
-                    }
-                } else {
-                    if (cameo.isNotEmpty()) {
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "archive_cameo_head") {
-                            ResultCountHeader(
-                                title = "可通过 amiibo 邀请",
-                                summary = "${cameo.size} 位 · 快乐家乐园可获照片",
-                                subtitle = "可邀请到鸽巢咖啡、巴猎岛摄影棚或快乐家乐园",
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 300.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = if (compactHeight) 6.dp else 8.dp,
+                    bottom = if (batchMode) 112.dp else 24.dp,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (!showPinnedControls) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "npc_inline_controls") {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            NpcDirectorySwitch(
+                                selected = state.options.npcMode,
+                                activeCount = state.progress.activeNpcsTotal,
+                                archiveCount = state.progress.archiveCameoTotal + state.progress.archiveAbsentTotal,
+                                onSelect = onSelectNpcMode,
+                            )
+                            NpcFilterControls(
+                                isArchive = isArchive,
+                                filters = filters,
+                                categories = state.activeNpcCategories,
+                                platforms = state.archivePlatforms,
+                                onQueryChange = onQueryChange,
+                                onCategoryChange = onCategoryChange,
+                                onArchiveScopeChange = onArchiveScopeChange,
+                                onPlatformChange = onPlatformChange,
+                                onMetFilterChange = onMetFilterChange,
+                                onPhotoFilterChange = onPhotoFilterChange,
+                                onResetFilters = onResetFilters,
+                                showSearch = false,
                             )
                         }
-                        items(items = cameo, key = { it.id }, contentType = { "npc_card" }) { npc ->
+                    }
+                }
+
+                item(span = { GridItemSpan(maxLineSpan) }, key = "npc_hero_${isArchive}") {
+                    val heroNpc = remember(isArchive, state.allActiveNpcs, state.allArchiveNpcs) {
+                        if (isArchive) {
+                            state.allArchiveNpcs.firstOrNull { it.nameEn == "Blanca" }
+                                ?: state.allArchiveNpcs.firstOrNull()
+                        } else {
+                            state.allActiveNpcs.firstOrNull { it.nameEn == "Tom Nook" }
+                                ?: state.allActiveNpcs.firstOrNull()
+                        }
+                    }
+                    NpcHeroHeader(
+                        isArchive = isArchive,
+                        progress = state.progress,
+                        spotlight = heroNpc,
+                        onSpotlightClick = onOpenNpcDetail,
+                    )
+                }
+
+                if (!isArchive) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "npc_active_count") {
+                        AcnhCollectionCountHeader(
+                            title = "岛上熟悉的面孔",
+                            countSummary = "匹配 ${state.activeNpcs.size} / ${state.progress.activeNpcsTotal} 位",
+                            batchActive = batchMode,
+                            onEnterBatchMode = if (selectableIds.isNotEmpty()) {
+                                { batchMode = true }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                    if (state.activeNpcs.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "npc_active_empty") {
+                            AcnhEmptyState(
+                                title = "没有符合条件的 NPC",
+                                subtitle = "清除职责分类或关键词后再试",
+                                icon = AcnhIcons.Islanders,
+                                actionLabel = if (filters.hasAnyFilter) "重置筛选" else null,
+                                onAction = if (filters.hasAnyFilter) onResetFilters else null,
+                            )
+                        }
+                    } else {
+                        items(items = state.activeNpcs, key = { it.id }, contentType = { "npc_card" }) { npc ->
                             NpcGridCard(
                                 npc = npc,
-                                access = null,
-                                met = npc.id in state.metArchiveNpcs,
-                                hasPhoto = npc.id in state.photoArchiveNpcs,
+                                access = state.npcAccess[npc.id],
+                                met = npc.id in state.metActiveNpcs,
+                                hasPhoto = npc.id in state.photoActiveNpcs,
                                 batchMode = batchMode,
                                 selected = npc.id in selectedBatchIds,
                                 onToggleMet = {
-                                    if (batchMode) toggleBatchId(npc.id) else onToggleMet(IslandersGroup.Archive, npc.id)
+                                    if (batchMode) toggleBatchId(npc.id) else onToggleMet(IslandersGroup.Npcs, npc.id)
                                 },
                                 onTogglePhoto = {
-                                    if (batchMode) toggleBatchId(npc.id) else onTogglePhoto(IslandersGroup.Archive, npc.id)
+                                    if (batchMode) toggleBatchId(npc.id) else onTogglePhoto(IslandersGroup.Npcs, npc.id)
                                 },
                                 onClick = {
                                     if (batchMode) toggleBatchId(npc.id) else onOpenNpcDetail(npc)
                                 },
+                                onLongClick = {
+                                    if (!batchMode) enterBatchWithItem(npc.id)
+                                },
                             )
                         }
                     }
-                    if (absent.isNotEmpty()) {
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "archive_absent_head") {
-                            ResultCountHeader(
-                                title = "只留在旧时光",
-                                summary = "未在《集合啦！动物森友会》登场 (${absent.size} 位)",
-                            )
-                        }
-                        items(items = absent, key = { it.id }, contentType = { "npc_card" }) { npc ->
-                            NpcGridCard(
-                                npc = npc,
-                                access = null,
-                                met = false,
-                                hasPhoto = false,
-                                batchMode = batchMode,
-                                selected = false,
-                                onToggleMet = {},
-                                onTogglePhoto = {},
-                                onClick = { onOpenNpcDetail(npc) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        val selectableIds = remember(isArchive, state.activeNpcs, state.archiveNpcs) {
-            if (isArchive) {
-                state.archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO }.map { it.id }
-            } else {
-                state.activeNpcs.map { it.id }
-            }
-        }
-        val allVisibleSelected = selectableIds.isNotEmpty() && selectableIds.all { it in selectedBatchIds }
-        val anySelectedSupportsPhoto = selectedBatchIds.any { NpcPhotoSources.hasPhoto(it) }
-        AcnhBatchSelectionBar(
-            visible = batchMode,
-            selectedCount = selectedBatchIds.size,
-            totalVisibleCount = selectableIds.size,
-            allVisibleSelected = allVisibleSelected,
-            onToggleSelectAllVisible = {
-                selectedBatchIds = if (allVisibleSelected) {
-                    selectedBatchIds - selectableIds.toSet()
                 } else {
-                    selectedBatchIds + selectableIds
+                    val cameo = state.archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO }
+                    val absent = state.archiveNpcs.filter { it.archiveStatus != Npc.ARCHIVE_CAMEO }
+                    if (cameo.isEmpty() && absent.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "npc_archive_empty") {
+                            AcnhEmptyState(
+                                title = "没有符合条件的历代角色",
+                                subtitle = "调整平台、状态或关键词后重试",
+                                icon = AcnhIcons.Islanders,
+                                actionLabel = if (filters.hasAnyFilter) "重置筛选" else null,
+                                onAction = if (filters.hasAnyFilter) onResetFilters else null,
+                            )
+                        }
+                    } else {
+                        if (cameo.isNotEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "archive_cameo_head") {
+                                AcnhCollectionCountHeader(
+                                    title = "可通过 amiibo 邀请",
+                                    countSummary = "${cameo.size} 位 · 快乐家乐园可获照片",
+                                    subtitle = "可邀请到鸽巢咖啡、巴猎岛摄影棚或快乐家乐园",
+                                    batchActive = batchMode,
+                                    onEnterBatchMode = { batchMode = true },
+                                )
+                            }
+                            items(items = cameo, key = { it.id }, contentType = { "npc_card" }) { npc ->
+                                NpcGridCard(
+                                    npc = npc,
+                                    access = null,
+                                    met = npc.id in state.metArchiveNpcs,
+                                    hasPhoto = npc.id in state.photoArchiveNpcs,
+                                    batchMode = batchMode,
+                                    selected = npc.id in selectedBatchIds,
+                                    onToggleMet = {
+                                        if (batchMode) toggleBatchId(npc.id) else onToggleMet(IslandersGroup.Archive, npc.id)
+                                    },
+                                    onTogglePhoto = {
+                                        if (batchMode) toggleBatchId(npc.id) else onTogglePhoto(IslandersGroup.Archive, npc.id)
+                                    },
+                                    onClick = {
+                                        if (batchMode) toggleBatchId(npc.id) else onOpenNpcDetail(npc)
+                                    },
+                                    onLongClick = {
+                                        if (!batchMode) enterBatchWithItem(npc.id)
+                                    },
+                                )
+                            }
+                        }
+                        if (absent.isNotEmpty()) {
+                            item(span = { GridItemSpan(maxLineSpan) }, key = "archive_absent_head") {
+                                AcnhCollectionCountHeader(
+                                    title = "只留在旧时光",
+                                    countSummary = "未在《集合啦！动物森友会》登场 (${absent.size} 位)",
+                                    batchActive = batchMode,
+                                    onEnterBatchMode = null,
+                                )
+                            }
+                            items(items = absent, key = { it.id }, contentType = { "npc_card" }) { npc ->
+                                NpcGridCard(
+                                    npc = npc,
+                                    access = null,
+                                    met = false,
+                                    hasPhoto = false,
+                                    batchMode = batchMode,
+                                    selected = false,
+                                    onToggleMet = {},
+                                    onTogglePhoto = {},
+                                    onClick = { onOpenNpcDetail(npc) },
+                                    onLongClick = null,
+                                )
+                            }
+                        }
+                    }
                 }
-            },
-            onClearSelection = { selectedBatchIds = emptySet() },
-            onExitBatchMode = {
-                batchMode = false
-                selectedBatchIds = emptySet()
-            },
-            actions = buildList {
-                add(
-                    AcnhBatchAction(
-                        label = "标为已相遇",
-                        emphasized = true,
-                        onClick = {
-                            onBatchSetMet(currentGroup, selectedBatchIds, true)
-                            selectedBatchIds = emptySet()
-                        },
-                    ),
-                )
-                add(
-                    AcnhBatchAction(
-                        label = "已有照片",
-                        emphasized = true,
-                        enabled = anySelectedSupportsPhoto,
-                        onClick = {
-                            onBatchSetPhoto(currentGroup, selectedBatchIds, true)
-                            selectedBatchIds = emptySet()
-                        },
-                    ),
-                )
-                add(
-                    AcnhBatchAction(
-                        label = "取消相遇",
-                        onClick = {
-                            onBatchSetMet(currentGroup, selectedBatchIds, false)
-                            selectedBatchIds = emptySet()
-                        },
-                    ),
-                )
-                add(
-                    AcnhBatchAction(
-                        label = "取消照片",
-                        enabled = anySelectedSupportsPhoto,
-                        onClick = {
-                            onBatchSetPhoto(currentGroup, selectedBatchIds, false)
-                            selectedBatchIds = emptySet()
-                        },
-                    ),
-                )
-            },
-        )
+            }
+
+            val allVisibleSelected = selectableIds.isNotEmpty() && selectableIds.all { it in selectedBatchIds }
+            val anySelectedSupportsPhoto = selectedBatchIds.any { NpcPhotoSources.hasPhoto(it) }
+            AcnhBatchSelectionBar(
+                visible = batchMode,
+                selectedCount = selectedBatchIds.size,
+                totalVisibleCount = selectableIds.size,
+                allVisibleSelected = allVisibleSelected,
+                onToggleSelectAllVisible = {
+                    selectedBatchIds = if (allVisibleSelected) {
+                        selectedBatchIds - selectableIds.toSet()
+                    } else {
+                        selectedBatchIds + selectableIds
+                    }
+                },
+                onClearSelection = { selectedBatchIds = emptySet() },
+                onExitBatchMode = {
+                    batchMode = false
+                    selectedBatchIds = emptySet()
+                },
+                actions = buildList {
+                    add(
+                        AcnhBatchAction(
+                            label = "标为已相遇",
+                            emphasized = true,
+                            onClick = {
+                                onBatchSetMet(currentGroup, selectedBatchIds, true)
+                                selectedBatchIds = emptySet()
+                                batchMode = false
+                            },
+                        ),
+                    )
+                    add(
+                        AcnhBatchAction(
+                            label = "已有照片",
+                            emphasized = true,
+                            enabled = anySelectedSupportsPhoto,
+                            onClick = {
+                                onBatchSetPhoto(currentGroup, selectedBatchIds, true)
+                                selectedBatchIds = emptySet()
+                                batchMode = false
+                            },
+                        ),
+                    )
+                    add(
+                        AcnhBatchAction(
+                            label = "取消相遇",
+                            onClick = {
+                                onBatchSetMet(currentGroup, selectedBatchIds, false)
+                                selectedBatchIds = emptySet()
+                                batchMode = false
+                            },
+                        ),
+                    )
+                    add(
+                        AcnhBatchAction(
+                            label = "取消照片",
+                            enabled = anySelectedSupportsPhoto,
+                            onClick = {
+                                onBatchSetPhoto(currentGroup, selectedBatchIds, false)
+                                selectedBatchIds = emptySet()
+                                batchMode = false
+                            },
+                        ),
+                    )
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }
 
@@ -1011,14 +1034,12 @@ private fun NpcFilterControls(
     filters: NpcFilterState,
     categories: List<String>,
     platforms: List<String>,
-    batchMode: Boolean,
     onQueryChange: (String) -> Unit,
     onCategoryChange: (String?) -> Unit,
     onArchiveScopeChange: (ArchiveNpcScope) -> Unit,
     onPlatformChange: (String?) -> Unit,
     onMetFilterChange: (ProgressFilter) -> Unit,
     onPhotoFilterChange: (ProgressFilter) -> Unit,
-    onToggleBatchMode: () -> Unit,
     onResetFilters: () -> Unit,
     showSearch: Boolean,
 ) {
@@ -1083,11 +1104,6 @@ private fun NpcFilterControls(
                 onSelect = onPhotoFilterChange,
             )
 
-            AcnhBatchToggleChip(
-                active = batchMode,
-                onToggle = onToggleBatchMode,
-            )
-
             AnimatedVisibility(visible = filters.hasAnyFilter) {
                 AcnhResetFiltersChip(onClick = onResetFilters)
             }
@@ -1107,28 +1123,22 @@ private fun NpcGridCard(
     onToggleMet: () -> Unit,
     onTogglePhoto: () -> Unit,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
 ) {
     val canTrack = npc.isActive || npc.archiveStatus == Npc.ARCHIVE_CAMEO
     val isBatchSelected = batchMode && canTrack && selected
 
-    OutlinedCard(
+    AcnhSelectableCard(
+        selected = isBatchSelected,
         onClick = onClick,
+        onLongClick = if (canTrack) onLongClick else null,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(
-            width = if (isBatchSelected) 2.dp else 1.dp,
-            color = if (isBatchSelected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-            },
-        ),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (isBatchSelected) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
-        ),
+        border = AcnhSelectableCardDefaults.border(isBatchSelected),
+        containerColor = if (isBatchSelected) {
+            AcnhSelectableCardDefaults.containerColor(true)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -1338,43 +1348,5 @@ private fun ProgressTogglePill(
             color = contentColor,
             maxLines = 1,
         )
-    }
-}
-
-@Composable
-private fun ResultCountHeader(
-    title: String,
-    summary: String,
-    subtitle: String? = null,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = summary,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (subtitle != null) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }

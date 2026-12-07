@@ -1,6 +1,5 @@
 package com.devil.acnhandbook.feature.museum
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,13 +20,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -50,9 +47,10 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
-import com.devil.acnhandbook.designsystem.AcnhBatchToggleChip
+import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
+import com.devil.acnhandbook.designsystem.AcnhSelectableCard
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
@@ -111,6 +109,7 @@ fun MuseumScreen(
     }
 
     LaunchedEffect(state.filters.selectedTab) {
+        batchMode = false
         selectedBatchIds = emptySet()
     }
 
@@ -121,6 +120,10 @@ fun MuseumScreen(
     }
     val toggleBatchId: (String) -> Unit = { id ->
         selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
+    }
+    val enterBatchWithItem: (String) -> Unit = { id ->
+        batchMode = true
+        selectedBatchIds = selectedBatchIds + id
     }
 
     val adaptive = rememberAcnhAdaptiveLayout()
@@ -161,11 +164,6 @@ fun MuseumScreen(
         state.filters.fossilStatus != DonationFilter.All ||
         state.filters.fossilSort != FossilSort.Number
 
-    val onToggleBatchMode: () -> Unit = {
-        batchMode = !batchMode
-        if (!batchMode) selectedBatchIds = emptySet()
-    }
-
     val tabFiltersContent: @Composable () -> Unit = {
         when (state.filters.selectedTab) {
             MuseumTab.Artworks -> ArtworkFilterRow(
@@ -173,11 +171,9 @@ fun MuseumScreen(
                 forgery = state.filters.artworkForgery,
                 status = state.filters.artworkStatus,
                 hasActiveFilters = hasActiveArtworkFilters,
-                batchMode = batchMode,
                 onKindChange = onArtworkKindChange,
                 onForgeryChange = onArtworkForgeryChange,
                 onStatusChange = onArtworkStatusChange,
-                onToggleBatchMode = onToggleBatchMode,
                 onReset = onResetArtworkFilters,
             )
             MuseumTab.Critters -> CritterFilterRow(
@@ -185,23 +181,19 @@ fun MuseumScreen(
                 currentMonth = state.currentMonth,
                 currentHour = state.currentHour,
                 hasActiveFilters = hasActiveCritterFilters,
-                batchMode = batchMode,
                 onKindChange = onCritterKindChange,
                 onApplyNowPreset = onApplyCritterNowPreset,
                 onOpenScheduleSheet = { showCritterScheduleSheet = true },
                 onLeavingSoonChange = onCritterLeavingSoonChange,
                 onStatusChange = onCritterStatusChange,
-                onToggleBatchMode = onToggleBatchMode,
                 onReset = onResetCritterFilters,
             )
             MuseumTab.Fossils -> FossilFilterRow(
                 status = state.filters.fossilStatus,
                 sort = state.filters.fossilSort,
                 hasActiveFilters = hasActiveFossilFilters,
-                batchMode = batchMode,
                 onStatusChange = onFossilStatusChange,
                 onSortChange = onFossilSortChange,
-                onToggleBatchMode = onToggleBatchMode,
                 onReset = onResetFossilFilters,
             )
         }
@@ -255,36 +247,61 @@ fun MuseumScreen(
         val critterDisplayMonth = state.filters.critterMonth ?: state.currentMonth
         val critterDisplayHour = state.filters.critterHour ?: state.currentHour
 
-        LazyVerticalGrid(
-            columns = columns,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            contentPadding = PaddingValues(
-                horizontal = 16.dp,
-                vertical = if (compactHeight) 8.dp else 12.dp,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (compactHeight) {
+            LazyVerticalGrid(
+                columns = columns,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = if (compactHeight) 8.dp else 12.dp,
+                    bottom = if (batchMode) 112.dp else if (compactHeight) 8.dp else 12.dp,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (compactHeight) {
+                    item(
+                        key = "compact_filters_${state.filters.selectedTab.name}",
+                        span = { GridItemSpan(maxLineSpan) },
+                    ) {
+                        tabFiltersContent()
+                    }
+                }
                 item(
-                    key = "compact_filters_${state.filters.selectedTab.name}",
+                    key = "hero_${state.filters.selectedTab.name}",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    tabFiltersContent()
+                    when (state.filters.selectedTab) {
+                        MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
+                        MuseumTab.Critters -> CritterHeroHeader(progress = state.progress)
+                        MuseumTab.Fossils -> FossilHeroHeader(progress = state.progress)
+                    }
                 }
-            }
-            item(
-                key = "hero_${state.filters.selectedTab.name}",
-                span = { GridItemSpan(maxLineSpan) },
-            ) {
-                when (state.filters.selectedTab) {
-                    MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
-                    MuseumTab.Critters -> CritterHeroHeader(progress = state.progress)
-                    MuseumTab.Fossils -> FossilHeroHeader(progress = state.progress)
+                item(
+                    key = "count_${state.filters.selectedTab.name}",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    val (countTitle, countSummary) = when (state.filters.selectedTab) {
+                        MuseumTab.Artworks -> "艺术品" to "${state.artworks.size} / ${state.progress.artworksTotal} 件"
+                        MuseumTab.Critters -> "生物图鉴" to "${state.critters.size} / ${state.progress.crittersTotal} 种"
+                        MuseumTab.Fossils -> "化石收藏" to "${state.fossils.size} / ${state.progress.fossilsTotal} 个"
+                    }
+                    AcnhCollectionCountHeader(
+                        title = countTitle,
+                        countSummary = countSummary,
+                        batchActive = batchMode,
+                        onEnterBatchMode = if (visibleBatchIds.isNotEmpty()) {
+                            { batchMode = true }
+                        } else {
+                            null
+                        },
+                    )
                 }
-            }
             if (isTabEmpty) {
                 item(
                     key = "empty_${state.filters.selectedTab.name}",
@@ -329,6 +346,9 @@ fun MuseumScreen(
                             onClick = {
                                 if (batchMode) toggleBatchId(artwork.id) else selectedArtworkId = artwork.id
                             },
+                            onLongClick = {
+                                if (!batchMode) enterBatchWithItem(artwork.id)
+                            },
                             onToggleDonated = { onToggleArtworkDonated(artwork.id) },
                         )
                     }
@@ -349,6 +369,9 @@ fun MuseumScreen(
                             onClick = {
                                 if (batchMode) toggleBatchId(critter.id) else selectedCritterId = critter.id
                             },
+                            onLongClick = {
+                                if (!batchMode) enterBatchWithItem(critter.id)
+                            },
                             onToggleDonated = { onToggleCritterDonated(critter.id) },
                         )
                     }
@@ -365,54 +388,60 @@ fun MuseumScreen(
                             onClick = {
                                 if (batchMode) toggleBatchId(fossil.id) else selectedFossilId = fossil.id
                             },
+                            onLongClick = {
+                                if (!batchMode) enterBatchWithItem(fossil.id)
+                            },
                             onToggleDonated = { onToggleFossilDonated(fossil.id) },
                         )
                     }
                 }
             }
-        }
-
-        val allVisibleSelected = visibleBatchIds.isNotEmpty() && visibleBatchIds.all { it in selectedBatchIds }
-        val applyBatchDonated: (Boolean) -> Unit = { donated ->
-            val targets = selectedBatchIds
-            if (targets.isNotEmpty()) {
-                when (state.filters.selectedTab) {
-                    MuseumTab.Artworks -> onBatchArtworkDonated(targets, donated)
-                    MuseumTab.Critters -> onBatchCritterDonated(targets, donated)
-                    MuseumTab.Fossils -> onBatchFossilDonated(targets, donated)
-                }
-                selectedBatchIds = emptySet()
             }
-        }
-        AcnhBatchSelectionBar(
-            visible = batchMode,
-            selectedCount = selectedBatchIds.size,
-            totalVisibleCount = visibleBatchIds.size,
-            allVisibleSelected = allVisibleSelected,
-            onToggleSelectAllVisible = {
-                selectedBatchIds = if (allVisibleSelected) {
-                    selectedBatchIds - visibleBatchIds.toSet()
-                } else {
-                    selectedBatchIds + visibleBatchIds
+
+            val allVisibleSelected = visibleBatchIds.isNotEmpty() && visibleBatchIds.all { it in selectedBatchIds }
+            val applyBatchDonated: (Boolean) -> Unit = { donated ->
+                val targets = selectedBatchIds
+                if (targets.isNotEmpty()) {
+                    when (state.filters.selectedTab) {
+                        MuseumTab.Artworks -> onBatchArtworkDonated(targets, donated)
+                        MuseumTab.Critters -> onBatchCritterDonated(targets, donated)
+                        MuseumTab.Fossils -> onBatchFossilDonated(targets, donated)
+                    }
+                    selectedBatchIds = emptySet()
+                    batchMode = false
                 }
-            },
-            onClearSelection = { selectedBatchIds = emptySet() },
-            onExitBatchMode = {
-                batchMode = false
-                selectedBatchIds = emptySet()
-            },
-            actions = listOf(
-                AcnhBatchAction(
-                    label = "标为已捐赠",
-                    emphasized = true,
-                    onClick = { applyBatchDonated(true) },
+            }
+            AcnhBatchSelectionBar(
+                visible = batchMode,
+                selectedCount = selectedBatchIds.size,
+                totalVisibleCount = visibleBatchIds.size,
+                allVisibleSelected = allVisibleSelected,
+                onToggleSelectAllVisible = {
+                    selectedBatchIds = if (allVisibleSelected) {
+                        selectedBatchIds - visibleBatchIds.toSet()
+                    } else {
+                        selectedBatchIds + visibleBatchIds
+                    }
+                },
+                onClearSelection = { selectedBatchIds = emptySet() },
+                onExitBatchMode = {
+                    batchMode = false
+                    selectedBatchIds = emptySet()
+                },
+                actions = listOf(
+                    AcnhBatchAction(
+                        label = "标为已捐赠",
+                        emphasized = true,
+                        onClick = { applyBatchDonated(true) },
+                    ),
+                    AcnhBatchAction(
+                        label = "取消捐赠",
+                        onClick = { applyBatchDonated(false) },
+                    ),
                 ),
-                AcnhBatchAction(
-                    label = "取消捐赠",
-                    onClick = { applyBatchDonated(false) },
-                ),
-            ),
-        )
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 
     selectedArtworkId?.let { id ->
@@ -502,11 +531,9 @@ private fun ArtworkFilterRow(
     forgery: ArtworkForgeryFilter,
     status: DonationFilter,
     hasActiveFilters: Boolean,
-    batchMode: Boolean,
     onKindChange: (ArtworkKindFilter) -> Unit,
     onForgeryChange: (ArtworkForgeryFilter) -> Unit,
     onStatusChange: (DonationFilter) -> Unit,
-    onToggleBatchMode: () -> Unit,
     onReset: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -554,12 +581,6 @@ private fun ArtworkFilterRow(
                     onStatusChange = onStatusChange,
                 )
             }
-            item {
-                AcnhBatchToggleChip(
-                    active = batchMode,
-                    onToggle = onToggleBatchMode,
-                )
-            }
             if (hasActiveFilters) {
                 item {
                     AcnhResetFiltersChip(onClick = onReset)
@@ -576,13 +597,11 @@ private fun CritterFilterRow(
     currentMonth: Int,
     currentHour: Int,
     hasActiveFilters: Boolean,
-    batchMode: Boolean,
     onKindChange: (CritterKindFilter) -> Unit,
     onApplyNowPreset: () -> Unit,
     onOpenScheduleSheet: () -> Unit,
     onLeavingSoonChange: (Boolean) -> Unit,
     onStatusChange: (DonationFilter) -> Unit,
-    onToggleBatchMode: () -> Unit,
     onReset: () -> Unit,
 ) {
     val isNowSelected = filters.critterMonth == currentMonth && filters.critterHour == currentHour
@@ -659,12 +678,6 @@ private fun CritterFilterRow(
                     onStatusChange = onStatusChange,
                 )
             }
-            item {
-                AcnhBatchToggleChip(
-                    active = batchMode,
-                    onToggle = onToggleBatchMode,
-                )
-            }
             if (hasActiveFilters) {
                 item {
                     AcnhResetFiltersChip(onClick = onReset)
@@ -679,10 +692,8 @@ private fun FossilFilterRow(
     status: DonationFilter,
     sort: FossilSort,
     hasActiveFilters: Boolean,
-    batchMode: Boolean,
     onStatusChange: (DonationFilter) -> Unit,
     onSortChange: (FossilSort) -> Unit,
-    onToggleBatchMode: () -> Unit,
     onReset: () -> Unit,
 ) {
     Row(
@@ -704,10 +715,6 @@ private fun FossilFilterRow(
             current = sort,
             trailingContentDescription = "选择排序方式",
             onSelect = onSortChange,
-        )
-        AcnhBatchToggleChip(
-            active = batchMode,
-            onToggle = onToggleBatchMode,
         )
         if (hasActiveFilters) {
             AcnhResetFiltersChip(onClick = onReset)
@@ -742,13 +749,14 @@ private fun ArtworkCard(
     batchMode: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onToggleDonated: () -> Unit,
 ) {
-    OutlinedCard(
+    AcnhSelectableCard(
+        selected = batchMode && selected,
         onClick = onClick,
+        onLongClick = onLongClick,
         shape = MaterialTheme.shapes.medium,
-        border = batchCardBorder(batchMode && selected),
-        colors = batchCardColors(batchMode && selected),
     ) {
         Row(
             modifier = Modifier
@@ -822,6 +830,7 @@ private fun CritterCard(
     batchMode: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onToggleDonated: () -> Unit,
 ) {
     val schedule = CritterSchedule.scheduleFor(critter, hemisphere)
@@ -835,11 +844,11 @@ private fun CritterCard(
         else -> critter.kind
     }
 
-    OutlinedCard(
+    AcnhSelectableCard(
+        selected = batchMode && selected,
         onClick = onClick,
+        onLongClick = onLongClick,
         shape = MaterialTheme.shapes.medium,
-        border = batchCardBorder(batchMode && selected),
-        colors = batchCardColors(batchMode && selected),
     ) {
         Row(
             modifier = Modifier
@@ -928,13 +937,14 @@ private fun FossilCard(
     batchMode: Boolean,
     selected: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onToggleDonated: () -> Unit,
 ) {
-    OutlinedCard(
+    AcnhSelectableCard(
+        selected = batchMode && selected,
         onClick = onClick,
+        onLongClick = onLongClick,
         shape = MaterialTheme.shapes.medium,
-        border = batchCardBorder(batchMode && selected),
-        colors = batchCardColors(batchMode && selected),
     ) {
         Row(
             modifier = Modifier
@@ -992,25 +1002,6 @@ private fun FossilCard(
             }
         }
     }
-}
-
-@Composable
-private fun batchCardBorder(selected: Boolean): BorderStroke = BorderStroke(
-    width = if (selected) 2.dp else 1.dp,
-    color = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.outlineVariant
-    },
-)
-
-@Composable
-private fun batchCardColors(selected: Boolean) = if (selected) {
-    CardDefaults.outlinedCardColors(
-        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f),
-    )
-} else {
-    CardDefaults.outlinedCardColors()
 }
 
 @Composable

@@ -1,6 +1,8 @@
 package com.devil.acnhandbook
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -51,15 +55,25 @@ class AppUiEndToEndTest {
     @Test
     fun museumBatchSelectionModeTogglesAndSelectsVisible() {
         navigateToTab("博物馆")
-        composeRule.waitUntilAtLeastOneExists(hasText("批量"), timeoutMillis = 10_000)
+        val longClickableCard = SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick) and
+            hasText("赝品", substring = true)
+        composeRule.waitUntilAtLeastOneExists(longClickableCard, timeoutMillis = 10_000)
 
-        composeRule.onNodeWithText("批量").performClick()
-        composeRule.waitUntilAtLeastOneExists(hasText("已选 0 项"), timeoutMillis = 5_000)
+        composeRule.onAllNodes(longClickableCard).onFirst().performTouchInput { longClick() }
+        composeRule.waitUntilAtLeastOneExists(hasText("已选 1 项"), timeoutMillis = 5_000)
         composeRule.onNode(hasText("全选当前", substring = true)).performClick()
         composeRule.waitUntilAtLeastOneExists(hasText("取消全选"), timeoutMillis = 5_000)
 
-        composeRule.onNodeWithText("完成").performClick()
-        composeRule.waitUntilDoesNotExist(hasText("完成"), timeoutMillis = 5_000)
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        composeRule.waitUntilDoesNotExist(hasText("取消全选"), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(hasText("多选"), timeoutMillis = 5_000)
+
+        composeRule.onNodeWithText("多选").performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("已选 0 项"), timeoutMillis = 5_000)
+        composeRule.onNodeWithContentDescription("退出多选").performClick()
+        composeRule.waitUntilDoesNotExist(hasText("已选 0 项"), timeoutMillis = 5_000)
     }
 
     @Test

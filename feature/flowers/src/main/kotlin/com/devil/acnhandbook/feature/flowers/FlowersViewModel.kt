@@ -4,18 +4,23 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.devil.acnhandbook.data.ContentDataSource
+import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.flowers.BreedingStep
 import com.devil.acnhandbook.domain.flowers.CrossCalculationResult
 import com.devil.acnhandbook.domain.flowers.GeneticsEngine
 import com.devil.acnhandbook.domain.flowers.ParentVariant
+import com.devil.acnhandbook.domain.save.FlowerProgressSave
 import com.devil.acnhandbook.model.FlowerCatalog
 import com.devil.acnhandbook.model.FlowerSpecies
 import com.devil.acnhandbook.model.PhenotypeTable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 enum class FlowersTab(val label: String) {
@@ -55,6 +60,8 @@ sealed interface FlowersUiState {
         val targetOptions: List<TargetColorOption>,
         val selectedTargetColor: String,
         val routeSteps: List<BreedingStep>,
+        val completedRouteSteps: Set<Int>,
+        val routeNote: String,
         val calculatorColors: List<TargetColorOption>,
         val parentA: ParentVariant,
         val parentB: ParentVariant,
@@ -67,18 +74,40 @@ sealed interface FlowersUiState {
 @HiltViewModel
 class FlowersViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
+    private val progressRepository: ProgressRepository,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private var catalog: FlowerCatalog? = null
-    private var phenotypes: PhenotypeTable? = null
+    private sealed interface LoadState {
+        data object Loading : LoadState
+        data class Error(val message: String) : LoadState
+        data class Loaded(val catalog: FlowerCatalog, val phenotypes: PhenotypeTable) : LoadState
+    }
 
-    private val _uiState = MutableStateFlow<FlowersUiState>(FlowersUiState.Loading)
-    val uiState: StateFlow<FlowersUiState> = _uiState.asStateFlow()
+    private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
+    private val viewVersion = MutableStateFlow(0L)
+
+    val uiState: StateFlow<FlowersUiState> = combine(
+        loadState,
+        progressRepository.flowerProgress,
+        viewVersion,
+    ) { load, flowerProgress, _ ->
+        when (load) {
+            is LoadState.Loading -> FlowersUiState.Loading
+            is LoadState.Error -> FlowersUiState.Error(load.message)
+            is LoadState.Loaded -> buildReadyState(load.catalog, load.phenotypes, flowerProgress)
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = FlowersUiState.Loading,
+    )
 
     init {
         loadData()
     }
+
+    private fun loadedCatalog(): FlowerCatalog? = (loadState.value as? LoadState.Loaded)?.catalog
 
     fun retryLoad() {
         loadData()
@@ -86,28 +115,23 @@ class FlowersViewModel @Inject constructor(
 
     fun selectTab(tab: FlowersTab) {
         savedStateHandle[KEY_TAB] = tab.name
-        val ready = _uiState.value as? FlowersUiState.Ready
-        if (ready != null) {
-            _uiState.value = ready.copy(selectedTab = tab)
-        } else {
-            rebuildReadyState()
-        }
+        viewVersion.value += 1
     }
 
     fun selectSpecies(speciesId: String) {
-        val cat = catalog ?: return
+        val cat = loadedCatalog() ?: return
         val species = cat.species[speciesId] ?: return
         savedStateHandle[KEY_SPECIES] = speciesId
         val nextTarget = species.targets.firstOrNull().orEmpty()
         savedStateHandle[KEY_TARGET_COLOR] = nextTarget
         resetParentsForSpecies(speciesId, cat)
         savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
-        rebuildReadyState()
+        viewVersion.value += 1
     }
 
     fun selectTargetColor(color: String) {
         savedStateHandle[KEY_TARGET_COLOR] = color
-        rebuildReadyState()
+        viewVersion.value += 1
     }
 
     fun selectParent(slot: ParentSlot, color: String, sourceKey: String) {
@@ -122,7 +146,7 @@ class FlowersViewModel @Inject constructor(
             }
         }
         savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
-        rebuildReadyState()
+        viewVersion.value += 1
     }
 
     fun swapParents() {
@@ -135,12 +159,12 @@ class FlowersViewModel @Inject constructor(
         savedStateHandle[KEY_PARENT_B_COLOR] = aColor
         savedStateHandle[KEY_PARENT_B_SOURCE] = aSource
         savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
-        rebuildReadyState()
+        viewVersion.value += 1
     }
 
     fun tryStepInCalculator(step: BreedingStep) {
         val speciesId = savedStateHandle.get<String>(KEY_SPECIES) ?: return
-        val cat = catalog ?: return
+        val cat = loadedCatalog() ?: return
         val species = cat.species[speciesId] ?: return
         if (step.isSpecialGoldStep) {
             val blackRef = if (species.nodes.containsKey("black")) "black" else "unknown:black"
@@ -156,16 +180,16 @@ class FlowersViewModel @Inject constructor(
         }
         savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
         savedStateHandle[KEY_TAB] = FlowersTab.Calculator.name
-        rebuildReadyState()
+        viewVersion.value += 1
     }
 
     fun openRouteForColor(color: String) {
         val speciesId = savedStateHandle.get<String>(KEY_SPECIES) ?: return
-        val species = catalog?.species?.get(speciesId) ?: return
+        val species = loadedCatalog()?.species?.get(speciesId) ?: return
         if (color in species.targets || species.nodes.values.any { it.color == color }) {
             savedStateHandle[KEY_TARGET_COLOR] = color
             savedStateHandle[KEY_TAB] = FlowersTab.Routes.name
-            rebuildReadyState()
+            viewVersion.value += 1
         }
     }
 
@@ -173,38 +197,73 @@ class FlowersViewModel @Inject constructor(
         val current = savedStateHandle.get<List<String>>(KEY_EXPANDED_COLORS).orEmpty().toMutableSet()
         if (!current.add(color)) current.remove(color)
         savedStateHandle[KEY_EXPANDED_COLORS] = current.toList()
-        val ready = _uiState.value as? FlowersUiState.Ready
-        if (ready != null) {
-            _uiState.value = ready.copy(expandedOutcomeColors = current)
-        } else {
-            rebuildReadyState()
+        viewVersion.value += 1
+    }
+
+    fun toggleRouteStepCompleted(stepNumber: Int) {
+        val ready = uiState.value as? FlowersUiState.Ready ?: return
+        val routeKey = FlowerProgressSave.routeKey(ready.selectedSpeciesId, ready.selectedTargetColor)
+        viewModelScope.launch {
+            progressRepository.updateFlowerProgress { current ->
+                val existing = current.completedRouteSteps[routeKey].orEmpty()
+                val next = if (stepNumber in existing) {
+                    existing.filterNot { it == stepNumber }
+                } else {
+                    (existing + stepNumber).sorted()
+                }
+                val updatedMap = if (next.isEmpty()) {
+                    current.completedRouteSteps - routeKey
+                } else {
+                    current.completedRouteSteps + (routeKey to next)
+                }
+                current.copy(completedRouteSteps = updatedMap)
+            }
+        }
+    }
+
+    fun saveRouteNote(note: String) {
+        val ready = uiState.value as? FlowersUiState.Ready ?: return
+        val routeKey = FlowerProgressSave.routeKey(ready.selectedSpeciesId, ready.selectedTargetColor)
+        val trimmed = note.trim().take(120)
+        viewModelScope.launch {
+            progressRepository.updateFlowerProgress { current ->
+                val updatedNotes = if (trimmed.isEmpty()) {
+                    current.routeNotes - routeKey
+                } else {
+                    current.routeNotes + (routeKey to trimmed)
+                }
+                current.copy(routeNotes = updatedNotes)
+            }
         }
     }
 
     private fun loadData() {
-        _uiState.value = FlowersUiState.Loading
+        loadState.value = LoadState.Loading
         viewModelScope.launch {
             try {
                 val loadedCatalog = contentRepository.loadCatalog()
-                catalog = loadedCatalog.flowers
-                phenotypes = loadedCatalog.phenotypes
-                rebuildReadyState()
-            } catch (e: kotlinx.coroutines.CancellationException) {
+                loadState.value = if (loadedCatalog.flowers.species.isEmpty()) {
+                    LoadState.Error("花卉图鉴数据为空")
+                } else {
+                    LoadState.Loaded(loadedCatalog.flowers, loadedCatalog.phenotypes)
+                }
+            } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
-                _uiState.value = FlowersUiState.Error(
+                loadState.value = LoadState.Error(
                     error.message ?: "无法读取花卉配置数据",
                 )
             }
         }
     }
 
-    private fun rebuildReadyState() {
-        val cat = catalog ?: return
-        val table = phenotypes ?: return
+    private fun buildReadyState(
+        cat: FlowerCatalog,
+        table: PhenotypeTable,
+        flowerProgress: FlowerProgressSave,
+    ): FlowersUiState {
         if (cat.species.isEmpty()) {
-            _uiState.value = FlowersUiState.Error("花卉图鉴数据为空")
-            return
+            return FlowersUiState.Error("花卉图鉴数据为空")
         }
 
         val speciesId = savedStateHandle.get<String>(KEY_SPECIES)
@@ -265,7 +324,7 @@ class FlowersViewModel @Inject constructor(
         val calculation = GeneticsEngine.calculate(speciesId, parentA, parentB, cat, table)
         val expanded = savedStateHandle.get<List<String>>(KEY_EXPANDED_COLORS).orEmpty().toSet()
 
-        _uiState.value = FlowersUiState.Ready(
+        return FlowersUiState.Ready(
             selectedTab = tab,
             speciesOptions = speciesOptions,
             selectedSpeciesId = speciesId,
@@ -274,6 +333,8 @@ class FlowersViewModel @Inject constructor(
             targetOptions = targetOptions,
             selectedTargetColor = targetColor,
             routeSteps = routeSteps,
+            completedRouteSteps = flowerProgress.completedStepsFor(speciesId, targetColor),
+            routeNote = flowerProgress.noteFor(speciesId, targetColor),
             calculatorColors = calculatorColorOptions,
             parentA = parentA,
             parentB = parentB,

@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.flowers
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,23 +16,37 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.domain.flowers.BreedingStep
 import com.devil.acnhandbook.domain.flowers.GeneticsEngine
 
@@ -40,8 +55,11 @@ internal fun RoutesTabContent(
     state: FlowersUiState.Ready,
     onSelectTargetColor: (String) -> Unit,
     onTryStepInCalculator: (BreedingStep) -> Unit,
+    onToggleStepCompleted: (Int) -> Unit,
+    onSaveRouteNote: (String) -> Unit,
     onOpenGuide: () -> Unit,
 ) {
+    var showNoteDialog by rememberSaveable { mutableStateOf(false) }
     val selectedTarget = state.targetOptions.firstOrNull { it.colorKey == state.selectedTargetColor }
     val finalStep = state.routeSteps.lastOrNull()
     val seedLabels = remember(state.selectedSpeciesId, state.selectedSpecies, state.catalog) {
@@ -141,6 +159,49 @@ internal fun RoutesTabContent(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            val totalSteps = state.routeSteps.size.coerceAtLeast(1)
+                            val doneSteps = state.completedRouteSteps.count { stepNo ->
+                                state.routeSteps.any { it.stepNumber == stepNo }
+                            }
+                            AcnhProgressBar(
+                                progress = { doneSteps.toFloat() / totalSteps },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "苗圃进度 $doneSteps / ${state.routeSteps.size}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                TextButton(
+                                    onClick = { showNoteDialog = true },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                ) {
+                                    Text(if (state.routeNote.isBlank()) "记录花圃备注" else "编辑花圃备注")
+                                }
+                            }
+                            if (state.routeNote.isNotBlank()) {
+                                Surface(
+                                    shape = MaterialTheme.shapes.small,
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                ) {
+                                    Text(
+                                        text = "花圃备注：${state.routeNote}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -155,6 +216,8 @@ internal fun RoutesTabContent(
                 speciesId = state.selectedSpeciesId,
                 speciesName = state.selectedSpecies.name,
                 step = step,
+                completed = step.stepNumber in state.completedRouteSteps,
+                onToggleCompleted = { onToggleStepCompleted(step.stepNumber) },
                 onTryInCalculator = { onTryStepInCalculator(step) },
             )
         }
@@ -171,6 +234,53 @@ internal fun RoutesTabContent(
             Spacer(Modifier.height(12.dp))
         }
     }
+
+    if (showNoteDialog && selectedTarget != null) {
+        var draft by rememberSaveable(state.selectedSpeciesId, state.selectedTargetColor) {
+            mutableStateOf(state.routeNote)
+        }
+        AlertDialog(
+            onDismissRequest = { showNoteDialog = false },
+            title = { Text("${selectedTarget.label}${state.selectedSpecies.name} · 花圃备注") },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { if (it.length <= 120) draft = it },
+                    placeholder = { Text("例如：后山左侧斜坡玫瑰田") },
+                    singleLine = false,
+                    maxLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onSaveRouteNote(draft)
+                        showNoteDialog = false
+                    },
+                ) {
+                    Text("保存")
+                }
+            },
+            dismissButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (state.routeNote.isNotBlank()) {
+                        TextButton(
+                            onClick = {
+                                onSaveRouteNote("")
+                                showNoteDialog = false
+                            },
+                        ) {
+                            Text("清空")
+                        }
+                    }
+                    TextButton(onClick = { showNoteDialog = false }) {
+                        Text("取消")
+                    }
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -178,12 +288,27 @@ private fun BreedingStepCard(
     speciesId: String,
     speciesName: String,
     step: BreedingStep,
+    completed: Boolean,
+    onToggleCompleted: () -> Unit,
     onTryInCalculator: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     OutlinedCard(
         shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(
+            width = if (completed) 1.5.dp else 1.dp,
+            color = if (completed) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        ),
         colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (completed) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
         ),
     ) {
         Column(
@@ -194,7 +319,7 @@ private fun BreedingStepCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
@@ -225,6 +350,26 @@ private fun BreedingStepCard(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
+                Spacer(Modifier.weight(1f))
+                FilterChip(
+                    selected = completed,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggleCompleted()
+                    },
+                    leadingIcon = if (completed) {
+                        {
+                            Icon(
+                                imageVector = AcnhIcons.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                    label = { Text(if (completed) "已完成" else "打卡", maxLines = 1) },
+                )
             }
 
             Row(

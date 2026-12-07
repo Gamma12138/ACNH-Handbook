@@ -51,6 +51,8 @@ fun FlowersScreen(
     onTryStepInCalculator: (BreedingStep) -> Unit,
     onOpenRouteForColor: (String) -> Unit,
     onToggleExpandedOutcome: (String) -> Unit,
+    onToggleStepCompleted: (Int) -> Unit,
+    onSaveRouteNote: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var activePickerSlot by rememberSaveable { mutableStateOf<ParentSlot?>(null) }
@@ -106,6 +108,8 @@ fun FlowersScreen(
                 state = state,
                 onSelectTargetColor = onSelectTargetColor,
                 onTryStepInCalculator = onTryStepInCalculator,
+                onToggleStepCompleted = onToggleStepCompleted,
+                onSaveRouteNote = onSaveRouteNote,
                 onOpenGuide = { onSelectTab(FlowersTab.Guide) },
             )
             FlowersTab.Calculator -> CalculatorTabContent(

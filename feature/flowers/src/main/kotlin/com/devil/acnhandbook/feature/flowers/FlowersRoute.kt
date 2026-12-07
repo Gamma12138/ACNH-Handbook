@@ -31,6 +31,8 @@ fun FlowersRoute(
                 onTryStepInCalculator = viewModel::tryStepInCalculator,
                 onOpenRouteForColor = viewModel::openRouteForColor,
                 onToggleExpandedOutcome = viewModel::toggleExpandedOutcome,
+                onToggleStepCompleted = viewModel::toggleRouteStepCompleted,
+                onSaveRouteNote = viewModel::saveRouteNote,
             )
         }
     }

@@ -40,7 +40,9 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import com.devil.acnhandbook.model.AppDesignStyle
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -662,14 +664,53 @@ fun AcnhProgressBar(
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
 ) {
-    LinearProgressIndicator(
-        progress = progress,
-        modifier = modifier,
-        color = color,
-        trackColor = trackColor,
-        gapSize = 0.dp,
-        drawStopIndicator = {},
-    )
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        top.yukonga.miuix.kmp.basic.LinearProgressIndicator(
+            progress = progress().coerceIn(0f, 1f),
+            modifier = modifier,
+            colors = top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults.progressIndicatorColors(
+                foregroundColor = color,
+                backgroundColor = trackColor,
+            ),
+        )
+    } else {
+        LinearProgressIndicator(
+            progress = progress,
+            modifier = modifier,
+            color = color,
+            trackColor = trackColor,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
+    }
+}
+
+/**
+ * Style-adaptive switch rendering Miuix Switch when [AppDesignStyle.Miuix] is active and Material 3
+ * Switch otherwise.
+ */
+@Composable
+fun AcnhSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        top.yukonga.miuix.kmp.basic.Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = modifier,
+            enabled = enabled,
+        )
+    } else {
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = modifier,
+            enabled = enabled,
+        )
+    }
 }
 
 /**

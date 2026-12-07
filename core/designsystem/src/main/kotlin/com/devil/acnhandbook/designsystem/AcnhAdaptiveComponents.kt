@@ -1,0 +1,514 @@
+package com.devil.acnhandbook.designsystem
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.contentColorFor
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.model.AppDesignStyle
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.TabRow as MiuixTabRow
+import top.yukonga.miuix.kmp.basic.TabRowWithContour as MiuixTabRowWithContour
+import top.yukonga.miuix.kmp.extra.WindowBottomSheet
+import top.yukonga.miuix.kmp.extra.WindowDialog
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.miuixShape
+import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import top.yukonga.miuix.kmp.basic.Button as MiuixButton
+import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
+
+/**
+ * Attaches HyperOS vertical spring overscroll and end-of-scroll haptic feedback when
+ * [AppDesignStyle.Miuix] is active; passes through unchanged under Material Design 3.
+ */
+@Composable
+fun Modifier.acnhVerticalScroll(enabled: Boolean = true): Modifier =
+    if (enabled && LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        this.overScrollVertical().scrollEndHaptic()
+    } else {
+        this
+    }
+
+/**
+ * Style-adaptive card container: renders a borderless pure elevated [MiuixCard] with G2 smooth
+ * curvature and sink press feedback under Miuix, or a themed [Surface] under Material Design 3.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun AcnhCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    cornerRadius: Dp = 16.dp,
+    shape: Shape = acnhRoundedShape(cornerRadius),
+    containerColor: Color? = null,
+    border: BorderStroke? = null,
+    tonalElevation: Dp = 1.dp,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    val haptics = LocalHapticFeedback.current
+    if (isMiuix) {
+        val resolvedColor = containerColor ?: MiuixTheme.colorScheme.surfaceContainer
+        val resolvedContentColor = if (containerColor == null) {
+            MiuixTheme.colorScheme.onSurfaceContainer
+        } else {
+            contentColorFor(resolvedColor)
+        }
+        val resolvedShape = miuixShape(cornerRadius)
+        val borderModifier = if (border != null) modifier.border(border, resolvedShape) else modifier
+        val longPressCallback: (() -> Unit)? = onLongClick?.let { callback ->
+            {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                callback()
+            }
+        }
+        val colors = MiuixCardDefaults.defaultColors(
+            color = resolvedColor,
+            contentColor = resolvedContentColor,
+        )
+        val themedContent: @Composable ColumnScope.() -> Unit = {
+            CompositionLocalProvider(LocalContentColor provides resolvedContentColor) {
+                content()
+            }
+        }
+        if (onClick != null || longPressCallback != null) {
+            MiuixCard(
+                modifier = borderModifier,
+                cornerRadius = cornerRadius,
+                insideMargin = contentPadding,
+                colors = colors,
+                pressFeedbackType = PressFeedbackType.Sink,
+                showIndication = true,
+                onClick = onClick ?: {},
+                onLongPress = longPressCallback,
+                content = themedContent,
+            )
+        } else {
+            MiuixCard(
+                modifier = borderModifier,
+                cornerRadius = cornerRadius,
+                insideMargin = contentPadding,
+                colors = colors,
+                content = themedContent,
+            )
+        }
+    } else {
+        val resolvedColor = containerColor ?: MaterialTheme.colorScheme.surfaceContainerLow
+        val interactiveModifier = if (onClick != null || onLongClick != null) {
+            modifier
+                .clip(shape)
+                .combinedClickable(
+                    onClick = onClick ?: {},
+                    onLongClick = onLongClick?.let { callback ->
+                        {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            callback()
+                        }
+                    },
+                )
+        } else {
+            modifier
+        }
+        Surface(
+            modifier = interactiveModifier,
+            shape = shape,
+            color = resolvedColor,
+            contentColor = contentColorFor(resolvedColor),
+            tonalElevation = tonalElevation,
+            border = border,
+        ) {
+            Column(
+                modifier = Modifier.padding(contentPadding),
+                content = content,
+            )
+        }
+    }
+}
+
+/** Style-adaptive primary action button matching Miuix capsule pills or Material 3 [Button]. */
+@Composable
+fun AcnhButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        val resolvedContentColor = if (enabled) {
+            MiuixTheme.colorScheme.onPrimary
+        } else {
+            MiuixTheme.colorScheme.disabledOnPrimaryButton
+        }
+        MiuixButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            cornerRadius = 16.dp,
+            colors = MiuixButtonDefaults.buttonColorsPrimary(),
+            insideMargin = contentPadding,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides resolvedContentColor) {
+                content()
+            }
+        }
+    } else {
+        Button(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            contentPadding = contentPadding,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Style-adaptive secondary action button: renders a soft borderless HyperOS capsule button under
+ * Miuix, and a Material 3 [OutlinedButton] otherwise.
+ */
+@Composable
+fun AcnhOutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        val resolvedContentColor = if (enabled) {
+            MiuixTheme.colorScheme.onSurface
+        } else {
+            MiuixTheme.colorScheme.disabledOnSurface
+        }
+        MiuixButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            cornerRadius = 16.dp,
+            colors = MiuixButtonDefaults.buttonColors(
+                color = MiuixTheme.colorScheme.secondary,
+                contentColor = MiuixTheme.colorScheme.onSurface,
+            ),
+            insideMargin = contentPadding,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides resolvedContentColor) {
+                content()
+            }
+        }
+    } else {
+        OutlinedButton(
+            onClick = onClick,
+            modifier = modifier,
+            enabled = enabled,
+            contentPadding = contentPadding,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Style-adaptive primary segmented switcher: Miuix smooth capsule [MiuixTabRow] under HyperOS,
+ * and Material 3 [SingleChoiceSegmentedButtonRow] otherwise.
+ */
+@Composable
+fun AcnhSegmentedTabs(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    leadingIcons: List<ImageVector?>? = null,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        MiuixTabRow(
+            tabs = options,
+            selectedTabIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
+            onTabSelected = onSelect,
+            modifier = modifier,
+            minWidth = if (compact) 44.dp else 48.dp,
+            maxWidth = 220.dp,
+            height = if (compact) 36.dp else 42.dp,
+            cornerRadius = 10.dp,
+        )
+    } else {
+        SingleChoiceSegmentedButtonRow(modifier = modifier) {
+            options.forEachIndexed { index, label ->
+                val isSelected = selectedIndex == index
+                val iconVector = leadingIcons?.getOrNull(index)
+                SegmentedButton(
+                    selected = isSelected,
+                    onClick = { onSelect(index) },
+                    shape = SegmentedButtonDefaults.itemShape(
+                        index = index,
+                        count = options.size,
+                    ),
+                    icon = if (iconVector != null && !compact) {
+                        {
+                            Icon(
+                                imageVector = iconVector,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else {
+                        {
+                            SegmentedButtonDefaults.Icon(active = isSelected && !compact)
+                        }
+                    },
+                    label = {
+                        Text(
+                            text = label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Style-adaptive secondary category tab bar: Miuix contoured capsule [MiuixTabRowWithContour]
+ * under HyperOS, and Material 3 underline [SecondaryTabRow] otherwise.
+ */
+@Composable
+fun AcnhSecondaryTabs(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        MiuixTabRowWithContour(
+            tabs = options,
+            selectedTabIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
+            onTabSelected = onSelect,
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            minWidth = 48.dp,
+            maxWidth = 220.dp,
+            height = 38.dp,
+        )
+    } else {
+        SecondaryTabRow(
+            selectedTabIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
+            containerColor = Color.Transparent,
+            modifier = modifier,
+        ) {
+            options.forEachIndexed { index, label ->
+                Tab(
+                    selected = selectedIndex == index,
+                    onClick = { onSelect(index) },
+                    text = {
+                        Text(
+                            text = label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Style-adaptive modal bottom sheet using Miuix [WindowBottomSheet] when [AppDesignStyle.Miuix]
+ * is active, and expanded Material 3 [ModalBottomSheet] otherwise.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AcnhModalBottomSheet(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        BackHandler(enabled = true, onBack = onDismissRequest)
+        WindowBottomSheet(
+            show = true,
+            modifier = modifier,
+            title = title,
+            insideMargin = DpSize(0.dp, 0.dp),
+            onDismissRequest = onDismissRequest,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                content = content,
+            )
+        }
+    } else {
+        val sheetState = rememberAcnhModalSheetState()
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            sheetState = sheetState,
+            modifier = modifier,
+            shape = MaterialTheme.shapes.extraLarge,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Style-adaptive modal confirmation/input dialog using Miuix [WindowDialog] under HyperOS and
+ * Material 3 [AlertDialog] otherwise.
+ */
+@Composable
+fun AcnhAlertDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    dismissLabel: String? = null,
+    onDismissButton: (() -> Unit)? = onDismissRequest,
+    confirmEnabled: Boolean = true,
+    isDestructive: Boolean = false,
+    body: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        BackHandler(enabled = true, onBack = onDismissRequest)
+        WindowDialog(
+            show = true,
+            modifier = modifier,
+            title = title,
+            summary = summary,
+            onDismissRequest = onDismissRequest,
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                if (body != null) {
+                    body()
+                    Spacer(Modifier.height(16.dp))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (dismissLabel != null && onDismissButton != null) {
+                        MiuixTextButton(
+                            text = dismissLabel,
+                            onClick = onDismissButton,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
+                        )
+                    }
+                    MiuixTextButton(
+                        text = confirmLabel,
+                        onClick = onConfirm,
+                        enabled = confirmEnabled,
+                        colors = if (isDestructive) {
+                            MiuixButtonDefaults.textButtonColors(
+                                color = MiuixTheme.colorScheme.errorContainer,
+                                textColor = MiuixTheme.colorScheme.onErrorContainer,
+                            )
+                        } else {
+                            MiuixButtonDefaults.textButtonColorsPrimary()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
+                    )
+                }
+            }
+        }
+    } else {
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            title = { Text(title) },
+            text = if (summary != null || body != null) {
+                {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (summary != null) {
+                            Text(summary)
+                        }
+                        body?.invoke(this)
+                    }
+                }
+            } else {
+                null
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = onConfirm,
+                    enabled = confirmEnabled,
+                    colors = if (isDestructive) {
+                        ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    } else {
+                        ButtonDefaults.textButtonColors()
+                    },
+                ) {
+                    Text(confirmLabel)
+                }
+            },
+            dismissButton = if (dismissLabel != null && onDismissButton != null) {
+                {
+                    TextButton(onClick = onDismissButton) {
+                        Text(dismissLabel)
+                    }
+                }
+            } else {
+                null
+            },
+        )
+    }
+}

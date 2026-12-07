@@ -177,16 +177,16 @@ fun AcnhEmptyState(
         contentAlignment = Alignment.Center,
     ) {
         val horizontalPadding = if (maxWidth >= 600.dp) 32.dp else 24.dp
-        Surface(
+        AcnhCard(
             modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
+            cornerRadius = 20.dp,
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             tonalElevation = 1.dp,
+            contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = 28.dp),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = horizontalPadding, vertical = 28.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -250,7 +250,7 @@ fun AcnhEmptyState(
 
                 if (actionLabel != null && onAction != null) {
                     Spacer(Modifier.height(4.dp))
-                    Button(
+                    AcnhButton(
                         onClick = onAction,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
@@ -318,7 +318,7 @@ fun AcnhErrorState(
                     textAlign = TextAlign.Center,
                 )
                 if (onRetry != null) {
-                    OutlinedButton(
+                    AcnhOutlinedButton(
                         onClick = onRetry,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
@@ -367,7 +367,7 @@ fun AcnhHeroSurface(
         shape = MaterialTheme.shapes.large,
         color = palette.container,
         contentColor = palette.content,
-        tonalElevation = 2.dp,
+        tonalElevation = if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) 0.dp else 2.dp,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Canvas(modifier = Modifier.matchParentSize()) {
@@ -665,11 +665,12 @@ fun AcnhProgressBar(
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        val clamped = progress().coerceIn(0f, 1f)
         top.yukonga.miuix.kmp.basic.LinearProgressIndicator(
-            progress = progress().coerceIn(0f, 1f),
+            progress = clamped,
             modifier = modifier,
             colors = top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults.progressIndicatorColors(
-                foregroundColor = color,
+                foregroundColor = if (clamped > 0f) color else Color.Transparent,
                 backgroundColor = trackColor,
             ),
         )
@@ -820,6 +821,22 @@ fun AcnhCompactSlider(
     trackHeight: Dp = 5.dp,
     thumbSize: Dp = 14.dp,
 ) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        top.yukonga.miuix.kmp.basic.Slider(
+            value = state.value,
+            onValueChange = { next ->
+                state.value = next
+                onValueChange(next)
+            },
+            modifier = modifier,
+            enabled = enabled,
+            valueRange = state.trackRange,
+            steps = state.steps,
+            onValueChangeFinished = onValueChangeFinished,
+            height = 22.dp,
+        )
+        return
+    }
     val activeColor = MaterialTheme.colorScheme.primary
     val inactiveColor = MaterialTheme.colorScheme.surfaceContainerHighest
 

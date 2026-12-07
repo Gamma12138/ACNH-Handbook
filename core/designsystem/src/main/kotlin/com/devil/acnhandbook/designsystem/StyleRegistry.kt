@@ -1,6 +1,7 @@
 package com.devil.acnhandbook.designsystem
 
 import android.os.Build
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
@@ -19,6 +21,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeColorSpec
 import top.yukonga.miuix.kmp.theme.ThemeController
 import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
+import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
+import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
 /**
  * Pluggable design-language renderer interface. Feature modules and the navigation shell remain
@@ -64,8 +68,38 @@ object Material3StyleRenderer : AcnhStyleRenderer {
 object MiuixStyleRenderer : AcnhStyleRenderer {
     override val style: AppDesignStyle = AppDesignStyle.Miuix
     override val displayName: String = "Miuix"
-    override val summary: String = "HyperOS 质感视觉，高对比纯白卡片层级与顺滑连续圆角"
+    override val summary: String = "HyperOS 质感视觉，中性画布配高对比卡片层级与 G2 连续曲率"
     override val isAvailable: Boolean = true
+
+    private val lightMiuixColors = miuixLightColorScheme(
+        primary = BrandGreen,
+        onPrimary = Color.White,
+        primaryVariant = Color(0xFF2D5640),
+        onPrimaryVariant = Color.White,
+        primaryContainer = Color(0xFFD5F1DE),
+        onPrimaryContainer = Color(0xFF002114),
+        tertiaryContainer = Color(0xFFDAF0F8),
+        onTertiaryContainer = Color(0xFF001F26),
+        error = Color(0xFFBA1A1A),
+        onError = Color.White,
+        errorContainer = Color(0xFFFFE5E2),
+        onErrorContainer = Color(0xFF410002),
+    )
+
+    private val darkMiuixColors = miuixDarkColorScheme(
+        primary = Color(0xFF7FD19C),
+        onPrimary = Color(0xFF00391F),
+        primaryVariant = Color(0xFF9DD5AE),
+        onPrimaryVariant = Color(0xFF00391F),
+        primaryContainer = Color(0xFF1B4B34),
+        onPrimaryContainer = Color(0xFFB9F0CE),
+        tertiaryContainer = Color(0xFF1F424D),
+        onTertiaryContainer = Color(0xFFBEEAF7),
+        error = Color(0xFFFFB4AB),
+        onError = Color(0xFF690005),
+        errorContainer = Color(0xFF7A1C19),
+        onErrorContainer = Color(0xFFFFDAD6),
+    )
 
     @Composable
     override fun ThemeContainer(
@@ -76,7 +110,14 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
         val useDynamic = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val controller = remember(darkTheme, useDynamic) {
             ThemeController(
-                colorSchemeMode = if (darkTheme) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight,
+                colorSchemeMode = when {
+                    useDynamic && darkTheme -> ColorSchemeMode.MonetDark
+                    useDynamic -> ColorSchemeMode.MonetLight
+                    darkTheme -> ColorSchemeMode.Dark
+                    else -> ColorSchemeMode.Light
+                },
+                lightColors = lightMiuixColors,
+                darkColors = darkMiuixColors,
                 keyColor = if (useDynamic) null else BrandGreen,
                 colorSpec = ThemeColorSpec.Spec2025,
                 paletteStyle = ThemePaletteStyle.TonalSpot,
@@ -88,16 +129,18 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
             smoothRounding = true,
         ) {
             val mc = MiuixTheme.colorScheme
+            val miuixIndication = LocalIndication.current
+            val miuixShapes = rememberMiuixShapes()
             val baseScheme = if (darkTheme) DarkColors else LightColors
             val bridgedScheme = baseScheme.copy(
                 primary = mc.primary,
                 onPrimary = mc.onPrimary,
                 primaryContainer = mc.primaryContainer,
                 onPrimaryContainer = mc.onPrimaryContainer,
-                secondary = mc.secondary,
-                onSecondary = mc.onSecondary,
-                secondaryContainer = mc.secondaryContainer,
-                onSecondaryContainer = mc.onSecondaryContainer,
+                secondary = if (useDynamic) mc.secondary else baseScheme.secondary,
+                onSecondary = if (useDynamic) mc.onSecondary else baseScheme.onSecondary,
+                secondaryContainer = if (useDynamic) mc.secondaryContainer else baseScheme.secondaryContainer,
+                onSecondaryContainer = if (useDynamic) mc.onSecondaryContainer else baseScheme.onSecondaryContainer,
                 tertiary = mc.primaryVariant,
                 onTertiary = mc.onPrimaryVariant,
                 tertiaryContainer = mc.tertiaryContainer,
@@ -106,27 +149,30 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
                 onError = mc.onError,
                 errorContainer = mc.errorContainer,
                 onErrorContainer = mc.onErrorContainer,
-                background = mc.background,
-                onBackground = mc.onBackground,
-                surface = mc.background,
+                // In Miuix, `surface` is the HyperOS page canvas (#F7F7F7 light / #000000 dark)
+                // and `surfaceContainer` is the elevated card surface (#FFFFFF light / #1C1C1E dark).
+                background = mc.surface,
+                onBackground = mc.onSurface,
+                surface = mc.surface,
                 onSurface = mc.onSurface,
-                surfaceVariant = mc.surfaceVariant,
+                surfaceVariant = if (darkTheme) Color(0xFF2C2C2E) else mc.surfaceContainerHigh,
                 onSurfaceVariant = mc.onSurfaceVariantSummary,
-                surfaceContainerLowest = mc.surface,
-                surfaceContainerLow = mc.surface,
+                surfaceContainerLowest = mc.surfaceContainer,
+                surfaceContainerLow = mc.surfaceContainer,
                 surfaceContainer = mc.surfaceContainer,
-                surfaceContainerHigh = mc.surfaceContainerHigh,
-                surfaceContainerHighest = mc.surfaceContainerHighest,
+                surfaceContainerHigh = if (darkTheme) Color(0xFF2C2C2E) else mc.surfaceContainerHigh,
+                surfaceContainerHighest = if (darkTheme) Color(0xFF3A3A3C) else mc.surfaceContainerHighest,
                 outline = mc.outline,
                 outlineVariant = mc.dividerLine,
             )
             MaterialTheme(
                 colorScheme = bridgedScheme,
                 typography = AcnhTypography,
-                shapes = MiuixShapes,
+                shapes = miuixShapes,
             ) {
                 CompositionLocalProvider(
                     LocalContentColor provides bridgedScheme.onBackground,
+                    LocalIndication provides miuixIndication,
                     content = content,
                 )
             }

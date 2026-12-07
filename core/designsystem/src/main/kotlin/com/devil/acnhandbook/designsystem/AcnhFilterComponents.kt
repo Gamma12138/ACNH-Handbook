@@ -24,26 +24,26 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
@@ -55,12 +55,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected as semanticsSelected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.model.AppDesignStyle
+import top.yukonga.miuix.kmp.basic.DropdownImpl
+import top.yukonga.miuix.kmp.basic.ListPopupColumn
+import top.yukonga.miuix.kmp.basic.ListPopupDefaults
+import top.yukonga.miuix.kmp.extra.WindowListPopup
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.basic.Search
+import top.yukonga.miuix.kmp.icon.basic.SearchCleanup
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
+import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 
 /** Shared single-line search bar used across catalog and encyclopedia feature screens. */
 @Composable
@@ -72,40 +85,151 @@ fun AcnhSearchField(
     shape: Shape = MaterialTheme.shapes.large,
     clearContentDescription: String = "清除搜索",
 ) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = modifier,
-        singleLine = true,
-        shape = shape,
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Filled.Search,
-                contentDescription = null,
-            )
-        },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = clearContentDescription,
-                    )
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        MiuixTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = modifier.fillMaxWidth(),
+            insideMargin = DpSize(12.dp, 11.dp),
+            backgroundColor = MiuixTheme.colorScheme.surfaceContainer,
+            cornerRadius = 16.dp,
+            label = placeholder,
+            useLabelAsPlaceholder = true,
+            singleLine = true,
+            leadingIcon = {
+                Icon(
+                    imageVector = MiuixIcons.Basic.Search,
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                    modifier = Modifier
+                        .padding(start = 12.dp, end = 6.dp)
+                        .size(18.dp),
+                )
+            },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    MiuixIconButton(
+                        onClick = { onQueryChange("") },
+                        modifier = Modifier.padding(end = 4.dp),
+                    ) {
+                        Icon(
+                            imageVector = MiuixIcons.Basic.SearchCleanup,
+                            contentDescription = clearContentDescription,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+        )
+    } else {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = modifier,
+            singleLine = true,
+            shape = shape,
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = null,
+                )
+            },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = clearContentDescription,
+                        )
+                    }
+                }
+            },
+            placeholder = {
+                Text(
+                    text = placeholder,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            ),
+        )
+    }
+}
+
+/**
+ * Style-adaptive filter chip: smooth borderless HyperOS capsule pill under [AppDesignStyle.Miuix]
+ * and standard Material 3 [FilterChip] otherwise.
+ */
+@Composable
+fun AcnhFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    unselectedContainerColor: Color? = null,
+) {
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        val containerColor = if (selected) {
+            MiuixTheme.colorScheme.primaryContainer
+        } else {
+            unselectedContainerColor ?: MiuixTheme.colorScheme.surfaceContainer
+        }
+        val contentColor = if (selected) {
+            MiuixTheme.colorScheme.onPrimaryContainer
+        } else {
+            MiuixTheme.colorScheme.onSurface
+        }
+        Surface(
+            onClick = onClick,
+            shape = acnhRoundedShape(12.dp),
+            color = containerColor,
+            contentColor = contentColor,
+            modifier = modifier.semantics {
+                role = Role.Checkbox
+                semanticsSelected = selected
+            },
+        ) {
+            Box(
+                modifier = Modifier.padding(
+                    start = if (leadingIcon != null) 10.dp else 13.dp,
+                    end = if (trailingIcon != null) 10.dp else 13.dp,
+                    top = 7.dp,
+                    bottom = 7.dp,
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                    ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            if (leadingIcon != null) leadingIcon()
+                            label()
+                            if (trailingIcon != null) trailingIcon()
+                        }
+                    }
                 }
             }
-        },
-        placeholder = {
-            Text(
-                text = placeholder,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-    )
+        }
+    } else {
+        FilterChip(
+            selected = selected,
+            onClick = onClick,
+            modifier = modifier,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            label = label,
+        )
+    }
 }
 
 /** Shared dropdown filter chip with active checkmark support for secondary filter rows. */
@@ -120,8 +244,9 @@ fun <T> AcnhDropdownFilterChip(
     trailingContentDescription: String? = null,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     Box(modifier = modifier) {
-        FilterChip(
+        AcnhFilterChip(
             selected = selected,
             onClick = { expanded = true },
             label = {
@@ -139,29 +264,53 @@ fun <T> AcnhDropdownFilterChip(
                 )
             },
         )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            options.forEach { (value, text) ->
-                DropdownMenuItem(
-                    text = { Text(text) },
-                    trailingIcon = if (current == value) {
-                        {
-                            Icon(
-                                imageVector = AcnhIcons.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                    onClick = {
-                        expanded = false
-                        onSelect(value)
-                    },
-                )
+        if (isMiuix) {
+            BackHandler(enabled = expanded) { expanded = false }
+            WindowListPopup(
+                show = expanded,
+                popupPositionProvider = ListPopupDefaults.DropdownPositionProvider,
+                onDismissRequest = { expanded = false },
+            ) {
+                ListPopupColumn {
+                    options.forEachIndexed { index, (value, text) ->
+                        DropdownImpl(
+                            text = text,
+                            optionSize = options.size,
+                            isSelected = current == value,
+                            index = index,
+                            onSelectedIndexChange = { selectedIdx ->
+                                expanded = false
+                                onSelect(options[selectedIdx].first)
+                            },
+                        )
+                    }
+                }
+            }
+        } else {
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                options.forEach { (value, text) ->
+                    DropdownMenuItem(
+                        text = { Text(text) },
+                        trailingIcon = if (current == value) {
+                            {
+                                Icon(
+                                    imageVector = AcnhIcons.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            expanded = false
+                            onSelect(value)
+                        },
+                    )
+                }
             }
         }
     }
@@ -174,7 +323,7 @@ fun AcnhResetFiltersChip(
     modifier: Modifier = Modifier,
     label: String = "重置",
 ) {
-    FilterChip(
+    AcnhFilterChip(
         selected = false,
         onClick = onClick,
         modifier = modifier,
@@ -208,10 +357,10 @@ object AcnhSelectableCardDefaults {
     )
 
     @Composable
-    fun containerColor(selected: Boolean): Color = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
-    } else {
-        CardDefaults.outlinedCardColors().containerColor
+    fun containerColor(selected: Boolean): Color = when {
+        selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
+        LocalAppDesignStyle.current == AppDesignStyle.Miuix -> MiuixTheme.colorScheme.surfaceContainer
+        else -> CardDefaults.outlinedCardColors().containerColor
     }
 }
 
@@ -219,7 +368,6 @@ object AcnhSelectableCardDefaults {
  * Selectable card container with unified batch-selection highlight and optional long-press gesture
  * (with haptic feedback) to enter multi-select mode directly from an item card.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AcnhSelectableCard(
     selected: Boolean,
@@ -232,26 +380,18 @@ fun AcnhSelectableCard(
     contentColor: Color = contentColorFor(containerColor),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val haptics = LocalHapticFeedback.current
-    Surface(
-        modifier = modifier
-            .clip(shape)
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick?.let { callback ->
-                    {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        callback()
-                    }
-                },
-            ),
-        shape = shape,
-        color = containerColor,
-        contentColor = contentColor,
-        border = border,
-    ) {
-        Column(content = content)
-    }
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    AcnhCard(
+        modifier = modifier,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        cornerRadius = 16.dp,
+        shape = if (isMiuix) acnhRoundedShape(16.dp) else shape,
+        containerColor = if (isMiuix && !selected) MiuixTheme.colorScheme.surfaceContainer else containerColor,
+        border = if (isMiuix && !selected) null else border,
+        tonalElevation = 0.dp,
+        content = content,
+    )
 }
 
 /**
@@ -359,7 +499,11 @@ fun AcnhBatchSelectionBar(
     BackHandler(enabled = visible, onBack = onExitBatchMode)
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     val isCompactHeight = rememberAcnhAdaptiveLayout().isCompactHeight
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val containerColor = if (isMiuix) {
+        MiuixTheme.colorScheme.surfaceContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
     val borderColor = if (isMiuix) {
         MaterialTheme.colorScheme.outlineVariant
     } else {
@@ -382,7 +526,7 @@ fun AcnhBatchSelectionBar(
                 modifier = Modifier
                     .widthIn(max = if (isCompactHeight) 760.dp else 560.dp)
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = acnhRoundedShape(22.dp),
                 tonalElevation = if (isMiuix) 0.dp else 6.dp,
                 shadowElevation = 6.dp,
                 color = containerColor,
@@ -510,7 +654,7 @@ private fun BatchActionButtons(
     val actionPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
     actions.forEach { action ->
         if (action.emphasized) {
-            Button(
+            AcnhButton(
                 onClick = action.onClick,
                 enabled = action.enabled && selectedCount > 0,
                 contentPadding = actionPadding,
@@ -518,7 +662,7 @@ private fun BatchActionButtons(
                 Text(action.label, maxLines = 1, softWrap = false)
             }
         } else {
-            OutlinedButton(
+            AcnhOutlinedButton(
                 onClick = action.onClick,
                 enabled = action.enabled && selectedCount > 0,
                 contentPadding = actionPadding,

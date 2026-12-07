@@ -1,0 +1,15 @@
+<resources>
+    <string name="ds_error_load_title">内容加载失败</string>
+    <string name="ds_action_retry">重试</string>
+    <string name="ds_search_clear">清除搜索</string>
+    <string name="ds_filter_reset">重置</string>
+    <string name="ds_batch_enter">多选</string>
+    <string name="ds_batch_exit">退出多选</string>
+    <string name="ds_batch_selected_count">已选 %1$d 项</string>
+    <string name="ds_batch_clear">清空</string>
+    <string name="ds_batch_deselect_all">取消全选</string>
+    <string name="ds_batch_select_all_compact">全选 (%1$d)</string>
+    <string name="ds_batch_select_all_visible">全选当前 (%1$d)</string>
+    <string name="ds_style_md3_summary">Google Material 3 原生动态圆角与色彩角色体系</string>
+    <string name="ds_style_miuix_summary">HyperOS 质感视觉，中性画布配高对比卡片层级与 G2 连续曲率</string>
+</resources>

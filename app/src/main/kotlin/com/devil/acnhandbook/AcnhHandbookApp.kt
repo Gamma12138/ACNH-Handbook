@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -79,6 +80,7 @@ import com.devil.acnhandbook.feature.islanders.IslandersRoute
 import com.devil.acnhandbook.feature.museum.MuseumRoute
 import com.devil.acnhandbook.feature.songs.SongsRoute
 import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.navigation.AcnhDestination
 import kotlinx.coroutines.CancellationException
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
@@ -99,8 +101,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 fun AcnhHandbookApp(
     initialOpenToday: Boolean = false,
     onConsumeInitialOpenToday: () -> Unit = {},
+    onApplyAppLanguage: (AppLanguage) -> Unit = {},
     shellViewModel: AppShellViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -112,6 +116,7 @@ fun AcnhHandbookApp(
     val themeColorMode by shellViewModel.themeColorMode.collectAsStateWithLifecycle()
     val appDesignStyle by shellViewModel.appDesignStyle.collectAsStateWithLifecycle()
     val dynamicColor by shellViewModel.dynamicColor.collectAsStateWithLifecycle()
+    val appLanguage by shellViewModel.appLanguage.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
 
     var showHelpSheet by rememberSaveable { mutableStateOf(false) }
@@ -513,11 +518,16 @@ fun AcnhHandbookApp(
                             themeColorMode = themeColorMode,
                             appDesignStyle = appDesignStyle,
                             dynamicColor = dynamicColor,
+                            appLanguage = appLanguage,
                             summary = archiveSummary,
                             feedback = backupFeedback,
                             onSelectThemeColorMode = shellViewModel::setThemeColorMode,
                             onSelectAppDesignStyle = shellViewModel::setAppDesignStyle,
                             onToggleDynamicColor = shellViewModel::setDynamicColor,
+                            onSelectAppLanguage = { language ->
+                                shellViewModel.setAppLanguage(language)
+                                onApplyAppLanguage(language)
+                            },
                             onSelectHemisphere = shellViewModel::setHemisphere,
                             onSaveBirthday = shellViewModel::saveBirthday,
                             onClearBirthday = shellViewModel::clearBirthday,
@@ -528,7 +538,7 @@ fun AcnhHandbookApp(
                             onImportFromUri = shellViewModel::importFromUri,
                             onExportToClipboard = shellViewModel::exportToClipboard,
                             onImportFromRawText = shellViewModel::importFromRawText,
-                            onBuildShareText = { shellViewModel.formatShareSummary(archiveSummary) },
+                            onBuildShareText = { shellViewModel.formatShareSummary(context, archiveSummary) },
                             onResetAllData = shellViewModel::resetAllData,
                             listState = settingsListState,
                             nestedScrollConnection = nestedScroll,

@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.designsystem
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
@@ -29,7 +30,8 @@ import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 interface AcnhStyleRenderer {
     val style: AppDesignStyle
     val displayName: String
-    val summary: String
+    @get:StringRes
+    val summaryRes: Int
     val isAvailable: Boolean
 
     @Composable
@@ -44,7 +46,7 @@ interface AcnhStyleRenderer {
 object Material3StyleRenderer : AcnhStyleRenderer {
     override val style: AppDesignStyle = AppDesignStyle.Material3
     override val displayName: String = "Material Design 3"
-    override val summary: String = "Google Material 3 原生动态圆角与色彩角色体系"
+    override val summaryRes: Int = R.string.ds_style_md3_summary
     override val isAvailable: Boolean = true
 
     @Composable
@@ -65,7 +67,7 @@ object Material3StyleRenderer : AcnhStyleRenderer {
 object MiuixStyleRenderer : AcnhStyleRenderer {
     override val style: AppDesignStyle = AppDesignStyle.Miuix
     override val displayName: String = "Miuix"
-    override val summary: String = "HyperOS 质感视觉，中性画布配高对比卡片层级与 G2 连续曲率"
+    override val summaryRes: Int = R.string.ds_style_miuix_summary
     override val isAvailable: Boolean = true
 
     private val lightMiuixColors = miuixLightColorScheme(

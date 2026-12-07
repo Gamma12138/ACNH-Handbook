@@ -18,6 +18,7 @@ object AcnhTestTags {
     const val SETTINGS_RESET_BUTTON = "settings_reset_button"
 
     fun settingsStyleOption(wire: String): String = "settings_style_$wire"
+    fun settingsLanguageOption(wire: String): String = "settings_language_$wire"
 
     const val SEARCH_FIELD = "search_field"
     const val SEARCH_CLEAR = "search_clear"

@@ -315,6 +315,7 @@ fun AcnhSegmentedTabs(
             cornerRadius = if (compact) 8.dp else 10.dp,
         )
     } else {
+        val dense = compact || options.size >= 5
         SingleChoiceSegmentedButtonRow(modifier = modifier) {
             options.forEachIndexed { index, label ->
                 val isSelected = selectedIndex == index
@@ -326,6 +327,11 @@ fun AcnhSegmentedTabs(
                         index = index,
                         count = options.size,
                     ),
+                    contentPadding = if (dense) {
+                        PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                    } else {
+                        SegmentedButtonDefaults.ContentPadding
+                    },
                     icon = if (iconVector != null && !compact) {
                         {
                             Icon(
@@ -336,12 +342,17 @@ fun AcnhSegmentedTabs(
                         }
                     } else {
                         {
-                            SegmentedButtonDefaults.Icon(active = isSelected && !compact)
+                            SegmentedButtonDefaults.Icon(active = isSelected && !dense)
                         }
                     },
                     label = {
                         Text(
                             text = label,
+                            style = if (dense) {
+                                MaterialTheme.typography.labelMedium
+                            } else {
+                                MaterialTheme.typography.labelLarge
+                            },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

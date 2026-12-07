@@ -1,15 +1,20 @@
 package com.devil.acnhandbook
 
 import android.content.ContentResolver
+import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
+import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.IslandersGroup
+import com.devil.acnhandbook.domain.save.SaveFormatException
 import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.model.ThemeColorMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.ByteArrayOutputStream
@@ -26,21 +31,127 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class BackupModule(
-    val label: String,
+    @get:StringRes val labelRes: Int,
     val defaultFileName: String,
 ) {
-    All("全部合集", "acnh-handbook-backup.json"),
-    Museum("博物馆", "acnh-museum-save.json"),
-    Songs("K.K. 唱片", "acnh-songs-save.json"),
-    Islanders("岛民与 NPC", "acnh-islanders-save.json"),
-    Cooking("料理食谱", "acnh-cooking-save.json"),
-    Birthday("玩家生日", "acnh-birthday-save.json"),
+    All(R.string.backup_module_all, "acnh-handbook-backup.json"),
+    Museum(R.string.backup_module_museum, "acnh-museum-save.json"),
+    Songs(R.string.backup_module_songs, "acnh-songs-save.json"),
+    Islanders(R.string.backup_module_islanders, "acnh-islanders-save.json"),
+    Cooking(R.string.backup_module_cooking, "acnh-cooking-save.json"),
+    Birthday(R.string.backup_module_birthday, "acnh-birthday-save.json"),
 }
 
-data class BackupFeedback(
-    val isError: Boolean,
-    val message: String,
-)
+sealed interface BackupFeedback {
+    val isError: Boolean
+
+    data class BirthdaySaved(val month: Int, val day: Int) : BackupFeedback {
+        override val isError: Boolean = false
+    }
+
+    data object BirthdayCleared : BackupFeedback {
+        override val isError: Boolean = false
+    }
+
+    data object ResetDone : BackupFeedback {
+        override val isError: Boolean = false
+    }
+
+    data object BirthdayRequiredForExport : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data object ClipboardUnavailable : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data object ClipboardEmpty : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data object ExportWriteFailed : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data object ImportTooLarge : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data object ImportReadFailed : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data class ExportFileSuccess(val module: BackupModule) : BackupFeedback {
+        override val isError: Boolean = false
+    }
+
+    data class ExportFileFailure(val module: BackupModule) : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data class CopySuccess(val module: BackupModule) : BackupFeedback {
+        override val isError: Boolean = false
+    }
+
+    data class CopyFailure(val module: BackupModule) : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data class ImportSuccess(val module: BackupModule) : BackupFeedback {
+        override val isError: Boolean = false
+    }
+
+    data class ImportFailure(val module: BackupModule, val fromClipboard: Boolean) : BackupFeedback {
+        override val isError: Boolean = true
+    }
+
+    data class SaveError(val error: SaveFormatException) : BackupFeedback {
+        override val isError: Boolean = true
+    }
+}
+
+fun BackupFeedback.resolveMessage(context: Context): String {
+    val locale = AppLocaleManager.currentLocale(context)
+    return when (this) {
+        is BackupFeedback.BirthdaySaved -> context.getString(
+            R.string.feedback_birthday_saved,
+            BirthdayCalculator.formatMonthDay(month, day, locale),
+        )
+        BackupFeedback.BirthdayCleared -> context.getString(R.string.feedback_birthday_cleared)
+        BackupFeedback.ResetDone -> context.getString(R.string.feedback_reset_done)
+        BackupFeedback.BirthdayRequiredForExport -> context.getString(R.string.feedback_birthday_required)
+        BackupFeedback.ClipboardUnavailable -> context.getString(R.string.feedback_clipboard_unavailable)
+        BackupFeedback.ClipboardEmpty -> context.getString(R.string.feedback_clipboard_empty)
+        BackupFeedback.ExportWriteFailed -> context.getString(R.string.feedback_export_write_fail)
+        BackupFeedback.ImportTooLarge -> context.getString(R.string.feedback_import_too_large)
+        BackupFeedback.ImportReadFailed -> context.getString(R.string.feedback_import_read_fail)
+        is BackupFeedback.ExportFileSuccess -> context.getString(
+            R.string.feedback_export_file_ok,
+            context.getString(module.labelRes),
+        )
+        is BackupFeedback.ExportFileFailure -> context.getString(
+            R.string.feedback_export_file_fail,
+            context.getString(module.labelRes),
+        )
+        is BackupFeedback.CopySuccess -> context.getString(
+            R.string.feedback_copy_ok,
+            context.getString(module.labelRes),
+        )
+        is BackupFeedback.CopyFailure -> context.getString(
+            R.string.feedback_copy_fail,
+            context.getString(module.labelRes),
+        )
+        is BackupFeedback.ImportSuccess -> context.getString(
+            R.string.feedback_import_ok,
+            context.getString(module.labelRes),
+        )
+        is BackupFeedback.ImportFailure -> context.getString(
+            if (fromClipboard) R.string.feedback_clipboard_import_fail else R.string.feedback_import_fail,
+            context.getString(module.labelRes),
+        )
+        is BackupFeedback.SaveError -> AppLocaleManager.formatSaveFormatError(context, error)
+    }
+}
 
 data class ArchiveSummaryUiState(
     val hemisphere: Hemisphere = Hemisphere.North,
@@ -88,6 +199,12 @@ class AppShellViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = false,
+    )
+
+    val appLanguage: StateFlow<AppLanguage> = progressRepository.appLanguage.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = AppLanguage.System,
     )
 
     init {
@@ -180,70 +297,59 @@ class AppShellViewModel @Inject constructor(
         }
     }
 
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            progressRepository.saveAppLanguage(language)
+        }
+    }
+
     fun saveBirthday(month: Int, day: Int) {
         viewModelScope.launch {
             progressRepository.saveBirthday(BirthdaySave(month = month, day = day))
-            _backupFeedback.value = BackupFeedback(
-                isError = false,
-                message = "已保存玩家生日：$month 月 $day 日",
-            )
+            _backupFeedback.value = BackupFeedback.BirthdaySaved(month, day)
         }
     }
 
     fun clearBirthday() {
         viewModelScope.launch {
             progressRepository.clearBirthday()
-            _backupFeedback.value = BackupFeedback(
-                isError = false,
-                message = "已清除玩家生日记录",
-            )
+            _backupFeedback.value = BackupFeedback.BirthdayCleared
         }
     }
 
     fun resetAllData() {
         viewModelScope.launch {
             progressRepository.clearAllProgress()
-            _backupFeedback.value = BackupFeedback(
-                isError = false,
-                message = "已从头开始：全部小岛收集记录与进度已清空",
-            )
+            _backupFeedback.value = BackupFeedback.ResetDone
         }
     }
 
     fun notifyBirthdayRequiredForExport() {
-        _backupFeedback.value = BackupFeedback(
-            isError = true,
-            message = "尚未设置玩家生日，可先在上方设置后再导出",
-        )
+        _backupFeedback.value = BackupFeedback.BirthdayRequiredForExport
     }
 
     fun notifyClipboardUnavailable() {
-        _backupFeedback.value = BackupFeedback(
-            isError = true,
-            message = "当前系统剪贴板不可用，请改用导出 JSON 文件",
-        )
+        _backupFeedback.value = BackupFeedback.ClipboardUnavailable
     }
 
     fun exportToUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {
         viewModelScope.launch {
             try {
                 val json = prepareExportJson(module) ?: return@launch
-                withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { writer ->
-                        writer.write(json)
-                    } ?: error("无法写入目标文件")
+                val wrote = withContext(Dispatchers.IO) {
+                    val stream = contentResolver.openOutputStream(uri, "wt") ?: return@withContext false
+                    stream.bufferedWriter().use { writer -> writer.write(json) }
+                    true
                 }
-                _backupFeedback.value = BackupFeedback(
-                    isError = false,
-                    message = "已导出${module.label} JSON 备份文件",
-                )
+                _backupFeedback.value = if (wrote) {
+                    BackupFeedback.ExportFileSuccess(module)
+                } else {
+                    BackupFeedback.ExportWriteFailed
+                }
             } catch (e: CancellationException) {
                 throw e
-            } catch (error: Throwable) {
-                _backupFeedback.value = BackupFeedback(
-                    isError = true,
-                    message = error.message ?: "导出${module.label}备份失败",
-                )
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.ExportFileFailure(module)
             }
         }
     }
@@ -251,31 +357,35 @@ class AppShellViewModel @Inject constructor(
     fun importFromUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {
         viewModelScope.launch {
             try {
-                val rawText = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.use { stream ->
+                val readResult = withContext(Dispatchers.IO) {
+                    val stream = contentResolver.openInputStream(uri) ?: return@withContext ImportReadResult.ReadError
+                    stream.use { input ->
                         val buffer = ByteArray(8 * 1024)
                         val out = ByteArrayOutputStream()
                         var total = 0
                         while (true) {
-                            val read = stream.read(buffer)
+                            val read = input.read(buffer)
                             if (read <= 0) break
                             total += read
                             if (total > MAX_IMPORT_BYTES) {
-                                error("所选文件体积超过 5 MB 上限，请确认选择了正确的 JSON 备份文件")
+                                return@withContext ImportReadResult.TooLarge
                             }
                             out.write(buffer, 0, read)
                         }
-                        out.toString(Charsets.UTF_8.name())
-                    } ?: error("无法读取所选文件")
+                        ImportReadResult.Success(out.toString(Charsets.UTF_8.name()))
+                    }
                 }
-                applyImportedJson(module, rawText)
+                when (readResult) {
+                    ImportReadResult.TooLarge -> _backupFeedback.value = BackupFeedback.ImportTooLarge
+                    ImportReadResult.ReadError -> _backupFeedback.value = BackupFeedback.ImportReadFailed
+                    is ImportReadResult.Success -> applyImportedJson(module, readResult.text)
+                }
             } catch (e: CancellationException) {
                 throw e
-            } catch (error: Throwable) {
-                _backupFeedback.value = BackupFeedback(
-                    isError = true,
-                    message = error.message ?: "无法识别该${module.label} JSON 备份文件",
-                )
+            } catch (error: SaveFormatException) {
+                _backupFeedback.value = BackupFeedback.SaveError(error)
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.ImportFailure(module, fromClipboard = false)
             }
         }
     }
@@ -285,27 +395,18 @@ class AppShellViewModel @Inject constructor(
             try {
                 val json = prepareExportJson(module) ?: return@launch
                 onReadyCopy(json)
-                _backupFeedback.value = BackupFeedback(
-                    isError = false,
-                    message = "已复制${module.label} JSON 到剪贴板",
-                )
+                _backupFeedback.value = BackupFeedback.CopySuccess(module)
             } catch (e: CancellationException) {
                 throw e
-            } catch (error: Throwable) {
-                _backupFeedback.value = BackupFeedback(
-                    isError = true,
-                    message = error.message ?: "复制${module.label}备份失败",
-                )
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.CopyFailure(module)
             }
         }
     }
 
     fun importFromRawText(module: BackupModule, rawText: String?) {
         if (rawText.isNullOrBlank()) {
-            _backupFeedback.value = BackupFeedback(
-                isError = true,
-                message = "剪贴板中没有可导入的 JSON 内容",
-            )
+            _backupFeedback.value = BackupFeedback.ClipboardEmpty
             return
         }
         viewModelScope.launch {
@@ -313,11 +414,10 @@ class AppShellViewModel @Inject constructor(
                 applyImportedJson(module, rawText)
             } catch (e: CancellationException) {
                 throw e
-            } catch (error: Throwable) {
-                _backupFeedback.value = BackupFeedback(
-                    isError = true,
-                    message = error.message ?: "无法识别剪贴板中的${module.label} JSON 内容",
-                )
+            } catch (error: SaveFormatException) {
+                _backupFeedback.value = BackupFeedback.SaveError(error)
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.ImportFailure(module, fromClipboard = true)
             }
         }
     }
@@ -331,10 +431,7 @@ class AppShellViewModel @Inject constructor(
             BackupModule.Cooking -> progressRepository.importCooking(rawText)
             BackupModule.Birthday -> progressRepository.importBirthday(rawText)
         }
-        _backupFeedback.value = BackupFeedback(
-            isError = false,
-            message = "已成功恢复${module.label}收集进度",
-        )
+        _backupFeedback.value = BackupFeedback.ImportSuccess(module)
     }
 
     private suspend fun prepareExportJson(module: BackupModule): String? {
@@ -358,15 +455,51 @@ class AppShellViewModel @Inject constructor(
         _backupFeedback.value = null
     }
 
-    fun formatShareSummary(summary: ArchiveSummaryUiState): String = buildString {
-        val hemi = if (summary.hemisphere == Hemisphere.North) "北半球" else "南半球"
-        appendLine("动森小手册进度概览 ($hemi)")
-        appendLine("博物馆：${summary.museumDonatedCount} / ${summary.museumTotalCount}（生物 ${summary.crittersDonated}/${summary.crittersTotal} · 艺术品 ${summary.artworksDonated}/${summary.artworksTotal} · 化石 ${summary.fossilsDonated}/${summary.fossilsTotal}）")
-        appendLine("K.K. 唱片：${summary.songsOwned} / ${summary.songsTotal}")
-        appendLine("岛民档案：已相遇 ${summary.villagersMet}/${summary.villagersTotal} · 已获照片 ${summary.villagerPhotos}/${summary.villagersTotal}")
-        appendLine("料理食谱：已学会 ${summary.cookingLearned} / ${summary.recipesTotal}")
-        summary.birthday?.let { append("玩家生日：${it.month} 月 ${it.day} 日") }
+    fun formatShareSummary(context: Context, summary: ArchiveSummaryUiState): String = buildString {
+        val locale = AppLocaleManager.currentLocale(context)
+        val hemi = context.getString(
+            if (summary.hemisphere == Hemisphere.North) R.string.hemisphere_north else R.string.hemisphere_south,
+        )
+        appendLine(context.getString(R.string.share_header, hemi))
+        appendLine(
+            context.getString(
+                R.string.share_museum,
+                summary.museumDonatedCount,
+                summary.museumTotalCount,
+                summary.crittersDonated,
+                summary.crittersTotal,
+                summary.artworksDonated,
+                summary.artworksTotal,
+                summary.fossilsDonated,
+                summary.fossilsTotal,
+            ),
+        )
+        appendLine(context.getString(R.string.share_songs, summary.songsOwned, summary.songsTotal))
+        appendLine(
+            context.getString(
+                R.string.share_islanders,
+                summary.villagersMet,
+                summary.villagersTotal,
+                summary.villagerPhotos,
+                summary.villagersTotal,
+            ),
+        )
+        appendLine(context.getString(R.string.share_cooking, summary.cookingLearned, summary.recipesTotal))
+        summary.birthday?.let {
+            append(
+                context.getString(
+                    R.string.share_birthday,
+                    BirthdayCalculator.formatMonthDay(it.month, it.day, locale),
+                ),
+            )
+        }
     }.trim()
+
+    private sealed interface ImportReadResult {
+        data class Success(val text: String) : ImportReadResult
+        data object TooLarge : ImportReadResult
+        data object ReadError : ImportReadResult
+    }
 
     private data class ArchiveProgressTuple(
         val museum: com.devil.acnhandbook.domain.save.MuseumSave,

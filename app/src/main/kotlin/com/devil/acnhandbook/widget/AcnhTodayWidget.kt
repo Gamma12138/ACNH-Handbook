@@ -29,12 +29,15 @@ import androidx.glance.material3.ColorProviders
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.devil.acnhandbook.AppLocaleManager
 import com.devil.acnhandbook.MainActivity
+import com.devil.acnhandbook.R
 import com.devil.acnhandbook.data.AcnhTimeSource
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.designsystem.DarkColors
 import com.devil.acnhandbook.designsystem.LightColors
+import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.TodayDashboardCalculator
 import com.devil.acnhandbook.domain.islanders.TodayDashboardData
 import com.devil.acnhandbook.domain.save.Hemisphere
@@ -43,6 +46,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import java.time.LocalDate
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -56,6 +60,7 @@ interface AcnhWidgetEntryPoint {
 }
 
 internal data class TodayWidgetSummary(
+    val title: String,
     val dateLine: String,
     val residentBadge: String,
     val birthdayLine: String,
@@ -63,6 +68,59 @@ internal data class TodayWidgetSummary(
     val hasLeavingUrgent: Boolean,
     val bottomLine: String,
 )
+
+internal interface TodayWidgetStrings {
+    val locale: Locale
+    val title: String
+    val northHemisphere: String
+    val southHemisphere: String
+    val birthdayNone: String
+    val birthdayPlayerToday: String
+    fun birthdayVillagerToday(name: String): String
+    fun birthdayPlayerIn(days: Int): String
+    fun birthdayVillagerIn(days: Int, name: String): String
+    fun residentBadge(count: Int): String
+    fun crittersLeaving(catchable: Int, leaving: Int): String
+    fun crittersNow(catchable: Int): String
+    fun eventToday(name: String): String
+    fun summaryBottom(museumDonated: Int, museumTotal: Int, cookingLearned: Int, cookingTotal: Int): String
+}
+
+internal class ContextTodayWidgetStrings(private val context: Context) : TodayWidgetStrings {
+    override val locale: Locale = AppLocaleManager.currentLocale(context)
+    override val title: String = context.getString(R.string.widget_today_title)
+    override val northHemisphere: String = context.getString(R.string.hemisphere_north)
+    override val southHemisphere: String = context.getString(R.string.hemisphere_south)
+    override val birthdayNone: String = context.getString(R.string.widget_birthday_none)
+    override val birthdayPlayerToday: String = context.getString(R.string.widget_birthday_player_today)
+    override fun birthdayVillagerToday(name: String): String = context.getString(R.string.widget_birthday_villager_today, name)
+    override fun birthdayPlayerIn(days: Int): String = context.getString(R.string.widget_birthday_player_in, days)
+    override fun birthdayVillagerIn(days: Int, name: String): String = context.getString(R.string.widget_birthday_villager_in, days, name)
+    override fun residentBadge(count: Int): String = context.getString(R.string.widget_resident_badge, count)
+    override fun crittersLeaving(catchable: Int, leaving: Int): String = context.getString(R.string.widget_critters_leaving, catchable, leaving)
+    override fun crittersNow(catchable: Int): String = context.getString(R.string.widget_critters_now, catchable)
+    override fun eventToday(name: String): String = context.getString(R.string.widget_event_today, name)
+    override fun summaryBottom(museumDonated: Int, museumTotal: Int, cookingLearned: Int, cookingTotal: Int): String =
+        context.getString(R.string.widget_summary_bottom, museumDonated, museumTotal, cookingLearned, cookingTotal)
+}
+
+internal object DefaultTodayWidgetStrings : TodayWidgetStrings {
+    override val locale: Locale = Locale.US
+    override val title: String = "Island Today"
+    override val northHemisphere: String = "Northern"
+    override val southHemisphere: String = "Southern"
+    override val birthdayNone: String = "No upcoming villager birthdays"
+    override val birthdayPlayerToday: String = "Happy Birthday to you today!"
+    override fun birthdayVillagerToday(name: String): String = "Today is $name's birthday"
+    override fun birthdayPlayerIn(days: Int): String = "Your birthday in $days days"
+    override fun birthdayVillagerIn(days: Int, name: String): String = "$name's birthday in $days days"
+    override fun residentBadge(count: Int): String = "Residents $count/10"
+    override fun crittersLeaving(catchable: Int, leaving: Int): String = "Catchable $catchable missing · Leaving $leaving"
+    override fun crittersNow(catchable: Int): String = "$catchable un-donated critters catchable now"
+    override fun eventToday(name: String): String = "Today: $name"
+    override fun summaryBottom(museumDonated: Int, museumTotal: Int, cookingLearned: Int, cookingTotal: Int): String =
+        "Museum $museumDonated/$museumTotal · Recipes $cookingLearned/$cookingTotal"
+}
 
 internal fun buildTodayWidgetSummary(
     today: LocalDate,
@@ -73,34 +131,37 @@ internal fun buildTodayWidgetSummary(
     museumTotal: Int,
     cookingLearned: Int,
     cookingTotal: Int,
+    strings: TodayWidgetStrings = DefaultTodayWidgetStrings,
 ): TodayWidgetSummary {
-    val hemiLabel = if (hemisphere == Hemisphere.North) "北半球" else "南半球"
+    val hemiLabel = if (hemisphere == Hemisphere.North) strings.northHemisphere else strings.southHemisphere
     val topBirthday = dashboard.birthdayHighlights.firstOrNull()
     val birthdayLine = when {
-        topBirthday == null -> "近期无邻居生日"
-        topBirthday.daysUntil == 0 && topBirthday.isPlayer -> "今天是你的生日"
-        topBirthday.daysUntil == 0 -> "今天是 ${topBirthday.title} 生日"
-        topBirthday.isPlayer -> "${topBirthday.daysUntil} 天后是你的生日"
-        else -> "${topBirthday.daysUntil} 天后 ${topBirthday.title} 生日"
+        topBirthday == null -> strings.birthdayNone
+        topBirthday.daysUntil == 0 && topBirthday.isPlayer -> strings.birthdayPlayerToday
+        topBirthday.daysUntil == 0 -> strings.birthdayVillagerToday(topBirthday.title)
+        topBirthday.isPlayer -> strings.birthdayPlayerIn(topBirthday.daysUntil)
+        else -> strings.birthdayVillagerIn(topBirthday.daysUntil, topBirthday.title)
     }
 
     val crittersLine = when {
         dashboard.urgentLeavingSoonCount > 0 ->
-            "可抓 ${dashboard.urgentCatchableNowCount} 未捐 · 下月离开 ${dashboard.urgentLeavingSoonCount}"
+            strings.crittersLeaving(dashboard.urgentCatchableNowCount, dashboard.urgentLeavingSoonCount)
         else ->
-            "此刻可抓 ${dashboard.urgentCatchableNowCount} 种未捐生物"
+            strings.crittersNow(dashboard.urgentCatchableNowCount)
     }
 
     val liveFestival = dashboard.liveFestivals.firstOrNull()?.name
     val bottomLine = if (liveFestival != null) {
-        "今日活动：$liveFestival"
+        strings.eventToday(liveFestival)
     } else {
-        "博物馆 $museumDonated/$museumTotal · 料理 $cookingLearned/$cookingTotal"
+        strings.summaryBottom(museumDonated, museumTotal, cookingLearned, cookingTotal)
     }
 
+    val datePart = BirthdayCalculator.formatMonthDay(today.monthValue, today.dayOfMonth, strings.locale)
     return TodayWidgetSummary(
-        dateLine = "${today.monthValue}月${today.dayOfMonth}日 · $hemiLabel",
-        residentBadge = "现居 $residentCount/10",
+        title = strings.title,
+        dateLine = "$datePart · $hemiLabel",
+        residentBadge = strings.residentBadge(residentCount),
         birthdayLine = birthdayLine,
         crittersLine = crittersLine,
         hasLeavingUrgent = dashboard.urgentLeavingSoonCount > 0,
@@ -111,15 +172,17 @@ internal fun buildTodayWidgetSummary(
 class AcnhTodayWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val localizedContext = AppLocaleManager.localizedWidgetContext(context.applicationContext)
         val summary = withContext(Dispatchers.IO) {
-            runCatching { loadSummary(context.applicationContext) }.getOrElse {
+            runCatching { loadSummary(localizedContext) }.getOrElse {
                 TodayWidgetSummary(
-                    dateLine = "动森小手册",
-                    residentBadge = "今日岛务",
-                    birthdayLine = "点按查看今日生日与送礼",
-                    crittersLine = "离线生物出没与岛屿进度",
+                    title = localizedContext.getString(R.string.widget_today_title),
+                    dateLine = localizedContext.getString(R.string.app_name),
+                    residentBadge = localizedContext.getString(R.string.widget_today_label),
+                    birthdayLine = localizedContext.getString(R.string.widget_fallback_birthday),
+                    crittersLine = localizedContext.getString(R.string.widget_fallback_critters),
                     hasLeavingUrgent = false,
-                    bottomLine = "打开应用查看完整图鉴",
+                    bottomLine = localizedContext.getString(R.string.widget_fallback_bottom),
                 )
             }
         }
@@ -145,15 +208,16 @@ class AcnhTodayWidget : GlanceAppWidget() {
         }
     }
 
-    private suspend fun loadSummary(appContext: Context): TodayWidgetSummary {
-        val entryPoint = EntryPointAccessors.fromApplication(appContext, AcnhWidgetEntryPoint::class.java)
+    private suspend fun loadSummary(localizedContext: Context): TodayWidgetSummary {
+        val entryPoint = EntryPointAccessors.fromApplication(localizedContext.applicationContext, AcnhWidgetEntryPoint::class.java)
         val timeSource = entryPoint.timeSource()
         timeSource.refresh()
         val now = timeSource.now()
         val today = now.toLocalDate()
         val repo = entryPoint.progressRepository()
 
-        val catalog = entryPoint.contentDataSource().loadCatalog()
+        val overlayKey = AppLocaleManager.resolveOverlayKey(localizedContext)
+        val catalog = entryPoint.contentDataSource().loadCatalog(overlayKey)
         val museum = repo.museum.first()
         val islanders = repo.islanders.first()
         val cooking = repo.cooking.first()
@@ -183,6 +247,7 @@ class AcnhTodayWidget : GlanceAppWidget() {
             museumTotal = museumTotal,
             cookingLearned = cooking.learned.size,
             cookingTotal = catalog.cooking.recipes.size,
+            strings = ContextTodayWidgetStrings(localizedContext),
         )
     }
 
@@ -222,7 +287,7 @@ private fun AcnhTodayWidgetContent(
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = "动森今日岛务",
+                    text = summary.title,
                     style = TextStyle(
                         color = GlanceTheme.colors.primary,
                         fontSize = 15.sp,

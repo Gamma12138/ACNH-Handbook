@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected as semanticsSelected
@@ -85,7 +86,7 @@ fun AcnhSearchField(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.large,
-    clearContentDescription: String = "清除搜索",
+    clearContentDescription: String = stringResource(R.string.ds_search_clear),
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
         MiuixTextField(
@@ -338,7 +339,7 @@ fun <T> AcnhDropdownFilterChip(
 fun AcnhResetFiltersChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "重置",
+    label: String = stringResource(R.string.ds_filter_reset),
 ) {
     AcnhFilterChip(
         selected = false,
@@ -474,7 +475,7 @@ fun AcnhCollectionCountHeader(
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        text = "多选",
+                        text = stringResource(R.string.ds_batch_enter),
                         maxLines = 1,
                         softWrap = false,
                     )
@@ -567,12 +568,12 @@ fun AcnhBatchSelectionBar(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
-                                contentDescription = "退出多选",
+                                contentDescription = stringResource(R.string.ds_batch_exit),
                                 modifier = Modifier.size(18.dp),
                             )
                         }
                         Text(
-                            text = "已选 $selectedCount 项",
+                            text = stringResource(R.string.ds_batch_selected_count, selectedCount),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -583,7 +584,7 @@ fun AcnhBatchSelectionBar(
                                 onClick = onClearSelection,
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                             ) {
-                                Text("清空", maxLines = 1, softWrap = false)
+                                Text(stringResource(R.string.ds_batch_clear), maxLines = 1, softWrap = false)
                             }
                         }
                         AcnhTextButton(
@@ -593,7 +594,11 @@ fun AcnhBatchSelectionBar(
                             modifier = Modifier.testTag(AcnhTestTags.BATCH_SELECT_ALL),
                         ) {
                             Text(
-                                text = if (allVisibleSelected) "取消全选" else "全选 ($totalVisibleCount)",
+                                text = if (allVisibleSelected) {
+                                    stringResource(R.string.ds_batch_deselect_all)
+                                } else {
+                                    stringResource(R.string.ds_batch_select_all_compact, totalVisibleCount)
+                                },
                                 maxLines = 1,
                                 softWrap = false,
                             )
@@ -618,12 +623,12 @@ fun AcnhBatchSelectionBar(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
-                                    contentDescription = "退出多选",
+                                    contentDescription = stringResource(R.string.ds_batch_exit),
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
                             Text(
-                                text = "已选 $selectedCount 项",
+                                text = stringResource(R.string.ds_batch_selected_count, selectedCount),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -635,7 +640,7 @@ fun AcnhBatchSelectionBar(
                                     onClick = onClearSelection,
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 ) {
-                                    Text("清空", maxLines = 1, softWrap = false)
+                                    Text(stringResource(R.string.ds_batch_clear), maxLines = 1, softWrap = false)
                                 }
                             }
                             AcnhTextButton(
@@ -645,7 +650,11 @@ fun AcnhBatchSelectionBar(
                                 modifier = Modifier.testTag(AcnhTestTags.BATCH_SELECT_ALL),
                             ) {
                                 Text(
-                                    text = if (allVisibleSelected) "取消全选" else "全选当前 ($totalVisibleCount)",
+                                    text = if (allVisibleSelected) {
+                                        stringResource(R.string.ds_batch_deselect_all)
+                                    } else {
+                                        stringResource(R.string.ds_batch_select_all_visible, totalVisibleCount)
+                                    },
                                     maxLines = 1,
                                     softWrap = false,
                                 )

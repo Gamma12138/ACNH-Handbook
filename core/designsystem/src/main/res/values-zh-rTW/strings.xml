@@ -1,0 +1,15 @@
+<resources>
+    <string name="ds_error_load_title">內容載入失敗</string>
+    <string name="ds_action_retry">重試</string>
+    <string name="ds_search_clear">清除搜尋</string>
+    <string name="ds_filter_reset">重設</string>
+    <string name="ds_batch_enter">多選</string>
+    <string name="ds_batch_exit">結束多選</string>
+    <string name="ds_batch_selected_count">已選 %1$d 項</string>
+    <string name="ds_batch_clear">清空</string>
+    <string name="ds_batch_deselect_all">取消全選</string>
+    <string name="ds_batch_select_all_compact">全選 (%1$d)</string>
+    <string name="ds_batch_select_all_visible">全選目前 (%1$d)</string>
+    <string name="ds_style_md3_summary">Google Material 3 原生動態圓角與色彩角色系統</string>
+    <string name="ds_style_miuix_summary">HyperOS 質感視覺，中性畫布配高對比卡片層級與 G2 連續曲率</string>
+</resources>

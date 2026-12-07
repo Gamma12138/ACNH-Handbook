@@ -1,5 +1,6 @@
 package com.devil.acnhandbook
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
@@ -22,9 +23,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.devil.acnhandbook.data.AcnhTimeSource
+import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.designsystem.AcnhAppThemeHost
 import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.model.ThemeColorMode
 import com.devil.acnhandbook.widget.AcnhTodayWidget
 import dagger.hilt.android.AndroidEntryPoint
@@ -38,6 +41,9 @@ class MainActivity : ComponentActivity() {
     lateinit var progressRepository: ProgressRepository
 
     @Inject
+    lateinit var contentRepository: ContentDataSource
+
+    @Inject
     lateinit var timeSource: AcnhTimeSource
 
     private var openTodayFromIntent by mutableStateOf(false)
@@ -48,9 +54,21 @@ class MainActivity : ComponentActivity() {
         val dynamicColor: Boolean,
     )
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleManager.wrapBaseContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        // Sync active catalog overlay & persisted setting with Android Per-App Language.
+        val osLanguage = AppLocaleManager.readStoredLanguage(this)
+        contentRepository.setLocale(AppLocaleManager.resolveOverlayKey(this, osLanguage))
+        lifecycleScope.launch {
+            progressRepository.saveAppLanguage(osLanguage)
+        }
+
         if (savedInstanceState == null) {
             openTodayFromIntent = intent?.getBooleanExtra(AcnhTodayWidget.EXTRA_OPEN_TODAY, false) == true
         }
@@ -111,6 +129,19 @@ class MainActivity : ComponentActivity() {
                     onConsumeInitialOpenToday = {
                         openTodayFromIntent = false
                         intent?.removeExtra(AcnhTodayWidget.EXTRA_OPEN_TODAY)
+                    },
+                    onApplyAppLanguage = { language ->
+                        val overlayKey = language.overlayKey
+                            ?: AppLanguage.resolveOverlayKey(resources.configuration.locales[0])
+                        contentRepository.setLocale(overlayKey)
+                        val needsRecreate = AppLocaleManager.applyLanguage(this@MainActivity, language)
+                        val appScope = (application as? AcnhApplication)?.applicationScope ?: lifecycleScope
+                        appScope.launch {
+                            AcnhTodayWidget.refreshAll(applicationContext)
+                        }
+                        if (needsRecreate) {
+                            recreate()
+                        }
                     },
                 )
             }

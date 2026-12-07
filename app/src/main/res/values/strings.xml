@@ -1,13 +1,205 @@
 <resources>
     <string name="app_name">Island Field Notes</string>
-    <string name="nav_flowers" translatable="false">花卉</string>
-    <string name="nav_museum" translatable="false">博物馆</string>
-    <string name="nav_islanders" translatable="false">岛民</string>
-    <string name="nav_songs" translatable="false">唱片</string>
-    <string name="nav_cooking" translatable="false">料理</string>
-    <string name="action_help" translatable="false">使用帮助</string>
-    <string name="action_settings" translatable="false">设置</string>
-    <string name="action_back" translatable="false">返回</string>
-    <string name="widget_today_label" translatable="false">今日岛务</string>
-    <string name="widget_today_description" translatable="false">显示今日生日、现居邻居与此刻可抓未捐生物提醒</string>
+    <string name="nav_flowers">Flowers</string>
+    <string name="nav_museum">Museum</string>
+    <string name="nav_islanders">Islanders</string>
+    <string name="nav_songs">K.K. Songs</string>
+    <string name="nav_cooking">Cooking</string>
+    <string name="action_help">Help</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_back">Back</string>
+
+    <string name="widget_today_label">Island Today</string>
+    <string name="widget_today_description">Shows today\'s birthdays, current residents, and catchable un-donated critters</string>
+    <string name="widget_today_title">Island Today</string>
+    <string name="widget_resident_badge">Residents %1$d/10</string>
+    <string name="widget_birthday_none">No upcoming villager birthdays</string>
+    <string name="widget_birthday_player_today">Happy Birthday to you today!</string>
+    <string name="widget_birthday_villager_today">Today is %1$s\'s birthday</string>
+    <string name="widget_birthday_player_in">Your birthday in %1$d days</string>
+    <string name="widget_birthday_villager_in">%2$s\'s birthday in %1$d days</string>
+    <string name="widget_critters_leaving">Catchable %1$d missing · Leaving %2$d</string>
+    <string name="widget_critters_now">%1$d un-donated critters catchable now</string>
+    <string name="widget_event_today">Today: %1$s</string>
+    <string name="widget_summary_bottom">Museum %1$d/%2$d · Recipes %3$d/%4$d</string>
+    <string name="widget_fallback_birthday">Tap to view birthdays &amp; gift tips</string>
+    <string name="widget_fallback_critters">Offline critter tracker &amp; island progress</string>
+    <string name="widget_fallback_bottom">Open app for full handbook</string>
+
+    <string name="hemisphere_north">Northern</string>
+    <string name="hemisphere_south">Southern</string>
+
+    <string name="settings_section_appearance">Appearance &amp; Style</string>
+    <string name="settings_color_mode">Color Mode</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_summary">Applies to UI labels and official Nintendo game names</string>
+    <string name="settings_language_system">Follow System</string>
+    <string name="settings_dynamic_color">Material You Dynamic Color</string>
+    <string name="settings_dynamic_color_miuix_summary">Miuix uses a fixed HyperOS neutral canvas and brand green; available under Material Design 3 only</string>
+    <string name="settings_dynamic_color_md3_summary">Matches your wallpaper palette; turn off to restore the default island green theme</string>
+    <string name="settings_design_style">Interface Style</string>
+    <string name="settings_style_active">Active</string>
+    <string name="settings_style_reserved">Reserved</string>
+    <string name="settings_style_fallback_notice">%1$s style hook selected; falling back to Material Design 3</string>
+
+    <string name="settings_section_island">Island &amp; Player</string>
+    <string name="settings_hemisphere">Hemisphere</string>
+    <string name="settings_hemisphere_summary">Applies to critter availability and the island event calendar</string>
+    <string name="settings_hemisphere_toggle_to_south">Northern Hemisphere, tap to switch to Southern</string>
+    <string name="settings_hemisphere_toggle_to_north">Southern Hemisphere, tap to switch to Northern</string>
+    <string name="settings_birthday">Player Birthday</string>
+    <string name="settings_birthday_unset">Not set (used for birthday calendar countdown)</string>
+    <string name="settings_birthday_clear">Clear</string>
+    <string name="settings_birthday_set">Set</string>
+    <string name="settings_birthday_edit">Edit</string>
+    <string name="settings_birthday_sheet_title">Set Player Birthday</string>
+    <string name="settings_birthday_clear_record">Clear</string>
+    <string name="settings_birthday_month">Month</string>
+    <string name="settings_birthday_day_header">Day (%1$d days)</string>
+    <string name="settings_birthday_save_action">Save as %1$s</string>
+
+    <string name="settings_section_backup">Progress &amp; Backup</string>
+    <string name="settings_progress_museum">Museum (%1$s)</string>
+    <string name="settings_progress_museum_detail">Critters %1$d/%2$d · Art %3$d/%4$d · Fossils %5$d/%6$d</string>
+    <string name="settings_progress_songs">K.K. Songs</string>
+    <string name="settings_progress_islanders">Islanders</string>
+    <string name="settings_progress_islanders_detail">Met %1$d/%2$d · Photos %3$d/%4$d</string>
+    <string name="settings_progress_cooking">Cooking Recipes</string>
+    <string name="settings_backup_title">JSON Backup &amp; Restore</string>
+    <string name="settings_backup_summary">Export a full backup bundle or web-compatible per-module JSON files</string>
+    <string name="settings_backup_export_file">Export JSON</string>
+    <string name="settings_backup_import_file">Import File</string>
+    <string name="settings_backup_copy_json">Copy JSON</string>
+    <string name="settings_backup_paste_json">Paste JSON</string>
+    <string name="settings_share_chooser">Share Island Progress</string>
+    <string name="settings_share_button">Share Progress Summary</string>
+
+    <string name="backup_module_all">Full Bundle</string>
+    <string name="backup_module_museum">Museum</string>
+    <string name="backup_module_songs">K.K. Songs</string>
+    <string name="backup_module_islanders">Islanders &amp; NPCs</string>
+    <string name="backup_module_cooking">Cooking</string>
+    <string name="backup_module_birthday">Birthday</string>
+
+    <string name="settings_reset_title">Start Over</string>
+    <string name="settings_reset_summary">Clears Museum, Songs, Islanders, Cooking, Flower progress, Turnip prices, Friendship, and Birthday, resetting to Northern Hemisphere</string>
+    <string name="settings_reset_button">Clear Data</string>
+    <string name="settings_reset_dialog_title">Start over from scratch?</string>
+    <string name="settings_reset_dialog_summary">This clears all Museum donations, K.K. Songs, Islander &amp; NPC records, Cooking recipes, Flower routes, Turnip prices, Birthday, and Friendship simulator data, and resets to Northern Hemisphere. This cannot be undone—export a JSON backup first.</string>
+    <string name="settings_reset_dialog_confirm">Clear All Data</string>
+    <string name="settings_dialog_cancel">Cancel</string>
+
+    <string name="settings_section_about">About</string>
+    <string name="settings_about_app_label">App Name</string>
+    <string name="settings_about_app_value">Island Field Notes</string>
+    <string name="settings_about_author_label">Author</string>
+    <string name="settings_about_version_label">Version</string>
+    <string name="settings_about_snapshot_label">Data Snapshot</string>
+    <string name="settings_about_footer">Includes %1$d critters, %2$d artworks, %3$d fossils, %4$d K.K. songs, %5$d villagers, and %6$d cooking recipes. Runs 100%% offline with zero network permissions; progress stays in local DataStore.</string>
+    <string name="settings_dismiss_feedback">Dismiss notice</string>
+
+    <string name="feedback_birthday_saved">Saved player birthday: %1$s</string>
+    <string name="feedback_birthday_cleared">Cleared player birthday</string>
+    <string name="feedback_reset_done">Cleared all island collection records and progress</string>
+    <string name="feedback_birthday_required">Set your player birthday above before exporting</string>
+    <string name="feedback_clipboard_unavailable">Clipboard unavailable; please export a JSON file instead</string>
+    <string name="feedback_export_file_ok">Exported %1$s JSON backup file</string>
+    <string name="feedback_export_file_fail">Failed to export %1$s backup</string>
+    <string name="feedback_export_write_fail">Could not write target file</string>
+    <string name="feedback_import_too_large">Selected file exceeds the 5 MB limit; please choose a valid JSON backup</string>
+    <string name="feedback_import_read_fail">Could not read selected file</string>
+    <string name="feedback_import_fail">Unrecognized %1$s JSON backup file</string>
+    <string name="feedback_copy_ok">Copied %1$s JSON to clipboard</string>
+    <string name="feedback_copy_fail">Failed to copy %1$s backup</string>
+    <string name="feedback_clipboard_empty">No JSON text found in clipboard</string>
+    <string name="feedback_clipboard_import_fail">Unrecognized %1$s JSON in clipboard</string>
+    <string name="feedback_import_ok">Restored %1$s progress</string>
+
+    <string name="share_header">Island Field Notes Progress (%1$s)</string>
+    <string name="share_museum">Museum: %1$d / %2$d (Critters %3$d/%4$d · Art %5$d/%6$d · Fossils %7$d/%8$d)</string>
+    <string name="share_songs">K.K. Songs: %1$d / %2$d</string>
+    <string name="share_islanders">Islanders: Met %1$d/%2$d · Photos %3$d/%4$d</string>
+    <string name="share_cooking">Cooking Recipes: %1$d / %2$d</string>
+    <string name="share_birthday">Player Birthday: %1$s</string>
+
+    <string name="help_footer">Offline snapshot: %1$s · Runs locally with zero network permissions</string>
+    <string name="help_flowers_title">Flower Breeding Help</string>
+    <string name="help_flowers_summary">Covers breeding routes, shop seed genes, and a Mendelian cross calculator for all 8 ACNH flower species.</string>
+    <string name="help_flowers_tip1_h">Breeding Routes</string>
+    <string name="help_flowers_tip1_b">Pick any target hybrid to view generation-by-generation steps and probabilities from shop seeds; tap Simulate Step to load it in the calculator.</string>
+    <string name="help_flowers_tip2_h">Cross Calculator</string>
+    <string name="help_flowers_tip2_b">Tap either parent card to choose shop seeds, bred intermediates, or Unknown Source (which computes exact min–max probability ranges).</string>
+    <string name="help_flowers_tip3_h">Breeding Guide</string>
+    <string name="help_flowers_tip3_b">Includes seed bag genotypes, Aa x Aa Punnett squares, isolated pairing layouts, cloning rules, and probability reading tips.</string>
+
+    <string name="help_museum_title">Museum Collection Help</string>
+    <string name="help_museum_summary">Includes 43 artworks with forgery comparisons, 200 critters with active schedules, and 73 fossils.</string>
+    <string name="help_museum_tip1_h">Art Authentication</string>
+    <string name="help_museum_tip1_b">Tap any painting or statue to toggle genuine vs. forged views, inspect close-up clues, and mark donations.</string>
+    <string name="help_museum_tip2_h">Critter Schedules</string>
+    <string name="help_museum_tip2_b">Switch Northern/Southern Hemisphere anytime; filter by Catchable Now, Leaving Next Month, or custom month and hour.</string>
+    <string name="help_museum_tip3_h">Fossil Catalog</string>
+    <string name="help_museum_tip3_b">Sort by catalog order or Bell value and browse complete multi-part dinosaur skeletons.</string>
+
+    <string name="help_islanders_title">Islanders &amp; Events Help</string>
+    <string name="help_islanders_summary">Covers 417 villagers, 52 active NPCs, 19 legacy NPCs, friendship &amp; unlock guides, event calendar, and birthdays.</string>
+    <string name="help_islanders_tip1_h">Separate Progress Tracks</string>
+    <string name="help_islanders_tip1_b">Villagers, active NPCs (46 with photos), and 15 amiibo-cameo legacy NPCs track Met and Photo independently.</string>
+    <string name="help_islanders_tip2_h">Friendship &amp; Unlocks</string>
+    <string name="help_islanders_tip2_b">Includes a 0–255 friendship &amp; photo-chance simulator plus base game, free update, and DLC unlock roadmaps.</string>
+    <string name="help_islanders_tip3_h">Calendar &amp; Birthdays</string>
+    <string name="help_islanders_tip3_b">Computes hemisphere, lunar, and Easter-based event dates automatically; set your birthday in Settings for countdowns.</string>
+
+    <string name="help_songs_title">K.K. Songs Help</string>
+    <string name="help_songs_summary">Catalog of all 107 K.K. Slider songs with a spinning vinyl preview sheet and collection tracking.</string>
+    <string name="help_songs_tip1_h">Filter &amp; Discover</string>
+    <string name="help_songs_tip1_b">Search by song name, filter by Owned/Missing or Saturday mood, sort by duration, or roll a Random Pick.</string>
+    <string name="help_songs_tip2_h">Villager Favorites</string>
+    <string name="help_songs_tip2_b">Tap any album to open the vinyl sheet, see which villagers favor that track, and toggle ownership.</string>
+
+    <string name="help_cooking_title">Cooking &amp; Ingredients Help</string>
+    <string name="help_cooking_summary">Includes all 141 cooking recipes, 42 categorized ingredients, and a pantry reverse-lookup matcher.</string>
+    <string name="help_cooking_tip1_h">Batch Scaling</string>
+    <string name="help_cooking_tip1_b">Tap any recipe to view ingredients and scale portions from 1x to 20x with live Bell and material totals.</string>
+    <string name="help_cooking_tip2_h">Pantry Match</string>
+    <string name="help_cooking_tip2_b">Select ingredients on hand in Pantry Match to find Ready to Cook and 1 Ingredient Short recipes.</string>
+
+    <string name="err_save_invalid_museum">Could not recognize Museum save version, hemisphere, or records</string>
+    <string name="err_save_unsupported_museum_version">Unsupported Museum save version: %1$d</string>
+    <string name="err_save_invalid_music">Could not recognize K.K. Songs save file</string>
+    <string name="err_save_unsupported_music_version">Unsupported K.K. Songs save version: %1$d</string>
+    <string name="err_save_invalid_islanders">Could not recognize Islanders save version</string>
+    <string name="err_save_unsupported_islanders_version">Unsupported Islanders save version: %1$d</string>
+    <string name="err_save_too_many_residents">At most %1$d current residents can be saved</string>
+    <string name="err_save_missing_track">Backup is missing %1$s records</string>
+    <string name="err_save_invalid_cooking">Could not recognize Cooking save file</string>
+    <string name="err_save_unsupported_cooking_version">Unsupported Cooking save version: %1$d</string>
+    <string name="err_save_invalid_flowers">Could not recognize Flower progress data</string>
+    <string name="err_save_unsupported_flowers_version">Unsupported Flower progress version: %1$d</string>
+    <string name="err_save_invalid_turnips">Could not recognize Turnip prices data</string>
+    <string name="err_save_unsupported_turnips_version">Unsupported Turnip prices version: %1$d</string>
+    <string name="err_save_invalid_birthday">Could not recognize Player Birthday save</string>
+    <string name="err_save_unsupported_birthday_version">Unsupported Player Birthday save version: %1$d</string>
+    <string name="err_save_invalid_full">Could not recognize full backup format or version</string>
+    <string name="err_save_unsupported_full_version">Unsupported full backup version: %1$d</string>
+    <string name="err_save_invalid_record_list">Unrecognized record list format in backup</string>
+    <string name="err_save_invalid_ids">Unrecognized %1$s IDs in backup</string>
+
+    <string name="save_field_critters">Critters</string>
+    <string name="save_field_artworks">Artworks</string>
+    <string name="save_field_fossils">Fossils</string>
+    <string name="save_field_songs">K.K. Songs</string>
+    <string name="save_field_residents">Current Residents</string>
+    <string name="save_field_villagers_met">Villagers Met</string>
+    <string name="save_field_villagers_photos">Villagers Photos</string>
+    <string name="save_field_npcs_met">NPCs Met</string>
+    <string name="save_field_npcs_photos">NPCs Photos</string>
+    <string name="save_field_archive_met">Legacy NPCs Met</string>
+    <string name="save_field_archive_photos">Legacy NPCs Photos</string>
+    <string name="save_field_recipes">Cooking Recipes</string>
+    <string name="save_field_met_track">Met</string>
+    <string name="save_field_photos_track">Photos</string>
 </resources>

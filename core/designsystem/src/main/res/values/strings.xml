@@ -1,0 +1,15 @@
+<resources>
+    <string name="ds_error_load_title">Failed to load content</string>
+    <string name="ds_action_retry">Retry</string>
+    <string name="ds_search_clear">Clear search</string>
+    <string name="ds_filter_reset">Reset</string>
+    <string name="ds_batch_enter">Select</string>
+    <string name="ds_batch_exit">Exit multi-select</string>
+    <string name="ds_batch_selected_count">%1$d selected</string>
+    <string name="ds_batch_clear">Clear</string>
+    <string name="ds_batch_deselect_all">Deselect all</string>
+    <string name="ds_batch_select_all_compact">All (%1$d)</string>
+    <string name="ds_batch_select_all_visible">Select all (%1$d)</string>
+    <string name="ds_style_md3_summary">Native Material 3 rounded shapes and color roles</string>
+    <string name="ds_style_miuix_summary">HyperOS visual styling with neutral canvas, crisp cards, and continuous G2 corners</string>
+</resources>

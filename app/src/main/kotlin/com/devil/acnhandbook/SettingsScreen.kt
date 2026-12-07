@@ -66,6 +66,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
@@ -99,10 +100,15 @@ import top.yukonga.miuix.kmp.basic.SmallTitle as MiuixSmallTitle
 import top.yukonga.miuix.kmp.extra.SuperArrow
 import top.yukonga.miuix.kmp.extra.SuperSwitch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.model.ThemeColorMode
+import java.time.Month
+import java.time.format.TextStyle
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -110,11 +116,13 @@ fun SettingsScreen(
     themeColorMode: ThemeColorMode,
     appDesignStyle: AppDesignStyle,
     dynamicColor: Boolean,
+    appLanguage: AppLanguage = AppLanguage.System,
     summary: ArchiveSummaryUiState,
     feedback: BackupFeedback?,
     onSelectThemeColorMode: (ThemeColorMode) -> Unit,
     onSelectAppDesignStyle: (AppDesignStyle) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
+    onSelectAppLanguage: (AppLanguage) -> Unit = {},
     onSelectHemisphere: (Hemisphere) -> Unit,
     onSaveBirthday: (Int, Int) -> Unit,
     onClearBirthday: () -> Unit,
@@ -131,6 +139,7 @@ fun SettingsScreen(
     nestedScrollConnection: NestedScrollConnection? = null,
 ) {
     val context = LocalContext.current
+    val activeLocale = AppLocaleManager.currentLocale(context)
     val haptic = LocalHapticFeedback.current
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     var selectedModule by rememberSaveable { mutableStateOf(BackupModule.All) }
@@ -172,16 +181,16 @@ fun SettingsScreen(
             ) {
             item(key = "section_appearance") {
                 SettingsSectionCard(
-                    title = "外观与风格",
+                    title = stringResource(R.string.settings_section_appearance),
                     icon = AcnhIcons.Palette,
                 ) {
                     Text(
-                        text = "颜色模式",
+                        text = stringResource(R.string.settings_color_mode),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     AcnhSegmentedTabs(
-                        options = ThemeColorMode.entries.map { it.label() },
+                        options = ThemeColorMode.entries.map { stringResource(it.labelRes()) },
                         selectedIndex = ThemeColorMode.entries.indexOf(themeColorMode),
                         onSelect = { index ->
                             val mode = ThemeColorMode.entries[index]
@@ -194,6 +203,47 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.settings_language),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_language_summary),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            AppLanguage.entries.forEach { lang ->
+                                AcnhFilterChip(
+                                    selected = appLanguage == lang,
+                                    onClick = {
+                                        if (appLanguage != lang) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onSelectAppLanguage(lang)
+                                        }
+                                    },
+                                    label = { Text(lang.displayLabel()) },
+                                    unselectedContainerColor = if (isMiuix) {
+                                        MiuixTheme.colorScheme.surfaceContainerHigh
+                                    } else {
+                                        null
+                                    },
+                                    modifier = Modifier.testTag(AcnhTestTags.settingsLanguageOption(lang.wire)),
+                                )
+                            }
+                        }
+                    }
+
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         if (isMiuix) {
@@ -201,8 +251,8 @@ fun SettingsScreen(
                                 checked = false,
                                 onCheckedChange = {},
                                 enabled = false,
-                                title = "Material You 动态配色",
-                                summary = "Miuix 风格固定使用 HyperOS 中性画布与品牌绿，仅在 Material Design 3 下生效",
+                                title = stringResource(R.string.settings_dynamic_color),
+                                summary = stringResource(R.string.settings_dynamic_color_miuix_summary),
                                 insideMargin = PaddingValues(vertical = 4.dp),
                                 modifier = Modifier
                                     .testTag(AcnhTestTags.SETTINGS_DYNAMIC_COLOR)
@@ -221,12 +271,12 @@ fun SettingsScreen(
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
                                     Text(
-                                        text = "Material You 动态配色",
+                                        text = stringResource(R.string.settings_dynamic_color),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
-                                        text = "提取当前系统壁纸色系，关闭后恢复默认动森绿主题",
+                                        text = stringResource(R.string.settings_dynamic_color_md3_summary),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -247,17 +297,17 @@ fun SettingsScreen(
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "应用界面风格",
+                            text = stringResource(R.string.settings_design_style),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         AcnhStyleRegistry.renderers.forEach { renderer ->
                             UiStyleOptionRow(
                                 displayName = renderer.displayName,
-                                summary = renderer.summary,
+                                summary = stringResource(renderer.summaryRes),
                                 badgeText = when {
-                                    appDesignStyle == renderer.style -> "当前使用"
-                                    !renderer.isAvailable -> "接口预留"
+                                    appDesignStyle == renderer.style -> stringResource(R.string.settings_style_active)
+                                    !renderer.isAvailable -> stringResource(R.string.settings_style_reserved)
                                     else -> null
                                 },
                                 selected = appDesignStyle == renderer.style,
@@ -278,7 +328,10 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                             ) {
                                 Text(
-                                    text = "已选中 ${activeRenderer.displayName} 风格接口；当前未引入外部组件库，暂以 Material Design 3 兼容渲染",
+                                    text = stringResource(
+                                        R.string.settings_style_fallback_notice,
+                                        activeRenderer.displayName,
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     modifier = Modifier
@@ -293,7 +346,7 @@ fun SettingsScreen(
 
             item(key = "section_island") {
                 SettingsSectionCard(
-                    title = "小岛与玩家偏好",
+                    title = stringResource(R.string.settings_section_island),
                     icon = AcnhIcons.CalendarToday,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -307,12 +360,12 @@ fun SettingsScreen(
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Text(
-                                    text = "所在半球",
+                                    text = stringResource(R.string.settings_hemisphere),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = "同步作用于图鉴可抓时段与岛民活动日历",
+                                    text = stringResource(R.string.settings_hemisphere_summary),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -335,18 +388,23 @@ fun SettingsScreen(
                                     AcnhHemisphereGlobeIcon(
                                         isNorth = summary.hemisphere == Hemisphere.North,
                                         tint = MaterialTheme.colorScheme.primary,
-                                        contentDescription = if (summary.hemisphere == Hemisphere.North) {
-                                            "当前北半球，点按切换为南半球"
-                                        } else {
-                                            "当前南半球，点按切换为北半球"
-                                        },
+                                        contentDescription = stringResource(
+                                            if (summary.hemisphere == Hemisphere.North) {
+                                                R.string.settings_hemisphere_toggle_to_south
+                                            } else {
+                                                R.string.settings_hemisphere_toggle_to_north
+                                            },
+                                        ),
                                         modifier = Modifier.size(26.dp),
                                     )
                                 }
                             }
                         }
                         AcnhSegmentedTabs(
-                            options = listOf("北半球", "南半球"),
+                            options = listOf(
+                                stringResource(R.string.hemisphere_north),
+                                stringResource(R.string.hemisphere_south),
+                            ),
                             selectedIndex = if (summary.hemisphere == Hemisphere.North) 0 else 1,
                             onSelect = { index ->
                                 val hemisphere = Hemisphere.entries[index]
@@ -361,10 +419,13 @@ fun SettingsScreen(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
+                    val birthdaySummaryText = summary.birthday?.let {
+                        BirthdayCalculator.formatMonthDay(it.month, it.day, activeLocale)
+                    } ?: stringResource(R.string.settings_birthday_unset)
                     if (isMiuix) {
                         SuperArrow(
-                            title = "玩家生日",
-                            summary = summary.birthday?.let { "${it.month} 月 ${it.day} 日" } ?: "未设置（用于岛民生日日历倒计时）",
+                            title = stringResource(R.string.settings_birthday),
+                            summary = birthdaySummaryText,
                             onClick = { showBirthdayDialog = true },
                             insideMargin = PaddingValues(vertical = 4.dp),
                             modifier = Modifier.testTag(AcnhTestTags.SETTINGS_BIRTHDAY_ACTION),
@@ -380,12 +441,12 @@ fun SettingsScreen(
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Text(
-                                    text = "玩家生日",
+                                    text = stringResource(R.string.settings_birthday),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = summary.birthday?.let { "${it.month} 月 ${it.day} 日" } ?: "未设置（用于岛民生日日历倒计时）",
+                                    text = birthdaySummaryText,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -396,7 +457,7 @@ fun SettingsScreen(
                                         onClick = onClearBirthday,
                                         modifier = Modifier.heightIn(min = 48.dp),
                                     ) {
-                                        Text("清除")
+                                        Text(stringResource(R.string.settings_birthday_clear))
                                     }
                                 }
                                 AcnhOutlinedButton(
@@ -405,7 +466,15 @@ fun SettingsScreen(
                                         .heightIn(min = 48.dp)
                                         .testTag(AcnhTestTags.SETTINGS_BIRTHDAY_ACTION),
                                 ) {
-                                    Text(if (summary.birthday == null) "设置" else "修改")
+                                    Text(
+                                        stringResource(
+                                            if (summary.birthday == null) {
+                                                R.string.settings_birthday_set
+                                            } else {
+                                                R.string.settings_birthday_edit
+                                            },
+                                        ),
+                                    )
                                 }
                             }
                         }
@@ -414,32 +483,50 @@ fun SettingsScreen(
             }
 
             item(key = "section_backup") {
+                val hemiLabel = stringResource(
+                    if (summary.hemisphere == Hemisphere.North) R.string.hemisphere_north else R.string.hemisphere_south,
+                )
+                val shareChooserTitle = stringResource(R.string.settings_share_chooser)
                 SettingsSectionCard(
-                    title = "存档概览与导入导出",
+                    title = stringResource(R.string.settings_section_backup),
                     icon = AcnhIcons.Archive,
                 ) {
                     ProgressRow(
-                        label = "博物馆收集 (${if (summary.hemisphere == Hemisphere.North) "北半球" else "南半球"})",
+                        label = stringResource(R.string.settings_progress_museum, hemiLabel),
                         current = summary.museumDonatedCount,
                         total = summary.museumTotalCount,
-                        detail = "生物 ${summary.crittersDonated}/${summary.crittersTotal} · 艺术品 ${summary.artworksDonated}/${summary.artworksTotal} · 化石 ${summary.fossilsDonated}/${summary.fossilsTotal}",
+                        detail = stringResource(
+                            R.string.settings_progress_museum_detail,
+                            summary.crittersDonated,
+                            summary.crittersTotal,
+                            summary.artworksDonated,
+                            summary.artworksTotal,
+                            summary.fossilsDonated,
+                            summary.fossilsTotal,
+                        ),
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ProgressRow(
-                        label = "K.K. 唱片",
+                        label = stringResource(R.string.settings_progress_songs),
                         current = summary.songsOwned,
                         total = summary.songsTotal,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ProgressRow(
-                        label = "岛民档案",
+                        label = stringResource(R.string.settings_progress_islanders),
                         current = summary.villagersMet,
                         total = summary.villagersTotal,
-                        detail = "已相遇 ${summary.villagersMet}/${summary.villagersTotal} · 已获照片 ${summary.villagerPhotos}/${summary.villagersTotal}",
+                        detail = stringResource(
+                            R.string.settings_progress_islanders_detail,
+                            summary.villagersMet,
+                            summary.villagersTotal,
+                            summary.villagerPhotos,
+                            summary.villagersTotal,
+                        ),
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ProgressRow(
-                        label = "料理食谱",
+                        label = stringResource(R.string.settings_progress_cooking),
                         current = summary.cookingLearned,
                         total = summary.recipesTotal,
                     )
@@ -448,13 +535,13 @@ fun SettingsScreen(
 
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            text = "JSON 备份导出与恢复",
+                            text = stringResource(R.string.settings_backup_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "支持导出全部进度合集，或单独导出与网页版互通的分模块 JSON 文件",
+                            text = stringResource(R.string.settings_backup_summary),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -467,7 +554,7 @@ fun SettingsScreen(
                                 AcnhFilterChip(
                                     selected = selectedModule == module,
                                     onClick = { selectedModule = module },
-                                    label = { Text(module.label) },
+                                    label = { Text(stringResource(module.labelRes)) },
                                     unselectedContainerColor = if (isMiuix) {
                                         MiuixTheme.colorScheme.surfaceContainerHigh
                                     } else {
@@ -493,7 +580,7 @@ fun SettingsScreen(
                                     .weight(1f)
                                     .heightIn(min = 48.dp),
                             ) {
-                                Text("导出 JSON")
+                                Text(stringResource(R.string.settings_backup_export_file))
                             }
                             AcnhOutlinedButton(
                                 onClick = {
@@ -503,7 +590,7 @@ fun SettingsScreen(
                                     .weight(1f)
                                     .heightIn(min = 48.dp),
                             ) {
-                                Text("导入恢复")
+                                Text(stringResource(R.string.settings_backup_import_file))
                             }
                         }
 
@@ -535,7 +622,7 @@ fun SettingsScreen(
                                     .weight(1f)
                                     .heightIn(min = 48.dp),
                             ) {
-                                Text("复制 JSON")
+                                Text(stringResource(R.string.settings_backup_copy_json))
                             }
                             AcnhOutlinedButton(
                                 onClick = {
@@ -551,7 +638,7 @@ fun SettingsScreen(
                                     .weight(1f)
                                     .heightIn(min = 48.dp),
                             ) {
-                                Text("剪贴板导入")
+                                Text(stringResource(R.string.settings_backup_paste_json))
                             }
                         }
 
@@ -562,7 +649,7 @@ fun SettingsScreen(
                                     putExtra(Intent.EXTRA_TEXT, onBuildShareText())
                                 }
                                 runCatching {
-                                    context.startActivity(Intent.createChooser(sendIntent, "分享小岛图鉴进度"))
+                                    context.startActivity(Intent.createChooser(sendIntent, shareChooserTitle))
                                 }
                             },
                             modifier = Modifier.align(Alignment.End),
@@ -573,7 +660,7 @@ fun SettingsScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.size(6.dp))
-                            Text("分享小岛进度摘要")
+                            Text(stringResource(R.string.settings_share_button))
                         }
                     }
                 }
@@ -610,14 +697,14 @@ fun SettingsScreen(
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Text(
-                                    text = "从头开始",
+                                    text = stringResource(R.string.settings_reset_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onErrorContainer,
                                 )
                             }
                             Text(
-                                text = "清空博物馆、唱片、岛民、料理食谱、花卉进度、大头菜报价、好感度与生日，并重置为北半球",
+                                text = stringResource(R.string.settings_reset_summary),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.88f),
                             )
@@ -635,7 +722,10 @@ fun SettingsScreen(
                                     .heightIn(min = 48.dp)
                                     .testTag(AcnhTestTags.SETTINGS_RESET_BUTTON),
                             ) {
-                                Text("清空数据", color = MaterialTheme.colorScheme.onError)
+                                Text(
+                                    stringResource(R.string.settings_reset_button),
+                                    color = MaterialTheme.colorScheme.onError,
+                                )
                             }
                         } else {
                             Button(
@@ -648,7 +738,7 @@ fun SettingsScreen(
                                     .heightIn(min = 48.dp)
                                     .testTag(AcnhTestTags.SETTINGS_RESET_BUTTON),
                             ) {
-                                Text("清空数据")
+                                Text(stringResource(R.string.settings_reset_button))
                             }
                         }
                     }
@@ -657,19 +747,39 @@ fun SettingsScreen(
 
             item(key = "section_about") {
                 SettingsSectionCard(
-                    title = "关于动森小手册",
+                    title = stringResource(R.string.settings_section_about),
                     icon = AcnhIcons.Info,
                 ) {
-                    AboutKeyValueRow(label = "应用名称", value = "动森小手册 · Island Field Notes")
+                    AboutKeyValueRow(
+                        label = stringResource(R.string.settings_about_app_label),
+                        value = stringResource(R.string.settings_about_app_value),
+                    )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    AboutKeyValueRow(label = "作者", value = "Gamma12138")
+                    AboutKeyValueRow(
+                        label = stringResource(R.string.settings_about_author_label),
+                        value = "Gamma12138",
+                    )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    AboutKeyValueRow(label = "应用版本", value = "v${BuildConfig.VERSION_NAME}")
+                    AboutKeyValueRow(
+                        label = stringResource(R.string.settings_about_version_label),
+                        value = "v${BuildConfig.VERSION_NAME}",
+                    )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    AboutKeyValueRow(label = "数据快照", value = summary.sourceCommit)
+                    AboutKeyValueRow(
+                        label = stringResource(R.string.settings_about_snapshot_label),
+                        value = summary.sourceCommit,
+                    )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
-                        text = "已内置 ${summary.crittersTotal} 种生物、${summary.artworksTotal} 件艺术品、${summary.fossilsTotal} 件化石、${summary.songsTotal} 张唱片、${summary.villagersTotal} 位岛民与 ${summary.recipesTotal} 道料理食谱；全本地运行且零网络权限，你的进度仅保存于本机 DataStore",
+                        text = stringResource(
+                            R.string.settings_about_footer,
+                            summary.crittersTotal,
+                            summary.artworksTotal,
+                            summary.fossilsTotal,
+                            summary.songsTotal,
+                            summary.villagersTotal,
+                            summary.recipesTotal,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -716,7 +826,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = fb.message,
+                                text = fb.resolveMessage(context),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.weight(1f),
@@ -724,7 +834,7 @@ fun SettingsScreen(
                             AcnhIconButton(onClick = onDismissFeedback) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
-                                    contentDescription = "关闭提示",
+                                    contentDescription = stringResource(R.string.settings_dismiss_feedback),
                                     modifier = Modifier.size(18.dp),
                                 )
                             }
@@ -987,6 +1097,8 @@ private fun BirthdayPickerSheet(
     onSave: (Int, Int) -> Unit,
     onClear: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val activeLocale = AppLocaleManager.currentLocale(context)
     val haptic = LocalHapticFeedback.current
     var month by rememberSaveable(initial?.month) { mutableIntStateOf((initial?.month ?: 1).coerceIn(1, 12)) }
     val maxDay = maxDayOfMonth(month)
@@ -1013,7 +1125,7 @@ private fun BirthdayPickerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "设置玩家生日",
+                    text = stringResource(R.string.settings_birthday_sheet_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
@@ -1022,13 +1134,13 @@ private fun BirthdayPickerSheet(
                         onClick = onClear,
                         isDestructive = true,
                     ) {
-                        Text("清除记录")
+                        Text(stringResource(R.string.settings_birthday_clear_record))
                     }
                 }
             }
 
             Text(
-                text = "月份",
+                text = stringResource(R.string.settings_birthday_month),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1047,7 +1159,7 @@ private fun BirthdayPickerSheet(
                                     val newMax = maxDayOfMonth(m)
                                     if (day > newMax) day = newMax
                                 },
-                                label = { Text("${m}月") },
+                                label = { Text(formatShortMonth(m, activeLocale)) },
                                 unselectedContainerColor = if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
                                     MiuixTheme.colorScheme.surfaceContainerHigh
                                 } else {
@@ -1061,7 +1173,7 @@ private fun BirthdayPickerSheet(
             }
 
             Text(
-                text = "日期 (${month}月共 $maxDay 天)",
+                text = stringResource(R.string.settings_birthday_day_header, maxDay),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1119,7 +1231,12 @@ private fun BirthdayPickerSheet(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text("保存为 ${month} 月 ${day} 日")
+                Text(
+                    stringResource(
+                        R.string.settings_birthday_save_action,
+                        BirthdayCalculator.formatMonthDay(month, day, activeLocale),
+                    ),
+                )
             }
         }
     }
@@ -1132,11 +1249,11 @@ private fun ResetProgressConfirmDialog(
 ) {
     AcnhAlertDialog(
         onDismissRequest = onDismiss,
-        title = "确定要从头开始吗",
-        summary = "此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、料理食谱已学会记录、花卉培育进度、大头菜报价、玩家生日与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份",
-        confirmLabel = "确认从头开始",
+        title = stringResource(R.string.settings_reset_dialog_title),
+        summary = stringResource(R.string.settings_reset_dialog_summary),
+        confirmLabel = stringResource(R.string.settings_reset_dialog_confirm),
         onConfirm = onConfirm,
-        dismissLabel = "取消",
+        dismissLabel = stringResource(R.string.settings_dialog_cancel),
         isDestructive = true,
     )
 }
@@ -1147,10 +1264,24 @@ private fun maxDayOfMonth(month: Int): Int = when (month) {
     else -> 31
 }
 
-private fun ThemeColorMode.label(): String = when (this) {
-    ThemeColorMode.System -> "跟随系统"
-    ThemeColorMode.Light -> "亮色"
-    ThemeColorMode.Dark -> "深色"
+private fun formatShortMonth(month: Int, locale: Locale): String {
+    val lang = locale.language.lowercase(Locale.ROOT)
+    return if (lang == "zh" || lang == "ja") "${month}月" else Month.of(month).getDisplayName(TextStyle.SHORT, locale)
+}
+
+private fun ThemeColorMode.labelRes(): Int = when (this) {
+    ThemeColorMode.System -> R.string.settings_theme_system
+    ThemeColorMode.Light -> R.string.settings_theme_light
+    ThemeColorMode.Dark -> R.string.settings_theme_dark
+}
+
+@Composable
+private fun AppLanguage.displayLabel(): String = when (this) {
+    AppLanguage.System -> stringResource(R.string.settings_language_system)
+    AppLanguage.ZhHans -> "简体中文"
+    AppLanguage.ZhHant -> "繁體中文"
+    AppLanguage.Japanese -> "日本語"
+    AppLanguage.English -> "English"
 }
 
 private fun ThemeColorMode.iconVector(): ImageVector = when (this) {

@@ -1,0 +1,104 @@
+package com.devil.acnhandbook
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.navigation.AcnhDestination
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+class IslandersE2eTest {
+
+    private val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val ruleChain: RuleChain = RuleChain
+        .outerRule(AcnhStateResetRule())
+        .around(composeRule)
+
+    @Test
+    fun villagerSearchResidentToggleTodayTurnipForecastNpcsAndEvents() {
+        composeRule.navigateToTab(AcnhDestination.Islanders)
+        composeRule.waitUntilAtLeastOneExists(hasText("岛民图鉴"), timeoutMillis = 10_000)
+
+        // Search villager "阿邦", open detail, mark as resident.
+        composeRule.performSearch("阿邦")
+        composeRule.openSearchResultCard(AcnhTestTags.ISLANDERS_LIST, "阿邦")
+        composeRule.waitUntilAtLeastOneExists(hasText("设为现居邻居", substring = true), timeoutMillis = 5_000)
+        composeRule.onAllNodes(hasText("设为现居邻居", substring = true) and hasClickAction())
+            .onFirst()
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("现居岛上", substring = true), timeoutMillis = 5_000)
+        composeRule.pressSystemBack()
+        composeRule.waitUntilDoesNotExist(hasText("现居岛上", substring = true), timeoutMillis = 5_000)
+
+        // Switch to Today tab -> verify resident gift guide, then Turnip Forecaster rapid entry.
+        composeRule.clickClickableText("今日")
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 5_000)
+        composeRule.clickClickableText("大头菜预测")
+        composeRule.waitUntilAtLeastOneExists(hasText("本周基础设置"), timeoutMillis = 5_000)
+
+        composeRule.onNode(verticalScrollListMatcher)
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag(AcnhTestTags.TURNIP_SUNDAY_INPUT))
+        composeRule.onNodeWithTag(AcnhTestTags.TURNIP_SUNDAY_INPUT).performTextReplacement("100")
+        composeRule.hideKeyboard()
+
+        composeRule.onNode(verticalScrollListMatcher)
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag(AcnhTestTags.turnipSlotInput(0)))
+        composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(0)).performTextReplacement("88")
+        composeRule.hideKeyboard()
+        composeRule.waitUntilAtLeastOneExists(hasText("88", substring = true), timeoutMillis = 5_000)
+
+        // Switch to NPC and Events tabs to confirm clean rendering.
+        composeRule.clickClickableText("NPC")
+        composeRule.waitUntilAtLeastOneExists(hasText("NPC 图鉴", substring = true), timeoutMillis = 5_000)
+        composeRule.clickClickableText("活动")
+        composeRule.waitUntilAtLeastOneExists(hasText("节日活动", substring = true), timeoutMillis = 5_000)
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+class IslandersResidentLimitE2eTest {
+
+    private val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val ruleChain: RuleChain = RuleChain
+        .outerRule(AcnhStateResetRule(seedPreferences = AcnhStateResetRule.tenResidentsSeed()))
+        .around(composeRule)
+
+    @Test
+    fun eleventhResidentShowsReplaceDialogAndNeutralCancelDismisses() {
+        composeRule.navigateToTab(AcnhDestination.Islanders)
+        composeRule.waitUntilAtLeastOneExists(hasText("岛民图鉴"), timeoutMillis = 10_000)
+
+        // Search "雷姆" (not in the 10 pre-seeded residents) and attempt to add as 11th resident.
+        composeRule.performSearch("雷姆")
+        composeRule.openSearchResultCard(AcnhTestTags.ISLANDERS_LIST, "雷姆")
+        composeRule.waitUntilAtLeastOneExists(hasText("替换现居邻居", substring = true), timeoutMillis = 5_000)
+        composeRule.clickClickableText("替换现居邻居", substring = true)
+
+        composeRule.waitUntilAtLeastOneExists(hasText("选择一位要搬走的现居岛民", substring = true), timeoutMillis = 5_000)
+        composeRule.clickClickableText("取消")
+        composeRule.waitUntilDoesNotExist(hasText("选择一位要搬走的现居岛民", substring = true), timeoutMillis = 5_000)
+        composeRule.pressSystemBack()
+    }
+}

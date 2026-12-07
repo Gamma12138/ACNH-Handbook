@@ -15,12 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,11 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.flowers.BreedingStep
 
@@ -147,36 +144,14 @@ private fun FlowersSegmentedTabs(
     compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        FlowersTab.entries.forEachIndexed { index, tab ->
-            SegmentedButton(
-                selected = selectedTab == tab,
-                onClick = { onSelectTab(tab) },
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    count = FlowersTab.entries.size,
-                ),
-                icon = {
-                    if (!compact) {
-                        SegmentedButtonDefaults.Icon(active = selectedTab == tab) {
-                            Icon(
-                                imageVector = tab.icon(),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                },
-                label = {
-                    Text(
-                        text = tab.label,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-            )
-        }
-    }
+    AcnhSegmentedTabs(
+        options = FlowersTab.entries.map { it.label },
+        selectedIndex = FlowersTab.entries.indexOf(selectedTab).coerceAtLeast(0),
+        onSelect = { onSelectTab(FlowersTab.entries[it]) },
+        compact = compact,
+        leadingIcons = FlowersTab.entries.map { it.icon() },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -198,7 +173,7 @@ private fun SpeciesSelectorRow(
     ) {
         items(speciesOptions, key = { it.id }) { option ->
             val selected = option.id == selectedSpeciesId
-            FilterChip(
+            AcnhFilterChip(
                 selected = selected,
                 onClick = { onSelectSpecies(option.id) },
                 modifier = Modifier.heightIn(min = 48.dp),
@@ -227,7 +202,7 @@ internal fun FlowerColorChip(
     onClick: () -> Unit,
     iconSize: Dp,
 ) {
-    FilterChip(
+    AcnhFilterChip(
         selected = selected,
         onClick = onClick,
         modifier = Modifier.heightIn(min = 48.dp),

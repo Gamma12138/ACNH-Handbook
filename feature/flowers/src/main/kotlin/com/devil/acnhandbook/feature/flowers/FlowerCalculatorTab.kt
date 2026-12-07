@@ -23,19 +23,12 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,11 +44,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
+import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
-import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
+import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.domain.flowers.ColorOutcome
 import com.devil.acnhandbook.domain.flowers.GeneticsEngine
 import com.devil.acnhandbook.domain.flowers.ParentVariant
@@ -239,12 +237,11 @@ private fun ParentSelectorCard(
     onClick: () -> Unit,
 ) {
     val flowerColor = catalog.color(variant.source.color)
-    ElevatedCard(
+    AcnhCard(
         onClick = onClick,
+        cornerRadius = 16.dp,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(
             modifier = Modifier
@@ -306,11 +303,13 @@ private fun ParentSelectorCard(
                 )
             }
 
-            AssistChip(
+            AcnhOutlinedButton(
                 onClick = onClick,
-                label = { Text("更换") },
-                modifier = Modifier.heightIn(min = 48.dp),
-            )
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.heightIn(min = 42.dp),
+            ) {
+                Text("更换")
+            }
         }
     }
 }
@@ -327,11 +326,13 @@ private fun ColorOutcomeCard(
     onOpenRoute: () -> Unit,
 ) {
     val flowerTitle = "${outcome.colorLabel}$speciesName"
-    OutlinedCard(
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    AcnhCard(
+        cornerRadius = 16.dp,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+        containerColor = if (isMiuix) null else MaterialTheme.colorScheme.surface,
+        border = if (isMiuix) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        tonalElevation = 0.dp,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -428,7 +429,7 @@ private fun ColorOutcomeCard(
                     }
 
                     if (hasRoute) {
-                        OutlinedButton(
+                        AcnhOutlinedButton(
                             onClick = onOpenRoute,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -449,7 +450,7 @@ private fun ColorOutcomeCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ParentPickerBottomSheet(
     slot: ParentSlot,
@@ -460,21 +461,18 @@ internal fun ParentPickerBottomSheet(
     onConfirm: (color: String, sourceKey: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     var selectedColor by rememberSaveable(slot, speciesId) {
         mutableStateOf(currentVariant.source.color)
     }
     val variants = variantsByColor[selectedColor].orEmpty()
 
-    ModalBottomSheet(
+    AcnhModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),

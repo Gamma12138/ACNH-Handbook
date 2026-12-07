@@ -19,18 +19,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,14 +42,18 @@ import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhSelectableCard
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
+import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
+import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.museum.ArtworkForgeryFilter
 import com.devil.acnhandbook.domain.museum.ArtworkKindFilter
@@ -254,7 +250,9 @@ fun MuseumScreen(
         ) {
             LazyVerticalGrid(
                 columns = columns,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
@@ -503,28 +501,16 @@ private fun MuseumTabRow(
     onSelectTab: (MuseumTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        MuseumTab.entries.forEachIndexed { index, tab ->
-            SegmentedButton(
-                selected = selectedTab == tab,
-                onClick = { onSelectTab(tab) },
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    count = MuseumTab.entries.size,
-                ),
-                label = {
-                    Text(
-                        text = tab.label,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-            )
-        }
-    }
+    AcnhSegmentedTabs(
+        options = MuseumTab.entries.map { it.label },
+        selectedIndex = MuseumTab.entries.indexOf(selectedTab).coerceAtLeast(0),
+        onSelect = { index ->
+            MuseumTab.entries.getOrNull(index)?.let(onSelectTab)
+        },
+        modifier = modifier,
+    )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ArtworkFilterRow(
     kind: ArtworkKindFilter,
@@ -537,24 +523,13 @@ private fun ArtworkFilterRow(
     onReset: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        SecondaryTabRow(
-            selectedTabIndex = ArtworkKindFilter.entries.indexOf(kind).coerceAtLeast(0),
-            containerColor = Color.Transparent,
-        ) {
-            ArtworkKindFilter.entries.forEach { item ->
-                Tab(
-                    selected = kind == item,
-                    onClick = { onKindChange(item) },
-                    text = {
-                        Text(
-                            text = item.label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                )
-            }
-        }
+        AcnhSecondaryTabs(
+            options = ArtworkKindFilter.entries.map { it.label },
+            selectedIndex = ArtworkKindFilter.entries.indexOf(kind).coerceAtLeast(0),
+            onSelect = { index ->
+                ArtworkKindFilter.entries.getOrNull(index)?.let(onKindChange)
+            },
+        )
 
         LazyRow(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
@@ -567,7 +542,7 @@ private fun ArtworkFilterRow(
                 contentType = { "artwork_forgery_chip" },
             ) { item ->
                 val selected = forgery == item
-                FilterChip(
+                AcnhFilterChip(
                     selected = selected,
                     onClick = {
                         onForgeryChange(if (selected) ArtworkForgeryFilter.All else item)
@@ -590,7 +565,6 @@ private fun ArtworkFilterRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CritterFilterRow(
     filters: MuseumFilterState,
@@ -614,30 +588,20 @@ private fun CritterFilterRow(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        SecondaryTabRow(
-            selectedTabIndex = CritterKindFilter.entries.indexOf(filters.critterKind).coerceAtLeast(0),
-            containerColor = Color.Transparent,
-        ) {
-            CritterKindFilter.entries.forEach { item ->
-                val tabLabel = when (item) {
+        AcnhSecondaryTabs(
+            options = CritterKindFilter.entries.map { item ->
+                when (item) {
                     CritterKindFilter.All -> "全部"
                     CritterKindFilter.Fish -> "鱼类"
                     CritterKindFilter.Bug -> "昆虫"
                     CritterKindFilter.Sea -> "海洋"
                 }
-                Tab(
-                    selected = filters.critterKind == item,
-                    onClick = { onKindChange(item) },
-                    text = {
-                        Text(
-                            text = tabLabel,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                )
-            }
-        }
+            },
+            selectedIndex = CritterKindFilter.entries.indexOf(filters.critterKind).coerceAtLeast(0),
+            onSelect = { index ->
+                CritterKindFilter.entries.getOrNull(index)?.let(onKindChange)
+            },
+        )
 
         LazyRow(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
@@ -645,14 +609,14 @@ private fun CritterFilterRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             item {
-                FilterChip(
+                AcnhFilterChip(
                     selected = isNowSelected,
                     onClick = onApplyNowPreset,
                     label = { Text("此刻可抓") },
                 )
             }
             item {
-                FilterChip(
+                AcnhFilterChip(
                     selected = filters.critterMonth != null || filters.critterHour != null,
                     onClick = onOpenScheduleSheet,
                     label = { Text(scheduleLabel) },
@@ -666,7 +630,7 @@ private fun CritterFilterRow(
                 )
             }
             item {
-                FilterChip(
+                AcnhFilterChip(
                     selected = filters.critterLeavingSoonOnly,
                     onClick = { onLeavingSoonChange(!filters.critterLeavingSoonOnly) },
                     label = { Text("下月离开") },
@@ -1009,7 +973,7 @@ private fun DonatedToggleChip(
     isDonated: Boolean,
     onToggle: () -> Unit,
 ) {
-    FilterChip(
+    AcnhFilterChip(
         selected = isDonated,
         onClick = onToggle,
         modifier = Modifier.heightIn(min = 48.dp),

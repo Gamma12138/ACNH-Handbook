@@ -24,22 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,11 +50,17 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhAlertDialog
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhButton
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
+import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
-import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
@@ -78,7 +71,7 @@ import com.devil.acnhandbook.model.Villager
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun VillagerDetailSheet(
     villager: Villager,
@@ -95,7 +88,6 @@ internal fun VillagerDetailSheet(
     onOpenFavoriteSong: ((String) -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
     var showHouse by remember(villager.id) { mutableStateOf(false) }
     var showReplaceDialog by remember(villager.id) { mutableStateOf(false) }
@@ -109,13 +101,11 @@ internal fun VillagerDetailSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -170,22 +160,13 @@ internal fun VillagerDetailSheet(
 
             if (villager.photo != null || villager.house != null) {
                 if (villager.photo != null && villager.house != null) {
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        SegmentedButton(
-                            selected = !showHouse,
-                            onClick = { showHouse = false },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                        ) {
-                            Text("居民照片")
-                        }
-                        SegmentedButton(
-                            selected = showHouse,
-                            onClick = { showHouse = true },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                        ) {
-                            Text("房屋外观")
-                        }
-                    }
+                    AcnhSegmentedTabs(
+                        options = listOf("居民照片", "房屋外观"),
+                        selectedIndex = if (showHouse) 1 else 0,
+                        onSelect = { showHouse = it == 1 },
+                        modifier = Modifier.fillMaxWidth(),
+                        compact = true,
+                    )
                 }
 
                 val assetToShow = if (showHouse) villager.house ?: villager.photo else villager.photo ?: villager.house
@@ -388,7 +369,7 @@ internal fun VillagerDetailSheet(
             }
 
             if (resident) {
-                Button(
+                AcnhButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onToggleResident(null)
@@ -400,7 +381,7 @@ internal fun VillagerDetailSheet(
                     Text("现居岛上 ($residentCount / ${IslandersSave.MAX_RESIDENTS}) · 点击移出")
                 }
             } else if (residentCount < IslandersSave.MAX_RESIDENTS) {
-                OutlinedButton(
+                AcnhOutlinedButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onToggleResident(null)
@@ -412,7 +393,7 @@ internal fun VillagerDetailSheet(
                     Text("设为现居邻居 ($residentCount / ${IslandersSave.MAX_RESIDENTS})")
                 }
             } else {
-                OutlinedButton(
+                AcnhOutlinedButton(
                     onClick = { showReplaceDialog = true },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
@@ -428,7 +409,7 @@ internal fun VillagerDetailSheet(
             ) {
                 val metModifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 if (met) {
-                    Button(
+                    AcnhButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onToggleMet()
@@ -440,7 +421,7 @@ internal fun VillagerDetailSheet(
                         Text("已相遇")
                     }
                 } else {
-                    OutlinedButton(
+                    AcnhOutlinedButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onToggleMet()
@@ -455,7 +436,7 @@ internal fun VillagerDetailSheet(
 
                 val photoModifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 if (hasPhoto) {
-                    FilledTonalButton(
+                    AcnhButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onTogglePhoto()
@@ -467,7 +448,7 @@ internal fun VillagerDetailSheet(
                         Text("已有照片")
                     }
                 } else {
-                    OutlinedButton(
+                    AcnhOutlinedButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onTogglePhoto()
@@ -488,14 +469,17 @@ internal fun VillagerDetailSheet(
         val currentResidents = remember(residentsOrdered, villagerById) {
             residentsOrdered.mapNotNull { villagerById[it] }
         }
-        AlertDialog(
+        AcnhAlertDialog(
             onDismissRequest = { showReplaceDialog = false },
-            title = { Text("小岛已住满 10 位邻居") },
-            text = {
+            title = "小岛已住满 10 位邻居",
+            confirmLabel = "取消",
+            onConfirm = { showReplaceDialog = false },
+            body = {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 360.dp)
+                        .acnhVerticalScroll()
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -548,17 +532,11 @@ internal fun VillagerDetailSheet(
                     }
                 }
             },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { showReplaceDialog = false }) {
-                    Text("取消")
-                }
-            },
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NpcDetailSheet(
     npc: Npc,
@@ -569,19 +547,16 @@ internal fun NpcDetailSheet(
     onTogglePhoto: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
     val canTrack = npc.isActive || npc.archiveStatus == Npc.ARCHIVE_CAMEO
     val photoSources = remember(npc.id) { NpcPhotoSources.sourcesFor(npc.id) }
     val canTrackPhoto = photoSources.isNotEmpty()
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -849,7 +824,7 @@ internal fun NpcDetailSheet(
                 ) {
                     val metMod = Modifier.weight(1f).heightIn(min = 48.dp)
                     if (met) {
-                        Button(
+                        AcnhButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onToggleMet()
@@ -861,7 +836,7 @@ internal fun NpcDetailSheet(
                             Text("已相遇")
                         }
                     } else {
-                        OutlinedButton(
+                        AcnhOutlinedButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onToggleMet()
@@ -877,7 +852,7 @@ internal fun NpcDetailSheet(
                     if (canTrackPhoto) {
                         val photoMod = Modifier.weight(1f).heightIn(min = 48.dp)
                         if (hasPhoto) {
-                            FilledTonalButton(
+                            AcnhButton(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     onTogglePhoto()
@@ -889,7 +864,7 @@ internal fun NpcDetailSheet(
                                 Text("已有照片")
                             }
                         } else {
-                            OutlinedButton(
+                            AcnhOutlinedButton(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     onTogglePhoto()
@@ -921,7 +896,7 @@ internal fun NpcDetailSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun VillagerFilterSheet(
     filters: VillagerFilterState,
@@ -938,14 +913,11 @@ internal fun VillagerFilterSheet(
     onReset: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -975,7 +947,7 @@ internal fun VillagerFilterSheet(
             ) {
                 personalityOptions.forEach { opt ->
                     val selected = filters.personalityEn == opt.value
-                    FilterChip(
+                    AcnhFilterChip(
                         selected = selected,
                         onClick = { onPersonalityChange(if (selected) null else opt.value) },
                         label = { Text(opt.label) },
@@ -995,7 +967,7 @@ internal fun VillagerFilterSheet(
                     ) {
                         genderOptions.forEach { opt ->
                             val selected = filters.genderEn == opt.value
-                            FilterChip(
+                            AcnhFilterChip(
                                 selected = selected,
                                 onClick = { onGenderChange(if (selected) null else opt.value) },
                                 label = { Text(opt.label) },
@@ -1011,7 +983,7 @@ internal fun VillagerFilterSheet(
                     ) {
                         hobbyOptions.forEach { opt ->
                             val selected = filters.hobbyEn == opt.value
-                            FilterChip(
+                            AcnhFilterChip(
                                 selected = selected,
                                 onClick = { onHobbyChange(if (selected) null else opt.value) },
                                 label = { Text(opt.label) },
@@ -1030,7 +1002,7 @@ internal fun VillagerFilterSheet(
                     ) {
                         rowMonths.forEach { month ->
                             val selected = filters.birthdayMonth == month
-                            FilterChip(
+                            AcnhFilterChip(
                                 selected = selected,
                                 onClick = { onBirthdayMonthChange(if (selected) null else month) },
                                 label = {
@@ -1053,7 +1025,7 @@ internal fun VillagerFilterSheet(
             ) {
                 speciesOptions.forEach { opt ->
                     val selected = filters.speciesEn == opt.value
-                    FilterChip(
+                    AcnhFilterChip(
                         selected = selected,
                         onClick = { onSpeciesChange(if (selected) null else opt.value) },
                         label = { Text(opt.label) },
@@ -1062,7 +1034,7 @@ internal fun VillagerFilterSheet(
             }
 
             HorizontalDivider()
-            Button(
+            AcnhButton(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {

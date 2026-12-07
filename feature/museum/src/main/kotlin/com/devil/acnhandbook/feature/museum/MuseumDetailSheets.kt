@@ -15,22 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,10 +37,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhButton
+import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
+import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
-import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.museum.CritterSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Artwork
@@ -60,7 +55,6 @@ import com.devil.acnhandbook.model.Fossil
 import java.text.NumberFormat
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ArtworkDetailSheet(
     artwork: Artwork,
@@ -68,18 +62,13 @@ internal fun ArtworkDetailSheet(
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     var showFake by rememberSaveable(artwork.id) { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -118,20 +107,13 @@ internal fun ArtworkDetailSheet(
             }
 
             if (!artwork.isAlwaysGenuine && artwork.fakeIcon != null) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = !showFake,
-                        onClick = { showFake = false },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        label = { Text("正品外观") },
-                    )
-                    SegmentedButton(
-                        selected = showFake,
-                        onClick = { showFake = true },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        label = { Text("赝品对比") },
-                    )
-                }
+                AcnhSegmentedTabs(
+                    options = listOf("正品外观", "赝品对比"),
+                    selectedIndex = if (showFake) 1 else 0,
+                    onSelect = { showFake = it == 1 },
+                    modifier = Modifier.fillMaxWidth(),
+                    compact = true,
+                )
             }
 
             val mainImage = if (showFake) artwork.fakeIcon ?: artwork.icon else artwork.icon
@@ -229,11 +211,14 @@ internal fun ArtworkDetailSheet(
                 }
             }
 
-            OutlinedCard(shape = MaterialTheme.shapes.medium) {
+            AcnhCard(
+                cornerRadius = 16.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                tonalElevation = 0.dp,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp),
+            ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
@@ -264,7 +249,6 @@ internal fun ArtworkDetailSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CritterDetailSheet(
     critter: Critter,
@@ -276,7 +260,6 @@ internal fun CritterDetailSheet(
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val schedule = CritterSchedule.scheduleFor(critter, hemisphere)
     val availableNow = CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
     val kindLabel = when (critter.kind) {
@@ -286,15 +269,11 @@ internal fun CritterDetailSheet(
         else -> critter.kind
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -354,11 +333,14 @@ internal fun CritterDetailSheet(
                 }
             }
 
-            OutlinedCard(shape = MaterialTheme.shapes.medium) {
+            AcnhCard(
+                cornerRadius = 16.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                tonalElevation = 0.dp,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp),
+            ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     MetadataLine("出现地点", critter.place ?: "未知")
@@ -459,7 +441,6 @@ internal fun CritterDetailSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FossilDetailSheet(
     fossil: Fossil,
@@ -468,18 +449,13 @@ internal fun FossilDetailSheet(
     onToggleFossilDonated: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val isDonated = fossil.id in donatedFossilIds
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -550,7 +526,7 @@ internal fun FossilDetailSheet(
                                     )
                                 },
                                 trailingContent = {
-                                    FilterChip(
+                                    AcnhFilterChip(
                                         selected = partDonated,
                                         onClick = { onToggleFossilDonated(part.id) },
                                         label = { Text(if (partDonated) "已捐" else "未捐") },
@@ -580,7 +556,7 @@ internal fun FossilDetailSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CritterScheduleSheet(
     selectedMonth: Int?,
@@ -592,17 +568,11 @@ internal fun CritterScheduleSheet(
     onSelectNow: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -618,7 +588,7 @@ internal fun CritterScheduleSheet(
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                OutlinedButton(
+                AcnhOutlinedButton(
                     onClick = {
                         onSelectNow()
                         onDismiss()
@@ -639,7 +609,7 @@ internal fun CritterScheduleSheet(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FilterChip(
+                AcnhFilterChip(
                     selected = selectedMonth == null,
                     onClick = { onSelectMonth(null) },
                     label = { Text("全年") },
@@ -677,7 +647,7 @@ internal fun CritterScheduleSheet(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FilterChip(
+                AcnhFilterChip(
                     selected = selectedHour == null,
                     onClick = { onSelectHour(null) },
                     label = { Text("全天") },
@@ -706,7 +676,7 @@ internal fun CritterScheduleSheet(
                 }
             }
 
-            Button(
+            AcnhButton(
                 onClick = onDismiss,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -795,7 +765,7 @@ private fun DonationActionButton(
     onClick: () -> Unit,
 ) {
     if (isDonated) {
-        FilledTonalButton(
+        AcnhOutlinedButton(
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
@@ -810,7 +780,7 @@ private fun DonationActionButton(
             Text("已捐赠到博物馆（点击取消）")
         }
     } else {
-        Button(
+        AcnhButton(
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()

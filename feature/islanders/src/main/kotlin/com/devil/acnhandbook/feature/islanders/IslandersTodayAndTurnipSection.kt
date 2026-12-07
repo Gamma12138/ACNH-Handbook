@@ -22,16 +22,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,13 +49,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
+import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.islanders.ResidentGiftGuide
 import com.devil.acnhandbook.domain.islanders.TodayBirthdayHighlight
 import com.devil.acnhandbook.domain.islanders.UrgentCritterItem
@@ -85,18 +83,13 @@ internal fun TodayTabContent(
     onClearTurnipWeek: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        SecondaryTabRow(
-            selectedTabIndex = state.options.todayMode.ordinal,
-            containerColor = MaterialTheme.colorScheme.surface,
-        ) {
-            TodaySubMode.entries.forEach { mode ->
-                Tab(
-                    selected = state.options.todayMode == mode,
-                    onClick = { onSelectTodayMode(mode) },
-                    text = { Text(mode.label, maxLines = 1) },
-                )
-            }
-        }
+        AcnhSecondaryTabs(
+            options = TodaySubMode.entries.map { it.label },
+            selectedIndex = state.options.todayMode.ordinal,
+            onSelect = { index ->
+                TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
+            },
+        )
 
         when (state.options.todayMode) {
             TodaySubMode.Dashboard -> TodayDashboardSubTab(
@@ -128,7 +121,9 @@ private fun TodayDashboardSubTab(
     val hemiLabel = if (state.hemisphere == Hemisphere.North) "北半球" else "南半球"
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -183,12 +178,9 @@ private fun TodayDashboardSubTab(
         }
 
         item(key = "turnip_quick_entry") {
-            OutlinedCard(
+            AcnhCard(
                 onClick = onOpenTurnipCalculator,
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.outlinedCardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ),
+                cornerRadius = 16.dp,
             ) {
                 Row(
                     modifier = Modifier
@@ -269,7 +261,7 @@ private fun TodayDashboardSubTab(
 
         if (dashboard.birthdayHighlights.isEmpty()) {
             item(key = "birthdays_empty") {
-                OutlinedCard(shape = MaterialTheme.shapes.medium) {
+                AcnhCard(cornerRadius = 16.dp) {
                     Text(
                         text = "未来两周内暂未匹配到现居邻居或近期生日",
                         style = MaterialTheme.typography.bodySmall,
@@ -311,7 +303,7 @@ private fun TodayDashboardSubTab(
 
         if (dashboard.urgentCritters.isEmpty()) {
             item(key = "urgent_critters_empty") {
-                OutlinedCard(shape = MaterialTheme.shapes.medium) {
+                AcnhCard(cornerRadius = 16.dp) {
                     Text(
                         text = "当前时段可出现的生物均已捐赠完成",
                         style = MaterialTheme.typography.bodySmall,
@@ -337,11 +329,9 @@ private fun TodayDashboardSubTab(
                 )
             }
             items(dashboard.liveFestivals, key = { "live_fest_${it.id}" }) { festival ->
-                OutlinedCard(
-                    shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.outlinedCardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
-                    ),
+                AcnhCard(
+                    cornerRadius = 16.dp,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
                 ) {
                     Column(
                         modifier = Modifier
@@ -372,7 +362,7 @@ private fun TodayDashboardSubTab(
                 }
             }
             items(dashboard.liveShoppingEvents, key = { "live_shop_${it.id}" }) { event ->
-                OutlinedCard(shape = MaterialTheme.shapes.medium) {
+                AcnhCard(cornerRadius = 16.dp) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -403,13 +393,10 @@ private fun ResidentGiftCard(
     guide: ResidentGiftGuide,
     onClick: () -> Unit,
 ) {
-    OutlinedCard(
+    AcnhCard(
         onClick = onClick,
         modifier = Modifier.width(210.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        cornerRadius = 16.dp,
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -478,17 +465,14 @@ private fun BirthdayHighlightRowCard(
         1 -> "明天"
         else -> "${item.daysUntil} 天后"
     }
-    OutlinedCard(
-        onClick = onClick,
-        enabled = item.villager != null,
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (item.daysUntil == 0) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
-        ),
+    AcnhCard(
+        onClick = if (item.villager != null) onClick else null,
+        cornerRadius = 16.dp,
+        containerColor = if (item.daysUntil == 0) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+        } else {
+            null
+        },
     ) {
         Row(
             modifier = Modifier
@@ -544,12 +528,7 @@ private fun BirthdayHighlightRowCard(
 @Composable
 private fun UrgentCritterCard(item: UrgentCritterItem) {
     val critter = item.critter
-    OutlinedCard(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-    ) {
+    AcnhCard(cornerRadius = 16.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -620,7 +599,9 @@ private fun TurnipForecastSubTab(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -635,12 +616,7 @@ private fun TurnipForecastSubTab(
         }
 
         item(key = "turnip_setup") {
-            OutlinedCard(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.outlinedCardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ),
-            ) {
+            AcnhCard(cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -675,13 +651,13 @@ private fun TurnipForecastSubTab(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilterChip(
+                        AcnhFilterChip(
                             selected = week.previousPattern == null,
                             onClick = { onSetTurnipPreviousPattern(null) },
                             label = { Text("未知") },
                         )
                         TurnipPattern.entries.forEach { pattern ->
-                            FilterChip(
+                            AcnhFilterChip(
                                 selected = week.previousPattern == pattern,
                                 onClick = { onSetTurnipPreviousPattern(pattern) },
                                 label = { Text(pattern.label) },
@@ -819,12 +795,7 @@ private fun TurnipRangeChartCard(forecasts: List<TurnipSlotForecast>) {
     val bandColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
 
-    OutlinedCard(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-    ) {
+    AcnhCard(cornerRadius = 16.dp) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -948,12 +919,9 @@ private fun TurnipHalfDaySlotField(
         }
     }
 
-    OutlinedCard(
+    AcnhCard(
         modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
+        cornerRadius = 12.dp,
     ) {
         Column(
             modifier = Modifier.padding(10.dp),

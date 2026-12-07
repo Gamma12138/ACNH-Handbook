@@ -34,19 +34,12 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -90,22 +83,27 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
+import com.devil.acnhandbook.designsystem.AcnhButton
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhCompactSlider
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
+import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhSelectableCard
 import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
-import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.model.Song
 import com.devil.acnhandbook.model.SongMood
 import com.devil.acnhandbook.model.SongSpectrum
@@ -233,7 +231,9 @@ internal fun SongsScreen(
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 156.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
@@ -441,17 +441,14 @@ private fun SongsStatusSegmentedRow(
     onSelect: (SongStatusFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        SongStatusFilter.entries.forEachIndexed { index, status ->
-            SegmentedButton(
-                selected = selected == status,
-                onClick = { onSelect(status) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = SongStatusFilter.entries.size),
-            ) {
-                Text(status.label, maxLines = 1)
-            }
-        }
-    }
+    AcnhSegmentedTabs(
+        options = SongStatusFilter.entries.map { it.label },
+        selectedIndex = SongStatusFilter.entries.indexOf(selected).coerceAtLeast(0),
+        onSelect = { index ->
+            SongStatusFilter.entries.getOrNull(index)?.let(onSelect)
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -480,7 +477,7 @@ private fun SongsControlsRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
+            AcnhFilterChip(
                 selected = false,
                 onClick = onOpenRandom,
                 leadingIcon = {
@@ -521,7 +518,7 @@ private fun MoodFilterDropdownChip(
     val specialModes = remember { SongMood.entries.filterNot { it.isSaturdayMood } }
 
     Box {
-        FilterChip(
+        AcnhFilterChip(
             selected = selectedMood != null,
             onClick = { expanded = true },
             label = { Text(selectedMood?.label ?: "全部心情") },
@@ -747,7 +744,7 @@ private fun SongAlbumCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SongVinylDetailSheet(
     song: Song,
@@ -758,7 +755,6 @@ private fun SongVinylDetailSheet(
     onOpenVillager: (String) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
     val spectrum = (spectrumState as? SongSpectrumUiState.Ready)?.spectrum
     var spinning by remember(song.id) { mutableStateOf(true) }
@@ -849,13 +845,11 @@ private fun SongVinylDetailSheet(
         derivedStateOf { (playbackMs / 1000f).toInt() }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
@@ -998,7 +992,7 @@ private fun SongVinylDetailSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                OutlinedButton(
+                AcnhOutlinedButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         spinning = !spinning
@@ -1014,7 +1008,7 @@ private fun SongVinylDetailSheet(
                     Text(if (spinning) "暂停唱盘" else "旋转唱盘")
                 }
 
-                Button(
+                AcnhButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onToggleOwned()

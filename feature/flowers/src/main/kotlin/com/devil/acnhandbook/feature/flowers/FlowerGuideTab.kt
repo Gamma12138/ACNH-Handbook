@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +37,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
+import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
+import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.domain.flowers.GeneticsEngine
 
 private enum class GuideTopicId {
@@ -74,7 +76,9 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -251,7 +255,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedButton(
+                        AcnhOutlinedButton(
                             onClick = {
                                 runCatching {
                                     uriHandler.openUri("https://aiterusawato.github.io/satogu/acnh/flowers/advanced.html")
@@ -268,7 +272,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        OutlinedButton(
+                        AcnhOutlinedButton(
                             onClick = {
                                 runCatching {
                                     uriHandler.openUri("https://yuexr.github.io/acnh/bluerose.html")
@@ -303,11 +307,13 @@ private fun GuideAccordionCard(
     onToggle: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    OutlinedCard(
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    AcnhCard(
+        cornerRadius = 16.dp,
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+        containerColor = if (isMiuix) null else MaterialTheme.colorScheme.surface,
+        border = if (isMiuix) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        tonalElevation = 0.dp,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(

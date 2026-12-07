@@ -25,20 +25,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,12 +47,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhButton
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhCompactSlider
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
+import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.EventCalendar
 import com.devil.acnhandbook.domain.islanders.EventStatus
@@ -100,7 +98,9 @@ internal fun FlowsTabContent(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .acnhVerticalScroll(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -144,9 +144,9 @@ internal fun FlowsTabContent(
 
                 if (caseVillager != null) {
                     item(key = "vf_case_villager") {
-                        ElevatedCard(
+                        AcnhCard(
                             onClick = { onOpenVillagerDetail(caseVillager) },
-                            shape = MaterialTheme.shapes.medium,
+                            cornerRadius = 16.dp,
                         ) {
                             Row(
                                 modifier = Modifier.padding(14.dp),
@@ -223,7 +223,7 @@ internal fun FlowsTabContent(
                 }
 
                 items(items = state.villagerFlow.phases, key = { it.id }) { phase ->
-                    ElevatedCard(shape = MaterialTheme.shapes.medium) {
+                    AcnhCard(cornerRadius = 16.dp) {
                         Column(
                             modifier = Modifier.padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -452,7 +452,7 @@ private fun FriendshipMeterCard(
         else -> "满好感好友 (照片判定达到峰值 10.2%)"
     }
 
-    ElevatedCard(shape = MaterialTheme.shapes.medium) {
+    AcnhCard(cornerRadius = 16.dp) {
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -488,7 +488,7 @@ private fun FriendshipMeterCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 listOf(30 to "30 可送礼", 150 to "150 照片", 255 to "255 上限").forEach { (preset, label) ->
-                    FilterChip(
+                    AcnhFilterChip(
                         selected = score == preset,
                         onClick = {
                             sliderState.value = preset.toFloat()
@@ -529,7 +529,7 @@ private fun NpcFlowStepCard(
     npcs: List<Npc>,
     onNpcClick: (Npc) -> Unit,
 ) {
-    ElevatedCard(shape = MaterialTheme.shapes.medium) {
+    AcnhCard(cornerRadius = 16.dp) {
         Column(
             modifier = Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -681,7 +681,9 @@ private fun FestivalsContent(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -768,7 +770,7 @@ private fun FestivalsContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     types.forEach { (key, label) ->
-                        FilterChip(
+                        AcnhFilterChip(
                             selected = shoppingType == key,
                             onClick = { onSetShoppingType(key) },
                             label = { Text(label) },
@@ -813,9 +815,9 @@ private fun FestivalCard(
         EventStatus.Ended -> AcnhTagTone.Neutral
     }
 
-    ElevatedCard(
+    AcnhCard(
         onClick = { expanded = !expanded },
-        shape = MaterialTheme.shapes.medium,
+        cornerRadius = 16.dp,
         modifier = Modifier.animateContentSize(),
     ) {
         Column(
@@ -999,7 +1001,7 @@ private fun ShoppingEventCard(
         EventCalendar.formatRanges(activeRanges, year)
     }
 
-    OutlinedCard(shape = MaterialTheme.shapes.medium) {
+    AcnhCard(cornerRadius = 16.dp) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -1057,7 +1059,9 @@ private fun RequestsContent(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -1127,9 +1131,9 @@ private fun RequestAccordionCard(
 ) {
     var expanded by rememberSaveable(request.id) { mutableStateOf(false) }
 
-    ElevatedCard(
+    AcnhCard(
         onClick = { expanded = !expanded },
-        shape = MaterialTheme.shapes.medium,
+        cornerRadius = 16.dp,
         modifier = Modifier.animateContentSize(),
     ) {
         Column(
@@ -1211,7 +1215,9 @@ private fun BirthdaysContent(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -1256,7 +1262,7 @@ private fun BirthdaysContent(
         }
 
         item(key = "bday_player_card") {
-            ElevatedCard(shape = MaterialTheme.shapes.medium) {
+            AcnhCard(cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1284,11 +1290,11 @@ private fun BirthdaysContent(
                             )
                         }
                         if (playerBday != null) {
-                            OutlinedButton(onClick = onOpenSettings) {
+                            AcnhOutlinedButton(onClick = onOpenSettings) {
                                 Text("去设置")
                             }
                         } else {
-                            Button(onClick = onOpenSettings) {
+                            AcnhButton(onClick = onOpenSettings) {
                                 Text("去设置")
                             }
                         }
@@ -1362,9 +1368,9 @@ private fun BirthdaysContent(
         items(items = monthVillagers, key = { "bday_${it.id}" }) { villager ->
             val isToday = villager.birthdayMonth == state.today.monthValue &&
                 villager.birthdayDay == state.today.dayOfMonth
-            ElevatedCard(
+            AcnhCard(
                 onClick = { onOpenVillagerDetail(villager) },
-                shape = MaterialTheme.shapes.medium,
+                cornerRadius = 16.dp,
             ) {
                 Row(
                     modifier = Modifier
@@ -1414,19 +1420,14 @@ private fun FlowModeSwitch(
     onSelect: (FlowGuideMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SecondaryTabRow(
-        selectedTabIndex = selected.ordinal,
-        modifier = modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        FlowGuideMode.entries.forEach { mode ->
-            Tab(
-                selected = selected == mode,
-                onClick = { onSelect(mode) },
-                text = { Text(mode.label, maxLines = 1) },
-            )
-        }
-    }
+    AcnhSecondaryTabs(
+        options = FlowGuideMode.entries.map { it.label },
+        selectedIndex = selected.ordinal,
+        onSelect = { index ->
+            FlowGuideMode.entries.getOrNull(index)?.let(onSelect)
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -1435,19 +1436,14 @@ private fun EventsModeSwitch(
     onSelect: (EventsGuideMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SecondaryTabRow(
-        selectedTabIndex = selected.ordinal,
-        modifier = modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        EventsGuideMode.entries.forEach { mode ->
-            Tab(
-                selected = selected == mode,
-                onClick = { onSelect(mode) },
-                text = { Text(mode.label, maxLines = 1) },
-            )
-        }
-    }
+    AcnhSecondaryTabs(
+        options = EventsGuideMode.entries.map { it.label },
+        selectedIndex = selected.ordinal,
+        onSelect = { index ->
+            EventsGuideMode.entries.getOrNull(index)?.let(onSelect)
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -1464,14 +1460,14 @@ private fun MonthFilterBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (includeAll) {
-            FilterChip(
+            AcnhFilterChip(
                 selected = selectedMonth == null,
                 onClick = { onSelect(null) },
                 label = { Text(allLabel) },
             )
         }
         (1..12).forEach { month ->
-            FilterChip(
+            AcnhFilterChip(
                 selected = selectedMonth == month,
                 onClick = { onSelect(if (selectedMonth == month && includeAll) null else month) },
                 label = { Text("${month}月") },

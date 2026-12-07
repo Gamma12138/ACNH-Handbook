@@ -16,15 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,9 +37,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhAlertDialog
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
+import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
+import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.domain.flowers.BreedingStep
 import com.devil.acnhandbook.domain.flowers.GeneticsEngine
 
@@ -75,7 +75,9 @@ internal fun RoutesTabContent(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -108,16 +110,14 @@ internal fun RoutesTabContent(
 
         if (selectedTarget != null && finalStep != null) {
             item(key = "route_summary") {
-                ElevatedCard(
+                AcnhCard(
+                    cornerRadius = 20.dp,
                     shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    contentPadding = PaddingValues(16.dp),
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
@@ -239,10 +239,16 @@ internal fun RoutesTabContent(
         var draft by rememberSaveable(state.selectedSpeciesId, state.selectedTargetColor) {
             mutableStateOf(state.routeNote)
         }
-        AlertDialog(
+        AcnhAlertDialog(
             onDismissRequest = { showNoteDialog = false },
-            title = { Text("${selectedTarget.label}${state.selectedSpecies.name} · 花圃备注") },
-            text = {
+            title = "${selectedTarget.label}${state.selectedSpecies.name} · 花圃备注",
+            confirmLabel = "保存",
+            onConfirm = {
+                onSaveRouteNote(draft)
+                showNoteDialog = false
+            },
+            dismissLabel = "取消",
+            body = {
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { if (it.length <= 120) draft = it },
@@ -251,31 +257,14 @@ internal fun RoutesTabContent(
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onSaveRouteNote(draft)
-                        showNoteDialog = false
-                    },
-                ) {
-                    Text("保存")
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (state.routeNote.isNotBlank()) {
-                        TextButton(
-                            onClick = {
-                                onSaveRouteNote("")
-                                showNoteDialog = false
-                            },
-                        ) {
-                            Text("清空")
-                        }
-                    }
-                    TextButton(onClick = { showNoteDialog = false }) {
-                        Text("取消")
+                if (state.routeNote.isNotBlank()) {
+                    TextButton(
+                        onClick = {
+                            onSaveRouteNote("")
+                            showNoteDialog = false
+                        },
+                    ) {
+                        Text("清空已有备注")
                     }
                 }
             },
@@ -293,23 +282,28 @@ private fun BreedingStepCard(
     onTryInCalculator: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    OutlinedCard(
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    AcnhCard(
+        cornerRadius = 16.dp,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(
-            width = if (completed) 1.5.dp else 1.dp,
-            color = if (completed) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-        ),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (completed) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
+        border = if (isMiuix && !completed) {
+            null
+        } else {
+            BorderStroke(
+                width = if (completed) 1.5.dp else 1.dp,
+                color = if (completed) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+            )
+        },
+        containerColor = when {
+            completed -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+            isMiuix -> null
+            else -> MaterialTheme.colorScheme.surface
+        },
+        tonalElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
@@ -351,7 +345,7 @@ private fun BreedingStepCard(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                FilterChip(
+                AcnhFilterChip(
                     selected = completed,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -432,7 +426,7 @@ private fun BreedingStepCard(
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))
-                    OutlinedButton(
+                    AcnhOutlinedButton(
                         onClick = onTryInCalculator,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {

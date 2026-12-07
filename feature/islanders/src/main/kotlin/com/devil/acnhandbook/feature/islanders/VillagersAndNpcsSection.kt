@@ -27,12 +27,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +53,7 @@ import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
@@ -63,9 +61,11 @@ import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSelectableCard
 import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhSearchField
+import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.NpcFilterState
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
@@ -132,7 +132,9 @@ internal fun VillagersTabContent(
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 300.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
@@ -383,7 +385,7 @@ private fun VillagerFilterControls(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
+            AcnhFilterChip(
                 selected = activeExtraCount > 0,
                 onClick = onOpenFilterSheet,
                 leadingIcon = {
@@ -674,7 +676,9 @@ internal fun NpcsTabContent(
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 300.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
@@ -929,21 +933,16 @@ private fun NpcDirectorySwitch(
     archiveCount: Int,
     onSelect: (NpcDirectoryMode) -> Unit,
 ) {
-    SecondaryTabRow(
-        selectedTabIndex = selected.ordinal,
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        Tab(
-            selected = selected == NpcDirectoryMode.Active,
-            onClick = { onSelect(NpcDirectoryMode.Active) },
-            text = { Text("${NpcDirectoryMode.Active.label} ($activeCount)", maxLines = 1) },
-        )
-        Tab(
-            selected = selected == NpcDirectoryMode.Archive,
-            onClick = { onSelect(NpcDirectoryMode.Archive) },
-            text = { Text("${NpcDirectoryMode.Archive.label} ($archiveCount)", maxLines = 1) },
-        )
-    }
+    AcnhSecondaryTabs(
+        options = listOf(
+            "${NpcDirectoryMode.Active.label} ($activeCount)",
+            "${NpcDirectoryMode.Archive.label} ($archiveCount)",
+        ),
+        selectedIndex = selected.ordinal,
+        onSelect = { index ->
+            NpcDirectoryMode.entries.getOrNull(index)?.let(onSelect)
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

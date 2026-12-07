@@ -28,24 +28,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
+import com.devil.acnhandbook.designsystem.AcnhButton
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
@@ -73,15 +63,19 @@ import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
+import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
+import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhSelectableCard
 import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
-import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.model.Ingredient
 import com.devil.acnhandbook.model.Recipe
 
@@ -204,17 +198,14 @@ private fun CookingTabRow(
     onSelect: (CookingTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        CookingTab.entries.forEachIndexed { index, tab ->
-            SegmentedButton(
-                selected = selected == tab,
-                onClick = { onSelect(tab) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = CookingTab.entries.size),
-            ) {
-                Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
+    AcnhSegmentedTabs(
+        options = CookingTab.entries.map { it.label },
+        selectedIndex = CookingTab.entries.indexOf(selected).coerceAtLeast(0),
+        onSelect = { index ->
+            CookingTab.entries.getOrNull(index)?.let(onSelect)
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -276,7 +267,9 @@ private fun RecipesTabContent(
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 156.dp),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
@@ -476,23 +469,20 @@ private fun CookingCategoryTabs(
     state: CookingUiState.Ready,
     onCategoryChange: (CookingCategoryFilter) -> Unit,
 ) {
-    SecondaryTabRow(
-        selectedTabIndex = state.filters.category.ordinal,
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        CookingCategoryFilter.entries.forEach { cat ->
+    AcnhSecondaryTabs(
+        options = CookingCategoryFilter.entries.map { cat ->
             val count = when (cat) {
                 CookingCategoryFilter.All -> state.catalog.counts.recipes
                 CookingCategoryFilter.Savory -> state.catalog.counts.savory
                 CookingCategoryFilter.Sweet -> state.catalog.counts.sweet
             }
-            Tab(
-                selected = state.filters.category == cat,
-                onClick = { onCategoryChange(cat) },
-                text = { Text("${cat.label} $count", maxLines = 1) },
-            )
-        }
-    }
+            "${cat.label} $count"
+        },
+        selectedIndex = state.filters.category.ordinal,
+        onSelect = { index ->
+            CookingCategoryFilter.entries.getOrNull(index)?.let(onCategoryChange)
+        },
+    )
 }
 
 @Composable
@@ -750,7 +740,9 @@ private fun IngredientsAtlasTabContent(
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 112.dp),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -814,9 +806,9 @@ private fun IngredientsAtlasTabContent(
                 key = { "${group.id}_${it.id}" },
                 contentType = { "ingredient_card" },
             ) { ing ->
-                ElevatedCard(
+                AcnhCard(
                     onClick = { onIngredientClick(ing) },
-                    shape = MaterialTheme.shapes.medium,
+                    cornerRadius = 16.dp,
                 ) {
                     Column(
                         modifier = Modifier
@@ -866,7 +858,9 @@ private fun PantryMatchTabContent(
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 156.dp),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .acnhVerticalScroll(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
@@ -1085,7 +1079,6 @@ private fun PantryIngredientChip(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RecipeDetailSheet(
     recipe: Recipe,
@@ -1096,17 +1089,14 @@ private fun RecipeDetailSheet(
     onFilterByIngredient: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
     var portions by remember(recipe.id) { mutableIntStateOf(1) }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -1233,9 +1223,9 @@ private fun RecipeDetailSheet(
                 )
                 recipe.ingredients.forEach { item ->
                     val matchedIngredient = item.nameEn?.let { ingredientsByNameEn[it] }
-                    OutlinedCard(
+                    AcnhCard(
                         onClick = { item.nameEn?.let(onFilterByIngredient) },
-                        shape = MaterialTheme.shapes.small,
+                        cornerRadius = 12.dp,
                     ) {
                         Row(
                             modifier = Modifier
@@ -1285,13 +1275,13 @@ private fun RecipeDetailSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                OutlinedButton(
+                AcnhOutlinedButton(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
                     Text("完成查看")
                 }
-                Button(
+                AcnhButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onToggleLearned()

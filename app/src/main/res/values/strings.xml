@@ -8,4 +8,6 @@
     <string name="action_help" translatable="false">使用帮助</string>
     <string name="action_settings" translatable="false">设置</string>
     <string name="action_back" translatable="false">返回</string>
+    <string name="widget_today_label" translatable="false">今日岛务</string>
+    <string name="widget_today_description" translatable="false">显示今日生日、现居邻居与此刻可抓未捐生物提醒</string>
 </resources>

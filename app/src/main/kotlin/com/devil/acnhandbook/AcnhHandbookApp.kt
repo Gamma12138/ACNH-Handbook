@@ -13,6 +13,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +53,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,12 +71,24 @@ import com.devil.acnhandbook.feature.flowers.FlowersRoute
 import com.devil.acnhandbook.feature.islanders.IslandersRoute
 import com.devil.acnhandbook.feature.museum.MuseumRoute
 import com.devil.acnhandbook.feature.songs.SongsRoute
+import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.navigation.AcnhDestination
 import kotlinx.coroutines.CancellationException
+import top.yukonga.miuix.kmp.basic.NavigationBar as MiuixNavigationBar
+import top.yukonga.miuix.kmp.basic.NavigationBarDisplayMode
+import top.yukonga.miuix.kmp.basic.NavigationBarItem as MiuixNavigationBarItem
+import top.yukonga.miuix.kmp.basic.NavigationRail as MiuixNavigationRail
+import top.yukonga.miuix.kmp.basic.NavigationRailDisplayMode
+import top.yukonga.miuix.kmp.basic.NavigationRailItem as MiuixNavigationRailItem
+import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar as MiuixSmallTopAppBar
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AcnhHandbookApp(
+    initialOpenToday: Boolean = false,
+    onConsumeInitialOpenToday: () -> Unit = {},
     shellViewModel: AppShellViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
@@ -86,10 +101,22 @@ fun AcnhHandbookApp(
     val backupFeedback by shellViewModel.backupFeedback.collectAsStateWithLifecycle()
     val themeColorMode by shellViewModel.themeColorMode.collectAsStateWithLifecycle()
     val appDesignStyle by shellViewModel.appDesignStyle.collectAsStateWithLifecycle()
+    val dynamicColor by shellViewModel.dynamicColor.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
 
     var showHelpSheet by rememberSaveable { mutableStateOf(false) }
     var showSettingsPage by rememberSaveable { mutableStateOf(false) }
+    var pendingVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingSongQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingOpenToday by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(initialOpenToday) {
+        if (initialOpenToday) {
+            pendingOpenToday = true
+            navController.navigateToTopLevel(AcnhDestination.Islanders)
+            onConsumeInitialOpenToday()
+        }
+    }
 
     val settingsReveal = remember { Animatable(if (showSettingsPage) 1f else 0f) }
     val predictiveBackProgress = remember { Animatable(0f) }
@@ -139,86 +166,234 @@ fun AcnhHandbookApp(
         TopAppBarDefaults.TopAppBarExpandedHeight
     }
 
+    val isMiuix = appDesignStyle == AppDesignStyle.Miuix
+    val navHostContent = remember(navController, openSettings) {
+        movableContentOf {
+            NavHost(
+                navController = navController,
+                startDestination = AcnhDestination.Flowers.route,
+                enterTransition = { fadeIn(animationSpec = tween(90)) },
+                exitTransition = { fadeOut(animationSpec = tween(60)) },
+            ) {
+                composable(AcnhDestination.Flowers.route) { FlowersRoute() }
+                composable(AcnhDestination.Museum.route) { MuseumRoute() }
+                composable(AcnhDestination.Islanders.route) {
+                    IslandersRoute(
+                        onOpenSettings = openSettings,
+                        pendingVillagerId = pendingVillagerId,
+                        onConsumePendingVillager = { pendingVillagerId = null },
+                        pendingOpenToday = pendingOpenToday,
+                        onConsumePendingOpenToday = { pendingOpenToday = false },
+                        onOpenFavoriteSong = { songQuery ->
+                            pendingSongQuery = songQuery
+                            navController.navigateToTopLevel(AcnhDestination.Songs)
+                        },
+                    )
+                }
+                composable(AcnhDestination.Songs.route) {
+                    SongsRoute(
+                        pendingSongQuery = pendingSongQuery,
+                        onConsumePendingSongQuery = { pendingSongQuery = null },
+                        onNavigateToVillager = { villagerId ->
+                            pendingVillagerId = villagerId
+                            navController.navigateToTopLevel(AcnhDestination.Islanders)
+                        },
+                    )
+                }
+                composable(AcnhDestination.Cooking.route) { CookingRoute() }
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .then(if (showSettingsPage) Modifier.clearAndSetSemantics {} else Modifier),
         ) {
-            NavigationSuiteScaffold(
-                layoutType = adaptiveLayout.navigationSuiteType,
-                navigationSuiteItems = {
-                    AcnhDestination.entries.forEach { destination ->
-                        item(
-                            selected = current == destination,
-                            onClick = {
-                                if (current != destination) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    navController.navigateToTopLevel(destination)
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = destination.icon,
-                                    contentDescription = stringResource(destination.labelRes),
-                                )
-                            },
-                            label = { Text(stringResource(destination.labelRes)) },
+            if (isMiuix) {
+                val topBarActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+                    val iconTint = MaterialTheme.colorScheme.onSurfaceVariant
+                    IconButton(onClick = { showHelpSheet = true }) {
+                        Icon(
+                            imageVector = AcnhIcons.Help,
+                            contentDescription = stringResource(R.string.action_help),
+                            tint = iconTint,
                         )
                     }
-                },
-            ) {
-                Scaffold(
-                    topBar = {
-                        TopAppBar(
-                            title = {
-                                Text(
-                                    text = stringResource(current.labelRes),
-                                    style = MaterialTheme.typography.titleLarge,
-                                )
-                            },
-                            expandedHeight = topBarExpandedHeight,
-                            actions = {
-                                IconButton(onClick = { showHelpSheet = true }) {
-                                    Icon(
-                                        imageVector = AcnhIcons.Help,
-                                        contentDescription = stringResource(R.string.action_help),
-                                    )
-                                }
-                                IconButton(onClick = openSettings) {
-                                    Icon(
-                                        imageVector = AcnhIcons.Settings,
-                                        contentDescription = stringResource(R.string.action_settings),
-                                    )
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
+                    IconButton(onClick = openSettings) {
+                        Icon(
+                            imageVector = AcnhIcons.Settings,
+                            contentDescription = stringResource(R.string.action_settings),
+                            tint = iconTint,
                         )
-                    },
-                    contentWindowInsets = scaffoldInsets,
-                ) { innerPadding ->
-                    Box(
+                    }
+                }
+                if (adaptiveLayout.navigationSuiteType == NavigationSuiteType.NavigationBar) {
+                    MiuixScaffold(
+                        topBar = {
+                            MiuixSmallTopAppBar(
+                                title = stringResource(current.labelRes),
+                                color = MiuixTheme.colorScheme.background,
+                                actions = topBarActions,
+                            )
+                        },
+                        bottomBar = {
+                            MiuixNavigationBar(
+                                color = MiuixTheme.colorScheme.surface,
+                                mode = NavigationBarDisplayMode.IconAndText,
+                            ) {
+                                AcnhDestination.entries.forEach { destination ->
+                                    val navLabel = stringResource(destination.labelRes)
+                                    val onSelectDest = {
+                                        if (current != destination) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            navController.navigateToTopLevel(destination)
+                                        }
+                                    }
+                                    MiuixNavigationBarItem(
+                                        selected = current == destination,
+                                        onClick = onSelectDest,
+                                        icon = destination.icon,
+                                        label = navLabel,
+                                        modifier = Modifier.semantics {
+                                            onClick {
+                                                onSelectDest()
+                                                true
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        },
+                        containerColor = MiuixTheme.colorScheme.background,
+                        contentWindowInsets = scaffoldInsets,
+                    ) { innerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding),
+                        ) {
+                            navHostContent()
+                        }
+                    }
+                } else {
+                    Row(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(innerPadding),
+                            .background(MiuixTheme.colorScheme.background),
                     ) {
-                        NavHost(
-                            navController = navController,
-                            startDestination = AcnhDestination.Flowers.route,
-                            enterTransition = { fadeIn(animationSpec = tween(90)) },
-                            exitTransition = { fadeOut(animationSpec = tween(60)) },
+                        MiuixNavigationRail(
+                            color = MiuixTheme.colorScheme.surface,
+                            mode = NavigationRailDisplayMode.IconAndText,
                         ) {
-                            composable(AcnhDestination.Flowers.route) { FlowersRoute() }
-                            composable(AcnhDestination.Museum.route) { MuseumRoute() }
-                            composable(AcnhDestination.Islanders.route) {
-                                IslandersRoute(onOpenSettings = openSettings)
+                            AcnhDestination.entries.forEach { destination ->
+                                val navLabel = stringResource(destination.labelRes)
+                                val onSelectDest = {
+                                    if (current != destination) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        navController.navigateToTopLevel(destination)
+                                    }
+                                }
+                                MiuixNavigationRailItem(
+                                    selected = current == destination,
+                                    onClick = onSelectDest,
+                                    icon = destination.icon,
+                                    label = navLabel,
+                                    modifier = Modifier.semantics {
+                                        onClick {
+                                            onSelectDest()
+                                            true
+                                        }
+                                    },
+                                )
                             }
-                            composable(AcnhDestination.Songs.route) { SongsRoute() }
-                            composable(AcnhDestination.Cooking.route) { CookingRoute() }
+                        }
+                        MiuixScaffold(
+                            modifier = Modifier.weight(1f),
+                            topBar = {
+                                MiuixSmallTopAppBar(
+                                    title = stringResource(current.labelRes),
+                                    color = MiuixTheme.colorScheme.background,
+                                    actions = topBarActions,
+                                )
+                            },
+                            containerColor = MiuixTheme.colorScheme.background,
+                            contentWindowInsets = scaffoldInsets,
+                        ) { innerPadding ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPadding),
+                            ) {
+                                navHostContent()
+                            }
+                        }
+                    }
+                }
+            } else {
+                NavigationSuiteScaffold(
+                    layoutType = adaptiveLayout.navigationSuiteType,
+                    navigationSuiteItems = {
+                        AcnhDestination.entries.forEach { destination ->
+                            item(
+                                selected = current == destination,
+                                onClick = {
+                                    if (current != destination) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        navController.navigateToTopLevel(destination)
+                                    }
+                                },
+                                icon = {
+                                    Icon(
+                                        imageVector = destination.icon,
+                                        contentDescription = stringResource(destination.labelRes),
+                                    )
+                                },
+                                label = { Text(stringResource(destination.labelRes)) },
+                            )
+                        }
+                    },
+                ) {
+                    Scaffold(
+                        topBar = {
+                            TopAppBar(
+                                title = {
+                                    Text(
+                                        text = stringResource(current.labelRes),
+                                        style = MaterialTheme.typography.titleLarge,
+                                    )
+                                },
+                                expandedHeight = topBarExpandedHeight,
+                                actions = {
+                                    IconButton(onClick = { showHelpSheet = true }) {
+                                        Icon(
+                                            imageVector = AcnhIcons.Help,
+                                            contentDescription = stringResource(R.string.action_help),
+                                        )
+                                    }
+                                    IconButton(onClick = openSettings) {
+                                        Icon(
+                                            imageVector = AcnhIcons.Settings,
+                                            contentDescription = stringResource(R.string.action_settings),
+                                        )
+                                    }
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                            )
+                        },
+                        contentWindowInsets = scaffoldInsets,
+                    ) { innerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding),
+                        ) {
+                            navHostContent()
                         }
                     }
                 }
@@ -284,38 +459,7 @@ fun AcnhHandbookApp(
                         detectTapGestures {}
                     },
             ) {
-                Scaffold(
-                    topBar = {
-                        TopAppBar(
-                            title = {
-                                Text(
-                                    text = stringResource(R.string.action_settings),
-                                    style = MaterialTheme.typography.titleLarge,
-                                )
-                            },
-                            navigationIcon = {
-                                IconButton(
-                                    onClick = {
-                                        backSwipeEdge = BackEventCompat.EDGE_LEFT
-                                        closeSettings()
-                                    },
-                                ) {
-                                    Icon(
-                                        imageVector = AcnhIcons.ArrowBack,
-                                        contentDescription = stringResource(R.string.action_back),
-                                    )
-                                }
-                            },
-                            expandedHeight = topBarExpandedHeight,
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                        )
-                    },
-                    contentWindowInsets = WindowInsets.safeDrawing,
-                ) { settingsPadding ->
+                val settingsBody: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit = { settingsPadding ->
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -324,10 +468,12 @@ fun AcnhHandbookApp(
                         SettingsScreen(
                             themeColorMode = themeColorMode,
                             appDesignStyle = appDesignStyle,
+                            dynamicColor = dynamicColor,
                             summary = archiveSummary,
                             feedback = backupFeedback,
                             onSelectThemeColorMode = shellViewModel::setThemeColorMode,
                             onSelectAppDesignStyle = shellViewModel::setAppDesignStyle,
+                            onToggleDynamicColor = shellViewModel::setDynamicColor,
                             onSelectHemisphere = shellViewModel::setHemisphere,
                             onSaveBirthday = shellViewModel::saveBirthday,
                             onClearBirthday = shellViewModel::clearBirthday,
@@ -340,6 +486,68 @@ fun AcnhHandbookApp(
                             onResetAllData = shellViewModel::resetAllData,
                         )
                     }
+                }
+                if (isMiuix) {
+                    MiuixScaffold(
+                        topBar = {
+                            MiuixSmallTopAppBar(
+                                title = stringResource(R.string.action_settings),
+                                color = MiuixTheme.colorScheme.background,
+                                navigationIcon = {
+                                    IconButton(
+                                        onClick = {
+                                            backSwipeEdge = BackEventCompat.EDGE_LEFT
+                                            closeSettings()
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = AcnhIcons.ArrowBack,
+                                            contentDescription = stringResource(R.string.action_back),
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                },
+                            )
+                        },
+                        containerColor = MiuixTheme.colorScheme.background,
+                        contentWindowInsets = WindowInsets.safeDrawing,
+                        content = settingsBody,
+                    )
+                } else {
+                    Scaffold(
+                        topBar = {
+                            TopAppBar(
+                                title = {
+                                    Text(
+                                        text = stringResource(R.string.action_settings),
+                                        style = MaterialTheme.typography.titleLarge,
+                                    )
+                                },
+                                navigationIcon = {
+                                    IconButton(
+                                        onClick = {
+                                            backSwipeEdge = BackEventCompat.EDGE_LEFT
+                                            closeSettings()
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = AcnhIcons.ArrowBack,
+                                            contentDescription = stringResource(R.string.action_back),
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                },
+                                expandedHeight = topBarExpandedHeight,
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                                ),
+                            )
+                        },
+                        contentWindowInsets = WindowInsets.safeDrawing,
+                        content = settingsBody,
+                    )
                 }
             }
         }

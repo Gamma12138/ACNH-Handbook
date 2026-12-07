@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -72,8 +73,13 @@ import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStyleRegistry
+import com.devil.acnhandbook.designsystem.AcnhSwitch
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
 import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
+import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.AppDesignStyle
@@ -84,10 +90,12 @@ import com.devil.acnhandbook.model.ThemeColorMode
 fun SettingsScreen(
     themeColorMode: ThemeColorMode,
     appDesignStyle: AppDesignStyle,
+    dynamicColor: Boolean,
     summary: ArchiveSummaryUiState,
     feedback: BackupFeedback?,
     onSelectThemeColorMode: (ThemeColorMode) -> Unit,
     onSelectAppDesignStyle: (AppDesignStyle) -> Unit,
+    onToggleDynamicColor: (Boolean) -> Unit,
     onSelectHemisphere: (Hemisphere) -> Unit,
     onSaveBirthday: (Int, Int) -> Unit,
     onClearBirthday: () -> Unit,
@@ -164,6 +172,40 @@ fun SettingsScreen(
                         }
                     }
 
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = "Material You 动态配色",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = "提取当前系统壁纸色系，关闭后恢复默认动森绿主题",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            AcnhSwitch(
+                                checked = dynamicColor,
+                                onCheckedChange = { enabled ->
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onToggleDynamicColor(enabled)
+                                },
+                            )
+                        }
+                    }
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,7 +218,11 @@ fun SettingsScreen(
                             UiStyleOptionRow(
                                 displayName = renderer.displayName,
                                 summary = renderer.summary,
-                                badgeText = if (renderer.isAvailable) "当前默认" else "接口预留",
+                                badgeText = when {
+                                    appDesignStyle == renderer.style -> "当前使用"
+                                    renderer.isAvailable -> "已适配"
+                                    else -> "接口预留"
+                                },
                                 selected = appDesignStyle == renderer.style,
                                 onClick = {
                                     if (appDesignStyle != renderer.style) {
@@ -348,6 +394,12 @@ fun SettingsScreen(
                         current = summary.villagersMet,
                         total = summary.villagersTotal,
                         detail = "已相遇 ${summary.villagersMet}/${summary.villagersTotal} · 已获照片 ${summary.villagerPhotos}/${summary.villagersTotal}",
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ProgressRow(
+                        label = "料理食谱",
+                        current = summary.cookingLearned,
+                        total = summary.recipesTotal,
                     )
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -612,35 +664,72 @@ private fun SettingsSectionCard(
     icon: ImageVector,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+    val sectionHeaderAndBody: @Composable ColumnScope.() -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        content()
+    }
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        MiuixCard(
+            colors = MiuixCardDefaults.defaultColors(
+                color = MiuixTheme.colorScheme.surface,
+            ),
+            insideMargin = PaddingValues(16.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                sectionHeaderAndBody()
             }
-            content()
+        }
+    } else {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 1.dp,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                content()
+            }
         }
     }
 }

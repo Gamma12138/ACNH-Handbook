@@ -2,11 +2,14 @@ package com.devil.acnhandbook.contentsync
 
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.ContentCodec
+import com.devil.acnhandbook.model.ContentFiles
 import com.devil.acnhandbook.model.ContentManifest
 import com.devil.acnhandbook.model.SongMood
 import com.devil.acnhandbook.model.SongSpectrumCodec
+import com.devil.acnhandbook.model.localized
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Locale
 import kotlin.io.path.exists
 
 /**
@@ -30,6 +33,7 @@ internal fun verifyContent(assets: Path) {
     problems += checkReferences(catalog)
     problems += checkSongMoods(catalog)
     problems += checkSpectra(catalog, assets)
+    problems += checkI18nOverlays(catalog, contentDir)
 
     if (problems.isNotEmpty()) {
         val report = problems.joinToString(separator = "\n") { " - $it" }
@@ -194,6 +198,61 @@ private fun checkSpectra(catalog: ContentCatalog, assets: Path): List<String> {
             )
         }.onFailure { error ->
             problems += "invalid spectrum binary for ${song.id}: ${error.message}"
+        }
+    }
+    return problems
+}
+
+private fun checkI18nOverlays(catalog: ContentCatalog, contentDir: Path): List<String> {
+    val problems = mutableListOf<String>()
+    for (localeKey in ContentFiles.SUPPORTED_LOCALES) {
+        val path = contentDir.resolve(ContentFiles.overlayPath(localeKey))
+        if (!path.exists()) {
+            problems += "missing i18n overlay for $localeKey: $path"
+            continue
+        }
+        val overlay = runCatching {
+            ContentCodec.decodeOverlay(Files.readString(path))
+        }.getOrElse { error ->
+            problems += "failed to decode i18n overlay $localeKey: ${error.message}"
+            continue
+        }
+        if (overlay.locale != localeKey) {
+            problems += "i18n overlay $localeKey declares wrong locale=${overlay.locale}"
+        }
+        fun requireKeys(bucket: String, expectedIds: Collection<String>, present: (String) -> String?) {
+            val missing = expectedIds.filter { present(it).isNullOrBlank() }
+            if (missing.isNotEmpty()) {
+                problems += "i18n/$localeKey $bucket missing or blank (${missing.size}): ${missing.take(5)}"
+            }
+        }
+        requireKeys("villagers", catalog.villagers.map { it.id }) { overlay.villagers[it]?.name }
+        requireKeys("npcs", catalog.npcs.map { it.id }) { overlay.npcs[it]?.name }
+        requireKeys("critters", catalog.critters.map { it.id }) { overlay.critters[it]?.name }
+        requireKeys("artworks", catalog.artworks.map { it.id }) { overlay.artworks[it]?.name }
+        requireKeys("fossils", catalog.fossils.map { it.id }) { overlay.fossils[it]?.name }
+        requireKeys("songs", catalog.songs.map { it.id }) { overlay.songs[it] }
+        requireKeys("recipes", catalog.cooking.recipes.map { it.id }) { overlay.recipes[it] }
+        val ingredientKeys = catalog.cooking.ingredients.mapNotNull {
+            (it.nameEn ?: it.canonicalNameEn)?.trim()?.lowercase(Locale.ROOT)
+        }
+        requireKeys("ingredients", ingredientKeys) { overlay.ingredients[it] }
+        requireKeys("flowerSpecies", catalog.flowers.species.keys) { overlay.flowerSpecies[it] }
+        requireKeys("flowerColors", catalog.flowers.colors.keys) { overlay.flowerColors[it] }
+        requireKeys("festivals", catalog.eventGuide.festivals.map { it.id }) { overlay.festivals[it]?.name }
+        requireKeys("shoppingEvents", catalog.eventGuide.shoppingEvents.map { it.id }) { overlay.shoppingEvents[it] }
+        requireKeys("shoppingItems", catalog.eventGuide.shoppingItems.map { it.id }) { overlay.shoppingItems[it] }
+        requireKeys("requestGroups", catalog.eventGuide.requestGroups.map { it.id }) { overlay.requestGroups[it]?.title }
+        requireKeys("npcFlowPhases", catalog.npcFlow.phases.map { it.id }) { overlay.npcFlow.phases[it]?.title }
+        requireKeys("npcAccess", catalog.npcAccess.keys) { overlay.npcAccess[it]?.unlock }
+
+        // Verify projection runs cleanly without altering entity counts
+        val projected = catalog.localized(overlay)
+        if (projected.villagers.size != catalog.villagers.size ||
+            projected.npcs.size != catalog.npcs.size ||
+            projected.critters.size != catalog.critters.size
+        ) {
+            problems += "i18n/$localeKey projection altered catalog size"
         }
     }
     return problems

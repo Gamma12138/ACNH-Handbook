@@ -100,9 +100,16 @@ object IslandersSaveCodec {
             IslandersSave.VERSION -> Unit
             else -> throw SaveFormatException("不支持的岛民存档版本：$version")
         }
+        val residents = root["residents"]?.let {
+            validate(asStringList(it), known.villagers, "现居岛民")
+        }.orEmpty()
+        if (residents.size > IslandersSave.MAX_RESIDENTS) {
+            throw SaveFormatException("现居岛民最多记录 ${IslandersSave.MAX_RESIDENTS} 位")
+        }
         return IslandersSave(
             met = parseTrack(root["met"], "相遇", known),
             photos = parseTrack(root["photos"], "照片", known),
+            residents = residents,
         )
     }
 
@@ -112,6 +119,7 @@ object IslandersSaveCodec {
             version = IslandersSave.VERSION,
             met = save.met.mapKeys { it.key.wire },
             photos = save.photos.mapKeys { it.key.wire },
+            residents = save.residents.ifEmpty { null },
         ),
     )
 
@@ -134,6 +142,94 @@ object IslandersSaveCodec {
         IslandersGroup.Npcs -> "固定 NPC "
         IslandersGroup.Archive -> "历代 NPC "
     }
+}
+
+/** Cooking learned recipes backup, version 1. */
+object CookingSaveCodec {
+    fun parse(text: String, known: KnownIds): CookingSave {
+        val root = parseObject(text, "无法识别这份料理食谱存档")
+        when (val version = root.int("version")) {
+            null -> throw SaveFormatException("无法识别这份料理食谱存档")
+            CookingSave.VERSION -> Unit
+            else -> throw SaveFormatException("不支持的料理食谱存档版本：$version")
+        }
+        val learned = root["learned"] ?: throw SaveFormatException("无法识别这份料理食谱存档")
+        return CookingSave(learned = validate(asStringList(learned), known.recipes, "料理食谱"))
+    }
+
+    fun encode(save: CookingSave): String = SOURCE_JSON.encodeToString(
+        CookingDto.serializer(),
+        CookingDto(version = CookingSave.VERSION, learned = save.learned),
+    )
+
+    fun empty(): String = encode(CookingSave.empty())
+}
+
+/** Local flower breeding route step completion & notes codec, version 1. */
+object FlowerProgressSaveCodec {
+    fun parse(text: String): FlowerProgressSave {
+        val root = parseObject(text, "无法识别花卉培育进度数据")
+        when (val version = root.int("version")) {
+            null -> throw SaveFormatException("无法识别花卉培育进度数据")
+            FlowerProgressSave.VERSION -> Unit
+            else -> throw SaveFormatException("不支持的花卉培育进度版本：$version")
+        }
+        val dto = runCatching { JSON.decodeFromJsonElement(FlowerProgressDto.serializer(), root) }
+            .getOrElse { throw SaveFormatException("无法识别花卉培育进度数据", it) }
+        val normalizedSteps = dto.completedRouteSteps.mapValues { (_, list) ->
+            list.filter { it >= 1 }.distinct().sorted()
+        }.filterValues { it.isNotEmpty() }
+        val normalizedNotes = dto.routeNotes.mapValues { (_, note) ->
+            note.trim().take(MAX_NOTE_LENGTH)
+        }.filterValues { it.isNotEmpty() }
+        return FlowerProgressSave(
+            completedRouteSteps = normalizedSteps,
+            routeNotes = normalizedNotes,
+        )
+    }
+
+    fun encode(save: FlowerProgressSave): String = SOURCE_JSON.encodeToString(
+        FlowerProgressDto.serializer(),
+        FlowerProgressDto(
+            version = FlowerProgressSave.VERSION,
+            completedRouteSteps = save.completedRouteSteps,
+            routeNotes = save.routeNotes,
+        ),
+    )
+
+    private const val MAX_NOTE_LENGTH = 120
+}
+
+/** Weekly turnip market input codec, version 1. */
+object TurnipWeekSaveCodec {
+    fun parse(text: String): TurnipWeekSave {
+        val root = parseObject(text, "无法识别大头菜报价数据")
+        when (val version = root.int("version")) {
+            null -> throw SaveFormatException("无法识别大头菜报价数据")
+            TurnipWeekSave.VERSION -> Unit
+            else -> throw SaveFormatException("不支持的大头菜报价版本：$version")
+        }
+        val dto = runCatching { JSON.decodeFromJsonElement(TurnipWeekDto.serializer(), root) }
+            .getOrElse { throw SaveFormatException("无法识别大头菜报价数据", it) }
+        val normalizedPrices = List(TurnipWeekSave.SLOT_COUNT) { idx ->
+            dto.prices.getOrNull(idx)?.takeIf { it in 1..999 }
+        }
+        return TurnipWeekSave(
+            sundayBuyPrice = dto.sundayBuyPrice?.takeIf { it in 1..999 },
+            prices = normalizedPrices,
+            previousPattern = TurnipPattern.fromWire(dto.previousPattern),
+        )
+    }
+
+    fun encode(save: TurnipWeekSave): String = SOURCE_JSON.encodeToString(
+        TurnipWeekDto.serializer(),
+        TurnipWeekDto(
+            version = TurnipWeekSave.VERSION,
+            sundayBuyPrice = save.sundayBuyPrice,
+            prices = List(TurnipWeekSave.SLOT_COUNT) { idx -> save.prices.getOrNull(idx) },
+            previousPattern = save.previousPattern?.wire,
+        ),
+    )
 }
 
 /** Player birthday backup, version 1. */
@@ -181,6 +277,27 @@ object FullBackupCodec {
         val museumObj = root["museum"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
         val songsObj = root["songs"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
         val islandersObj = root["islanders"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+        val cookingElement = root["cooking"]
+        val cooking = if (cookingElement == null || cookingElement.toString() == "null") {
+            CookingSave.empty()
+        } else {
+            val obj = cookingElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            CookingSaveCodec.parse(obj.toString(), known)
+        }
+        val flowersElement = root["flowers"]
+        val flowers = if (flowersElement == null || flowersElement.toString() == "null") {
+            null
+        } else {
+            val obj = flowersElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            FlowerProgressSaveCodec.parse(obj.toString())
+        }
+        val turnipsElement = root["turnips"]
+        val turnips = if (turnipsElement == null || turnipsElement.toString() == "null") {
+            null
+        } else {
+            val obj = turnipsElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            TurnipWeekSaveCodec.parse(obj.toString())
+        }
         val birthdayElement = root["birthday"]
         val birthday = if (birthdayElement == null || birthdayElement.toString() == "null") {
             null
@@ -192,6 +309,9 @@ object FullBackupCodec {
             museum = MuseumSaveCodec.parse(museumObj.toString(), known),
             songs = MusicSaveCodec.parse(songsObj.toString(), known),
             islanders = IslandersSaveCodec.parse(islandersObj.toString(), known),
+            cooking = cooking,
+            flowers = flowers,
+            turnips = turnips,
             birthday = birthday,
         )
     }
@@ -218,7 +338,31 @@ object FullBackupCodec {
                 version = IslandersSave.VERSION,
                 met = bundle.islanders.met.mapKeys { it.key.wire },
                 photos = bundle.islanders.photos.mapKeys { it.key.wire },
+                residents = bundle.islanders.residents.ifEmpty { null },
             ),
+            cooking = CookingDto(
+                version = CookingSave.VERSION,
+                learned = bundle.cooking.learned,
+            ),
+            flowers = bundle.flowers?.takeIf {
+                it.completedRouteSteps.isNotEmpty() || it.routeNotes.isNotEmpty()
+            }?.let {
+                FlowerProgressDto(
+                    version = FlowerProgressSave.VERSION,
+                    completedRouteSteps = it.completedRouteSteps,
+                    routeNotes = it.routeNotes,
+                )
+            },
+            turnips = bundle.turnips?.takeIf {
+                it.sundayBuyPrice != null || it.prices.any { p -> p != null } || it.previousPattern != null
+            }?.let {
+                TurnipWeekDto(
+                    version = TurnipWeekSave.VERSION,
+                    sundayBuyPrice = it.sundayBuyPrice,
+                    prices = it.prices,
+                    previousPattern = it.previousPattern?.wire,
+                )
+            },
             birthday = bundle.birthday?.let {
                 BirthdayDto(version = BirthdaySave.VERSION, month = it.month, day = it.day)
             },
@@ -286,6 +430,25 @@ private data class IslandersDto(
     val version: Int,
     val met: Map<String, List<String>>,
     val photos: Map<String, List<String>>,
+    val residents: List<String>? = null,
+)
+
+@Serializable
+private data class CookingDto(val version: Int, val learned: List<String>)
+
+@Serializable
+private data class FlowerProgressDto(
+    val version: Int,
+    val completedRouteSteps: Map<String, List<Int>> = emptyMap(),
+    val routeNotes: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+private data class TurnipWeekDto(
+    val version: Int,
+    val sundayBuyPrice: Int? = null,
+    val prices: List<Int?> = emptyList(),
+    val previousPattern: String? = null,
 )
 
 @Serializable
@@ -298,5 +461,8 @@ private data class FullBackupDto(
     val museum: MuseumV3Dto,
     val songs: MusicDto,
     val islanders: IslandersDto,
+    val cooking: CookingDto? = null,
+    val flowers: FlowerProgressDto? = null,
+    val turnips: TurnipWeekDto? = null,
     val birthday: BirthdayDto? = null,
 )

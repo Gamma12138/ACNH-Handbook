@@ -6,6 +6,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.BirthdaySaveCodec
+import com.devil.acnhandbook.domain.save.CookingSave
+import com.devil.acnhandbook.domain.save.CookingSaveCodec
+import com.devil.acnhandbook.domain.save.FlowerProgressSave
+import com.devil.acnhandbook.domain.save.FlowerProgressSaveCodec
 import com.devil.acnhandbook.domain.save.FullBackupBundle
 import com.devil.acnhandbook.domain.save.FullBackupCodec
 import com.devil.acnhandbook.domain.save.IslandersSave
@@ -15,6 +19,8 @@ import com.devil.acnhandbook.domain.save.MuseumSave
 import com.devil.acnhandbook.domain.save.MuseumSaveCodec
 import com.devil.acnhandbook.domain.save.MusicSave
 import com.devil.acnhandbook.domain.save.MusicSaveCodec
+import com.devil.acnhandbook.domain.save.TurnipWeekSave
+import com.devil.acnhandbook.domain.save.TurnipWeekSaveCodec
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
 import kotlinx.coroutines.CancellationException
@@ -46,6 +52,18 @@ class ProgressRepository(
         IslandersSaveCodec.parse(text, knownIds())
     }
 
+    val cooking: Flow<CookingSave> = decoded(ProgressKeys.cooking, CookingSave.empty()) { text ->
+        CookingSaveCodec.parse(text, knownIds())
+    }
+
+    val flowerProgress: Flow<FlowerProgressSave> = decoded(ProgressKeys.flowers, FlowerProgressSave.empty()) { text ->
+        FlowerProgressSaveCodec.parse(text)
+    }
+
+    val turnipWeek: Flow<TurnipWeekSave> = decoded(ProgressKeys.turnips, TurnipWeekSave.empty()) { text ->
+        TurnipWeekSaveCodec.parse(text)
+    }
+
     /** Null when the player never set a birthday. */
     val birthday: Flow<BirthdaySave?> = preferences.map { stored ->
         val raw = stored[ProgressKeys.birthday] ?: return@map null
@@ -69,6 +87,10 @@ class ProgressRepository(
 
     val appDesignStyle: Flow<AppDesignStyle> = preferences.map { stored ->
         AppDesignStyle.fromWire(stored[ProgressKeys.appDesignStyle])
+    }
+
+    val dynamicColor: Flow<Boolean> = preferences.map { stored ->
+        stored[ProgressKeys.dynamicColor] ?: false
     }
 
     suspend fun updateMuseum(transform: (MuseumSave) -> MuseumSave) {
@@ -141,6 +163,57 @@ class ProgressRepository(
         dataStore.edit { it[ProgressKeys.islanders] = encoded }
     }
 
+    suspend fun updateCooking(transform: (CookingSave) -> CookingSave) {
+        val known = knownIds()
+        dataStore.edit { prefs ->
+            val raw = prefs[ProgressKeys.cooking]
+            val current = raw?.let {
+                try {
+                    CookingSaveCodec.parse(it, known)
+                } catch (_: Throwable) {
+                    CookingSave.empty()
+                }
+            } ?: CookingSave.empty()
+            val encoded = CookingSaveCodec.encode(transform(current))
+            CookingSaveCodec.parse(encoded, known)
+            prefs[ProgressKeys.cooking] = encoded
+        }
+    }
+
+    suspend fun saveCooking(save: CookingSave) {
+        val encoded = CookingSaveCodec.encode(save)
+        CookingSaveCodec.parse(encoded, knownIds())
+        dataStore.edit { it[ProgressKeys.cooking] = encoded }
+    }
+
+    suspend fun updateFlowerProgress(transform: (FlowerProgressSave) -> FlowerProgressSave) {
+        dataStore.edit { prefs ->
+            val raw = prefs[ProgressKeys.flowers]
+            val current = raw?.let {
+                try {
+                    FlowerProgressSaveCodec.parse(it)
+                } catch (_: Throwable) {
+                    FlowerProgressSave.empty()
+                }
+            } ?: FlowerProgressSave.empty()
+            prefs[ProgressKeys.flowers] = FlowerProgressSaveCodec.encode(transform(current))
+        }
+    }
+
+    suspend fun updateTurnipWeek(transform: (TurnipWeekSave) -> TurnipWeekSave) {
+        dataStore.edit { prefs ->
+            val raw = prefs[ProgressKeys.turnips]
+            val current = raw?.let {
+                try {
+                    TurnipWeekSaveCodec.parse(it)
+                } catch (_: Throwable) {
+                    TurnipWeekSave.empty()
+                }
+            } ?: TurnipWeekSave.empty()
+            prefs[ProgressKeys.turnips] = TurnipWeekSaveCodec.encode(transform(current))
+        }
+    }
+
     suspend fun saveBirthday(save: BirthdaySave) {
         require(BirthdaySaveCodec.isValidBirthday(save.month, save.day)) {
             "Invalid birthday: ${save.month}/${save.day}"
@@ -165,12 +238,19 @@ class ProgressRepository(
         dataStore.edit { it[ProgressKeys.appDesignStyle] = style.wire }
     }
 
+    suspend fun saveDynamicColor(enabled: Boolean) {
+        dataStore.edit { it[ProgressKeys.dynamicColor] = enabled }
+    }
+
     /** Clears all island & collection progress ("Start Over") while keeping theme preferences. */
     suspend fun clearAllProgress() {
         dataStore.edit { prefs ->
             prefs.remove(ProgressKeys.museum)
             prefs.remove(ProgressKeys.songs)
             prefs.remove(ProgressKeys.islanders)
+            prefs.remove(ProgressKeys.cooking)
+            prefs.remove(ProgressKeys.flowers)
+            prefs.remove(ProgressKeys.turnips)
             prefs.remove(ProgressKeys.birthday)
             prefs.remove(ProgressKeys.friendshipMeter)
         }
@@ -192,6 +272,11 @@ class ProgressRepository(
         dataStore.edit { it[ProgressKeys.islanders] = IslandersSaveCodec.encode(parsed) }
     }
 
+    suspend fun importCooking(text: String) {
+        val parsed = CookingSaveCodec.parse(text, knownIds())
+        dataStore.edit { it[ProgressKeys.cooking] = CookingSaveCodec.encode(parsed) }
+    }
+
     suspend fun importBirthday(text: String) {
         val parsed = BirthdaySaveCodec.parse(text)
         dataStore.edit { it[ProgressKeys.birthday] = BirthdaySaveCodec.encode(parsed) }
@@ -202,6 +287,9 @@ class ProgressRepository(
             museum = museum.first(),
             songs = songs.first(),
             islanders = islanders.first(),
+            cooking = cooking.first(),
+            flowers = flowerProgress.first(),
+            turnips = turnipWeek.first(),
             birthday = birthday.first(),
         )
         return FullBackupCodec.encode(bundle)
@@ -212,11 +300,25 @@ class ProgressRepository(
         val encodedMuseum = MuseumSaveCodec.encode(bundle.museum)
         val encodedSongs = MusicSaveCodec.encode(bundle.songs)
         val encodedIslanders = IslandersSaveCodec.encode(bundle.islanders)
+        val encodedCooking = CookingSaveCodec.encode(bundle.cooking)
+        val encodedFlowers = bundle.flowers?.let { FlowerProgressSaveCodec.encode(it) }
+        val encodedTurnips = bundle.turnips?.let { TurnipWeekSaveCodec.encode(it) }
         val encodedBirthday = bundle.birthday?.let { BirthdaySaveCodec.encode(it) }
         dataStore.edit { prefs ->
             prefs[ProgressKeys.museum] = encodedMuseum
             prefs[ProgressKeys.songs] = encodedSongs
             prefs[ProgressKeys.islanders] = encodedIslanders
+            prefs[ProgressKeys.cooking] = encodedCooking
+            if (encodedFlowers != null) {
+                prefs[ProgressKeys.flowers] = encodedFlowers
+            } else {
+                prefs.remove(ProgressKeys.flowers)
+            }
+            if (encodedTurnips != null) {
+                prefs[ProgressKeys.turnips] = encodedTurnips
+            } else {
+                prefs.remove(ProgressKeys.turnips)
+            }
             if (encodedBirthday != null) {
                 prefs[ProgressKeys.birthday] = encodedBirthday
             } else {
@@ -229,6 +331,7 @@ class ProgressRepository(
     suspend fun exportMuseum(): String = storedOrEmpty(ProgressKeys.museum, MuseumSaveCodec.empty())
     suspend fun exportSongs(): String = storedOrEmpty(ProgressKeys.songs, MusicSaveCodec.empty())
     suspend fun exportIslanders(): String = storedOrEmpty(ProgressKeys.islanders, IslandersSaveCodec.empty())
+    suspend fun exportCooking(): String = storedOrEmpty(ProgressKeys.cooking, CookingSaveCodec.empty())
     suspend fun exportBirthday(): String? = preferences.first()[ProgressKeys.birthday]
 
     private fun <T> decoded(

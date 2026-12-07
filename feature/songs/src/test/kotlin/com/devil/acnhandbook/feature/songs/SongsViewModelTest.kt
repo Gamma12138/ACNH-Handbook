@@ -185,6 +185,7 @@ class SongsViewModelTest {
                     artworks = emptySet(),
                     fossils = emptySet(),
                     songs = catalog.songIds,
+                    recipes = emptySet(),
                 )
             },
         )

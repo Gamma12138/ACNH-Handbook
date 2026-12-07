@@ -12,11 +12,17 @@ import com.devil.acnhandbook.domain.islanders.IslandersFilters
 import com.devil.acnhandbook.domain.islanders.NpcFilterState
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
+import com.devil.acnhandbook.domain.islanders.TodayDashboardCalculator
+import com.devil.acnhandbook.domain.islanders.TodayDashboardData
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.IslandersGroup
 import com.devil.acnhandbook.domain.save.IslandersSave
+import com.devil.acnhandbook.domain.save.TurnipPattern
+import com.devil.acnhandbook.domain.save.TurnipWeekSave
+import com.devil.acnhandbook.domain.turnip.TurnipCalculator
+import com.devil.acnhandbook.domain.turnip.TurnipForecastResult
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.EventGuide
 import com.devil.acnhandbook.model.Npc
@@ -40,9 +46,15 @@ import kotlinx.coroutines.launch
 
 enum class IslandersTab(val label: String) {
     Villagers("岛民"),
+    Today("今日"),
     Npcs("NPC"),
     Flows("流程"),
     Events("活动"),
+}
+
+enum class TodaySubMode(val label: String) {
+    Dashboard("今日待办"),
+    Turnips("大头菜预测"),
 }
 
 enum class NpcDirectoryMode(val label: String) {
@@ -67,6 +79,7 @@ data class NamedFilterOption(
 )
 
 data class IslandersProgressSummary(
+    val villagersResidents: Int,
     val villagersMet: Int,
     val villagersPhotos: Int,
     val villagersTotal: Int,
@@ -83,6 +96,7 @@ data class IslandersProgressSummary(
 
 data class IslandersViewOptions(
     val selectedTab: IslandersTab = IslandersTab.Villagers,
+    val todayMode: TodaySubMode = TodaySubMode.Dashboard,
     val npcMode: NpcDirectoryMode = NpcDirectoryMode.Active,
     val flowMode: FlowGuideMode = FlowGuideMode.Villagers,
     val eventsMode: EventsGuideMode = EventsGuideMode.Festivals,
@@ -104,18 +118,24 @@ sealed interface IslandersUiState {
         val hemisphere: Hemisphere,
         val playerBirthday: BirthdaySave?,
         val today: LocalDate,
+        val currentHour: Int,
         val villagers: List<Villager>,
         val allVillagers: List<Villager>,
         val activeNpcs: List<Npc>,
         val allActiveNpcs: List<Npc>,
         val archiveNpcs: List<Npc>,
         val allArchiveNpcs: List<Npc>,
+        val residentVillagers: Set<String>,
+        val residentsOrdered: List<String>,
         val metVillagers: Set<String>,
         val photoVillagers: Set<String>,
         val metActiveNpcs: Set<String>,
         val photoActiveNpcs: Set<String>,
         val metArchiveNpcs: Set<String>,
         val photoArchiveNpcs: Set<String>,
+        val todayDashboard: TodayDashboardData,
+        val turnipWeek: TurnipWeekSave,
+        val turnipForecast: TurnipForecastResult,
         val villagerMeta: VillagerMeta,
         val speciesOptions: List<NamedFilterOption>,
         val personalityOptions: List<NamedFilterOption>,
@@ -160,6 +180,9 @@ class IslandersViewModel @Inject constructor(
             selectedTab = savedStateHandle.get<String>(KEY_TAB)
                 ?.let { name -> IslandersTab.entries.firstOrNull { it.name == name } }
                 ?: IslandersTab.Villagers,
+            todayMode = savedStateHandle.get<String>(KEY_TODAY_MODE)
+                ?.let { name -> TodaySubMode.entries.firstOrNull { it.name == name } }
+                ?: TodaySubMode.Dashboard,
             npcMode = savedStateHandle.get<String>(KEY_NPC_MODE)
                 ?.let { name -> NpcDirectoryMode.entries.firstOrNull { it.name == name } }
                 ?: NpcDirectoryMode.Active,
@@ -173,6 +196,29 @@ class IslandersViewModel @Inject constructor(
         ),
     )
 
+    private data class ProgressSnapshot(
+        val islanders: IslandersSave,
+        val birthday: BirthdaySave?,
+        val hemisphere: Hemisphere,
+        val donatedCritters: Set<String>,
+        val turnipWeek: TurnipWeekSave,
+    )
+
+    private val progressSnapshot = combine(
+        progressRepository.islanders,
+        progressRepository.birthday,
+        progressRepository.museum,
+        progressRepository.turnipWeek,
+    ) { islandersSave, birthdaySave, museumSave, turnips ->
+        ProgressSnapshot(
+            islanders = islandersSave,
+            birthday = birthdaySave,
+            hemisphere = museumSave.hemisphere,
+            donatedCritters = museumSave.critters.toHashSet(),
+            turnipWeek = turnips,
+        )
+    }
+
     private val viewPrefs = combine(
         options,
         progressRepository.friendshipMeterScore,
@@ -183,22 +229,22 @@ class IslandersViewModel @Inject constructor(
 
     val uiState: StateFlow<IslandersUiState> = combine(
         loadState,
-        progressRepository.islanders,
-        progressRepository.birthday,
-        progressRepository.museum,
+        progressSnapshot,
         viewPrefs,
-    ) { catalogState, islandersSave, birthdaySave, museumSave, (viewOptions, friendshipScore, clock) ->
+    ) { catalogState, snapshot, (viewOptions, friendshipScore, clock) ->
         when (catalogState) {
             is LoadState.Loading -> IslandersUiState.Loading
             is LoadState.Failed -> IslandersUiState.Error(catalogState.message)
             is LoadState.Loaded -> buildReadyState(
                 loaded = catalogState,
-                save = islandersSave,
-                birthday = birthdaySave,
-                hemisphere = museumSave.hemisphere,
+                save = snapshot.islanders,
+                birthday = snapshot.birthday,
+                hemisphere = snapshot.hemisphere,
+                donatedCritters = snapshot.donatedCritters,
+                turnipWeek = snapshot.turnipWeek,
                 options = viewOptions,
                 friendshipMeterScore = friendshipScore,
-                today = clock.toLocalDate(),
+                clock = clock,
             )
         }
     }.stateIn(
@@ -246,6 +292,11 @@ class IslandersViewModel @Inject constructor(
         options.value = options.value.copy(selectedTab = tab)
     }
 
+    fun selectTodayMode(mode: TodaySubMode) {
+        savedStateHandle[KEY_TODAY_MODE] = mode.name
+        options.value = options.value.copy(todayMode = mode)
+    }
+
     fun setFriendshipMeterScore(score: Int) {
         viewModelScope.launch {
             progressRepository.saveFriendshipMeterScore(score)
@@ -275,6 +326,7 @@ class IslandersViewModel @Inject constructor(
     fun setVillagerBirthdayMonth(month: Int?) = updateVillagerFilters { it.copy(birthdayMonth = month) }
     fun setVillagerMetFilter(filter: ProgressFilter) = updateVillagerFilters { it.copy(metFilter = filter) }
     fun setVillagerPhotoFilter(filter: ProgressFilter) = updateVillagerFilters { it.copy(photoFilter = filter) }
+    fun setVillagerResidentFilter(filter: ProgressFilter) = updateVillagerFilters { it.copy(residentFilter = filter) }
     fun resetVillagerFilters() {
         options.value = options.value.copy(villagerFilters = VillagerFilterState())
     }
@@ -336,6 +388,79 @@ class IslandersViewModel @Inject constructor(
                     photos = current.photos + (group to updatedPhotos),
                 )
             }
+        }
+    }
+
+    fun toggleResident(villagerId: String, replaceVillagerId: String? = null) {
+        viewModelScope.launch {
+            progressRepository.updateIslanders { current ->
+                val residents = current.residents
+                when {
+                    villagerId in residents -> current.copy(residents = residents.filterNot { it == villagerId })
+                    residents.size < IslandersSave.MAX_RESIDENTS -> {
+                        val updatedMet = if (villagerId in current.metIds(IslandersGroup.Villagers)) {
+                            current.metIds(IslandersGroup.Villagers)
+                        } else {
+                            current.metIds(IslandersGroup.Villagers) + villagerId
+                        }
+                        current.copy(
+                            met = current.met + (IslandersGroup.Villagers to updatedMet),
+                            residents = residents + villagerId,
+                        )
+                    }
+                    replaceVillagerId != null && replaceVillagerId in residents -> {
+                        val updatedResidents = residents.map { id ->
+                            if (id == replaceVillagerId) villagerId else id
+                        }
+                        val updatedMet = if (villagerId in current.metIds(IslandersGroup.Villagers)) {
+                            current.metIds(IslandersGroup.Villagers)
+                        } else {
+                            current.metIds(IslandersGroup.Villagers) + villagerId
+                        }
+                        current.copy(
+                            met = current.met + (IslandersGroup.Villagers to updatedMet),
+                            residents = updatedResidents,
+                        )
+                    }
+                    else -> current
+                }
+            }
+        }
+    }
+
+    fun setTurnipSundayPrice(price: Int?) {
+        val sanitized = price?.takeIf { it in 1..999 }
+        viewModelScope.launch {
+            progressRepository.updateTurnipWeek { current ->
+                current.copy(sundayBuyPrice = sanitized)
+            }
+        }
+    }
+
+    fun setTurnipHalfDayPrice(slotIndex: Int, price: Int?) {
+        if (slotIndex !in 0 until TurnipWeekSave.SLOT_COUNT) return
+        val sanitized = price?.takeIf { it in 1..999 }
+        viewModelScope.launch {
+            progressRepository.updateTurnipWeek { current ->
+                val updated = List(TurnipWeekSave.SLOT_COUNT) { idx ->
+                    if (idx == slotIndex) sanitized else current.prices.getOrNull(idx)
+                }
+                current.copy(prices = updated)
+            }
+        }
+    }
+
+    fun setTurnipPreviousPattern(pattern: TurnipPattern?) {
+        viewModelScope.launch {
+            progressRepository.updateTurnipWeek { current ->
+                current.copy(previousPattern = pattern)
+            }
+        }
+    }
+
+    fun clearTurnipWeek() {
+        viewModelScope.launch {
+            progressRepository.updateTurnipWeek { TurnipWeekSave.empty() }
         }
     }
 
@@ -410,10 +535,13 @@ class IslandersViewModel @Inject constructor(
         save: IslandersSave,
         birthday: BirthdaySave?,
         hemisphere: Hemisphere,
+        donatedCritters: Set<String>,
+        turnipWeek: TurnipWeekSave,
         options: IslandersViewOptions,
         friendshipMeterScore: Int,
-        today: LocalDate,
+        clock: LocalDateTime,
     ): IslandersUiState.Ready {
+        val today = clock.toLocalDate()
         val catalog = loaded.catalog
         val activeNpcs = catalog.activeNpcs
         val archiveNpcs = catalog.archiveNpcs
@@ -435,10 +563,24 @@ class IslandersViewModel @Inject constructor(
             save = save,
             group = IslandersGroup.Archive,
         )
+        val todayDashboard = TodayDashboardCalculator.compute(
+            today = today,
+            currentHour = clock.hour,
+            hemisphere = hemisphere,
+            residentIds = save.residents,
+            playerBirthday = birthday,
+            donatedCritterIds = donatedCritters,
+            villagers = catalog.villagers,
+            critters = catalog.critters,
+            eventGuide = catalog.eventGuide,
+            scientificNames = catalog.scientificNames,
+        )
+        val turnipForecast = TurnipCalculator.forecast(turnipWeek)
 
         return IslandersUiState.Ready(
             options = options,
             progress = IslandersProgressSummary(
+                villagersResidents = save.residents.size,
                 villagersMet = save.metIds(IslandersGroup.Villagers).size,
                 villagersPhotos = save.photoIds(IslandersGroup.Villagers).size,
                 villagersTotal = catalog.villagers.size,
@@ -455,12 +597,15 @@ class IslandersViewModel @Inject constructor(
             hemisphere = hemisphere,
             playerBirthday = birthday,
             today = today,
+            currentHour = clock.hour,
             villagers = filteredVillagers,
             allVillagers = catalog.villagers,
             activeNpcs = filteredActiveNpcs,
             allActiveNpcs = activeNpcs,
             archiveNpcs = filteredArchiveNpcs,
             allArchiveNpcs = archiveNpcs,
+            residentVillagers = save.residents.toHashSet(),
+            residentsOrdered = save.residents,
             metVillagers = save.metIds(IslandersGroup.Villagers).toHashSet(),
             photoVillagers = save.photoIds(IslandersGroup.Villagers).toHashSet(),
             metActiveNpcs = save.metIds(IslandersGroup.Npcs).toHashSet(),
@@ -469,6 +614,9 @@ class IslandersViewModel @Inject constructor(
             metArchiveNpcs = save.metIds(IslandersGroup.Archive).toHashSet(),
             photoArchiveNpcs = save.photoIds(IslandersGroup.Archive)
                 .filterTo(HashSet()) { NpcPhotoSources.hasPhoto(it) },
+            todayDashboard = todayDashboard,
+            turnipWeek = turnipWeek,
+            turnipForecast = turnipForecast,
             villagerMeta = catalog.villagerMeta,
             speciesOptions = loaded.speciesOptions,
             personalityOptions = loaded.personalityOptions,
@@ -504,6 +652,7 @@ class IslandersViewModel @Inject constructor(
 
     private companion object {
         const val KEY_TAB = "islanders_tab"
+        const val KEY_TODAY_MODE = "islanders_today_mode"
         const val KEY_NPC_MODE = "islanders_npc_mode"
         const val KEY_FLOW_MODE = "islanders_flow_mode"
         const val KEY_EVENTS_MODE = "islanders_events_mode"

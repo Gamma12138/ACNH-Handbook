@@ -83,6 +83,7 @@ internal fun VillagersTabContent(
     compactHeight: Boolean,
     showPinnedControls: Boolean,
     onQueryChange: (String) -> Unit,
+    onResidentFilterChange: (ProgressFilter) -> Unit,
     onMetFilterChange: (ProgressFilter) -> Unit,
     onPhotoFilterChange: (ProgressFilter) -> Unit,
     onOpenFilterSheet: () -> Unit,
@@ -116,6 +117,7 @@ internal fun VillagersTabContent(
                 filters = filters,
                 batchMode = batchMode,
                 onQueryChange = onQueryChange,
+                onResidentFilterChange = onResidentFilterChange,
                 onMetFilterChange = onMetFilterChange,
                 onPhotoFilterChange = onPhotoFilterChange,
                 onOpenFilterSheet = onOpenFilterSheet,
@@ -146,6 +148,7 @@ internal fun VillagersTabContent(
                         filters = filters,
                         batchMode = batchMode,
                         onQueryChange = onQueryChange,
+                        onResidentFilterChange = onResidentFilterChange,
                         onMetFilterChange = onMetFilterChange,
                         onPhotoFilterChange = onPhotoFilterChange,
                         onOpenFilterSheet = onOpenFilterSheet,
@@ -189,6 +192,7 @@ internal fun VillagersTabContent(
                 ) { villager ->
                     VillagerGridCard(
                         villager = villager,
+                        resident = villager.id in state.residentVillagers,
                         met = villager.id in state.metVillagers,
                         hasPhoto = villager.id in state.photoVillagers,
                         batchMode = batchMode,
@@ -298,6 +302,10 @@ private fun VillagersHeroHeader(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     AcnhHeroEyebrowPill(
+                        text = "现居 ${progress.villagersResidents} / 10",
+                        palette = palette,
+                    )
+                    AcnhHeroEyebrowPill(
                         text = "相遇 ${progress.villagersMet} / ${progress.villagersTotal}",
                         palette = palette,
                     )
@@ -327,6 +335,7 @@ private fun VillagerFilterControls(
     filters: VillagerFilterState,
     batchMode: Boolean,
     onQueryChange: (String) -> Unit,
+    onResidentFilterChange: (ProgressFilter) -> Unit,
     onMetFilterChange: (ProgressFilter) -> Unit,
     onPhotoFilterChange: (ProgressFilter) -> Unit,
     onOpenFilterSheet: () -> Unit,
@@ -381,6 +390,14 @@ private fun VillagerFilterControls(
             )
 
             ProgressFilterMenuChip(
+                prefix = "现居",
+                selected = filters.residentFilter,
+                collectedLabel = "现居岛上",
+                missingLabel = "非现居",
+                onSelect = onResidentFilterChange,
+            )
+
+            ProgressFilterMenuChip(
                 prefix = "相遇",
                 selected = filters.metFilter,
                 collectedLabel = "已相遇",
@@ -411,6 +428,7 @@ private fun VillagerFilterControls(
 @Composable
 private fun VillagerGridCard(
     villager: Villager,
+    resident: Boolean,
     met: Boolean,
     hasPhoto: Boolean,
     batchMode: Boolean,
@@ -434,7 +452,7 @@ private fun VillagerGridCard(
         colors = CardDefaults.outlinedCardColors(
             containerColor = when {
                 isBatchSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-                met -> MaterialTheme.colorScheme.surfaceContainerLow
+                met || resident -> MaterialTheme.colorScheme.surfaceContainerLow
                 else -> MaterialTheme.colorScheme.surfaceContainerLowest
             },
         ),
@@ -488,6 +506,12 @@ private fun VillagerGridCard(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        if (resident) {
+                            AcnhStatusTag(
+                                text = "现居",
+                                tone = AcnhTagTone.Positive,
+                            )
+                        }
                         AcnhStatusTag(
                             text = listOfNotNull(villager.species, villager.personality).joinToString(" · "),
                             tone = AcnhTagTone.Accent,

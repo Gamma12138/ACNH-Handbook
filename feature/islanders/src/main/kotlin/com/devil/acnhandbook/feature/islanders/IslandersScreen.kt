@@ -12,6 +12,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
 import com.devil.acnhandbook.domain.save.IslandersGroup
+import com.devil.acnhandbook.domain.save.TurnipPattern
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.Villager
 
@@ -33,6 +35,7 @@ import com.devil.acnhandbook.model.Villager
 internal fun IslandersScreen(
     state: IslandersUiState.Ready,
     onSelectTab: (IslandersTab) -> Unit,
+    onSelectTodayMode: (TodaySubMode) -> Unit,
     onSelectNpcMode: (NpcDirectoryMode) -> Unit,
     onSelectFlowMode: (FlowGuideMode) -> Unit,
     onSelectEventsMode: (EventsGuideMode) -> Unit,
@@ -42,6 +45,7 @@ internal fun IslandersScreen(
     onVillagerGenderChange: (String?) -> Unit,
     onVillagerHobbyChange: (String?) -> Unit,
     onVillagerBirthdayMonthChange: (Int?) -> Unit,
+    onVillagerResidentFilterChange: (ProgressFilter) -> Unit,
     onVillagerMetFilterChange: (ProgressFilter) -> Unit,
     onVillagerPhotoFilterChange: (ProgressFilter) -> Unit,
     onResetVillagerFilters: () -> Unit,
@@ -52,6 +56,7 @@ internal fun IslandersScreen(
     onNpcMetFilterChange: (ProgressFilter) -> Unit,
     onNpcPhotoFilterChange: (ProgressFilter) -> Unit,
     onResetNpcFilters: () -> Unit,
+    onToggleResident: (String, String?) -> Unit,
     onToggleMet: (IslandersGroup, String) -> Unit,
     onTogglePhoto: (IslandersGroup, String) -> Unit,
     onBatchSetMet: (IslandersGroup, Set<String>, Boolean) -> Unit,
@@ -60,8 +65,17 @@ internal fun IslandersScreen(
     onSetShoppingMonth: (Int?) -> Unit,
     onSetShoppingType: (String?) -> Unit,
     onSetBirthdayBrowseMonth: (Int?) -> Unit,
+    onSetTurnipSundayPrice: (Int?) -> Unit,
+    onSetTurnipHalfDayPrice: (Int, Int?) -> Unit,
+    onSetTurnipPreviousPattern: (TurnipPattern?) -> Unit,
+    onClearTurnipWeek: () -> Unit,
     onOpenSettings: () -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
+    pendingVillagerId: String? = null,
+    onConsumePendingVillager: () -> Unit = {},
+    pendingOpenToday: Boolean = false,
+    onConsumePendingOpenToday: () -> Unit = {},
+    onOpenFavoriteSong: (String) -> Unit = {},
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
@@ -69,6 +83,20 @@ internal fun IslandersScreen(
     var selectedVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedNpcId by rememberSaveable { mutableStateOf<String?>(null) }
     var showVillagerFilterSheet by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(pendingVillagerId, state.allVillagers) {
+        val targetId = pendingVillagerId ?: return@LaunchedEffect
+        if (state.allVillagers.any { it.id == targetId }) {
+            selectedVillagerId = targetId
+        }
+        onConsumePendingVillager()
+    }
+    LaunchedEffect(pendingOpenToday) {
+        if (pendingOpenToday) {
+            onSelectTab(IslandersTab.Today)
+            onConsumePendingOpenToday()
+        }
+    }
 
     val selectedVillager = remember(selectedVillagerId, state.allVillagers) {
         selectedVillagerId?.let { id -> state.allVillagers.firstOrNull { it.id == id } }
@@ -115,7 +143,7 @@ internal fun IslandersScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    IslandersTab.Flows, IslandersTab.Events -> Unit
+                    IslandersTab.Today, IslandersTab.Flows, IslandersTab.Events -> Unit
                 }
             }
         } else {
@@ -139,6 +167,7 @@ internal fun IslandersScreen(
                     compactHeight = compactHeight,
                     showPinnedControls = !compactHeight,
                     onQueryChange = onVillagerQueryChange,
+                    onResidentFilterChange = onVillagerResidentFilterChange,
                     onMetFilterChange = onVillagerMetFilterChange,
                     onPhotoFilterChange = onVillagerPhotoFilterChange,
                     onOpenFilterSheet = { showVillagerFilterSheet = true },
@@ -148,6 +177,17 @@ internal fun IslandersScreen(
                     onBatchSetMet = { ids, met -> onBatchSetMet(IslandersGroup.Villagers, ids, met) },
                     onBatchSetPhoto = { ids, hasPhoto -> onBatchSetPhoto(IslandersGroup.Villagers, ids, hasPhoto) },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
+                )
+
+                IslandersTab.Today -> TodayTabContent(
+                    state = state,
+                    onSelectTodayMode = onSelectTodayMode,
+                    onOpenVillagersTabForResidents = { onSelectTab(IslandersTab.Villagers) },
+                    onOpenVillagerDetail = { selectedVillagerId = it.id },
+                    onSetTurnipSundayPrice = onSetTurnipSundayPrice,
+                    onSetTurnipHalfDayPrice = onSetTurnipHalfDayPrice,
+                    onSetTurnipPreviousPattern = onSetTurnipPreviousPattern,
+                    onClearTurnipWeek = onClearTurnipWeek,
                 )
 
                 IslandersTab.Npcs -> NpcsTabContent(
@@ -200,10 +240,19 @@ internal fun IslandersScreen(
         VillagerDetailSheet(
             villager = villager,
             today = state.today,
+            resident = villager.id in state.residentVillagers,
+            residentCount = state.residentsOrdered.size,
+            residentsOrdered = state.residentsOrdered,
+            allVillagers = state.allVillagers,
             met = villager.id in state.metVillagers,
             hasPhoto = villager.id in state.photoVillagers,
+            onToggleResident = { replaceId -> onToggleResident(villager.id, replaceId) },
             onToggleMet = { onToggleMet(IslandersGroup.Villagers, villager.id) },
             onTogglePhoto = { onTogglePhoto(IslandersGroup.Villagers, villager.id) },
+            onOpenFavoriteSong = { query ->
+                selectedVillagerId = null
+                onOpenFavoriteSong(query)
+            },
             onDismiss = { selectedVillagerId = null },
         )
     }

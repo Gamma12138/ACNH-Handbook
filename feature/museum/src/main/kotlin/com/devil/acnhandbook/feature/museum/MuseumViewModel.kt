@@ -46,6 +46,9 @@ data class MuseumProgressSummary(
     val artworksTotal: Int,
     val crittersDonated: Int,
     val crittersTotal: Int,
+    val fishTotal: Int = 80,
+    val bugTotal: Int = 80,
+    val seaTotal: Int = 40,
     val fossilsDonated: Int,
     val fossilsTotal: Int,
 ) {
@@ -103,7 +106,13 @@ class MuseumViewModel @Inject constructor(
     private sealed interface CatalogLoadState {
         data object Loading : CatalogLoadState
         data class Error(val message: String) : CatalogLoadState
-        data class Loaded(val catalog: ContentCatalog) : CatalogLoadState
+        data class Loaded(
+            val catalog: ContentCatalog,
+            val fossilGroups: Map<String, List<Fossil>>,
+            val fishTotal: Int,
+            val bugTotal: Int,
+            val seaTotal: Int,
+        ) : CatalogLoadState
     }
 
     private val catalogState = MutableStateFlow<CatalogLoadState>(CatalogLoadState.Loading)
@@ -119,7 +128,7 @@ class MuseumViewModel @Inject constructor(
         when (load) {
             is CatalogLoadState.Loading -> MuseumUiState.Loading
             is CatalogLoadState.Error -> MuseumUiState.Error(load.message)
-            is CatalogLoadState.Loaded -> buildReadyState(load.catalog, save, filters, clock)
+            is CatalogLoadState.Loaded -> buildReadyState(load, save, filters, clock)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -218,6 +227,13 @@ class MuseumViewModel @Inject constructor(
         }
     }
 
+    /** Explicitly sets the schedule filter to the current month/hour without toggling off. */
+    fun setCritterNowPreset(now: LocalDateTime = timeSource.now()) {
+        updateFilters {
+            copy(critterMonth = now.monthValue, critterHour = now.hour)
+        }
+    }
+
     fun setCritterLeavingSoonOnly(enabled: Boolean) {
         updateFilters { copy(critterLeavingSoonOnly = enabled) }
     }
@@ -300,7 +316,17 @@ class MuseumViewModel @Inject constructor(
         catalogState.value = CatalogLoadState.Loading
         loadJob = viewModelScope.launch {
             try {
-                catalogState.value = CatalogLoadState.Loaded(contentRepository.loadCatalog())
+                val catalog = contentRepository.loadCatalog()
+                val fossilGroups = catalog.fossils
+                    .filter { !it.group.isNullOrBlank() }
+                    .groupBy { it.group.orEmpty() }
+                catalogState.value = CatalogLoadState.Loaded(
+                    catalog = catalog,
+                    fossilGroups = fossilGroups,
+                    fishTotal = catalog.critters.count { it.kind == "fish" },
+                    bugTotal = catalog.critters.count { it.kind == "bug" },
+                    seaTotal = catalog.critters.count { it.kind == "sea" },
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
@@ -312,11 +338,12 @@ class MuseumViewModel @Inject constructor(
     }
 
     private fun buildReadyState(
-        catalog: ContentCatalog,
+        loaded: CatalogLoadState.Loaded,
         save: MuseumSave,
         filters: MuseumFilterState,
         now: LocalDateTime,
     ): MuseumUiState.Ready {
+        val catalog = loaded.catalog
         val donatedArtworks = save.artworks.toSet()
         val donatedCritters = save.critters.toSet()
         val donatedFossils = save.fossils.toSet()
@@ -350,10 +377,6 @@ class MuseumViewModel @Inject constructor(
             query = filters.fossilQuery,
         )
 
-        val fossilGroups = catalog.fossils
-            .filter { !it.group.isNullOrBlank() }
-            .groupBy { it.group.orEmpty() }
-
         return MuseumUiState.Ready(
             filters = filters,
             progress = MuseumProgressSummary(
@@ -362,6 +385,9 @@ class MuseumViewModel @Inject constructor(
                 artworksTotal = catalog.artworks.size,
                 crittersDonated = donatedCritters.size,
                 crittersTotal = catalog.critters.size,
+                fishTotal = loaded.fishTotal,
+                bugTotal = loaded.bugTotal,
+                seaTotal = loaded.seaTotal,
                 fossilsDonated = donatedFossils.size,
                 fossilsTotal = catalog.fossils.size,
             ),
@@ -374,7 +400,7 @@ class MuseumViewModel @Inject constructor(
             allArtworks = catalog.artworks,
             allCritters = catalog.critters,
             allFossils = catalog.fossils,
-            fossilGroups = fossilGroups,
+            fossilGroups = loaded.fossilGroups,
             scientificNames = catalog.scientificNames,
             currentMonth = now.monthValue,
             currentHour = now.hour,

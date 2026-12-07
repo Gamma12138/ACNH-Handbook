@@ -27,16 +27,15 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,12 +56,14 @@ import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
 import com.devil.acnhandbook.designsystem.AcnhButton
 import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhCheckbox
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
+import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
@@ -74,10 +76,13 @@ import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.model.Ingredient
 import com.devil.acnhandbook.model.Recipe
+import java.util.Locale
 
 @Composable
 internal fun CookingScreen(
@@ -115,6 +120,7 @@ internal fun CookingScreen(
                 CookingTabRow(
                     selected = state.filters.selectedTab,
                     onSelect = onSelectTab,
+                    compact = true,
                     modifier = Modifier.weight(1f),
                 )
                 if (state.filters.selectedTab == CookingTab.Recipes) {
@@ -197,6 +203,7 @@ private fun CookingTabRow(
     selected: CookingTab,
     onSelect: (CookingTab) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     AcnhSegmentedTabs(
         options = CookingTab.entries.map { it.label },
@@ -204,6 +211,7 @@ private fun CookingTabRow(
         onSelect = { index ->
             CookingTab.entries.getOrNull(index)?.let(onSelect)
         },
+        compact = compact,
         modifier = modifier,
     )
 }
@@ -238,6 +246,16 @@ private fun RecipesTabContent(
         batchMode = true
         selectedBatchIds = selectedBatchIds + id
     }
+    val visibleIds = remember(state.recipes) { state.recipes.map { it.id } }
+    LaunchedEffect(visibleIds, batchMode) {
+        if (batchMode && selectedBatchIds.isNotEmpty()) {
+            val visibleSet = visibleIds.toSet()
+            val pruned = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleSet }
+            if (pruned.size != selectedBatchIds.size) {
+                selectedBatchIds = pruned
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         if (!compactHeight) {
@@ -269,6 +287,7 @@ private fun RecipesTabContent(
                 columns = GridCells.Adaptive(minSize = 156.dp),
                 modifier = Modifier
                     .fillMaxSize()
+                    .testTag(AcnhTestTags.COOKING_GRID)
                     .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -361,7 +380,6 @@ private fun RecipesTabContent(
                 }
             }
 
-            val visibleIds = state.recipes.map { it.id }
             val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
             AcnhBatchSelectionBar(
                 visible = batchMode,
@@ -482,6 +500,7 @@ private fun CookingCategoryTabs(
         onSelect = { index ->
             CookingCategoryFilter.entries.getOrNull(index)?.let(onCategoryChange)
         },
+        horizontalPadding = 0.dp,
     )
 }
 
@@ -554,11 +573,13 @@ private fun RecipesFilterStrip(
         val activeIngLabel = state.filters.selectedIngredientEn
             ?.let { state.ingredientsByNameEn[it]?.nameZh ?: it }
             ?: "指定食材"
-        val ingredientOptions = buildList<Pair<String?, String>> {
-            add(null to "任意食材")
-            state.catalog.ingredients.forEach { ing ->
-                val nameEn = ing.nameEn ?: return@forEach
-                add(nameEn to "${ing.nameZh} (${ing.recipeCount})")
+        val ingredientOptions = remember(state.catalog.ingredients) {
+            buildList<Pair<String?, String>> {
+                add(null to "任意食材")
+                state.catalog.ingredients.forEach { ing ->
+                    val nameEn = ing.nameEn ?: return@forEach
+                    add(nameEn to "${ing.nameZh} (${ing.recipeCount})")
+                }
             }
         }
         AcnhDropdownFilterChip(
@@ -596,7 +617,21 @@ private fun RecipeCardItem(
     onLongClick: (() -> Unit)? = null,
     tagTone: AcnhTagTone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
 ) {
+    val haptic = LocalHapticFeedback.current
     val isBatchSelected = batchMode && selected
+    val toggleBg = when {
+        batchMode && selected -> MaterialTheme.colorScheme.primary
+        batchMode -> MaterialTheme.colorScheme.surfaceContainerHigh
+        learned -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val toggleFg = when {
+        batchMode && selected -> MaterialTheme.colorScheme.onPrimary
+        batchMode -> MaterialTheme.colorScheme.onSurfaceVariant
+        learned -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
     AcnhSelectableCard(
         selected = isBatchSelected,
         onClick = onClick,
@@ -634,46 +669,29 @@ private fun RecipeCardItem(
                     }
                 }
                 if (batchMode) {
-                    Checkbox(
+                    AcnhCheckbox(
                         checked = selected,
                         onCheckedChange = { onToggleLearned() },
-                        modifier = Modifier.align(Alignment.TopEnd),
-                    )
-                } else {
-                    Surface(
-                        onClick = onToggleLearned,
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = if (learned) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.9f)
-                        },
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(6.dp),
+                            .padding(4.dp),
+                    )
+                } else if (learned) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp)
+                            .size(24.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                            horizontalArrangement = Arrangement.spacedBy(3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                        Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = AcnhIcons.Check,
-                                contentDescription = if (learned) "已学会" else "标为已学会",
-                                tint = if (learned) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                modifier = Modifier.size(13.dp),
+                                contentDescription = "已学会",
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(15.dp),
                             )
-                            if (learned) {
-                                Text(
-                                    text = "已学",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                )
-                            }
                         }
                     }
                 }
@@ -721,12 +739,52 @@ private fun RecipeCardItem(
                     )
                 }
                 Text(
-                    text = "${recipe.sell} 铃钱",
+                    text = "${formatBells(recipe.sell)} 铃钱",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                 )
+            }
+
+            Surface(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onToggleLearned()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 38.dp),
+                shape = MaterialTheme.shapes.small,
+                color = toggleBg,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = when {
+                            batchMode -> AcnhIcons.Check
+                            learned -> AcnhIcons.Check
+                            else -> AcnhIcons.Cooking
+                        },
+                        contentDescription = null,
+                        tint = toggleFg,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = when {
+                            batchMode && selected -> "已选中"
+                            batchMode -> "点击选择"
+                            learned -> "已学会"
+                            else -> "未学会"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (learned || selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = toggleFg,
+                    )
+                }
             }
         }
     }
@@ -898,9 +956,8 @@ private fun PantryMatchTabContent(
         }
 
         item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_picker") {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            AcnhCard(
+                cornerRadius = 16.dp,
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -917,7 +974,7 @@ private fun PantryMatchTabContent(
                             fontWeight = FontWeight.Bold,
                         )
                         if (selected.isNotEmpty()) {
-                            TextButton(onClick = onClear) {
+                            AcnhTextButton(onClick = onClear) {
                                 Text("清空 (${selected.size})")
                             }
                         }
@@ -958,6 +1015,16 @@ private fun PantryMatchTabContent(
                     title = "先勾选手头拥有的食材",
                     subtitle = "点击上方如面粉、砂糖、番茄或海鲜，系统会自动配对可制作的料理",
                     icon = AcnhIcons.Cooking,
+                )
+            }
+        } else if (state.readyToCook.isEmpty() && state.oneMissingRecipes.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_no_match") {
+                AcnhEmptyState(
+                    title = "暂未匹配到可制作的料理",
+                    subtitle = "当前已选食材还不足以配出立即可做或仅差 1 种材料的食谱，试试再多勾选几种常见食材",
+                    icon = AcnhIcons.Cooking,
+                    actionLabel = "清空已选食材",
+                    onAction = onClear,
                 )
             }
         } else {
@@ -1027,7 +1094,7 @@ private fun PantryIngredientChip(
     val containerColor = if (selected) {
         MaterialTheme.colorScheme.secondaryContainer
     } else {
-        MaterialTheme.colorScheme.surface
+        MaterialTheme.colorScheme.surfaceContainerHigh
     }
     val contentColor = if (selected) {
         MaterialTheme.colorScheme.onSecondaryContainer
@@ -1129,7 +1196,7 @@ private fun RecipeDetailSheet(
                             text = categoryLabel,
                             tone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
                         )
-                        AcnhStatusTag(text = "单份 ${recipe.sell} 铃钱")
+                        AcnhStatusTag(text = "单份 ${formatBells(recipe.sell)} 铃钱")
                     }
                     Text(
                         text = recipe.nameZh,
@@ -1149,7 +1216,7 @@ private fun RecipeDetailSheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -1167,7 +1234,7 @@ private fun RecipeDetailSheet(
                             label = "total_bells_roll",
                         ) { bells ->
                             Text(
-                                text = "总售价 $bells 铃钱",
+                                text = "总售价 ${formatBells(bells)} 铃钱",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
@@ -1176,10 +1243,10 @@ private fun RecipeDetailSheet(
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        FilledTonalIconButton(
+                        AcnhIconButton(
                             onClick = {
                                 if (portions > 1) {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1187,6 +1254,7 @@ private fun RecipeDetailSheet(
                                 }
                             },
                             enabled = portions > 1,
+                            modifier = Modifier.testTag(AcnhTestTags.RECIPE_PORTION_DEC),
                         ) {
                             Icon(AcnhIcons.Remove, contentDescription = "减少份数")
                         }
@@ -1195,12 +1263,12 @@ private fun RecipeDetailSheet(
                             label = "portion_count_roll",
                         ) { count ->
                             Text(
-                                text = "${count} 份",
+                                text = "$count 份",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
-                        FilledTonalIconButton(
+                        AcnhIconButton(
                             onClick = {
                                 if (portions < 20) {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1208,6 +1276,7 @@ private fun RecipeDetailSheet(
                                 }
                             },
                             enabled = portions < 20,
+                            modifier = Modifier.testTag(AcnhTestTags.RECIPE_PORTION_INC),
                         ) {
                             Icon(AcnhIcons.Add, contentDescription = "增加份数")
                         }
@@ -1226,6 +1295,7 @@ private fun RecipeDetailSheet(
                     AcnhCard(
                         onClick = { item.nameEn?.let(onFilterByIngredient) },
                         cornerRadius = 12.dp,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         Row(
                             modifier = Modifier
@@ -1300,3 +1370,5 @@ private fun RecipeDetailSheet(
         }
     }
 }
+
+private fun formatBells(amount: Int): String = String.format(Locale.US, "%,d", amount)

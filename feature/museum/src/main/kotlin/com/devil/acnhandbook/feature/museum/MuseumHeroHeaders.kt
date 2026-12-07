@@ -128,19 +128,19 @@ internal fun CritterHeroHeader(
             ) {
                 CritterSpecimenBadge(
                     assetPath = "images/critters/fish-2257.webp",
-                    label = "鱼类 80",
+                    label = "鱼类 ${progress.fishTotal}",
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
                 CritterSpecimenBadge(
                     assetPath = "images/critters/bug-627.webp",
-                    label = "昆虫 80",
+                    label = "昆虫 ${progress.bugTotal}",
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
                 CritterSpecimenBadge(
                     assetPath = "images/critters/sea-2854.webp",
-                    label = "海洋 40",
+                    label = "海洋 ${progress.seaTotal}",
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )

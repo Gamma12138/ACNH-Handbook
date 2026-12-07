@@ -50,6 +50,7 @@ import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhButton
 import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhCompactSlider
+import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
@@ -173,7 +174,10 @@ internal fun FlowsTabContent(
                                 ) {
                                     AcnhStatusTag(text = "示例邻居 · 点击查看图鉴", tone = AcnhTagTone.Accent)
                                     Text(
-                                        text = "${caseVillager.name} (${caseVillager.nameEn ?: ""})",
+                                        text = caseVillager.nameEn
+                                            ?.takeIf { it.isNotBlank() }
+                                            ?.let { "${caseVillager.name} ($it)" }
+                                            ?: caseVillager.name,
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -190,10 +194,7 @@ internal fun FlowsTabContent(
 
                 if (state.villagerFlow.dailyRoutine.isNotEmpty()) {
                     item(key = "vf_routine") {
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        ) {
+                        AcnhCard(cornerRadius = 16.dp) {
                             Column(
                                 modifier = Modifier.padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -208,7 +209,10 @@ internal fun FlowsTabContent(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                         verticalAlignment = Alignment.Top,
                                     ) {
-                                        AcnhStatusTag(text = "0${idx + 1}", tone = AcnhTagTone.Positive)
+                                        AcnhStatusTag(
+                                            text = (idx + 1).toString().padStart(2, '0'),
+                                            tone = AcnhTagTone.Positive,
+                                        )
                                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(step.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                             step.detail?.let {
@@ -385,7 +389,7 @@ internal fun FlowsTabContent(
                 state.npcFlow.phases.forEachIndexed { phaseIndex, phase ->
                     item(key = "nf_phase_${phase.id}") {
                         Text(
-                            text = "0${phaseIndex + 1} · ${phase.title}",
+                            text = "${(phaseIndex + 1).toString().padStart(2, '0')} · ${phase.title}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 6.dp),
@@ -494,6 +498,7 @@ private fun FriendshipMeterCard(
                             sliderState.value = preset.toFloat()
                             onSaveScore(preset)
                         },
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         label = { Text(label, maxLines = 1) },
                         modifier = Modifier.weight(1f),
                     )
@@ -732,16 +737,28 @@ private fun FestivalsContent(
             }
         }
 
-        itemsIndexed(items = filteredFestivals, key = { _, fest -> fest.id }) { idx, festival ->
-            FestivalCard(
-                index = idx + 1,
-                festival = festival,
-                year = year,
-                today = state.today,
-                hemisphere = state.hemisphere,
-                npcs = festival.npcIds.mapNotNull { activeNpcsById[it] },
-                onNpcClick = onOpenNpcDetail,
-            )
+        if (filteredFestivals.isEmpty()) {
+            item(key = "fest_empty") {
+                AcnhEmptyState(
+                    title = "本月暂无重点节日",
+                    subtitle = "切换其他月份或点按下方恢复全年视图",
+                    icon = AcnhIcons.CalendarToday,
+                    actionLabel = if (festivalMonth != null) "查看全年活动" else null,
+                    onAction = if (festivalMonth != null) { { onSetFestivalMonth(null) } } else null,
+                )
+            }
+        } else {
+            itemsIndexed(items = filteredFestivals, key = { _, fest -> fest.id }) { idx, festival ->
+                FestivalCard(
+                    index = idx + 1,
+                    festival = festival,
+                    year = year,
+                    today = state.today,
+                    hemisphere = state.hemisphere,
+                    npcs = festival.npcIds.mapNotNull { activeNpcsById[it] },
+                    onNpcClick = onOpenNpcDetail,
+                )
+            }
         }
 
         item(key = "shop_header") {
@@ -780,16 +797,35 @@ private fun FestivalsContent(
             }
         }
 
-        items(items = filteredShopping, key = { "shop_${it.id}" }) { event ->
-            ShoppingEventCard(
-                event = event,
-                year = year,
-                today = state.today,
-                hemisphere = state.hemisphere,
-                items = event.itemIds
-                    .mapNotNull { itemsById[it] }
-                    .filter { shoppingType == null || it.type == shoppingType },
-            )
+        if (filteredShopping.isEmpty()) {
+            item(key = "shop_empty") {
+                AcnhEmptyState(
+                    title = "当前筛选下暂无季节限定商品",
+                    subtitle = "切换月份或物品类型后即可查看完整档期",
+                    icon = AcnhIcons.CalendarToday,
+                    actionLabel = if (shoppingMonth != null || shoppingType != null) "重置筛选" else null,
+                    onAction = if (shoppingMonth != null || shoppingType != null) {
+                        {
+                            onSetShoppingMonth(null)
+                            onSetShoppingType(null)
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+        } else {
+            items(items = filteredShopping, key = { "shop_${it.id}" }) { event ->
+                ShoppingEventCard(
+                    event = event,
+                    year = year,
+                    today = state.today,
+                    hemisphere = state.hemisphere,
+                    items = event.itemIds
+                        .mapNotNull { itemsById[it] }
+                        .filter { shoppingType == null || it.type == shoppingType },
+                )
+            }
         }
     }
 }
@@ -912,7 +948,7 @@ private fun FestivalCard(
                         guide.recipes.forEach { dish ->
                             Surface(
                                 shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             ) {
                                 Row(
                                     modifier = Modifier.padding(10.dp),
@@ -1359,7 +1395,8 @@ private fun BirthdaysContent(
                 MonthFilterBar(
                     selectedMonth = selectedMonth,
                     includeAll = true,
-                    allLabel = "本月",
+                    allLabel = "本月 (${state.today.monthValue}月)",
+                    excludeMonth = state.today.monthValue,
                     onSelect = onSetBirthdayBrowseMonth,
                 )
             }
@@ -1426,6 +1463,7 @@ private fun FlowModeSwitch(
         onSelect = { index ->
             FlowGuideMode.entries.getOrNull(index)?.let(onSelect)
         },
+        horizontalPadding = 0.dp,
         modifier = modifier,
     )
 }
@@ -1442,6 +1480,7 @@ private fun EventsModeSwitch(
         onSelect = { index ->
             EventsGuideMode.entries.getOrNull(index)?.let(onSelect)
         },
+        horizontalPadding = 0.dp,
         modifier = modifier,
     )
 }
@@ -1451,6 +1490,7 @@ private fun MonthFilterBar(
     selectedMonth: Int?,
     includeAll: Boolean,
     allLabel: String = "全年",
+    excludeMonth: Int? = null,
     onSelect: (Int?) -> Unit,
 ) {
     Row(
@@ -1467,11 +1507,13 @@ private fun MonthFilterBar(
             )
         }
         (1..12).forEach { month ->
-            AcnhFilterChip(
-                selected = selectedMonth == month,
-                onClick = { onSelect(if (selectedMonth == month && includeAll) null else month) },
-                label = { Text("${month}月") },
-            )
+            if (month != excludeMonth) {
+                AcnhFilterChip(
+                    selected = selectedMonth == month,
+                    onClick = { onSelect(if (selectedMonth == month && includeAll) null else month) },
+                    label = { Text("${month}月") },
+                )
+            }
         }
     }
 }

@@ -138,7 +138,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "本手册用 A、B、C 依次表示游戏的前三个位点，玫瑰另有第四个位点 D。数字 0、1、2 表示这一对里有几个大写字母，例如 1110 写成 Aa Bb Cc dd。花色要由该花种的整组基因查表确定",
+                        text = "本手册用 R、Y、W 依次表示游戏的前三个位点，玫瑰另有第四个位点 S。数字 0、1、2 表示这一对里有几个大写字母，例如 1110 写成 Rr-Yy-Ww-ss。花色要由该花种的整组基因查表确定",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

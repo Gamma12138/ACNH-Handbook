@@ -270,11 +270,13 @@ class CookingViewModel @Inject constructor(
         savedStateHandle[KEY_TAB] = CookingTab.Recipes.name
         savedStateHandle[KEY_INGREDIENT] = nameEn
         savedStateHandle[KEY_CATEGORY] = CookingCategoryFilter.All.name
+        savedStateHandle[KEY_STATUS] = CookingStatusFilter.All.name
         savedStateHandle[KEY_QUERY] = ""
         filters.value = filters.value.copy(
             selectedTab = CookingTab.Recipes,
             selectedIngredientEn = nameEn,
             category = CookingCategoryFilter.All,
+            status = CookingStatusFilter.All,
             query = "",
         )
     }

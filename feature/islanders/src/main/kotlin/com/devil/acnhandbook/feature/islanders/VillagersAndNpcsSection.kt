@@ -26,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,12 +43,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
+import com.devil.acnhandbook.designsystem.AcnhCheckbox
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
@@ -63,6 +64,7 @@ import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
@@ -110,6 +112,14 @@ internal fun VillagersTabContent(
         selectedBatchIds = selectedBatchIds + id
     }
 
+    val visibleIds = remember(state.villagers) { state.villagers.map { it.id } }
+    val visibleIdSet = remember(visibleIds) { visibleIds.toHashSet() }
+    LaunchedEffect(visibleIds, batchMode) {
+        if (batchMode && selectedBatchIds.any { it !in visibleIdSet }) {
+            selectedBatchIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         if (showPinnedControls) {
             VillagerFilterControls(
@@ -134,6 +144,7 @@ internal fun VillagersTabContent(
                 columns = GridCells.Adaptive(minSize = 300.dp),
                 modifier = Modifier
                     .fillMaxSize()
+                    .testTag(AcnhTestTags.ISLANDERS_LIST)
                     .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -220,16 +231,16 @@ internal fun VillagersTabContent(
                 }
             }
 
-            val visibleIds = state.villagers.map { it.id }
             val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
+            val visibleSelectedIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
             AcnhBatchSelectionBar(
                 visible = batchMode,
-                selectedCount = selectedBatchIds.size,
+                selectedCount = visibleSelectedIds.size,
                 totalVisibleCount = visibleIds.size,
                 allVisibleSelected = allVisibleSelected,
                 onToggleSelectAllVisible = {
                     selectedBatchIds = if (allVisibleSelected) {
-                        selectedBatchIds - visibleIds.toSet()
+                        selectedBatchIds - visibleIdSet
                     } else {
                         selectedBatchIds + visibleIds
                     }
@@ -244,7 +255,7 @@ internal fun VillagersTabContent(
                         label = "标为已相遇",
                         emphasized = true,
                         onClick = {
-                            onBatchSetMet(selectedBatchIds, true)
+                            onBatchSetMet(visibleSelectedIds, true)
                             selectedBatchIds = emptySet()
                             batchMode = false
                         },
@@ -253,7 +264,7 @@ internal fun VillagersTabContent(
                         label = "已有照片",
                         emphasized = true,
                         onClick = {
-                            onBatchSetPhoto(selectedBatchIds, true)
+                            onBatchSetPhoto(visibleSelectedIds, true)
                             selectedBatchIds = emptySet()
                             batchMode = false
                         },
@@ -261,7 +272,7 @@ internal fun VillagersTabContent(
                     AcnhBatchAction(
                         label = "取消相遇",
                         onClick = {
-                            onBatchSetMet(selectedBatchIds, false)
+                            onBatchSetMet(visibleSelectedIds, false)
                             selectedBatchIds = emptySet()
                             batchMode = false
                         },
@@ -269,7 +280,7 @@ internal fun VillagersTabContent(
                     AcnhBatchAction(
                         label = "取消照片",
                         onClick = {
-                            onBatchSetPhoto(selectedBatchIds, false)
+                            onBatchSetPhoto(visibleSelectedIds, false)
                             selectedBatchIds = emptySet()
                             batchMode = false
                         },
@@ -562,32 +573,34 @@ private fun VillagerGridCard(
                     }
                 }
                 if (batchMode) {
-                    Checkbox(
+                    AcnhCheckbox(
                         checked = selected,
                         onCheckedChange = { onClick() },
                     )
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ProgressTogglePill(
-                    checked = met,
-                    label = if (met) "已相遇" else "相遇",
-                    icon = if (met) AcnhIcons.Check else AcnhIcons.Islanders,
-                    onClick = onToggleMet,
-                    modifier = Modifier.weight(1f),
-                )
-                ProgressTogglePill(
-                    checked = hasPhoto,
-                    label = if (hasPhoto) "已有照片" else "照片",
-                    icon = if (hasPhoto) AcnhIcons.Check else AcnhIcons.PhotoCamera,
-                    onClick = onTogglePhoto,
-                    modifier = Modifier.weight(1f),
-                )
+            if (!batchMode) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ProgressTogglePill(
+                        checked = met,
+                        label = if (met) "已相遇" else "相遇",
+                        icon = if (met) AcnhIcons.Check else AcnhIcons.Islanders,
+                        onClick = onToggleMet,
+                        modifier = Modifier.weight(1f),
+                    )
+                    ProgressTogglePill(
+                        checked = hasPhoto,
+                        label = if (hasPhoto) "已有照片" else "照片",
+                        icon = if (hasPhoto) AcnhIcons.Check else AcnhIcons.PhotoCamera,
+                        onClick = onTogglePhoto,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
@@ -619,9 +632,13 @@ internal fun NpcsTabContent(
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
     }
+    var lastNpcMode by rememberSaveable { mutableStateOf(state.options.npcMode) }
     LaunchedEffect(state.options.npcMode) {
-        batchMode = false
-        selectedBatchIds = emptySet()
+        if (lastNpcMode != state.options.npcMode) {
+            lastNpcMode = state.options.npcMode
+            batchMode = false
+            selectedBatchIds = emptySet()
+        }
     }
     val toggleBatchId: (String) -> Unit = { id ->
         selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
@@ -635,6 +652,20 @@ internal fun NpcsTabContent(
             state.archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO }.map { it.id }
         } else {
             state.activeNpcs.map { it.id }
+        }
+    }
+    val selectableIdSet = remember(selectableIds) { selectableIds.toHashSet() }
+    LaunchedEffect(selectableIds, batchMode) {
+        if (batchMode && selectedBatchIds.any { it !in selectableIdSet }) {
+            selectedBatchIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in selectableIdSet }
+        }
+    }
+
+    val visibleIds = remember(state.villagers) { state.villagers.map { it.id } }
+    val visibleIdSet = remember(visibleIds) { visibleIds.toHashSet() }
+    LaunchedEffect(visibleIds, batchMode) {
+        if (batchMode && selectedBatchIds.any { it !in visibleIdSet }) {
+            selectedBatchIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
         }
     }
 
@@ -678,6 +709,7 @@ internal fun NpcsTabContent(
                 columns = GridCells.Adaptive(minSize = 300.dp),
                 modifier = Modifier
                     .fillMaxSize()
+                    .testTag(AcnhTestTags.ISLANDERS_LIST)
                     .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -856,15 +888,16 @@ internal fun NpcsTabContent(
             }
 
             val allVisibleSelected = selectableIds.isNotEmpty() && selectableIds.all { it in selectedBatchIds }
-            val anySelectedSupportsPhoto = selectedBatchIds.any { NpcPhotoSources.hasPhoto(it) }
+            val visibleSelectedIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in selectableIdSet }
+            val anySelectedSupportsPhoto = visibleSelectedIds.any { NpcPhotoSources.hasPhoto(it) }
             AcnhBatchSelectionBar(
                 visible = batchMode,
-                selectedCount = selectedBatchIds.size,
+                selectedCount = visibleSelectedIds.size,
                 totalVisibleCount = selectableIds.size,
                 allVisibleSelected = allVisibleSelected,
                 onToggleSelectAllVisible = {
                     selectedBatchIds = if (allVisibleSelected) {
-                        selectedBatchIds - selectableIds.toSet()
+                        selectedBatchIds - selectableIdSet
                     } else {
                         selectedBatchIds + selectableIds
                     }
@@ -880,7 +913,7 @@ internal fun NpcsTabContent(
                             label = "标为已相遇",
                             emphasized = true,
                             onClick = {
-                                onBatchSetMet(currentGroup, selectedBatchIds, true)
+                                onBatchSetMet(currentGroup, visibleSelectedIds, true)
                                 selectedBatchIds = emptySet()
                                 batchMode = false
                             },
@@ -892,7 +925,7 @@ internal fun NpcsTabContent(
                             emphasized = true,
                             enabled = anySelectedSupportsPhoto,
                             onClick = {
-                                onBatchSetPhoto(currentGroup, selectedBatchIds, true)
+                                onBatchSetPhoto(currentGroup, visibleSelectedIds, true)
                                 selectedBatchIds = emptySet()
                                 batchMode = false
                             },
@@ -902,7 +935,7 @@ internal fun NpcsTabContent(
                         AcnhBatchAction(
                             label = "取消相遇",
                             onClick = {
-                                onBatchSetMet(currentGroup, selectedBatchIds, false)
+                                onBatchSetMet(currentGroup, visibleSelectedIds, false)
                                 selectedBatchIds = emptySet()
                                 batchMode = false
                             },
@@ -913,7 +946,7 @@ internal fun NpcsTabContent(
                             label = "取消照片",
                             enabled = anySelectedSupportsPhoto,
                             onClick = {
-                                onBatchSetPhoto(currentGroup, selectedBatchIds, false)
+                                onBatchSetPhoto(currentGroup, visibleSelectedIds, false)
                                 selectedBatchIds = emptySet()
                                 batchMode = false
                             },
@@ -942,6 +975,7 @@ private fun NpcDirectorySwitch(
         onSelect = { index ->
             NpcDirectoryMode.entries.getOrNull(index)?.let(onSelect)
         },
+        horizontalPadding = 0.dp,
     )
 }
 
@@ -976,7 +1010,7 @@ private fun NpcHeroHeader(
                 )
                 Text(
                     text = if (isArchive) {
-                        "N64 至 3DS 时期的旧友；15 位可通过 amiibo 邀请并在快乐家乐园取得照片"
+                        "N64 至 3DS 时期的旧友；${progress.archiveCameoTotal} 位可通过 amiibo 邀请并在快乐家乐园取得照片"
                     } else {
                         "整理服务处、商店、活动与度假区里的熟悉面孔，记录你遇见过谁"
                     },
@@ -1224,7 +1258,7 @@ private fun NpcGridCard(
                     }
                 }
                 if (batchMode && canTrack) {
-                    Checkbox(
+                    AcnhCheckbox(
                         checked = selected,
                         onCheckedChange = { onClick() },
                     )
@@ -1242,7 +1276,7 @@ private fun NpcGridCard(
             }
 
             val canTrackPhoto = NpcPhotoSources.hasPhoto(npc.id)
-            if (canTrack) {
+            if (canTrack && !batchMode) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -201,10 +201,12 @@ internal fun FlowerColorChip(
     selected: Boolean,
     onClick: () -> Unit,
     iconSize: Dp,
+    unselectedContainerColor: Color? = null,
 ) {
     AcnhFilterChip(
         selected = selected,
         onClick = onClick,
+        unselectedContainerColor = unselectedContainerColor,
         modifier = Modifier.heightIn(min = 48.dp),
         leadingIcon = {
             AcnhAssetImage(

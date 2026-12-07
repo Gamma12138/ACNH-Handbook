@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,12 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
+import com.devil.acnhandbook.designsystem.AcnhCheckbox
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
@@ -52,6 +54,7 @@ import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
@@ -82,6 +85,7 @@ fun MuseumScreen(
     onCritterMonthChange: (Int?) -> Unit,
     onCritterHourChange: (Int?) -> Unit,
     onApplyCritterNowPreset: () -> Unit,
+    onSetCritterNowPreset: () -> Unit = onApplyCritterNowPreset,
     onCritterLeavingSoonChange: (Boolean) -> Unit,
     onCritterStatusChange: (DonationFilter) -> Unit,
     onResetCritterFilters: () -> Unit,
@@ -103,16 +107,26 @@ fun MuseumScreen(
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
     }
+    var lastSelectedTab by rememberSaveable { mutableStateOf(state.filters.selectedTab) }
 
     LaunchedEffect(state.filters.selectedTab) {
-        batchMode = false
-        selectedBatchIds = emptySet()
+        if (lastSelectedTab != state.filters.selectedTab) {
+            lastSelectedTab = state.filters.selectedTab
+            batchMode = false
+            selectedBatchIds = emptySet()
+        }
     }
 
     val visibleBatchIds: List<String> = when (state.filters.selectedTab) {
         MuseumTab.Artworks -> state.artworks.map { it.id }
         MuseumTab.Critters -> state.critters.map { it.id }
         MuseumTab.Fossils -> state.fossils.map { it.id }
+    }
+    val visibleIdSet = visibleBatchIds.toHashSet()
+    LaunchedEffect(visibleBatchIds, batchMode) {
+        if (batchMode && selectedBatchIds.any { it !in visibleIdSet }) {
+            selectedBatchIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
+        }
     }
     val toggleBatchId: (String) -> Unit = { id ->
         selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
@@ -160,13 +174,14 @@ fun MuseumScreen(
         state.filters.fossilStatus != DonationFilter.All ||
         state.filters.fossilSort != FossilSort.Number
 
-    val tabFiltersContent: @Composable () -> Unit = {
+    val tabFiltersContent: @Composable (Dp) -> Unit = { horizontalPadding ->
         when (state.filters.selectedTab) {
             MuseumTab.Artworks -> ArtworkFilterRow(
                 kind = state.filters.artworkKind,
                 forgery = state.filters.artworkForgery,
                 status = state.filters.artworkStatus,
                 hasActiveFilters = hasActiveArtworkFilters,
+                horizontalPadding = horizontalPadding,
                 onKindChange = onArtworkKindChange,
                 onForgeryChange = onArtworkForgeryChange,
                 onStatusChange = onArtworkStatusChange,
@@ -177,6 +192,7 @@ fun MuseumScreen(
                 currentMonth = state.currentMonth,
                 currentHour = state.currentHour,
                 hasActiveFilters = hasActiveCritterFilters,
+                horizontalPadding = horizontalPadding,
                 onKindChange = onCritterKindChange,
                 onApplyNowPreset = onApplyCritterNowPreset,
                 onOpenScheduleSheet = { showCritterScheduleSheet = true },
@@ -188,6 +204,7 @@ fun MuseumScreen(
                 status = state.filters.fossilStatus,
                 sort = state.filters.fossilSort,
                 hasActiveFilters = hasActiveFossilFilters,
+                horizontalPadding = horizontalPadding,
                 onStatusChange = onFossilStatusChange,
                 onSortChange = onFossilSortChange,
                 onReset = onResetFossilFilters,
@@ -207,19 +224,21 @@ fun MuseumScreen(
                 MuseumTabRow(
                     selectedTab = state.filters.selectedTab,
                     onSelectTab = onSelectTab,
-                    modifier = Modifier.weight(0.42f),
+                    compact = true,
+                    modifier = Modifier.weight(0.45f),
                 )
                 AcnhSearchField(
                     query = searchQuery,
                     placeholder = searchPlaceholder,
                     onQueryChange = onSearchChange,
-                    modifier = Modifier.weight(0.58f),
+                    modifier = Modifier.weight(0.55f),
                 )
             }
         } else {
             MuseumTabRow(
                 selectedTab = state.filters.selectedTab,
                 onSelectTab = onSelectTab,
+                compact = false,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -232,7 +251,7 @@ fun MuseumScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 2.dp),
             )
-            tabFiltersContent()
+            tabFiltersContent(16.dp)
         }
 
         val isTabEmpty = when (state.filters.selectedTab) {
@@ -252,6 +271,7 @@ fun MuseumScreen(
                 columns = columns,
                 modifier = Modifier
                     .fillMaxSize()
+                    .testTag(AcnhTestTags.MUSEUM_GRID)
                     .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -267,7 +287,7 @@ fun MuseumScreen(
                         key = "compact_filters_${state.filters.selectedTab.name}",
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
-                        tabFiltersContent()
+                        tabFiltersContent(0.dp)
                     }
                 }
                 item(
@@ -398,7 +418,7 @@ fun MuseumScreen(
 
             val allVisibleSelected = visibleBatchIds.isNotEmpty() && visibleBatchIds.all { it in selectedBatchIds }
             val applyBatchDonated: (Boolean) -> Unit = { donated ->
-                val targets = selectedBatchIds
+                val targets = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
                 if (targets.isNotEmpty()) {
                     when (state.filters.selectedTab) {
                         MuseumTab.Artworks -> onBatchArtworkDonated(targets, donated)
@@ -489,7 +509,7 @@ fun MuseumScreen(
             currentHour = state.currentHour,
             onSelectMonth = onCritterMonthChange,
             onSelectHour = onCritterHourChange,
-            onSelectNow = onApplyCritterNowPreset,
+            onSelectNow = onSetCritterNowPreset,
             onDismiss = { showCritterScheduleSheet = false },
         )
     }
@@ -499,6 +519,7 @@ fun MuseumScreen(
 private fun MuseumTabRow(
     selectedTab: MuseumTab,
     onSelectTab: (MuseumTab) -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     AcnhSegmentedTabs(
@@ -507,6 +528,7 @@ private fun MuseumTabRow(
         onSelect = { index ->
             MuseumTab.entries.getOrNull(index)?.let(onSelectTab)
         },
+        compact = compact,
         modifier = modifier,
     )
 }
@@ -517,6 +539,7 @@ private fun ArtworkFilterRow(
     forgery: ArtworkForgeryFilter,
     status: DonationFilter,
     hasActiveFilters: Boolean,
+    horizontalPadding: Dp,
     onKindChange: (ArtworkKindFilter) -> Unit,
     onForgeryChange: (ArtworkForgeryFilter) -> Unit,
     onStatusChange: (DonationFilter) -> Unit,
@@ -529,10 +552,11 @@ private fun ArtworkFilterRow(
             onSelect = { index ->
                 ArtworkKindFilter.entries.getOrNull(index)?.let(onKindChange)
             },
+            horizontalPadding = horizontalPadding,
         )
 
         LazyRow(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            contentPadding = PaddingValues(start = horizontalPadding, end = horizontalPadding, top = 8.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -571,6 +595,7 @@ private fun CritterFilterRow(
     currentMonth: Int,
     currentHour: Int,
     hasActiveFilters: Boolean,
+    horizontalPadding: Dp,
     onKindChange: (CritterKindFilter) -> Unit,
     onApplyNowPreset: () -> Unit,
     onOpenScheduleSheet: () -> Unit,
@@ -601,10 +626,11 @@ private fun CritterFilterRow(
             onSelect = { index ->
                 CritterKindFilter.entries.getOrNull(index)?.let(onKindChange)
             },
+            horizontalPadding = horizontalPadding,
         )
 
         LazyRow(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            contentPadding = PaddingValues(start = horizontalPadding, end = horizontalPadding, top = 8.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -656,6 +682,7 @@ private fun FossilFilterRow(
     status: DonationFilter,
     sort: FossilSort,
     hasActiveFilters: Boolean,
+    horizontalPadding: Dp,
     onStatusChange: (DonationFilter) -> Unit,
     onSortChange: (FossilSort) -> Unit,
     onReset: () -> Unit,
@@ -664,7 +691,7 @@ private fun FossilFilterRow(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            .padding(start = horizontalPadding, end = horizontalPadding, top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -731,7 +758,7 @@ private fun ArtworkCard(
         ) {
             Surface(
                 shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.size(64.dp),
             ) {
                 AcnhAssetImage(
@@ -769,7 +796,7 @@ private fun ArtworkCard(
             }
 
             if (batchMode) {
-                Checkbox(
+                AcnhCheckbox(
                     checked = selected,
                     onCheckedChange = { onClick() },
                 )
@@ -823,7 +850,7 @@ private fun CritterCard(
         ) {
             Surface(
                 shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.size(56.dp),
             ) {
                 AcnhAssetImage(
@@ -880,7 +907,7 @@ private fun CritterCard(
             }
 
             if (batchMode) {
-                Checkbox(
+                AcnhCheckbox(
                     checked = selected,
                     onCheckedChange = { onClick() },
                 )
@@ -919,7 +946,7 @@ private fun FossilCard(
         ) {
             Surface(
                 shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.size(56.dp),
             ) {
                 AcnhAssetImage(
@@ -954,7 +981,7 @@ private fun FossilCard(
             }
 
             if (batchMode) {
-                Checkbox(
+                AcnhCheckbox(
                     checked = selected,
                     onCheckedChange = { onClick() },
                 )
@@ -976,6 +1003,7 @@ private fun DonatedToggleChip(
     AcnhFilterChip(
         selected = isDonated,
         onClick = onToggle,
+        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.heightIn(min = 48.dp),
         leadingIcon = if (isDonated) {
             {

@@ -17,11 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,10 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 
 private data class HeroSeedPack(
     val label: String,
@@ -192,17 +191,16 @@ internal fun GardenNoteCard(
             .fillMaxWidth()
             .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
-        ElevatedCard(
+        AcnhCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer {
                     rotationZ = -1.2f
                 },
+            cornerRadius = 18.dp,
             shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
-            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            tonalElevation = 2.dp,
         ) {
             Column(
                 modifier = Modifier
@@ -261,7 +259,7 @@ internal fun GardenNoteCard(
                     )
                 }
 
-                OutlinedButton(
+                AcnhOutlinedButton(
                     onClick = onOpenGuide,
                     modifier = Modifier
                         .fillMaxWidth()

@@ -18,10 +18,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +43,9 @@ import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
+import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.designsystem.AcnhTextButton
+import com.devil.acnhandbook.designsystem.AcnhTextField
 import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.model.AppDesignStyle
@@ -77,6 +79,7 @@ internal fun RoutesTabContent(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .testTag(AcnhTestTags.FLOWERS_ROUTES_LIST)
             .acnhVerticalScroll(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -180,9 +183,9 @@ internal fun RoutesTabContent(
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold,
                                 )
-                                TextButton(
+                                AcnhTextButton(
                                     onClick = { showNoteDialog = true },
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 ) {
                                     Text(if (state.routeNote.isBlank()) "记录花圃备注" else "编辑花圃备注")
                                 }
@@ -190,7 +193,7 @@ internal fun RoutesTabContent(
                             if (state.routeNote.isNotBlank()) {
                                 Surface(
                                     shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 ) {
                                     Text(
                                         text = "花圃备注：${state.routeNote}",
@@ -249,20 +252,21 @@ internal fun RoutesTabContent(
             },
             dismissLabel = "取消",
             body = {
-                OutlinedTextField(
+                AcnhTextField(
                     value = draft,
                     onValueChange = { if (it.length <= 120) draft = it },
-                    placeholder = { Text("例如：后山左侧斜坡玫瑰田") },
+                    placeholder = "例如：后山左侧斜坡玫瑰田",
                     singleLine = false,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (state.routeNote.isNotBlank()) {
-                    TextButton(
+                    AcnhTextButton(
                         onClick = {
                             onSaveRouteNote("")
                             showNoteDialog = false
                         },
+                        isDestructive = true,
                     ) {
                         Text("清空已有备注")
                     }
@@ -351,6 +355,7 @@ private fun BreedingStepCard(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onToggleCompleted()
                     },
+                    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     leadingIcon = if (completed) {
                         {
                             Icon(
@@ -451,7 +456,7 @@ private fun StepFlowerBadge(
         color = if (highlight) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            MaterialTheme.colorScheme.surfaceContainerHigh
         },
     ) {
         Column(

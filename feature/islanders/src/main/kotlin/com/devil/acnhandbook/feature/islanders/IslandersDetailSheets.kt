@@ -29,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +44,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +60,8 @@ import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
@@ -236,7 +238,7 @@ internal fun VillagerDetailSheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -288,7 +290,9 @@ internal fun VillagerDetailSheet(
                                     onClick = { onOpenFavoriteSong(jumpSongQuery) },
                                     shape = RoundedCornerShape(8.dp),
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag(AcnhTestTags.VILLAGER_FAVORITE_SONG_BUTTON),
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -474,6 +478,7 @@ internal fun VillagerDetailSheet(
             title = "小岛已住满 10 位邻居",
             confirmLabel = "取消",
             onConfirm = { showReplaceDialog = false },
+            isNeutralConfirm = true,
             body = {
                 Column(
                     modifier = Modifier
@@ -674,7 +679,7 @@ internal fun NpcDetailSheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -934,7 +939,7 @@ internal fun VillagerFilterSheet(
                     fontWeight = FontWeight.Bold,
                 )
                 if (filters.hasAnyFilter) {
-                    TextButton(onClick = onReset) {
+                    AcnhTextButton(onClick = onReset) {
                         Text("全部重置")
                     }
                 }
@@ -950,6 +955,7 @@ internal fun VillagerFilterSheet(
                     AcnhFilterChip(
                         selected = selected,
                         onClick = { onPersonalityChange(if (selected) null else opt.value) },
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         label = { Text(opt.label) },
                     )
                 }
@@ -970,6 +976,7 @@ internal fun VillagerFilterSheet(
                             AcnhFilterChip(
                                 selected = selected,
                                 onClick = { onGenderChange(if (selected) null else opt.value) },
+                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 label = { Text(opt.label) },
                             )
                         }
@@ -986,6 +993,7 @@ internal fun VillagerFilterSheet(
                             AcnhFilterChip(
                                 selected = selected,
                                 onClick = { onHobbyChange(if (selected) null else opt.value) },
+                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 label = { Text(opt.label) },
                             )
                         }
@@ -1005,6 +1013,7 @@ internal fun VillagerFilterSheet(
                             AcnhFilterChip(
                                 selected = selected,
                                 onClick = { onBirthdayMonthChange(if (selected) null else month) },
+                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 label = {
                                     Text(
                                         text = "${month}月",
@@ -1028,6 +1037,7 @@ internal fun VillagerFilterSheet(
                     AcnhFilterChip(
                         selected = selected,
                         onClick = { onSpeciesChange(if (selected) null else opt.value) },
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         label = { Text(opt.label) },
                     )
                 }

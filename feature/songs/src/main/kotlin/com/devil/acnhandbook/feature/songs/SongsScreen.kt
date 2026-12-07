@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.songs
 
+import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -7,7 +8,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,10 +34,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderState
@@ -70,13 +67,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.roundToInt
-import kotlin.math.sin
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,6 +97,7 @@ import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.model.Song
@@ -109,6 +105,12 @@ import com.devil.acnhandbook.model.SongMood
 import com.devil.acnhandbook.model.SongSpectrum
 import com.devil.acnhandbook.model.SongSpectrumCodec
 import com.devil.acnhandbook.model.Villager
+import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 internal fun SongsScreen(
@@ -141,20 +143,33 @@ internal fun SongsScreen(
         selectedBatchIds = selectedBatchIds + id
     }
 
+    val visibleSongIds = remember(state.songs) { state.songs.map { it.id } }
+    LaunchedEffect(visibleSongIds, batchMode) {
+        if (batchMode && selectedBatchIds.isNotEmpty()) {
+            val visibleSet = visibleSongIds.toSet()
+            val pruned = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleSet }
+            if (pruned.size != selectedBatchIds.size) {
+                selectedBatchIds = pruned
+            }
+        }
+    }
+
     LaunchedEffect(selectedSongId) {
         onInspectSong(selectedSongId)
     }
     LaunchedEffect(pendingSongQuery, state.allSongs) {
         val targetQuery = pendingSongQuery?.trim()
         if (!targetQuery.isNullOrEmpty()) {
-            val normalized = targetQuery.lowercase()
+            batchMode = false
+            selectedBatchIds = emptySet()
+            val normalized = targetQuery.lowercase(Locale.ROOT)
             val matched = state.allSongs.firstOrNull { song ->
                 song.name.equals(targetQuery, ignoreCase = true) ||
                     song.nameEn?.equals(targetQuery, ignoreCase = true) == true ||
                     song.id.equals(targetQuery, ignoreCase = true)
             } ?: state.allSongs.firstOrNull { song ->
-                song.name.lowercase().contains(normalized) ||
-                    song.nameEn?.lowercase()?.contains(normalized) == true
+                song.name.lowercase(Locale.ROOT).contains(normalized) ||
+                    song.nameEn?.lowercase(Locale.ROOT)?.contains(normalized) == true
             }
             if (matched != null) {
                 selectedSongId = matched.id
@@ -172,6 +187,8 @@ internal fun SongsScreen(
     val openRandomSong: () -> Unit = {
         val pool = state.songs.ifEmpty { state.allSongs }
         if (pool.isNotEmpty()) {
+            batchMode = false
+            selectedBatchIds = emptySet()
             val missing = pool.filter { it.id !in state.ownedIds }
             val pickFrom = missing.ifEmpty { pool }
             selectedSongId = pickFrom.random().id
@@ -190,6 +207,7 @@ internal fun SongsScreen(
                 SongsStatusSegmentedRow(
                     selected = state.filters.status,
                     onSelect = onStatusFilterChange,
+                    compact = true,
                     modifier = Modifier.weight(1f),
                 )
                 AcnhSearchField(
@@ -233,6 +251,7 @@ internal fun SongsScreen(
                 columns = GridCells.Adaptive(minSize = 156.dp),
                 modifier = Modifier
                     .fillMaxSize()
+                    .testTag(AcnhTestTags.SONGS_GRID)
                     .acnhVerticalScroll(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
@@ -319,7 +338,6 @@ internal fun SongsScreen(
                 }
             }
 
-            val visibleSongIds = state.songs.map { it.id }
             val allVisibleSelected = visibleSongIds.isNotEmpty() && visibleSongIds.all { it in selectedBatchIds }
             AcnhBatchSelectionBar(
                 visible = batchMode,
@@ -440,6 +458,7 @@ private fun SongsStatusSegmentedRow(
     selected: SongStatusFilter,
     onSelect: (SongStatusFilter) -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     AcnhSegmentedTabs(
         options = SongStatusFilter.entries.map { it.label },
@@ -447,6 +466,7 @@ private fun SongsStatusSegmentedRow(
         onSelect = { index ->
             SongStatusFilter.entries.getOrNull(index)?.let(onSelect)
         },
+        compact = compact,
         modifier = modifier,
     )
 }
@@ -484,6 +504,7 @@ private fun SongsControlsRow(
                     Icon(AcnhIcons.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
                 },
                 label = { Text("随机金曲") },
+                role = Role.Button,
             )
 
             MoodFilterDropdownChip(
@@ -513,78 +534,24 @@ private fun MoodFilterDropdownChip(
     moodCounts: Map<SongMood, Int>,
     onSelectMood: (SongMood?) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val saturdayMoods = remember { SongMood.entries.filter { it.isSaturdayMood } }
-    val specialModes = remember { SongMood.entries.filterNot { it.isSaturdayMood } }
-
-    Box {
-        AcnhFilterChip(
-            selected = selectedMood != null,
-            onClick = { expanded = true },
-            label = { Text(selectedMood?.label ?: "全部心情") },
-            trailingIcon = {
-                Icon(AcnhIcons.ExpandMore, contentDescription = null, modifier = Modifier.size(16.dp))
-            },
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            DropdownMenuItem(
-                text = { Text("全部心情 (${moodCounts.values.sum()})") },
-                trailingIcon = if (selectedMood == null) {
-                    { Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                } else {
-                    null
-                },
-                onClick = {
-                    expanded = false
-                    onSelectMood(null)
-                },
-            )
-            HorizontalDivider()
-            saturdayMoods.forEach { mood ->
-                MoodDropdownItem(
-                    mood = mood,
-                    count = moodCounts[mood] ?: 0,
-                    selected = selectedMood == mood,
-                    onClick = {
-                        expanded = false
-                        onSelectMood(mood)
-                    },
-                )
+    val options = remember(moodCounts) {
+        buildList<Pair<SongMood?, String>> {
+            add(null to "全部心情 (${moodCounts.values.sum()})")
+            SongMood.entries.filter { it.isSaturdayMood }.forEach { mood ->
+                add(mood to "${mood.label} (${moodCounts[mood] ?: 0})")
             }
-            HorizontalDivider()
-            specialModes.forEach { mood ->
-                MoodDropdownItem(
-                    mood = mood,
-                    count = moodCounts[mood] ?: 0,
-                    selected = selectedMood == mood,
-                    onClick = {
-                        expanded = false
-                        onSelectMood(mood)
-                    },
-                )
+            SongMood.entries.filterNot { it.isSaturdayMood }.forEach { mood ->
+                add(mood to "${mood.label} (${moodCounts[mood] ?: 0})")
             }
         }
     }
-}
 
-@Composable
-private fun MoodDropdownItem(
-    mood: SongMood,
-    count: Int,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    DropdownMenuItem(
-        text = { Text("${mood.label} ($count)") },
-        trailingIcon = if (selected) {
-            { Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-        } else {
-            null
-        },
-        onClick = onClick,
+    AcnhDropdownFilterChip(
+        label = selectedMood?.label ?: "全部心情",
+        selected = selectedMood != null,
+        options = options,
+        current = selectedMood,
+        onSelect = onSelectMood,
     )
 }
 
@@ -692,7 +659,7 @@ private fun SongAlbumCard(
                 Text(
                     text = listOfNotNull(
                         song.nameEn,
-                        if (fanCount > 0) "${fanCount}位岛民喜欢" else null,
+                        if (fanCount > 0) "$fanCount 位岛民喜欢" else null,
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -756,8 +723,9 @@ private fun SongVinylDetailSheet(
     onDismiss: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
+    val animatorsEnabled = remember { ValueAnimator.areAnimatorsEnabled() }
     val spectrum = (spectrumState as? SongSpectrumUiState.Ready)?.spectrum
-    var spinning by remember(song.id) { mutableStateOf(true) }
+    var spinning by remember(song.id) { mutableStateOf(animatorsEnabled) }
     var turntableAngle by remember(song.id) { mutableFloatStateOf(0f) }
     var playbackMs by remember(song.id) { mutableFloatStateOf(0f) }
     var isScrubbing by remember(song.id) { mutableStateOf(false) }
@@ -767,8 +735,8 @@ private fun SongVinylDetailSheet(
     val renderedBands = remember(song.id) { FloatArray(SongSpectrumCodec.DEFAULT_BANDS) }
     val miniBars = remember(song.id) { FloatArray(MINI_SPECTRUM_BAR_COUNT) }
 
-    val angularVelocity by animateFloatAsState(
-        targetValue = if (spinning) 45f else 0f,
+    val angularVelocityState = animateFloatAsState(
+        targetValue = if (spinning && animatorsEnabled) 45f else 0f,
         animationSpec = tween(durationMillis = 480),
         label = "turntable_velocity",
     )
@@ -776,9 +744,22 @@ private fun SongVinylDetailSheet(
     val latestSpectrum by rememberUpdatedState(spectrum)
     val latestSpinning by rememberUpdatedState(spinning)
     val latestScrubbing by rememberUpdatedState(isScrubbing)
-    val latestAngularVelocity by rememberUpdatedState(angularVelocity)
 
-    LaunchedEffect(song.id, spectrum, spinning, isScrubbing) {
+    LaunchedEffect(song.id, spectrum, spinning, isScrubbing, animatorsEnabled) {
+        if (!animatorsEnabled) {
+            val spec = latestSpectrum
+            val active = latestSpinning || latestScrubbing
+            if (spec != null && active) {
+                spec.sampleInterpolated(playbackMs, rawBands)
+                rawBands.copyInto(renderedBands)
+            } else {
+                renderedBands.fill(IDLE_BAR_ENERGY)
+            }
+            SongSpectrum.aggregateBands(renderedBands, MINI_SPECTRUM_BAR_COUNT, miniBars)
+            spectrumTick += 1L
+            return@LaunchedEffect
+        }
+
         var lastNanos = 0L
         while (true) {
             var keepRunning = true
@@ -787,7 +768,7 @@ private fun SongVinylDetailSheet(
                 val deltaSec = rawDelta.coerceIn(0f, 0.05f)
                 lastNanos = frameNanos
 
-                val angVel = latestAngularVelocity
+                val angVel = angularVelocityState.value
                 if (angVel > 0.05f) {
                     turntableAngle = (turntableAngle + deltaSec * angVel) % 360f
                 }
@@ -831,7 +812,7 @@ private fun SongVinylDetailSheet(
         }
     }
 
-    val tonearmAngle by animateFloatAsState(
+    val tonearmAngleState = animateFloatAsState(
         targetValue = if (spinning) 0f else -22f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -860,7 +841,7 @@ private fun SongVinylDetailSheet(
                 song = song,
                 spinning = spinning,
                 angleProvider = { turntableAngle },
-                tonearmAngleProvider = { tonearmAngle },
+                tonearmAngleProvider = { tonearmAngleState.value },
                 onToggleSpin = {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     spinning = !spinning
@@ -924,7 +905,7 @@ private fun SongVinylDetailSheet(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -948,7 +929,7 @@ private fun SongVinylDetailSheet(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
@@ -967,7 +948,11 @@ private fun SongVinylDetailSheet(
                                 Surface(
                                     onClick = { onOpenVillager(villager.id) },
                                     shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                    ),
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
@@ -997,7 +982,10 @@ private fun SongVinylDetailSheet(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         spinning = !spinning
                     },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag(AcnhTestTags.SONG_VINYL_TOGGLE),
                 ) {
                     Icon(
                         imageVector = if (spinning) AcnhIcons.Pause else AcnhIcons.PlayArrow,
@@ -1008,20 +996,38 @@ private fun SongVinylDetailSheet(
                     Text(if (spinning) "暂停唱盘" else "旋转唱盘")
                 }
 
-                AcnhButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onToggleOwned()
-                    },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) {
-                    Icon(
-                        imageVector = if (owned) AcnhIcons.Check else AcnhIcons.Songs,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (owned) "已拥有" else "标为已拥有")
+                if (owned) {
+                    AcnhOutlinedButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onToggleOwned()
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Icon(
+                            imageVector = AcnhIcons.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("已拥有")
+                    }
+                } else {
+                    AcnhButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onToggleOwned()
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    ) {
+                        Icon(
+                            imageVector = AcnhIcons.Songs,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("标为已拥有")
+                    }
                 }
             }
         }
@@ -1075,7 +1081,7 @@ private fun VinylTurntableStage(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Box(
             modifier = Modifier
@@ -1429,10 +1435,12 @@ private fun SongSpectrumVisualizerCard(
     val totalMs = spectrum?.durationMs?.coerceAtLeast(1) ?: 1
     val totalSeconds = (totalMs / 1000f).roundToInt()
 
+    val isVisualActive = spinning || isScrubbing
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -1452,7 +1460,11 @@ private fun SongSpectrumVisualizerCard(
                     text = when (spectrumState) {
                         SongSpectrumUiState.Idle, SongSpectrumUiState.Loading -> "加载中"
                         SongSpectrumUiState.Unavailable -> "暂无频谱数据"
-                        is SongSpectrumUiState.Ready -> if (spinning) "静音视觉模拟" else "已暂停"
+                        is SongSpectrumUiState.Ready -> when {
+                            isScrubbing -> "拖动预览"
+                            spinning -> "静音视觉模拟"
+                            else -> "已暂停"
+                        }
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1500,7 +1512,7 @@ private fun SongSpectrumVisualizerCard(
                         red = barPrimary.red + (barSecondary.red - barPrimary.red) * fraction * 0.45f,
                         green = barPrimary.green + (barSecondary.green - barPrimary.green) * fraction * 0.45f,
                         blue = barPrimary.blue + (barSecondary.blue - barPrimary.blue) * fraction * 0.45f,
-                        alpha = if (spinning) 0.38f + 0.62f * energy else 0.35f,
+                        alpha = if (isVisualActive) 0.38f + 0.62f * energy else 0.35f,
                     )
 
                     drawRoundRect(
@@ -1513,7 +1525,7 @@ private fun SongSpectrumVisualizerCard(
                     if (energy > 0.25f) {
                         val capHeight = 2.dp.toPx().coerceAtMost(barHeight)
                         drawRoundRect(
-                            color = barPrimary.copy(alpha = if (spinning) 0.95f else 0.45f),
+                            color = barPrimary.copy(alpha = if (isVisualActive) 0.95f else 0.45f),
                             topLeft = Offset(x, topY),
                             size = Size(barWidth, capHeight),
                             cornerRadius = radius,
@@ -1555,7 +1567,12 @@ private fun SpectrumTimelineRow(
         )
     }
     LaunchedEffect(sliderState, isScrubbing, totalMs) {
-        snapshotFlow { playbackMsProvider().coerceIn(0f, totalMs.toFloat()) }
+        snapshotFlow {
+            val clamped = playbackMsProvider().coerceIn(0f, totalMs.toFloat())
+            // Quantize to 100ms steps so slider recomposition stays <= 10 Hz during playback.
+            ((clamped / 100f).toInt() * 100f).coerceIn(0f, totalMs.toFloat())
+        }
+            .distinctUntilChanged()
             .collect { currentMs ->
                 if (!isScrubbing) {
                     sliderState.value = currentMs
@@ -1580,9 +1597,7 @@ private fun SpectrumTimelineRow(
                 onScrub(newValue)
             },
             onValueChangeFinished = onScrubFinished,
-            modifier = Modifier
-                .weight(1f)
-                .height(28.dp),
+            modifier = Modifier.weight(1f),
             trackHeight = 4.dp,
             thumbSize = 12.dp,
         )

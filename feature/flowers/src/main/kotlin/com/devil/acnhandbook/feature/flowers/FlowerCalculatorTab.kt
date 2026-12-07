@@ -23,11 +23,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,7 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +46,7 @@ import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
+import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
@@ -94,7 +92,9 @@ internal fun CalculatorTabContent(
             LazyColumn(
                 modifier = Modifier
                     .weight(0.55f)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .testTag(AcnhTestTags.FLOWERS_CALC_LIST)
+                    .acnhVerticalScroll(),
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -107,7 +107,10 @@ internal fun CalculatorTabContent(
         }
     } else {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag(AcnhTestTags.FLOWERS_CALC_LIST)
+                .acnhVerticalScroll(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -162,8 +165,7 @@ private fun LazyListScope.calculatorResultItems(
         key = { it.color },
         contentType = { "flower_outcome_card" },
     ) { outcome ->
-        val hasRoute = outcome.color in state.selectedSpecies.targets ||
-            state.selectedSpecies.nodes.values.any { it.color == outcome.color }
+        val hasRoute = outcome.color in state.selectedSpecies.targets
         ColorOutcomeCard(
             speciesId = state.selectedSpeciesId,
             speciesName = state.selectedSpecies.name,
@@ -199,21 +201,19 @@ private fun ParentPairSection(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalIconButton(
+            AcnhOutlinedButton(
                 onClick = onSwapParents,
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.heightIn(min = 44.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Icon(
                     imageVector = AcnhIcons.SwapHoriz,
-                    contentDescription = "交换亲本 A 与亲本 B",
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
                 )
+                Spacer(Modifier.width(8.dp))
+                Text("交换亲本 A / B")
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = "交换亲本 A / B",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
 
         ParentSelectorCard(
@@ -286,6 +286,9 @@ private fun ParentSelectorCard(
                         text = variant.label,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
                 Text(
@@ -500,6 +503,7 @@ internal fun ParentPickerBottomSheet(
                         selected = option.colorKey == selectedColor,
                         onClick = { selectedColor = option.colorKey },
                         iconSize = 20.dp,
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     )
                 }
             }
@@ -514,50 +518,70 @@ internal fun ParentPickerBottomSheet(
                 variants.forEach { variant ->
                     val isCurrent = variant.source.color == currentVariant.source.color &&
                         variant.source.key == currentVariant.source.key
-                    Surface(
+                    AcnhCard(
                         onClick = { onConfirm(variant.source.color, variant.source.key) },
+                        cornerRadius = 14.dp,
                         shape = MaterialTheme.shapes.medium,
-                        color = if (isCurrent) {
+                        containerColor = if (isCurrent) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainer
+                            MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                         border = if (isCurrent) {
                             BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
                         } else {
                             null
                         },
+                        tonalElevation = 0.dp,
                     ) {
-                        ListItem(
-                            modifier = Modifier.heightIn(min = 56.dp),
-                            supportingContent = {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        text = variant.detail,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                    Text(
-                                        text = variant.formulaSummary,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontFamily = FontFamily.Monospace,
-                                    )
-                                }
-                            },
-                            trailingContent = {
-                                if (isCurrent) {
-                                    Icon(
-                                        imageVector = AcnhIcons.Check,
-                                        contentDescription = "已选中",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = variant.label,
-                                style = MaterialTheme.typography.titleSmall,
-                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = variant.label,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (isCurrent) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                )
+                                Text(
+                                    text = variant.detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isCurrent) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                                Text(
+                                    text = variant.formulaSummary,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = if (isCurrent) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            }
+                            if (isCurrent) {
+                                Icon(
+                                    imageVector = AcnhIcons.Check,
+                                    contentDescription = "已选中",
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
                         }
                     }
                 }

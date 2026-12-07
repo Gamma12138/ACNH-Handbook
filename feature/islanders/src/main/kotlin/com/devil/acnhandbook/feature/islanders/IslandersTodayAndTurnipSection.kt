@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,12 +37,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +60,9 @@ import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.designsystem.AcnhTextButton
+import com.devil.acnhandbook.designsystem.AcnhTextField
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.islanders.ResidentGiftGuide
 import com.devil.acnhandbook.domain.islanders.TodayBirthdayHighlight
@@ -74,6 +78,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun TodayTabContent(
     state: IslandersUiState.Ready,
+    compactHeight: Boolean = false,
     onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
@@ -83,17 +88,21 @@ internal fun TodayTabContent(
     onClearTurnipWeek: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        AcnhSecondaryTabs(
-            options = TodaySubMode.entries.map { it.label },
-            selectedIndex = state.options.todayMode.ordinal,
-            onSelect = { index ->
-                TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
-            },
-        )
+        if (!compactHeight) {
+            AcnhSecondaryTabs(
+                options = TodaySubMode.entries.map { it.label },
+                selectedIndex = state.options.todayMode.ordinal,
+                onSelect = { index ->
+                    TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
+                },
+            )
+        }
 
         when (state.options.todayMode) {
             TodaySubMode.Dashboard -> TodayDashboardSubTab(
                 state = state,
+                showInlineSubTabs = compactHeight,
+                onSelectTodayMode = onSelectTodayMode,
                 onOpenVillagersTabForResidents = onOpenVillagersTabForResidents,
                 onOpenVillagerDetail = onOpenVillagerDetail,
                 onOpenTurnipCalculator = { onSelectTodayMode(TodaySubMode.Turnips) },
@@ -101,6 +110,8 @@ internal fun TodayTabContent(
 
             TodaySubMode.Turnips -> TurnipForecastSubTab(
                 state = state,
+                showInlineSubTabs = compactHeight,
+                onSelectTodayMode = onSelectTodayMode,
                 onSetTurnipSundayPrice = onSetTurnipSundayPrice,
                 onSetTurnipHalfDayPrice = onSetTurnipHalfDayPrice,
                 onSetTurnipPreviousPattern = onSetTurnipPreviousPattern,
@@ -113,6 +124,8 @@ internal fun TodayTabContent(
 @Composable
 private fun TodayDashboardSubTab(
     state: IslandersUiState.Ready,
+    showInlineSubTabs: Boolean,
+    onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenTurnipCalculator: () -> Unit,
@@ -127,6 +140,18 @@ private fun TodayDashboardSubTab(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (showInlineSubTabs) {
+            item(key = "today_inline_tabs") {
+                AcnhSecondaryTabs(
+                    options = TodaySubMode.entries.map { it.label },
+                    selectedIndex = state.options.todayMode.ordinal,
+                    onSelect = { index ->
+                        TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
+                    },
+                    horizontalPadding = 0.dp,
+                )
+            }
+        }
         item(key = "today_hero") {
             AcnhHeroSurface { palette ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -220,7 +245,7 @@ private fun TodayDashboardSubTab(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
-                TextButton(onClick = onOpenVillagersTabForResidents) {
+                AcnhTextButton(onClick = onOpenVillagersTabForResidents) {
                     Text(if (dashboard.residentVillagers.isEmpty()) "去标记现居" else "管理现居")
                 }
             }
@@ -587,6 +612,8 @@ private fun UrgentCritterCard(item: UrgentCritterItem) {
 @Composable
 private fun TurnipForecastSubTab(
     state: IslandersUiState.Ready,
+    showInlineSubTabs: Boolean,
+    onSelectTodayMode: (TodaySubMode) -> Unit,
     onSetTurnipSundayPrice: (Int?) -> Unit,
     onSetTurnipHalfDayPrice: (Int, Int?) -> Unit,
     onSetTurnipPreviousPattern: (TurnipPattern?) -> Unit,
@@ -594,8 +621,17 @@ private fun TurnipForecastSubTab(
 ) {
     val week = state.turnipWeek
     val forecast = state.turnipForecast
-    var sundayDraft by rememberSaveable(week.sundayBuyPrice) {
+    var sundayDraft by rememberSaveable {
         mutableStateOf(week.sundayBuyPrice?.toString().orEmpty())
+    }
+    var sundayFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(week.sundayBuyPrice, sundayFocused) {
+        if (!sundayFocused) {
+            val normalized = week.sundayBuyPrice?.toString().orEmpty()
+            if (sundayDraft != normalized) {
+                sundayDraft = normalized
+            }
+        }
     }
 
     LazyColumn(
@@ -605,6 +641,18 @@ private fun TurnipForecastSubTab(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (showInlineSubTabs) {
+            item(key = "turnip_inline_tabs") {
+                AcnhSecondaryTabs(
+                    options = TodaySubMode.entries.map { it.label },
+                    selectedIndex = state.options.todayMode.ordinal,
+                    onSelect = { index ->
+                        TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
+                    },
+                    horizontalPadding = 0.dp,
+                )
+            }
+        }
         item(key = "turnip_hero") {
             TurnipSummaryCard(
                 forecast = forecast,
@@ -628,17 +676,20 @@ private fun TurnipForecastSubTab(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    OutlinedTextField(
+                    AcnhTextField(
                         value = sundayDraft,
                         onValueChange = { raw ->
                             val digits = raw.filter { it.isDigit() }.take(3)
                             sundayDraft = digits
                             onSetTurnipSundayPrice(digits.toIntOrNull())
                         },
-                        label = { Text("周日曹卖买入价 (90–110)") },
+                        label = "周日曹卖买入价 (90–110)",
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(AcnhTestTags.TURNIP_SUNDAY_INPUT)
+                            .onFocusChanged { sundayFocused = it.isFocused },
                     )
                     Text(
                         text = "上周价格走势",
@@ -654,12 +705,14 @@ private fun TurnipForecastSubTab(
                         AcnhFilterChip(
                             selected = week.previousPattern == null,
                             onClick = { onSetTurnipPreviousPattern(null) },
+                            unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             label = { Text("未知") },
                         )
                         TurnipPattern.entries.forEach { pattern ->
                             AcnhFilterChip(
                                 selected = week.previousPattern == pattern,
                                 onClick = { onSetTurnipPreviousPattern(pattern) },
+                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 label = { Text(pattern.label) },
                             )
                         }
@@ -912,10 +965,13 @@ private fun TurnipHalfDaySlotField(
     var draft by rememberSaveable(slotForecast.slotIndex) {
         mutableStateOf(observed?.toString().orEmpty())
     }
-    LaunchedEffect(observed) {
-        val normalized = observed?.toString().orEmpty()
-        if (draft != normalized) {
-            draft = normalized
+    var isFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(observed, isFocused) {
+        if (!isFocused) {
+            val normalized = observed?.toString().orEmpty()
+            if (draft != normalized) {
+                draft = normalized
+            }
         }
     }
 
@@ -950,17 +1006,20 @@ private fun TurnipHalfDaySlotField(
                     color = if (observed != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            OutlinedTextField(
+            AcnhTextField(
                 value = draft,
                 onValueChange = { raw ->
                     val digits = raw.filter { it.isDigit() }.take(3)
                     draft = digits
                     onValueChange(digits.toIntOrNull())
                 },
-                placeholder = { Text("报价") },
+                placeholder = "报价",
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(AcnhTestTags.turnipSlotInput(slotForecast.slotIndex))
+                    .onFocusChanged { isFocused = it.isFocused },
             )
         }
     }

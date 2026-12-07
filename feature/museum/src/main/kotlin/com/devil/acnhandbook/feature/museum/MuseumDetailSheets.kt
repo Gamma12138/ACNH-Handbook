@@ -3,8 +3,6 @@ package com.devil.acnhandbook.feature.museum
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,8 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -128,7 +123,7 @@ internal fun ArtworkDetailSheet(
                         .weight(1f)
                         .height(172.dp),
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     AcnhAssetImage(
                         assetPath = mainImage,
@@ -143,7 +138,7 @@ internal fun ArtworkDetailSheet(
                             .weight(1f)
                             .height(172.dp),
                         shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
                         Column(
                             modifier = Modifier.padding(10.dp),
@@ -172,7 +167,7 @@ internal fun ArtworkDetailSheet(
                 color = if (artwork.isAlwaysGenuine) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
-                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+                    MaterialTheme.colorScheme.errorContainer
                 },
                 border = if (artwork.isAlwaysGenuine) {
                     null
@@ -189,7 +184,7 @@ internal fun ArtworkDetailSheet(
                     val clueTextColor = if (artwork.isAlwaysGenuine) {
                         MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
-                        MaterialTheme.colorScheme.onSurface
+                        MaterialTheme.colorScheme.onErrorContainer
                     }
                     Text(
                         text = "真伪鉴别要点",
@@ -205,7 +200,7 @@ internal fun ArtworkDetailSheet(
                         Text(
                             text = "注：该作品存在 ${artwork.forgeryVariants} 种赝品表现变化",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = clueTextColor.copy(alpha = 0.85f),
                         )
                     }
                 }
@@ -213,6 +208,7 @@ internal fun ArtworkDetailSheet(
 
             AcnhCard(
                 cornerRadius = 16.dp,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 tonalElevation = 0.dp,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp),
@@ -286,7 +282,7 @@ internal fun CritterDetailSheet(
             ) {
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.size(84.dp),
                 ) {
                     AcnhAssetImage(
@@ -335,6 +331,7 @@ internal fun CritterDetailSheet(
 
             AcnhCard(
                 cornerRadius = 16.dp,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 tonalElevation = 0.dp,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp),
@@ -393,7 +390,7 @@ internal fun CritterDetailSheet(
                                 color = if (active) {
                                     MaterialTheme.colorScheme.primaryContainer
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainer
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
                                 },
                                 border = if (isCurrent) {
                                     BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
@@ -468,7 +465,7 @@ internal fun FossilDetailSheet(
             ) {
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.size(80.dp),
                 ) {
                     AcnhAssetImage(
@@ -512,36 +509,47 @@ internal fun FossilDetailSheet(
 
                 Surface(
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         groupParts.forEachIndexed { index, part ->
                             val partDonated = part.id in donatedFossilIds
-                            ListItem(
-                                modifier = Modifier.heightIn(min = 56.dp),
-                                supportingContent = {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 56.dp)
+                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = part.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
                                     Text(
                                         text = "${formatBells(part.sell)} 铃钱",
                                         style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
-                                },
-                                trailingContent = {
-                                    AcnhFilterChip(
-                                        selected = partDonated,
-                                        onClick = { onToggleFossilDonated(part.id) },
-                                        label = { Text(if (partDonated) "已捐" else "未捐") },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            ) {
-                                Text(
-                                    text = part.name,
-                                    style = MaterialTheme.typography.titleSmall,
+                                }
+                                AcnhFilterChip(
+                                    selected = partDonated,
+                                    onClick = { onToggleFossilDonated(part.id) },
+                                    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    label = { Text(if (partDonated) "已捐" else "未捐") },
+                                    modifier = Modifier.heightIn(min = 48.dp),
                                 )
                             }
                             if (index < groupParts.lastIndex) {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                )
                             }
                         }
                     }
@@ -556,7 +564,6 @@ internal fun FossilDetailSheet(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CritterScheduleSheet(
     selectedMonth: Int?,
@@ -580,13 +587,16 @@ internal fun CritterScheduleSheet(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "按出没时段筛选",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 AcnhOutlinedButton(
                     onClick = {
@@ -595,7 +605,7 @@ internal fun CritterScheduleSheet(
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("此刻 (${currentMonth}月 ${currentHour}时)")
+                    Text("此刻 (${currentMonth}月 ${currentHour}时)", maxLines = 1)
                 }
             }
 
@@ -612,6 +622,7 @@ internal fun CritterScheduleSheet(
                 AcnhFilterChip(
                     selected = selectedMonth == null,
                     onClick = { onSelectMonth(null) },
+                    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     label = { Text("全年") },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
@@ -650,6 +661,7 @@ internal fun CritterScheduleSheet(
                 AcnhFilterChip(
                     selected = selectedHour == null,
                     onClick = { onSelectHour(null) },
+                    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     label = { Text("全天") },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )

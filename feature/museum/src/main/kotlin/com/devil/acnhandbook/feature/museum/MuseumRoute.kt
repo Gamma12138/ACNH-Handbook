@@ -36,6 +36,7 @@ fun MuseumRoute(
                 onCritterMonthChange = viewModel::setCritterMonth,
                 onCritterHourChange = viewModel::setCritterHour,
                 onApplyCritterNowPreset = viewModel::applyCritterNowPreset,
+                onSetCritterNowPreset = viewModel::setCritterNowPreset,
                 onCritterLeavingSoonChange = viewModel::setCritterLeavingSoonOnly,
                 onCritterStatusChange = viewModel::setCritterStatus,
                 onResetCritterFilters = viewModel::resetCritterFilters,

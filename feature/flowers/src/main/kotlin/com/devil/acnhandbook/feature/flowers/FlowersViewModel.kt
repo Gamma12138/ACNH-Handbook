@@ -16,6 +16,7 @@ import com.devil.acnhandbook.model.PhenotypeTable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -86,6 +87,8 @@ class FlowersViewModel @Inject constructor(
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
     private val viewVersion = MutableStateFlow(0L)
+    private var loadJob: Job? = null
+    private val variantsCache = mutableMapOf<String, Pair<List<String>, Map<String, List<ParentVariant>>>>()
 
     val uiState: StateFlow<FlowersUiState> = combine(
         loadState,
@@ -186,7 +189,7 @@ class FlowersViewModel @Inject constructor(
     fun openRouteForColor(color: String) {
         val speciesId = savedStateHandle.get<String>(KEY_SPECIES) ?: return
         val species = loadedCatalog()?.species?.get(speciesId) ?: return
-        if (color in species.targets || species.nodes.values.any { it.color == color }) {
+        if (color in species.targets) {
             savedStateHandle[KEY_TARGET_COLOR] = color
             savedStateHandle[KEY_TAB] = FlowersTab.Routes.name
             viewVersion.value += 1
@@ -238,8 +241,9 @@ class FlowersViewModel @Inject constructor(
     }
 
     private fun loadData() {
+        loadJob?.cancel()
         loadState.value = LoadState.Loading
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             try {
                 val loadedCatalog = contentRepository.loadCatalog()
                 loadState.value = if (loadedCatalog.flowers.species.isEmpty()) {
@@ -280,9 +284,11 @@ class FlowersViewModel @Inject constructor(
             ?: species.targets.firstOrNull().orEmpty()
         savedStateHandle[KEY_TARGET_COLOR] = targetColor
 
-        val availableColors = GeneticsEngine.availableColors(speciesId, cat, table)
-        val variantsByColor = availableColors.associateWith { color ->
-            GeneticsEngine.variants(speciesId, color, cat, table)
+        val (availableColors, variantsByColor) = variantsCache.getOrPut(speciesId) {
+            val colors = GeneticsEngine.availableColors(speciesId, cat, table)
+            colors to colors.associateWith { color ->
+                GeneticsEngine.variants(speciesId, color, cat, table)
+            }
         }
 
         val parentA = resolveSavedParent(

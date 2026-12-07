@@ -83,6 +83,8 @@ internal fun IslandersScreen(
     LaunchedEffect(pendingVillagerId, state.allVillagers) {
         val targetId = pendingVillagerId ?: return@LaunchedEffect
         if (state.allVillagers.any { it.id == targetId }) {
+            selectedNpcId = null
+            showVillagerFilterSheet = false
             selectedVillagerId = targetId
         }
         onConsumePendingVillager()
@@ -90,6 +92,7 @@ internal fun IslandersScreen(
     LaunchedEffect(pendingOpenToday) {
         if (pendingOpenToday) {
             onSelectTab(IslandersTab.Today)
+            onSelectTodayMode(TodaySubMode.Dashboard)
             onConsumePendingOpenToday()
         }
     }
@@ -116,14 +119,15 @@ internal fun IslandersScreen(
                 IslandersPrimaryTabs(
                     selected = state.options.selectedTab,
                     onSelect = onSelectTab,
-                    modifier = Modifier.weight(1f),
+                    compact = true,
+                    modifier = Modifier.weight(0.62f),
                 )
                 when (state.options.selectedTab) {
                     IslandersTab.Villagers -> AcnhSearchField(
                         query = state.options.villagerFilters.query,
                         placeholder = "搜索岛民…",
                         onQueryChange = onVillagerQueryChange,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(0.38f),
                     )
                     IslandersTab.Npcs -> {
                         val isArchive = state.options.npcMode == NpcDirectoryMode.Archive
@@ -136,7 +140,7 @@ internal fun IslandersScreen(
                             query = npcQuery,
                             placeholder = "搜索 NPC…",
                             onQueryChange = onNpcQueryChange,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(0.38f),
                         )
                     }
                     IslandersTab.Today, IslandersTab.Flows, IslandersTab.Events -> Unit
@@ -146,6 +150,7 @@ internal fun IslandersScreen(
             IslandersPrimaryTabs(
                 selected = state.options.selectedTab,
                 onSelect = onSelectTab,
+                compact = false,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -177,6 +182,7 @@ internal fun IslandersScreen(
 
                 IslandersTab.Today -> TodayTabContent(
                     state = state,
+                    compactHeight = compactHeight,
                     onSelectTodayMode = onSelectTodayMode,
                     onOpenVillagersTabForResidents = { onSelectTab(IslandersTab.Villagers) },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
@@ -291,6 +297,7 @@ internal fun IslandersScreen(
 private fun IslandersPrimaryTabs(
     selected: IslandersTab,
     onSelect: (IslandersTab) -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     AcnhSegmentedTabs(
@@ -299,6 +306,7 @@ private fun IslandersPrimaryTabs(
         onSelect = { index ->
             IslandersTab.entries.getOrNull(index)?.let(onSelect)
         },
+        compact = compact,
         modifier = modifier,
     )
 }

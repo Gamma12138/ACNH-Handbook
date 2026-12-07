@@ -59,7 +59,9 @@ build-logic         Gradle convention plugins
 ./gradlew :tools:content-sync:run --args="--json ../acnh-island-handbook/src/data --images ../acnh-island-handbook/public/assets --assets core/data/src/main/assets --commit b4710f5"
 ```
 
-## 许可
+## 作者与许可
+
+作者：[Gamma12138](https://github.com/Gamma12138)
 
 代码使用 MIT。Nintendo 游戏名称、角色与素材权利归 Nintendo，不在 MIT 授权范围内，详见
 [NOTICE](NOTICE)

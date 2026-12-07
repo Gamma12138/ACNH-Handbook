@@ -662,6 +662,8 @@ fun SettingsScreen(
                 ) {
                     AboutKeyValueRow(label = "应用名称", value = "动森小手册 · Island Field Notes")
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AboutKeyValueRow(label = "作者", value = "Gamma12138")
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     AboutKeyValueRow(label = "应用版本", value = "v${BuildConfig.VERSION_NAME}")
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     AboutKeyValueRow(label = "数据快照", value = summary.sourceCommit)

@@ -69,7 +69,6 @@ import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
-import top.yukonga.miuix.kmp.basic.TabRow as MiuixTabRow
 import top.yukonga.miuix.kmp.basic.TabRowWithContour as MiuixTabRowWithContour
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.extra.WindowBottomSheet
@@ -305,15 +304,15 @@ fun AcnhSegmentedTabs(
     leadingIcons: List<ImageVector?>? = null,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
-        MiuixTabRow(
+        MiuixTabRowWithContour(
             tabs = options,
             selectedTabIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
             onTabSelected = onSelect,
             modifier = modifier,
             minWidth = if (compact) 44.dp else 48.dp,
             maxWidth = 220.dp,
-            height = if (compact) 36.dp else 42.dp,
-            cornerRadius = 10.dp,
+            height = if (compact) 38.dp else 44.dp,
+            cornerRadius = if (compact) 8.dp else 10.dp,
         )
     } else {
         SingleChoiceSegmentedButtonRow(modifier = modifier) {

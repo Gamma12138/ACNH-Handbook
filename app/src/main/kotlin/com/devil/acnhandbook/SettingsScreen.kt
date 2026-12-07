@@ -220,8 +220,8 @@ fun SettingsScreen(
                                 summary = renderer.summary,
                                 badgeText = when {
                                     appDesignStyle == renderer.style -> "当前使用"
-                                    renderer.isAvailable -> "已适配"
-                                    else -> "接口预留"
+                                    !renderer.isAvailable -> "接口预留"
+                                    else -> null
                                 },
                                 selected = appDesignStyle == renderer.style,
                                 onClick = {
@@ -738,7 +738,7 @@ private fun SettingsSectionCard(
 private fun UiStyleOptionRow(
     displayName: String,
     summary: String,
-    badgeText: String,
+    badgeText: String?,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -790,10 +790,12 @@ private fun UiStyleOptionRow(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    AcnhStatusTag(
-                        text = badgeText,
-                        tone = if (selected) AcnhTagTone.Positive else AcnhTagTone.Neutral,
-                    )
+                    if (badgeText != null) {
+                        AcnhStatusTag(
+                            text = badgeText,
+                            tone = if (selected) AcnhTagTone.Positive else AcnhTagTone.Neutral,
+                        )
+                    }
                 }
                 Text(
                     text = summary,

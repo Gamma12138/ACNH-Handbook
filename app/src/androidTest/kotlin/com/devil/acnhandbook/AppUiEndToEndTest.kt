@@ -158,6 +158,8 @@ class AppUiEndToEndTest {
     }
 
     private fun navigateToTab(label: String) {
-        composeRule.onNode(hasText(label) and hasClickAction()).performClick()
+        val matcher = hasText(label) and hasClickAction()
+        composeRule.waitUntilAtLeastOneExists(matcher, timeoutMillis = 10_000)
+        composeRule.onNode(matcher).performClick()
     }
 }

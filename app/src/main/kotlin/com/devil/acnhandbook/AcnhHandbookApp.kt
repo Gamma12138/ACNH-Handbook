@@ -256,7 +256,7 @@ fun AcnhHandbookApp(
                                         onClick = onSelectDest,
                                         icon = destination.icon,
                                         label = navLabel,
-                                        modifier = Modifier.semantics {
+                                        modifier = Modifier.semantics(mergeDescendants = true) {
                                             onClick {
                                                 onSelectDest()
                                                 true
@@ -300,7 +300,7 @@ fun AcnhHandbookApp(
                                     onClick = onSelectDest,
                                     icon = destination.icon,
                                     label = navLabel,
-                                    modifier = Modifier.semantics {
+                                    modifier = Modifier.semantics(mergeDescendants = true) {
                                         onClick {
                                             onSelectDest()
                                             true

@@ -3,7 +3,7 @@
 《集合啦！动物森友会》中文岛屿手册的 Android 原生版本，从 Vue 3 网页手册迁移并扩展移动端专属能力
 
 - 全 Kotlin：应用代码、Gradle 构建逻辑、测试与内容转换工具
-- 双设计风格：支持 **Material Design 3**（默认）与 **Miuix / HyperOS** 原生质感切换，默认采用动森森林绿品牌主色，并支持 Android 12+ 可选开启 Material You 动态壁纸取色
+- 双设计风格：支持 **Material Design 3**（默认，Android 12+ 可选开启 Material You 动态壁纸取色）与 **Miuix / HyperOS**（固定采用 HyperOS 纯净中性画布与动森森林绿品牌主色）原生质感切换
 - 完全离线：不申请 `INTERNET` 权限，不使用 WebView 或 JS 运行时
 - 数据与 WebP 素材随 APK 打包，存档通过 DataStore 保存，支持全部合集与分模块 JSON 导入导出（兼容网页版备份格式）与 Jetpack Glance 今日岛务桌面微件
 

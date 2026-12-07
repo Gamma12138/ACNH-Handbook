@@ -67,6 +67,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAlertDialog
@@ -196,15 +198,15 @@ fun SettingsScreen(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         if (isMiuix) {
                             SuperSwitch(
-                                checked = dynamicColor,
-                                onCheckedChange = { enabled ->
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    onToggleDynamicColor(enabled)
-                                },
+                                checked = false,
+                                onCheckedChange = {},
+                                enabled = false,
                                 title = "Material You 动态配色",
-                                summary = "提取当前系统壁纸色系，关闭后恢复默认动森绿主题",
+                                summary = "Miuix 风格固定使用 HyperOS 中性画布与品牌绿，仅在 Material Design 3 下生效",
                                 insideMargin = PaddingValues(vertical = 4.dp),
-                                modifier = Modifier.testTag(AcnhTestTags.SETTINGS_DYNAMIC_COLOR),
+                                modifier = Modifier
+                                    .testTag(AcnhTestTags.SETTINGS_DYNAMIC_COLOR)
+                                    .semantics { disabled() },
                             )
                         } else {
                             Row(

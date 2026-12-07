@@ -1,12 +1,9 @@
 package com.devil.acnhandbook.designsystem
 
-import android.os.Build
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -16,14 +13,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.ThemeColorSpec
 import top.yukonga.miuix.kmp.theme.ThemeController
-import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
@@ -110,20 +104,14 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
         dynamicColor: Boolean,
         content: @Composable () -> Unit,
     ) {
-        val useDynamic = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val controller = remember(darkTheme, useDynamic) {
+        // HyperOS / Miuix intentionally uses a pure neutral canvas with fixed brand green accent
+        // instead of Material You wallpaper tinting.
+        val controller = remember(darkTheme) {
             ThemeController(
-                colorSchemeMode = when {
-                    useDynamic && darkTheme -> ColorSchemeMode.MonetDark
-                    useDynamic -> ColorSchemeMode.MonetLight
-                    darkTheme -> ColorSchemeMode.Dark
-                    else -> ColorSchemeMode.Light
-                },
+                colorSchemeMode = if (darkTheme) ColorSchemeMode.Dark else ColorSchemeMode.Light,
                 lightColors = lightMiuixColors,
                 darkColors = darkMiuixColors,
-                keyColor = if (useDynamic) null else BrandGreen,
-                colorSpec = ThemeColorSpec.Spec2025,
-                paletteStyle = ThemePaletteStyle.TonalSpot,
+                keyColor = BrandGreen,
                 isDark = darkTheme,
             )
         }
@@ -134,24 +122,16 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
             val mc = MiuixTheme.colorScheme
             val miuixIndication = LocalIndication.current
             val miuixShapes = rememberMiuixShapes()
-            val context = LocalContext.current
-            val baseScheme = when {
-                useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && darkTheme ->
-                    dynamicDarkColorScheme(context)
-                useDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-                    dynamicLightColorScheme(context)
-                darkTheme -> DarkColors
-                else -> LightColors
-            }
-            val darkCardInset = if (useDynamic) baseScheme.surfaceContainerHigh else Color(0xFF2C2C2E)
-            val darkCardHighest = if (useDynamic) baseScheme.surfaceContainerHighest else Color(0xFF3A3A3C)
+            val baseScheme = if (darkTheme) DarkColors else LightColors
+            val darkCardInset = Color(0xFF2C2C2E)
+            val darkCardHighest = Color(0xFF3A3A3C)
             val bridgedScheme = baseScheme.copy(
                 primary = mc.primary,
                 onPrimary = mc.onPrimary,
                 primaryContainer = mc.primaryContainer,
                 onPrimaryContainer = mc.onPrimaryContainer,
-                // Preserve baseScheme's semantic secondary palette (brand green or Android Monet)
-                // instead of leaking Miuix's neutral button gray (`mc.secondary`) into M3 accents.
+                // Preserve baseScheme's semantic secondary palette instead of leaking Miuix's
+                // neutral button gray (`mc.secondary`) into M3 accent slots.
                 secondary = baseScheme.secondary,
                 onSecondary = baseScheme.onSecondary,
                 secondaryContainer = baseScheme.secondaryContainer,

@@ -2,6 +2,7 @@ package com.devil.acnhandbook
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -47,6 +48,9 @@ class MiuixParityE2eTest {
                 hasTestTag(AcnhTestTags.settingsStyleOption(AppDesignStyle.Miuix.wire)) and isSelected(),
             ).fetchSemanticsNodes().isNotEmpty()
         }
+        // Material You dynamic color is intentionally disabled under Miuix to preserve the pure HyperOS palette.
+        composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_DYNAMIC_COLOR).assertIsNotEnabled()
+        composeRule.onNodeWithText("Miuix 风格固定使用", substring = true).assertIsDisplayed()
 
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_LIST)
             .performScrollToNode(hasTestTag(AcnhTestTags.SETTINGS_BIRTHDAY_ACTION))

@@ -1,0 +1,100 @@
+<resources>
+    <string name="flowers_loading">Loading flower genetics and breeding routes…</string>
+    <string name="flowers_load_error">Unable to read flower genetics data</string>
+    <string name="flowers_empty_catalog_error">Flower catalog data is empty</string>
+
+    <string name="flowers_tab_routes">Routes</string>
+    <string name="flowers_tab_calculator">Calculator</string>
+    <string name="flowers_tab_guide">Guide</string>
+
+    <string name="flowers_parent_a">Parent A</string>
+    <string name="flowers_parent_b">Parent B</string>
+
+    <string name="flowers_full_name_format">%1$s %2$s</string>
+    <string name="flowers_pansy_orange_override">Orange</string>
+    <string name="flowers_shop_seed_label">Seed %1$s %2$s</string>
+    <string name="flowers_shop_seed_detail">Nook\'s Cranny seed bag · Fixed genotype (%1$s)</string>
+    <string name="flowers_special_node_label">Special %1$s %2$s</string>
+    <string name="flowers_hybrid_node_label">Hybrid %1$s %2$s</string>
+    <string name="flowers_unknown_source_label">Unknown %1$s %2$s</string>
+    <string name="flowers_unknown_single_detail">Unique genotype (%1$s)</string>
+    <string name="flowers_unknown_multi_detail">Covers %1$d possible %2$s genotypes (probability range)</string>
+    <string name="flowers_unknown_formula_summary">%1$s etc. (%2$d total)</string>
+    <string name="flowers_gold_rose_parent_a">Black Rose</string>
+    <string name="flowers_gold_rose_parent_b">Golden Watering Can</string>
+
+    <string name="flowers_hero_eyebrow">ISLAND BOTANICAL NOTES</string>
+    <string name="flowers_hero_title">Flower Breeding Guide</string>
+    <string name="flowers_hero_subtitle">Follow step-by-step hybrid routes or calculate crossbreeding odds.</string>
+    <string name="flowers_hero_pack_rose">Rose</string>
+    <string name="flowers_hero_pack_hyacinth">Hyacinth</string>
+    <string name="flowers_hero_pack_tulip">Tulip</string>
+    <string name="flowers_hero_pack_cosmos">Cosmos</string>
+
+    <string name="flowers_garden_note_title">Garden Note</string>
+    <string name="flowers_garden_note_heading">Leave an empty tile for offspring</string>
+    <string name="flowers_garden_note_body">Plant both parent flowers adjacent with empty spaces around them, isolated from other flowers of the same species so offspring lineage stays clear.</string>
+    <string name="flowers_garden_note_cta">Open Breeding Guide</string>
+    <string name="flowers_garden_diagram_cd">Adjacent parent %1$s</string>
+
+    <string name="flowers_target_color_header">Target Color</string>
+    <string name="flowers_final_step_prob">Final odds %1$s</string>
+    <string name="flowers_route_summary_format">%1$d steps · %2$s</string>
+    <string name="flowers_seed_list_prefix">Shop seeds: %1$s</string>
+    <string name="flowers_seed_list_sep">", "</string>
+    <string name="flowers_nursery_progress">Progress %1$d / %2$d</string>
+    <string name="flowers_note_add">Add plot note</string>
+    <string name="flowers_note_edit">Edit plot note</string>
+    <string name="flowers_note_display">Plot note: %1$s</string>
+    <string name="flowers_note_dialog_title">%1$s · Plot Note</string>
+    <string name="flowers_note_placeholder">e.g. Back cliff left rose bed</string>
+    <string name="flowers_note_clear">Clear existing note</string>
+    <string name="flowers_save">Save</string>
+    <string name="flowers_cancel">Cancel</string>
+
+    <string name="flowers_step_badge">Step %1$d</string>
+    <string name="flowers_step_done">Done</string>
+    <string name="flowers_step_check_in">Check</string>
+    <string name="flowers_gold_can_label">Golden Can</string>
+    <string name="flowers_gold_rose_note">Note: Watering a Black Rose with a Golden Watering Can adds a gold flag, allowing its next cross or clone to produce a Gold Rose (consumed once triggered; water again to reapply).</string>
+    <string name="flowers_target_gene_prefix">Target genes: %1$s</string>
+    <string name="flowers_try_in_calc">Test Step</string>
+
+    <string name="flowers_calc_results_header">Offspring Odds (%1$d colors)</string>
+    <string name="flowers_calc_range_hint">Includes unknown lineage; showing min–max probability range.</string>
+    <string name="flowers_calc_exact_hint">Tap a color to inspect genotype breakdown.</string>
+    <string name="flowers_swap_parents">Swap Parent A / B</string>
+    <string name="flowers_change_parent">Change</string>
+    <string name="flowers_collapse_genes">Collapse genotype details</string>
+    <string name="flowers_expand_genes">Expand genotype details</string>
+    <string name="flowers_range_uniform_hint">Expected share per genotype assuming uniform prior:</string>
+    <string name="flowers_view_route_cta">View %1$s Route</string>
+
+    <string name="flowers_picker_title">Select %1$s</string>
+    <string name="flowers_picker_step_color">1. Choose Color</string>
+    <string name="flowers_picker_step_source">2. Choose Lineage</string>
+    <string name="flowers_selected">Selected</string>
+
+    <string name="flowers_guide_title">Breeding Guide</string>
+    <string name="flowers_guide_subtitle">How ACNH flower genetics, Mendelian notation, and odds work. Tap any section to expand or collapse.</string>
+    <string name="flowers_guide_seed_title">Start from Seed Bags</string>
+    <string name="flowers_guide_seed_body">Seed bags sold at Nook\'s Cranny or Leif\'s shop have fixed genotypes. Two flowers of the same color can carry different genes, so keep only offspring from the designated steps.</string>
+    <string name="flowers_guide_alleles_title">How to Read AA, Aa, and aa</string>
+    <string name="flowers_guide_alleles_intro">Each gene locus has two alleles. During crossbreeding, each parent passes one allele at random. For Aa × Aa, all four pairings are equally likely:</string>
+    <string name="flowers_guide_alleles_prob">Thus AA, Aa, and aa occur at ¼, ½, and ¼ odds. For two Aa Bb parents to produce AA BB, both loci must hit together: ¼ × ¼ = 1/16.</string>
+    <string name="flowers_guide_alleles_notation">This guide uses R, Y, and W for the first three loci, plus S for Roses. Digits 0, 1, and 2 count uppercase alleles per pair (for example, 1110 equals Rr-Yy-Ww-ss). Flower color is determined by looking up the full genotype for that species.</string>
+    <string name="flowers_guide_watering_title">Plant in Pairs &amp; Water Daily</string>
+    <string name="flowers_guide_watering_body">Place two flowers of the same species adjacent to each other, separated from other flowers of that species, with at least one open tile nearby. Once in bud or bloom, watering or rain enables breeding the next day.</string>
+    <string name="flowers_guide_clone_title">Crossbreeding vs. Cloning</string>
+    <string name="flowers_guide_clone_body">An isolated flower can clone itself with identical genes. When a route step crosses two parents from the same earlier step, odds assume two separately bred flowers. Pairing a flower with its clone only gives the same odds when its exact genotype is known.</string>
+    <string name="flowers_guide_prob_title">Understanding Probabilities</string>
+    <string name="flowers_guide_prob_body">Routes show the outcome distribution of a successful cross. Whether a new flower spawns each day also depends on watering and visitor boosts. The calculator models standard crosses; see the Gold Rose route for Golden Watering Can rules.</string>
+    <string name="flowers_guide_seed_lookup_title">Seed Genotypes for All %1$d Species</string>
+    <string name="flowers_guide_references">References</string>
+    <string name="flowers_guide_ref_research">Flower Genetics Research ↗</string>
+    <string name="flowers_guide_ref_bluerose">Blue Rose Route Source ↗</string>
+    <string name="flowers_guide_collapse">Collapse</string>
+    <string name="flowers_guide_expand">Expand</string>
+    <string name="flowers_punnett_caption">Punnett Square for Aa × Aa</string>
+    <string name="flowers_punnett_gamete">Allele</string>
+</resources>

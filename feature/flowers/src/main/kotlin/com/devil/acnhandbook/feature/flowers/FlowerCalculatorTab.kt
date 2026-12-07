@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -144,16 +145,18 @@ private fun LazyListScope.calculatorResultItems(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = "配种结果 (${state.calculationResult.outcomes.size} 种花色)",
+                text = stringResource(R.string.flowers_calc_results_header, state.calculationResult.outcomes.size),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = if (state.calculationResult.isRangeResult) {
-                    "含未知来源，展示最小 ~ 最大可能概率"
-                } else {
-                    "点击花色查看基因型明细"
-                },
+                text = stringResource(
+                    if (state.calculationResult.isRangeResult) {
+                        R.string.flowers_calc_range_hint
+                    } else {
+                        R.string.flowers_calc_exact_hint
+                    },
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -212,7 +215,7 @@ private fun ParentPairSection(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("交换亲本 A / B")
+                Text(stringResource(R.string.flowers_swap_parents))
             }
         }
 
@@ -275,7 +278,7 @@ private fun ParentSelectorCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = slot.title,
+                        text = stringResource(slot.titleRes),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -311,7 +314,7 @@ private fun ParentSelectorCard(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier.heightIn(min = 42.dp),
             ) {
-                Text("更换")
+                Text(stringResource(R.string.flowers_change_parent))
             }
         }
     }
@@ -328,7 +331,7 @@ private fun ColorOutcomeCard(
     onToggleExpand: () -> Unit,
     onOpenRoute: () -> Unit,
 ) {
-    val flowerTitle = "${outcome.colorLabel}$speciesName"
+    val flowerTitle = stringResource(R.string.flowers_full_name_format, outcome.colorLabel, speciesName)
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     AcnhCard(
         cornerRadius = 16.dp,
@@ -390,7 +393,9 @@ private fun ColorOutcomeCard(
 
                 Icon(
                     imageVector = if (expanded) AcnhIcons.ExpandLess else AcnhIcons.ExpandMore,
-                    contentDescription = if (expanded) "收起基因明细" else "展开基因明细",
+                    contentDescription = stringResource(
+                        if (expanded) R.string.flowers_collapse_genes else R.string.flowers_expand_genes,
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -406,7 +411,7 @@ private fun ColorOutcomeCard(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     if (isRangeResult) {
                         Text(
-                            text = "以下为各可能基因型在均匀假设下的期望占比：",
+                            text = stringResource(R.string.flowers_range_uniform_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -444,7 +449,7 @@ private fun ColorOutcomeCard(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("查看${flowerTitle}培育路线")
+                            Text(stringResource(R.string.flowers_view_route_cta, flowerTitle))
                         }
                     }
                 }
@@ -482,13 +487,13 @@ internal fun ParentPickerBottomSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "选择${slot.title}",
+                text = stringResource(R.string.flowers_picker_title, stringResource(slot.titleRes)),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
             Text(
-                text = "1. 选择花色",
+                text = stringResource(R.string.flowers_picker_step_color),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -509,7 +514,7 @@ internal fun ParentPickerBottomSheet(
             }
 
             Text(
-                text = "2. 选择基因来源",
+                text = stringResource(R.string.flowers_picker_step_source),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -578,7 +583,7 @@ internal fun ParentPickerBottomSheet(
                             if (isCurrent) {
                                 Icon(
                                     imageVector = AcnhIcons.Check,
-                                    contentDescription = "已选中",
+                                    contentDescription = stringResource(R.string.flowers_selected),
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             }

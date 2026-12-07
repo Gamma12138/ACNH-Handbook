@@ -25,6 +25,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -84,8 +86,14 @@ internal fun ArtworkDetailSheet(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     val subtitle = listOfNotNull(
-                        if (artwork.kind == "painting") "名画" else "雕塑",
-                        artwork.nameEn,
+                        stringResource(
+                            if (artwork.kind == "painting") {
+                                R.string.museum_art_kind_painting
+                            } else {
+                                R.string.museum_art_kind_sculpture
+                            },
+                        ),
+                        artwork.nameEn?.takeIf { !it.equals(artwork.name, ignoreCase = true) },
                     ).joinToString(" · ")
                     Text(
                         text = subtitle,
@@ -95,7 +103,13 @@ internal fun ArtworkDetailSheet(
                 }
 
                 AcnhStatusTag(
-                    text = if (artwork.isAlwaysGenuine) "绝无赝品" else "存在赝品",
+                    text = stringResource(
+                        if (artwork.isAlwaysGenuine) {
+                            R.string.museum_art_detail_always_real
+                        } else {
+                            R.string.museum_art_detail_has_fake
+                        },
+                    ),
                     tone = if (artwork.isAlwaysGenuine) AcnhTagTone.Positive else AcnhTagTone.Caution,
                     large = true,
                 )
@@ -103,7 +117,10 @@ internal fun ArtworkDetailSheet(
 
             if (!artwork.isAlwaysGenuine && artwork.fakeIcon != null) {
                 AcnhSegmentedTabs(
-                    options = listOf("正品外观", "赝品对比"),
+                    options = listOf(
+                        stringResource(R.string.museum_art_tab_genuine),
+                        stringResource(R.string.museum_art_tab_fake),
+                    ),
                     selectedIndex = if (showFake) 1 else 0,
                     onSelect = { showFake = it == 1 },
                     modifier = Modifier.fillMaxWidth(),
@@ -147,13 +164,13 @@ internal fun ArtworkDetailSheet(
                         ) {
                             AcnhAssetImage(
                                 assetPath = detailImage,
-                                contentDescription = "${artwork.name} 细节",
+                                contentDescription = stringResource(R.string.museum_art_detail_crop_cd, artwork.name),
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxWidth(),
                             )
                             Text(
-                                text = "细节局部",
+                                text = stringResource(R.string.museum_art_detail_crop_label),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -187,18 +204,18 @@ internal fun ArtworkDetailSheet(
                         MaterialTheme.colorScheme.onErrorContainer
                     }
                     Text(
-                        text = "真伪鉴别要点",
+                        text = stringResource(R.string.museum_art_clue_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = clueTextColor,
                     )
                     Text(
-                        text = artwork.forgeryClue ?: "该作品在游戏内不存在赝品，遇到即可放心购买并捐赠",
+                        text = artwork.forgeryClue ?: stringResource(R.string.museum_art_clue_always_real),
                         style = MaterialTheme.typography.bodyMedium,
                         color = clueTextColor,
                     )
                     if ((artwork.forgeryVariants ?: 0) > 1) {
                         Text(
-                            text = "注：该作品存在 ${artwork.forgeryVariants} 种赝品表现变化",
+                            text = stringResource(R.string.museum_art_fake_variants_note, artwork.forgeryVariants ?: 0),
                             style = MaterialTheme.typography.bodySmall,
                             color = clueTextColor.copy(alpha = 0.85f),
                         )
@@ -218,19 +235,20 @@ internal fun ArtworkDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "原作档案",
+                        text = stringResource(R.string.museum_art_original_title),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = listOfNotNull(artwork.originalTitleZh, artwork.originalTitle)
-                            .joinToString(" · ")
-                            .ifEmpty { "未知" },
+                        text = listOfNotNull(
+                            artwork.originalTitleZh,
+                            artwork.originalTitle?.takeIf { !it.equals(artwork.originalTitleZh, ignoreCase = true) },
+                        ).joinToString(" · ").ifEmpty { stringResource(R.string.museum_unknown) },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = artwork.artist ?: "作者信息未知",
+                        text = artwork.artist ?: stringResource(R.string.museum_art_artist_unknown),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -259,9 +277,9 @@ internal fun CritterDetailSheet(
     val schedule = CritterSchedule.scheduleFor(critter, hemisphere)
     val availableNow = CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
     val kindLabel = when (critter.kind) {
-        "fish" -> "鱼类"
-        "bug" -> "昆虫"
-        "sea" -> "海洋生物"
+        "fish" -> stringResource(R.string.museum_critter_kind_fish)
+        "bug" -> stringResource(R.string.museum_critter_kind_bug)
+        "sea" -> stringResource(R.string.museum_critter_kind_sea_full)
         else -> critter.kind
     }
 
@@ -307,14 +325,14 @@ internal fun CritterDetailSheet(
                         )
                         if (availableNow) {
                             AcnhStatusTag(
-                                text = "此刻可抓",
+                                text = stringResource(R.string.museum_critter_now),
                                 tone = AcnhTagTone.Positive,
                                 large = true,
                             )
                         }
                     }
                     Text(
-                        text = "$kindLabel · 编号 #${critter.num}",
+                        text = stringResource(R.string.museum_critter_num_format, kindLabel, critter.num),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -340,35 +358,62 @@ internal fun CritterDetailSheet(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    MetadataLine("出现地点", critter.place ?: "未知")
+                    MetadataLine(
+                        stringResource(R.string.museum_critter_meta_location),
+                        critter.place ?: stringResource(R.string.museum_unknown),
+                    )
                     if (critter.sell > 0) {
-                        MetadataLine("商店售价", "${formatBells(critter.sell)} 铃钱")
+                        MetadataLine(
+                            stringResource(R.string.museum_critter_meta_sell),
+                            stringResource(R.string.museum_bells_format, formatBells(critter.sell)),
+                        )
                         when (critter.kind) {
-                            "fish" -> MetadataLine("俞司廷收购", "${formatBells((critter.sell * 1.5).toInt())} 铃钱")
-                            "bug" -> MetadataLine("龙克斯收购", "${formatBells((critter.sell * 1.5).toInt())} 铃钱")
+                            "fish" -> MetadataLine(
+                                stringResource(R.string.museum_critter_meta_cj),
+                                stringResource(R.string.museum_bells_format, formatBells((critter.sell * 1.5).toInt())),
+                            )
+                            "bug" -> MetadataLine(
+                                stringResource(R.string.museum_critter_meta_flick),
+                                stringResource(R.string.museum_bells_format, formatBells((critter.sell * 1.5).toInt())),
+                            )
                         }
                     }
                     if (!critter.weather.isNullOrBlank()) {
-                        MetadataLine("天气要求", critter.weather.orEmpty())
+                        MetadataLine(stringResource(R.string.museum_critter_meta_weather), critter.weather.orEmpty())
                     }
                     if (!critter.shadow.isNullOrBlank()) {
-                        MetadataLine("鱼影/体型", critter.shadow.orEmpty())
+                        MetadataLine(stringResource(R.string.museum_critter_meta_shadow), critter.shadow.orEmpty())
                     }
                     if (!critter.speed.isNullOrBlank()) {
-                        MetadataLine("移动速度", critter.speed.orEmpty())
+                        MetadataLine(stringResource(R.string.museum_critter_meta_speed), critter.speed.orEmpty())
                     }
                     if (critter.unlock > 0) {
-                        MetadataLine("解锁条件", "累计捕获任意同类生物 ${critter.unlock} 只后出现")
+                        MetadataLine(
+                            stringResource(R.string.museum_critter_meta_unlock),
+                            stringResource(R.string.museum_critter_unlock_format, critter.unlock),
+                        )
                     }
+                    val thisMonthSpec = schedule.getOrNull(currentMonth - 1)?.takeIf { it.isNotBlank() }
                     MetadataLine(
-                        "当前月份时段",
-                        schedule.getOrNull(currentMonth - 1)?.takeIf { it.isNotBlank() } ?: "本月不出没",
+                        stringResource(R.string.museum_critter_meta_this_month),
+                        if (thisMonthSpec != null) {
+                            formatScheduleSpec(thisMonthSpec)
+                        } else {
+                            stringResource(R.string.museum_critter_not_this_month)
+                        },
                     )
                 }
             }
 
+            val hemiText = stringResource(
+                if (hemisphere == Hemisphere.North) {
+                    R.string.museum_hero_hemi_north
+                } else {
+                    R.string.museum_hero_hemi_south
+                },
+            )
             Text(
-                text = "出没月份日历 (${if (hemisphere == Hemisphere.North) "北半球" else "南半球"})",
+                text = stringResource(R.string.museum_critter_calendar_title, hemiText),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -404,7 +449,7 @@ internal fun CritterDetailSheet(
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
                                     Text(
-                                        text = "${month}月",
+                                        text = formatShortMonth(month),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = if (active) {
                                             MaterialTheme.colorScheme.onPrimaryContainer
@@ -413,7 +458,7 @@ internal fun CritterDetailSheet(
                                         },
                                     )
                                     Text(
-                                        text = if (active) spec else "—",
+                                        text = if (active) formatScheduleSpec(spec) else "—",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (active) {
                                             MaterialTheme.colorScheme.onPrimaryContainer
@@ -484,15 +529,17 @@ internal fun FossilDetailSheet(
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
-                    if (!fossil.nameEn.isNullOrBlank()) {
-                        Text(
-                            text = fossil.nameEn.orEmpty(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    fossil.nameEn
+                        ?.takeIf { it.isNotBlank() && !it.equals(fossil.name, ignoreCase = true) }
+                        ?.let { en ->
+                            Text(
+                                text = en,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     Text(
-                        text = "商店售价：${formatBells(fossil.sell)} 铃钱",
+                        text = stringResource(R.string.museum_fossil_sell_label, formatBells(fossil.sell)),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -502,7 +549,12 @@ internal fun FossilDetailSheet(
             if (groupParts.size > 1) {
                 val donatedInGroup = groupParts.count { it.id in donatedFossilIds }
                 Text(
-                    text = "所属骨架组 · ${fossil.group} ($donatedInGroup/${groupParts.size})",
+                    text = stringResource(
+                        R.string.museum_fossil_group_title,
+                        fossil.group.orEmpty(),
+                        donatedInGroup,
+                        groupParts.size,
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -532,7 +584,7 @@ internal fun FossilDetailSheet(
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
-                                        text = "${formatBells(part.sell)} 铃钱",
+                                        text = stringResource(R.string.museum_bells_format, formatBells(part.sell)),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -541,7 +593,13 @@ internal fun FossilDetailSheet(
                                     selected = partDonated,
                                     onClick = { onToggleFossilDonated(part.id) },
                                     unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    label = { Text(if (partDonated) "已捐" else "未捐") },
+                                    label = {
+                                        Text(
+                                            stringResource(
+                                                if (partDonated) R.string.museum_chip_donated else R.string.museum_chip_donate,
+                                            ),
+                                        )
+                                    },
                                     modifier = Modifier.heightIn(min = 48.dp),
                                 )
                             }
@@ -591,12 +649,17 @@ internal fun CritterScheduleSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "按出没时段筛选",
+                    text = stringResource(R.string.museum_schedule_sheet_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
+                )
+                val nowSummary = stringResource(
+                    R.string.museum_schedule_month_hour,
+                    formatShortMonth(currentMonth),
+                    formatHour(currentHour),
                 )
                 AcnhOutlinedButton(
                     onClick = {
@@ -605,7 +668,7 @@ internal fun CritterScheduleSheet(
                     },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
-                    Text("此刻 (${currentMonth}月 ${currentHour}时)", maxLines = 1)
+                    Text(stringResource(R.string.museum_schedule_now_cta, nowSummary), maxLines = 1)
                 }
             }
 
@@ -615,7 +678,7 @@ internal fun CritterScheduleSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "月份",
+                    text = stringResource(R.string.museum_schedule_month),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -623,7 +686,7 @@ internal fun CritterScheduleSheet(
                     selected = selectedMonth == null,
                     onClick = { onSelectMonth(null) },
                     unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    label = { Text("全年") },
+                    label = { Text(stringResource(R.string.museum_schedule_all_year)) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
@@ -636,7 +699,7 @@ internal fun CritterScheduleSheet(
                         for (col in 0 until 4) {
                             val month = row * 4 + col + 1
                             ScheduleGridCell(
-                                label = "${month}月",
+                                label = formatShortMonth(month),
                                 selected = selectedMonth == month,
                                 onClick = {
                                     onSelectMonth(if (selectedMonth == month) null else month)
@@ -654,7 +717,7 @@ internal fun CritterScheduleSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "小时",
+                    text = stringResource(R.string.museum_schedule_hour),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -662,7 +725,7 @@ internal fun CritterScheduleSheet(
                     selected = selectedHour == null,
                     onClick = { onSelectHour(null) },
                     unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    label = { Text("全天") },
+                    label = { Text(stringResource(R.string.museum_schedule_all_day)) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
@@ -694,7 +757,7 @@ internal fun CritterScheduleSheet(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text("完成")
+                Text(stringResource(R.string.museum_schedule_done))
             }
         }
     }
@@ -789,7 +852,7 @@ private fun DonationActionButton(
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(8.dp))
-            Text("已捐赠到博物馆（点击取消）")
+            Text(stringResource(R.string.museum_action_donated_undo))
         }
     } else {
         AcnhButton(
@@ -798,8 +861,32 @@ private fun DonationActionButton(
                 .fillMaxWidth()
                 .heightIn(min = 48.dp),
         ) {
-            Text("标记为已捐赠")
+            Text(stringResource(R.string.museum_action_mark_donated))
         }
+    }
+}
+
+@Composable
+internal fun formatShortMonth(month1To12: Int): String {
+    val months = stringArrayResource(R.array.museum_months_short)
+    return months.getOrElse(month1To12 - 1) { month1To12.toString() }
+}
+
+@Composable
+internal fun formatHour(hour0To23: Int): String =
+    stringResource(R.string.museum_hour_format, hour0To23)
+
+@Composable
+internal fun formatScheduleSpec(spec: String): String {
+    val trimmed = spec.trim()
+    return if (
+        trimmed == "全天" ||
+        trimmed.equals("ALL_DAY", ignoreCase = true) ||
+        trimmed.equals("All day", ignoreCase = true)
+    ) {
+        stringResource(R.string.museum_schedule_all_day)
+    } else {
+        trimmed
     }
 }
 

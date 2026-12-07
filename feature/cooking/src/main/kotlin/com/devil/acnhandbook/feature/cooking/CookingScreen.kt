@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -126,7 +127,7 @@ internal fun CookingScreen(
                 if (state.filters.selectedTab == CookingTab.Recipes) {
                     AcnhSearchField(
                         query = state.filters.query,
-                        placeholder = "搜索料理名称或所需食材",
+                        placeholder = stringResource(R.string.cooking_search_placeholder),
                         onQueryChange = onQueryChange,
                         modifier = Modifier.weight(1f),
                     )
@@ -186,7 +187,8 @@ internal fun CookingScreen(
         RecipeDetailSheet(
             recipe = recipe,
             ingredientsByNameEn = state.ingredientsByNameEn,
-            categoryLabel = state.groups.categoryLabels[recipe.category] ?: "料理",
+            categoryLabel = state.groups.categoryLabels[recipe.category]
+                ?: stringResource(R.string.cooking_category_fallback),
             learned = recipe.id in state.learnedIds,
             onToggleLearned = { onToggleLearned(recipe.id) },
             onFilterByIngredient = { nameEn ->
@@ -206,7 +208,7 @@ private fun CookingTabRow(
     compact: Boolean = false,
 ) {
     AcnhSegmentedTabs(
-        options = CookingTab.entries.map { it.label },
+        options = CookingTab.entries.map { stringResource(it.labelRes) },
         selectedIndex = CookingTab.entries.indexOf(selected).coerceAtLeast(0),
         onSelect = { index ->
             CookingTab.entries.getOrNull(index)?.let(onSelect)
@@ -232,7 +234,7 @@ private fun RecipesTabContent(
 ) {
     val heroDishes = remember(state.catalog.recipes) {
         listOf("apple pie", "mushroom potage", "tomato curry", "fruit pizza").mapNotNull { en ->
-            state.catalog.recipes.firstOrNull { it.nameEn == en }
+            state.catalog.recipes.firstOrNull { it.nameEn.equals(en, ignoreCase = true) }
         }
     }
     var batchMode by rememberSaveable { mutableStateOf(false) }
@@ -267,7 +269,7 @@ private fun RecipesTabContent(
             ) {
                 AcnhSearchField(
                     query = state.filters.query,
-                    placeholder = "搜索料理名称或所需食材",
+                    placeholder = stringResource(R.string.cooking_search_placeholder),
                     onQueryChange = onQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -328,13 +330,17 @@ private fun RecipesTabContent(
 
                 item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_count") {
                     val categoryTitle = when (state.filters.category) {
-                        CookingCategoryFilter.All -> "全部料理"
-                        CookingCategoryFilter.Savory -> "咸味料理"
-                        CookingCategoryFilter.Sweet -> "甜味料理"
+                        CookingCategoryFilter.All -> stringResource(R.string.cooking_title_all)
+                        CookingCategoryFilter.Savory -> stringResource(R.string.cooking_title_savory)
+                        CookingCategoryFilter.Sweet -> stringResource(R.string.cooking_title_sweet)
                     }
                     AcnhCollectionCountHeader(
                         title = categoryTitle,
-                        countSummary = "匹配 ${state.recipes.size} / ${state.catalog.counts.recipes} 道",
+                        countSummary = stringResource(
+                            R.string.cooking_count_summary,
+                            state.recipes.size,
+                            state.catalog.counts.recipes,
+                        ),
                         batchActive = batchMode,
                         onEnterBatchMode = if (state.recipes.isNotEmpty()) {
                             { batchMode = true }
@@ -347,10 +353,14 @@ private fun RecipesTabContent(
                 if (state.recipes.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_empty") {
                         AcnhEmptyState(
-                            title = "没有找到符合条件的料理",
-                            subtitle = "试试清除指定食材或关键词后再看",
+                            title = stringResource(R.string.cooking_empty_title),
+                            subtitle = stringResource(R.string.cooking_empty_subtitle),
                             icon = AcnhIcons.Cooking,
-                            actionLabel = if (state.filters.hasRecipeFilter) "重置筛选" else null,
+                            actionLabel = if (state.filters.hasRecipeFilter) {
+                                stringResource(R.string.cooking_reset_filters)
+                            } else {
+                                null
+                            },
                             onAction = if (state.filters.hasRecipeFilter) onResetFilters else null,
                         )
                     }
@@ -362,7 +372,8 @@ private fun RecipesTabContent(
                     ) { recipe ->
                         RecipeCardItem(
                             recipe = recipe,
-                            categoryLabel = state.groups.categoryLabels[recipe.category] ?: "料理",
+                            categoryLabel = state.groups.categoryLabels[recipe.category]
+                                ?: stringResource(R.string.cooking_category_fallback),
                             learned = recipe.id in state.learnedIds,
                             batchMode = batchMode,
                             selected = recipe.id in selectedBatchIds,
@@ -400,7 +411,7 @@ private fun RecipesTabContent(
                 },
                 actions = listOf(
                     AcnhBatchAction(
-                        label = "标为已学会",
+                        label = stringResource(R.string.cooking_batch_mark_learned),
                         emphasized = true,
                         onClick = {
                             onBatchSetLearned(selectedBatchIds, true)
@@ -409,7 +420,7 @@ private fun RecipesTabContent(
                         },
                     ),
                     AcnhBatchAction(
-                        label = "取消学会",
+                        label = stringResource(R.string.cooking_batch_mark_unlearned),
                         onClick = {
                             onBatchSetLearned(selectedBatchIds, false)
                             selectedBatchIds = emptySet()
@@ -439,23 +450,23 @@ private fun CookingHeroHeader(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AcnhHeroEyebrowPill(
-                        text = "ISLAND KITCHEN & PANTRY",
+                        text = stringResource(R.string.cooking_hero_eyebrow),
                         palette = palette,
                         showAccentDot = true,
                     )
                     AcnhHeroEyebrowPill(
-                        text = "已学会 $learnedCount / $totalCount",
+                        text = stringResource(R.string.cooking_hero_progress, learnedCount, totalCount),
                         palette = palette,
                     )
                 }
                 Text(
-                    text = "料理图鉴",
+                    text = stringResource(R.string.cooking_hero_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
                 Text(
-                    text = "循着岛上的四季食材，把 2.0 版本的每一道料理端上餐桌",
+                    text = stringResource(R.string.cooking_hero_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.content.copy(alpha = 0.88f),
                 )
@@ -494,7 +505,7 @@ private fun CookingCategoryTabs(
                 CookingCategoryFilter.Savory -> state.catalog.counts.savory
                 CookingCategoryFilter.Sweet -> state.catalog.counts.sweet
             }
-            "${cat.label} $count"
+            stringResource(R.string.cooking_tab_count_format, stringResource(cat.labelRes), count)
         },
         selectedIndex = state.filters.category.ordinal,
         onSelect = { index ->
@@ -558,28 +569,27 @@ private fun RecipesFilterStrip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val statusLabel = when (state.filters.status) {
-            CookingStatusFilter.All -> "学成状态"
-            CookingStatusFilter.Learned -> "已学会"
-            CookingStatusFilter.Unlearned -> "未学会"
+            CookingStatusFilter.All -> stringResource(R.string.cooking_status_chip_default)
+            CookingStatusFilter.Learned -> stringResource(R.string.cooking_status_learned)
+            CookingStatusFilter.Unlearned -> stringResource(R.string.cooking_status_unlearned)
         }
         AcnhDropdownFilterChip(
             label = statusLabel,
             selected = state.filters.status != CookingStatusFilter.All,
-            options = CookingStatusFilter.entries.map { it to it.label },
+            options = CookingStatusFilter.entries.map { it to stringResource(it.labelRes) },
             current = state.filters.status,
             onSelect = onStatusFilterChange,
         )
 
         val activeIngLabel = state.filters.selectedIngredientEn
             ?.let { state.ingredientsByNameEn[it]?.nameZh ?: it }
-            ?: "指定食材"
-        val ingredientOptions = remember(state.catalog.ingredients) {
-            buildList<Pair<String?, String>> {
-                add(null to "任意食材")
-                state.catalog.ingredients.forEach { ing ->
-                    val nameEn = ing.nameEn ?: return@forEach
-                    add(nameEn to "${ing.nameZh} (${ing.recipeCount})")
-                }
+            ?: stringResource(R.string.cooking_ingredient_chip_default)
+        val anyIngredientLabel = stringResource(R.string.cooking_ingredient_any)
+        val ingredientOptions = buildList<Pair<String?, String>> {
+            add(null to anyIngredientLabel)
+            state.catalog.ingredients.forEach { ing ->
+                val nameEn = ing.nameEn ?: return@forEach
+                add(nameEn to stringResource(R.string.cooking_ingredient_option_format, ing.nameZh, ing.recipeCount))
             }
         }
         AcnhDropdownFilterChip(
@@ -591,9 +601,9 @@ private fun RecipesFilterStrip(
         )
 
         AcnhDropdownFilterChip(
-            label = state.filters.sort.label,
+            label = stringResource(state.filters.sort.labelRes),
             selected = state.filters.sort != CookingSortOrder.NameZh,
-            options = CookingSortOrder.entries.map { it to it.label },
+            options = CookingSortOrder.entries.map { it to stringResource(it.labelRes) },
             current = state.filters.sort,
             onSelect = onSortOrderChange,
         )
@@ -688,7 +698,7 @@ private fun RecipeCardItem(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = AcnhIcons.Check,
-                                contentDescription = "已学会",
+                                contentDescription = stringResource(R.string.cooking_status_learned),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(15.dp),
                             )
@@ -705,7 +715,7 @@ private fun RecipeCardItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                recipe.nameEn?.let { en ->
+                recipe.nameEn?.takeIf { !it.equals(recipe.nameZh, ignoreCase = true) }?.let { en ->
                     Text(
                         text = en,
                         style = MaterialTheme.typography.labelSmall,
@@ -739,7 +749,7 @@ private fun RecipeCardItem(
                     )
                 }
                 Text(
-                    text = "${formatBells(recipe.sell)} 铃钱",
+                    text = stringResource(R.string.cooking_bells_format, formatBells(recipe.sell)),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -775,14 +785,16 @@ private fun RecipeCardItem(
                     Spacer(Modifier.width(5.dp))
                     Text(
                         text = when {
-                            batchMode && selected -> "已选中"
-                            batchMode -> "点击选择"
-                            learned -> "已学会"
-                            else -> "未学会"
+                            batchMode && selected -> stringResource(R.string.cooking_card_selected)
+                            batchMode -> stringResource(R.string.cooking_card_tap_select)
+                            learned -> stringResource(R.string.cooking_status_learned)
+                            else -> stringResource(R.string.cooking_status_unlearned)
                         },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (learned || selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = toggleFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -814,24 +826,30 @@ private fun IngredientsAtlasTabContent(
             AcnhHeroSurface { palette ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AcnhHeroEyebrowPill(
-                        text = "COOKING INGREDIENTS ATLAS",
+                        text = stringResource(R.string.cooking_atlas_eyebrow),
                         palette = palette,
                         showAccentDot = true,
                     )
                     Text(
-                        text = "食材图鉴",
+                        text = stringResource(R.string.cooking_atlas_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content,
                     )
                     Text(
-                        text = "按植物、海鲜与基础加工分类查找，点击食材可直接查看相关料理",
+                        text = stringResource(R.string.cooking_atlas_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AcnhHeroEyebrowPill(text = "共 ${state.catalog.counts.ingredients} 种食材", palette = palette)
-                        AcnhHeroEyebrowPill(text = "植物原料 ${state.catalog.counts.plantIngredients} 种", palette = palette)
+                        AcnhHeroEyebrowPill(
+                            text = stringResource(R.string.cooking_atlas_total_pill, state.catalog.counts.ingredients),
+                            palette = palette,
+                        )
+                        AcnhHeroEyebrowPill(
+                            text = stringResource(R.string.cooking_atlas_plant_pill, state.catalog.counts.plantIngredients),
+                            palette = palette,
+                        )
                     }
                 }
             }
@@ -852,7 +870,7 @@ private fun IngredientsAtlasTabContent(
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "${group.ingredients.size} 种",
+                        text = stringResource(R.string.cooking_atlas_group_count, group.ingredients.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -890,9 +908,11 @@ private fun IngredientsAtlasTabContent(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "${ing.recipeCount} 道料理",
+                            text = stringResource(R.string.cooking_atlas_recipe_count, ing.recipeCount),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -932,24 +952,30 @@ private fun PantryMatchTabContent(
             AcnhHeroSurface { palette ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AcnhHeroEyebrowPill(
-                        text = "SMART PANTRY MATCH",
+                        text = stringResource(R.string.cooking_pantry_eyebrow),
                         palette = palette,
                         showAccentDot = true,
                     )
                     Text(
-                        text = "冰箱现有食材反查",
+                        text = stringResource(R.string.cooking_pantry_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content,
                     )
                     Text(
-                        text = "勾选包里或收纳里的现有食材，立刻算出可直接下锅和只差 1 种材料的料理",
+                        text = stringResource(R.string.cooking_pantry_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AcnhHeroEyebrowPill(text = "已选 ${selected.size} 种食材", palette = palette)
-                        AcnhHeroEyebrowPill(text = "立即可做 ${state.readyToCook.size} 道", palette = palette)
+                        AcnhHeroEyebrowPill(
+                            text = stringResource(R.string.cooking_pantry_selected_pill, selected.size),
+                            palette = palette,
+                        )
+                        AcnhHeroEyebrowPill(
+                            text = stringResource(R.string.cooking_pantry_ready_pill, state.readyToCook.size),
+                            palette = palette,
+                        )
                     }
                 }
             }
@@ -969,13 +995,13 @@ private fun PantryMatchTabContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "点选已有食材",
+                            text = stringResource(R.string.cooking_pantry_picker_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                         if (selected.isNotEmpty()) {
                             AcnhTextButton(onClick = onClear) {
-                                Text("清空 (${selected.size})")
+                                Text(stringResource(R.string.cooking_pantry_clear_count, selected.size))
                             }
                         }
                     }
@@ -1012,18 +1038,18 @@ private fun PantryMatchTabContent(
         if (selected.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_empty") {
                 AcnhEmptyState(
-                    title = "先勾选手头拥有的食材",
-                    subtitle = "点击上方如面粉、砂糖、番茄或海鲜，系统会自动配对可制作的料理",
+                    title = stringResource(R.string.cooking_pantry_empty_title),
+                    subtitle = stringResource(R.string.cooking_pantry_empty_subtitle),
                     icon = AcnhIcons.Cooking,
                 )
             }
         } else if (state.readyToCook.isEmpty() && state.oneMissingRecipes.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_no_match") {
                 AcnhEmptyState(
-                    title = "暂未匹配到可制作的料理",
-                    subtitle = "当前已选食材还不足以配出立即可做或仅差 1 种材料的食谱，试试再多勾选几种常见食材",
+                    title = stringResource(R.string.cooking_pantry_no_match_title),
+                    subtitle = stringResource(R.string.cooking_pantry_no_match_subtitle),
                     icon = AcnhIcons.Cooking,
-                    actionLabel = "清空已选食材",
+                    actionLabel = stringResource(R.string.cooking_pantry_clear_selected),
                     onAction = onClear,
                 )
             }
@@ -1031,7 +1057,7 @@ private fun PantryMatchTabContent(
             if (state.readyToCook.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_ready_head") {
                     Text(
-                        text = "材料齐备 · 立即可做 (${state.readyToCook.size} 道)",
+                        text = stringResource(R.string.cooking_pantry_ready_header, state.readyToCook.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -1044,7 +1070,7 @@ private fun PantryMatchTabContent(
                 ) { match ->
                     RecipeCardItem(
                         recipe = match.recipe,
-                        categoryLabel = "材料齐备",
+                        categoryLabel = stringResource(R.string.cooking_pantry_ready_tag),
                         learned = match.recipe.id in state.learnedIds,
                         batchMode = false,
                         selected = false,
@@ -1058,7 +1084,7 @@ private fun PantryMatchTabContent(
             if (state.oneMissingRecipes.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_almost_head") {
                     Text(
-                        text = "仅差 1 种材料 (${state.oneMissingRecipes.size} 道)",
+                        text = stringResource(R.string.cooking_pantry_almost_header, state.oneMissingRecipes.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -1070,7 +1096,10 @@ private fun PantryMatchTabContent(
                 ) { match ->
                     RecipeCardItem(
                         recipe = match.recipe,
-                        categoryLabel = "缺 ${match.missingIngredientNames.firstOrNull().orEmpty()}",
+                        categoryLabel = stringResource(
+                            R.string.cooking_pantry_missing_tag,
+                            match.missingIngredientNames.firstOrNull().orEmpty(),
+                        ),
                         learned = match.recipe.id in state.learnedIds,
                         batchMode = false,
                         selected = false,
@@ -1133,6 +1162,7 @@ private fun PantryIngredientChip(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (selected) {
                 Icon(
@@ -1196,14 +1226,16 @@ private fun RecipeDetailSheet(
                             text = categoryLabel,
                             tone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
                         )
-                        AcnhStatusTag(text = "单份 ${formatBells(recipe.sell)} 铃钱")
+                        AcnhStatusTag(
+                            text = stringResource(R.string.cooking_detail_unit_price, formatBells(recipe.sell)),
+                        )
                     }
                     Text(
                         text = recipe.nameZh,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    recipe.nameEn?.let { en ->
+                    recipe.nameEn?.takeIf { !it.equals(recipe.nameZh, ignoreCase = true) }?.let { en ->
                         Text(
                             text = en,
                             style = MaterialTheme.typography.bodyMedium,
@@ -1225,7 +1257,7 @@ private fun RecipeDetailSheet(
                 ) {
                     Column {
                         Text(
-                            text = "批量烹饪份数换算",
+                            text = stringResource(R.string.cooking_detail_batch_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
@@ -1234,7 +1266,7 @@ private fun RecipeDetailSheet(
                             label = "total_bells_roll",
                         ) { bells ->
                             Text(
-                                text = "总售价 ${formatBells(bells)} 铃钱",
+                                text = stringResource(R.string.cooking_detail_total_price, formatBells(bells)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
@@ -1256,14 +1288,17 @@ private fun RecipeDetailSheet(
                             enabled = portions > 1,
                             modifier = Modifier.testTag(AcnhTestTags.RECIPE_PORTION_DEC),
                         ) {
-                            Icon(AcnhIcons.Remove, contentDescription = "减少份数")
+                            Icon(
+                                AcnhIcons.Remove,
+                                contentDescription = stringResource(R.string.cooking_detail_dec_portions),
+                            )
                         }
                         AnimatedContent(
                             targetState = portions,
                             label = "portion_count_roll",
                         ) { count ->
                             Text(
-                                text = "$count 份",
+                                text = stringResource(R.string.cooking_detail_portions_format, count),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -1278,7 +1313,10 @@ private fun RecipeDetailSheet(
                             enabled = portions < 20,
                             modifier = Modifier.testTag(AcnhTestTags.RECIPE_PORTION_INC),
                         ) {
-                            Icon(AcnhIcons.Add, contentDescription = "增加份数")
+                            Icon(
+                                AcnhIcons.Add,
+                                contentDescription = stringResource(R.string.cooking_detail_inc_portions),
+                            )
                         }
                     }
                 }
@@ -1286,7 +1324,7 @@ private fun RecipeDetailSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "所需食材清单 (点击食材筛选同款料理)",
+                    text = stringResource(R.string.cooking_detail_ingredients_header),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
@@ -1317,7 +1355,7 @@ private fun RecipeDetailSheet(
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                 )
-                                item.nameEn?.let {
+                                item.nameEn?.takeIf { !it.equals(item.nameZh, ignoreCase = true) }?.let {
                                     Text(
                                         text = it,
                                         style = MaterialTheme.typography.labelSmall,
@@ -1330,7 +1368,7 @@ private fun RecipeDetailSheet(
                                 label = "ing_qty_roll",
                             ) { qty ->
                                 AcnhStatusTag(
-                                    text = "× $qty",
+                                    text = stringResource(R.string.cooking_detail_qty_format, qty),
                                     tone = AcnhTagTone.Positive,
                                     large = true,
                                 )
@@ -1349,7 +1387,7 @@ private fun RecipeDetailSheet(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 ) {
-                    Text("完成查看")
+                    Text(stringResource(R.string.cooking_detail_done))
                 }
                 AcnhButton(
                     onClick = {
@@ -1364,7 +1402,11 @@ private fun RecipeDetailSheet(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(if (learned) "已学会" else "标为已学会")
+                    Text(
+                        stringResource(
+                            if (learned) R.string.cooking_status_learned else R.string.cooking_batch_mark_learned,
+                        ),
+                    )
                 }
             }
         }

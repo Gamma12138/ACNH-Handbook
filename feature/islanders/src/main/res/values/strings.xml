@@ -1,0 +1,360 @@
+<resources>
+    <string name="islanders_loading">Loading islanders and events…</string>
+    <string name="islanders_load_error">Unable to load islanders and events data</string>
+
+    <string name="islanders_tab_villagers">Villagers</string>
+    <string name="islanders_tab_today">Today</string>
+    <string name="islanders_tab_npcs">NPCs</string>
+    <string name="islanders_tab_flows">Guides</string>
+    <string name="islanders_tab_events">Events</string>
+
+    <string name="islanders_today_mode_dashboard">Daily Brief</string>
+    <string name="islanders_today_mode_turnips">Turnips</string>
+    <string name="islanders_npc_mode_active">Active NPCs</string>
+    <string name="islanders_npc_mode_archive">Legacy Archive</string>
+    <string name="islanders_flow_mode_villagers">Friendship</string>
+    <string name="islanders_flow_mode_npcs">NPC Unlocks</string>
+    <string name="islanders_events_mode_festivals">Festivals</string>
+    <string name="islanders_events_mode_requests">Requests</string>
+    <string name="islanders_events_mode_birthdays">Birthdays</string>
+
+    <string name="islanders_search_villagers_compact">Search villagers…</string>
+    <string name="islanders_search_npcs_compact">Search NPCs…</string>
+    <string name="islanders_search_villagers">Search name, species, catchphrase</string>
+    <string name="islanders_search_npcs_active">Search NPC name, role, or location</string>
+    <string name="islanders_search_npcs_archive">Search name, console, game, or role</string>
+
+    <string name="islanders_villagers_title">Villagers</string>
+    <string name="islanders_villagers_count_summary">%1$d / %2$d villagers</string>
+    <string name="islanders_villagers_empty_title">No matching villagers</string>
+    <string name="islanders_villagers_empty_subtitle">Try adjusting species, personality, hobby, or clearing your search.</string>
+    <string name="islanders_reset_filters_full">Reset filters</string>
+    <string name="islanders_reset_filters">Reset</string>
+
+    <string name="islanders_batch_mark_met">Mark met</string>
+    <string name="islanders_batch_mark_photo">Got photo</string>
+    <string name="islanders_batch_unmark_met">Unmark met</string>
+    <string name="islanders_batch_unmark_photo">Remove photo</string>
+
+    <string name="islanders_villagers_hero_eyebrow">ISLANDER FIELD NOTES</string>
+    <string name="islanders_villagers_hero_title">Villager Directory</string>
+    <string name="islanders_villagers_hero_subtitle">Track every neighbor who has lived on your island, from first hello to framed photo.</string>
+    <string name="islanders_pill_residents">Residents %1$d / %2$d</string>
+    <string name="islanders_pill_met">Met %1$d / %2$d</string>
+    <string name="islanders_pill_photos">Photos %1$d / %2$d</string>
+
+    <string name="islanders_filter_attributes">Filters</string>
+    <string name="islanders_filter_all_prefix">All %1$s</string>
+    <string name="islanders_filter_resident_prefix">Residents</string>
+    <string name="islanders_filter_resident_collected">On Island</string>
+    <string name="islanders_filter_resident_missing">Not Resident</string>
+    <string name="islanders_filter_met_prefix">Met</string>
+    <string name="islanders_filter_met_collected">Met</string>
+    <string name="islanders_filter_met_missing">Not Met</string>
+    <string name="islanders_filter_photo_prefix">Photo</string>
+    <string name="islanders_filter_photo_collected">Has Photo</string>
+    <string name="islanders_filter_photo_missing">No Photo</string>
+
+    <string name="islanders_tag_resident">Resident</string>
+    <string name="islanders_tag_player">You</string>
+    <string name="islanders_villager_hobby_prefix">Hobby: %1$s</string>
+    <string name="islanders_quote_format">“%1$s”</string>
+    <string name="islanders_pill_action_met">Met</string>
+    <string name="islanders_pill_action_meet">Meet</string>
+    <string name="islanders_pill_action_has_photo">Photo</string>
+    <string name="islanders_pill_action_photo">Photo</string>
+
+    <string name="islanders_npc_tab_count">%1$s (%2$d)</string>
+    <string name="islanders_npc_active_title">Island Faces</string>
+    <string name="islanders_npc_active_count_summary">%1$d / %2$d NPCs</string>
+    <string name="islanders_npc_active_empty_title">No matching NPCs</string>
+    <string name="islanders_npc_active_empty_subtitle">Try clearing the role category or search keyword.</string>
+    <string name="islanders_npc_archive_empty_title">No matching legacy characters</string>
+    <string name="islanders_npc_archive_empty_subtitle">Try adjusting console, status, or search keyword.</string>
+    <string name="islanders_npc_archive_cameo_title">Invitable via amiibo</string>
+    <string name="islanders_npc_archive_cameo_count">%1$d · Photo via Happy Home Paradise</string>
+    <string name="islanders_npc_archive_cameo_subtitle">Invitable to The Roost, Photopia on Harv\'s Island, or Happy Home Paradise.</string>
+    <string name="islanders_npc_archive_absent_title">Past Titles Only</string>
+    <string name="islanders_npc_archive_absent_count">Not in Animal Crossing: New Horizons (%1$d)</string>
+    <string name="islanders_npc_hero_eyebrow_active">ISLAND SERVICE DIRECTORY</string>
+    <string name="islanders_npc_hero_eyebrow_archive">LEGACY FRIENDS • SERIES ARCHIVE</string>
+    <string name="islanders_npc_hero_title_active">NPC Directory</string>
+    <string name="islanders_npc_hero_title_archive">Legacy NPC Archive</string>
+    <string name="islanders_npc_hero_desc_active">Resident Services, shops, events, and resort staff—track everyone you have met.</string>
+    <string name="islanders_npc_hero_desc_archive">Classic friends from N64 to 3DS; %1$d can be invited via amiibo to earn photos in Happy Home Paradise.</string>
+    <string name="islanders_npc_pill_absent">Absent %1$d</string>
+    <string name="islanders_npc_filter_all_categories">All Roles</string>
+    <string name="islanders_npc_filter_all_platforms">All Consoles</string>
+    <string name="islanders_archive_scope_all">All Legacy</string>
+    <string name="islanders_archive_scope_cameo">amiibo Cameo</string>
+    <string name="islanders_archive_scope_absent">Absent in ACNH</string>
+    <string name="islanders_tag_amiibo_cameo">amiibo Cameo</string>
+    <string name="islanders_tag_absent_acnh">Absent in ACNH</string>
+    <string name="islanders_tag_legacy_card_note">Classic series cameo · Tap for archive</string>
+
+    <string name="islanders_hemi_north">Northern Hemisphere</string>
+    <string name="islanders_hemi_south">Southern Hemisphere</string>
+    <string name="islanders_hemi_north_short">North</string>
+    <string name="islanders_hemi_south_short">South</string>
+    <string name="islanders_today_hero_eyebrow">DAILY ISLAND BRIEF</string>
+    <string name="islanders_today_hero_time">%1$s · %2$s %3$02d:00</string>
+    <string name="islanders_today_hero_title">Today on Your Island</string>
+    <string name="islanders_today_hero_subtitle">Resident gift cheat sheet, upcoming birthdays, urgent undonated critters, and live events.</string>
+    <string name="islanders_today_pill_leaving">Leaving Soon %1$d</string>
+    <string name="islanders_today_pill_events">Live Events %1$d</string>
+    <string name="islanders_turnip_entry_title">Weekly Stalk Market Forecast</string>
+    <string name="islanders_turnip_entry_cta">Forecast →</string>
+    <string name="islanders_residents_gift_header">Resident Gift Cheat Sheet (%1$d/%2$d)</string>
+    <string name="islanders_residents_mark_cta">Mark Residents</string>
+    <string name="islanders_residents_manage_cta">Manage</string>
+    <string name="islanders_residents_empty_title">No current residents marked</string>
+    <string name="islanders_residents_empty_subtitle">Open any villager in the Villagers tab and mark them as On Island (up to 10) to view gift preferences here.</string>
+    <string name="islanders_residents_empty_cta">Go to Villagers</string>
+    <string name="islanders_birthdays_header">Today &amp; Upcoming Birthdays</string>
+    <string name="islanders_birthdays_empty">No resident or upcoming birthdays in the next two weeks.</string>
+    <string name="islanders_player_birthday_title">My Birthday</string>
+    <string name="islanders_countdown_today">Today</string>
+    <string name="islanders_countdown_tomorrow">Tomorrow</string>
+    <string name="islanders_countdown_days">In %1$d days</string>
+    <string name="islanders_urgent_header">Undonated Critters Now (%1$d)</string>
+    <string name="islanders_urgent_leaving_tag">Leaving %1$d</string>
+    <string name="islanders_urgent_empty">Every critter active right now has been donated.</string>
+    <string name="islanders_live_events_header">Live Seasonal Events</string>
+    <string name="islanders_tag_festival_live">Live Now</string>
+    <string name="islanders_tag_nook_shopping">Nook Shopping</string>
+
+    <string name="islanders_villager_fallback_role">Villager</string>
+    <string name="islanders_gift_colors_prefix">Colors: %1$s</string>
+    <string name="islanders_gift_styles_prefix">Styles: %1$s</string>
+    <string name="islanders_gift_any">Any</string>
+    <string name="islanders_gift_safe_hint">Safe gifts: wrapped non-native fruit (2+), large assessed fossils, or %1$s %2$s clothing.</string>
+    <string name="islanders_critter_kind_fish">Fish</string>
+    <string name="islanders_critter_kind_bug">Bug</string>
+    <string name="islanders_critter_kind_sea">Sea</string>
+    <string name="islanders_critter_leaving_tag">Leaving Soon</string>
+    <string name="islanders_schedule_all_day">All day</string>
+    <string name="islanders_bells_format">%1$s Bells</string>
+
+    <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
+    <string name="islanders_turnip_clear_week">Clear Week</string>
+    <string name="islanders_turnip_setup_title">This Week\'s Setup</string>
+    <string name="islanders_turnip_sunday_label">Sunday Daisy Mae Buy Price (90–110)</string>
+    <string name="islanders_turnip_prev_pattern_label">Last Week\'s Pattern</string>
+    <string name="islanders_turnip_pattern_unknown">Unknown</string>
+    <string name="islanders_turnip_pattern_fluctuating">Fluctuating</string>
+    <string name="islanders_turnip_pattern_large_spike">Large Spike</string>
+    <string name="islanders_turnip_pattern_decreasing">Decreasing</string>
+    <string name="islanders_turnip_pattern_small_spike">Small Spike</string>
+    <string name="islanders_turnip_guaranteed">Guaranteed ≥ %1$d</string>
+    <string name="islanders_turnip_potential_max">Peak up to %1$d</string>
+    <string name="islanders_turnip_chart_title">Half-Day Price Range</string>
+    <string name="islanders_turnip_chart_legend">Band: range · Dots: entered prices</string>
+    <string name="islanders_turnip_grid_header">Mon–Sat AM/PM Prices</string>
+    <string name="islanders_turnip_slot_entered">Entered</string>
+    <string name="islanders_turnip_slot_placeholder">Price</string>
+    <string name="islanders_turnip_slot_am">%1$s AM</string>
+    <string name="islanders_turnip_slot_pm">%1$s PM</string>
+
+    <string-array name="islanders_turnip_days">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+    </string-array>
+
+    <string name="islanders_turnip_headline_inconsistent">Prices don\'t match standard patterns</string>
+    <string name="islanders_turnip_headline_high">Likely %1$s (%2$d%%)</string>
+    <string name="islanders_turnip_headline_most_likely">Most likely %1$s (%2$d%%)</string>
+    <string name="islanders_turnip_advice_inconsistent">Check that Sunday\'s buy price (90–110) and AM/PM entries have no typos.</string>
+    <string name="islanders_turnip_advice_no_data">Enter Sunday\'s buy price and Mon–Sat AM/PM prices to narrow down this week\'s pattern.</string>
+    <string name="islanders_turnip_advice_decreasing">Decreasing pattern likely—consider selling early or checking friends\' islands to avoid losses.</string>
+    <string name="islanders_turnip_advice_large_spike">Watch %1$s for a potential Large Spike peak up to %2$d Bells.</string>
+    <string name="islanders_turnip_advice_guaranteed_peak">Guaranteed min %1$d Bells; watch %2$s for a possible peak up to %3$d Bells.</string>
+    <string name="islanders_turnip_advice_summary">Projected peak up to %1$d Bells, guaranteed min %2$d Bells. Keep recording each half-day.</string>
+
+    <string name="islanders_flow_vf_eyebrow">NEIGHBOR FRIENDSHIP ROUTE</string>
+    <string name="islanders_flow_vf_title">Villager Friendship Guide</string>
+    <string name="islanders_flow_vf_desc">From arrival to 150+ points for framed photos—daily routine, gift bonuses, and pitfalls.</string>
+    <string name="islanders_flow_vf_pill_phases">%1$d phases</string>
+    <string name="islanders_flow_vf_pill_gift">30 pts gifting</string>
+    <string name="islanders_flow_vf_pill_photo">150 pts photos</string>
+    <string name="islanders_flow_case_tag">Example Neighbor · Tap for profile</string>
+    <string name="islanders_flow_case_likes">Likes %1$s · %2$s</string>
+    <string name="islanders_flow_daily_routine_title">Daily Friendship Routine</string>
+    <string name="islanders_flow_case_note">%1$s Example · %2$s</string>
+    <string name="islanders_flow_gifts_title">Gift Point Bonuses</string>
+    <string name="islanders_flow_cautions_title">Actions That Hurt Friendship</string>
+    <string name="islanders_caution_trash">Gifting trash</string>
+    <string name="islanders_caution_treasure">Failed treasure hunt</string>
+    <string name="islanders_caution_push">Pushing or net hitting</string>
+    <string name="islanders_caution_repeat_chat">Repeated same-day chats</string>
+    <string name="islanders_caution_generic_score">Penalty</string>
+    <string name="islanders_caution_generic_label">Negative interaction</string>
+
+    <string name="islanders_flow_nf_eyebrow">ISLAND MILESTONES</string>
+    <string name="islanders_flow_nf_title">NPC Unlock Order</string>
+    <string name="islanders_flow_nf_desc">See when every NPC arrives across the base game, free updates, and Happy Home Paradise DLC.</string>
+    <string name="islanders_flow_nf_pill_phases">%1$d milestone stages</string>
+
+    <string name="islanders_meter_title">Friendship &amp; Photo Odds</string>
+    <string name="islanders_meter_photo_locked">0% (Requires 150 pts)</string>
+    <string name="islanders_meter_stage_0">Acquaintances (First daily chat +1)</string>
+    <string name="islanders_meter_stage_30">Gifting unlocked (Wrapping &amp; likes add bonus)</string>
+    <string name="islanders_meter_stage_60">May offer to sell you items</string>
+    <string name="islanders_meter_stage_100">May ask for a new catchphrase</string>
+    <string name="islanders_meter_stage_150">Photo rolls &amp; best-friend reactions unlocked</string>
+    <string name="islanders_meter_stage_200">Close friends (May buy items from you)</string>
+    <string name="islanders_meter_stage_255">Max friendship (Photo odds peak at 10.2%)</string>
+    <string name="islanders_meter_preset_30">30 Gift</string>
+    <string name="islanders_meter_preset_150">150 Photo</string>
+    <string name="islanders_meter_preset_255">255 Max</string>
+    <string name="islanders_meter_chance_label">Photo chance per return gift</string>
+
+    <string name="islanders_events_hero_eyebrow">ISLAND EVENT CALENDAR · %1$d</string>
+    <string name="islanders_events_hero_title">Festivals &amp; Seasonal Items</string>
+    <string name="islanders_events_hero_desc">Auto-calculated %1$d dates for %2$s, plus Nook Shopping seasonal exclusives.</string>
+    <string name="islanders_events_pill_festivals">%1$d major events</string>
+    <string name="islanders_events_pill_shopping">%1$d seasonal periods</string>
+    <string name="islanders_events_festivals_header">Major Events (%1$d)</string>
+    <string name="islanders_events_festivals_empty_title">No major events this month</string>
+    <string name="islanders_events_festivals_empty_subtitle">Switch months or tap below to view the full year.</string>
+    <string name="islanders_events_view_full_year">View full year</string>
+    <string name="islanders_events_shopping_header">Seasonal Shopping (%1$d)</string>
+    <string name="islanders_events_shopping_empty_title">No matching seasonal items</string>
+    <string name="islanders_events_shopping_empty_subtitle">Try another month or item type to see the full calendar.</string>
+    <string name="islanders_shop_type_all">All</string>
+    <string name="islanders_shop_type_furniture">Furniture</string>
+    <string name="islanders_shop_type_clothing">Clothing</string>
+    <string name="islanders_shop_type_interior">Interior</string>
+    <string name="islanders_shop_type_tool">Tools</string>
+    <string name="islanders_shop_type_other">Other</string>
+    <string name="islanders_event_status_live">Live</string>
+    <string name="islanders_event_status_upcoming">Upcoming</string>
+    <string name="islanders_event_status_ended">Ended</string>
+    <string name="islanders_expand">Expand</string>
+    <string name="islanders_collapse">Collapse</string>
+    <string name="islanders_festival_steps_title">How to Participate</string>
+    <string name="islanders_festival_recipe_base">Base (%1$s): %2$s</string>
+    <string name="islanders_festival_recipe_secret">Secret: %1$s → %2$s</string>
+    <string name="islanders_festival_tips_title">Easy to Miss</string>
+
+    <string name="islanders_req_eyebrow">ISLAND REQUEST BOARD</string>
+    <string name="islanders_req_title">NPC Requests</string>
+    <string name="islanders_req_desc">Step-by-step walkthroughs and rewards for visitor, villager, and resort favors.</string>
+    <string name="islanders_req_pill_count">%1$d request guides</string>
+    <string name="islanders_req_pill_groups">%1$d categories</string>
+    <string name="islanders_req_reward_prefix">Reward · %1$s</string>
+
+    <string name="islanders_bday_eyebrow">ISLAND BIRTHDAY CALENDAR</string>
+    <string name="islanders_bday_title">Birthday Calendar</string>
+    <string name="islanders_bday_desc">Browse villager birthdays by month and set your own birthday to track countdowns and birthday twins.</string>
+    <string name="islanders_bday_pill_count">%1$d birthdays</string>
+    <string name="islanders_bday_pill_mine">My birthday: %1$s</string>
+    <string name="islanders_bday_pill_unset">Birthday not set</string>
+    <string name="islanders_bday_card_mine">My Birthday · %1$s</string>
+    <string name="islanders_bday_card_unset">Player Birthday Not Set</string>
+    <string name="islanders_bday_msg_unset">Save your birthday in Settings to see countdowns and villagers who share your birthday.</string>
+    <string name="islanders_bday_msg_today">Happy Birthday! Don\'t forget to catch K.K. Birthday today.</string>
+    <string name="islanders_bday_msg_tomorrow">1 day until your birthday · Adjust in Settings</string>
+    <string name="islanders_bday_msg_days">%1$d days until your birthday · Adjust in Settings</string>
+    <string name="islanders_bday_open_settings">Settings</string>
+    <string name="islanders_bday_twins_header">Birthday Twins (%1$d)</string>
+    <string name="islanders_bday_month_this">Birthdays This Month</string>
+    <string name="islanders_bday_month_other">%1$s Birthdays</string>
+    <string name="islanders_bday_month_count">%1$d</string>
+    <string name="islanders_bday_all_this_month">This Month (%1$s)</string>
+    <string name="islanders_bday_all_year">All Year</string>
+    <string name="islanders_bday_today_tag">Today!</string>
+    <string name="islanders_bday_day_tag">%1$s</string>
+
+    <string-array name="islanders_months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+
+    <string name="islanders_detail_avatar_cd">%1$s icon</string>
+    <string name="islanders_detail_tab_photo">Framed Photo</string>
+    <string name="islanders_detail_tab_house">House Exterior</string>
+    <string name="islanders_detail_caption_house">Island House Exterior</string>
+    <string name="islanders_detail_caption_photo_owned">Photo Archived</string>
+    <string name="islanders_detail_caption_legacy">Legacy Archive</string>
+    <string name="islanders_detail_house_cd">%1$s house exterior</string>
+    <string name="islanders_detail_photo_cd">%1$s framed photo</string>
+    <string name="islanders_detail_bday_today_suffix"> · Birthday today!</string>
+    <string name="islanders_detail_bday_days_suffix"> · In %1$d days</string>
+    <string name="islanders_detail_label_birthday">Birthday</string>
+    <string name="islanders_detail_label_gender">Gender</string>
+    <string name="islanders_detail_label_hobby">Hobby</string>
+    <string name="islanders_detail_label_catchphrase">Phrase</string>
+    <string name="islanders_detail_label_song">Song</string>
+    <string name="islanders_detail_open_song">View Track ›</string>
+    <string name="islanders_detail_label_style">Styles</string>
+    <string name="islanders_detail_label_colors">Colors</string>
+    <string name="islanders_detail_unknown">Unknown</string>
+    <string name="islanders_detail_saying_title">Photo Quote</string>
+    <string name="islanders_detail_resident_remove">On Island (%1$d / %2$d) · Tap to remove</string>
+    <string name="islanders_detail_resident_add">Mark as Resident (%1$d / %2$d)</string>
+    <string name="islanders_detail_resident_replace">Replace Resident (Full %1$d / %2$d)</string>
+    <string name="islanders_detail_btn_met">Met</string>
+    <string name="islanders_detail_btn_mark_met">Mark Met</string>
+    <string name="islanders_detail_btn_has_photo">Has Photo</string>
+    <string name="islanders_detail_btn_mark_photo">Got Photo</string>
+    <string name="islanders_replace_dialog_title">Island Full (10 Residents)</string>
+    <string name="islanders_replace_dialog_cancel">Cancel</string>
+    <string name="islanders_replace_dialog_prompt">Choose a current resident moving out to make room for %1$s.</string>
+    <string name="islanders_replace_dialog_action">Replace</string>
+
+    <string name="islanders_npc_portrait_cd">%1$s portrait</string>
+    <string name="islanders_npc_label_role">Role</string>
+    <string name="islanders_npc_label_location">Location</string>
+    <string name="islanders_npc_label_species">Species</string>
+    <string name="islanders_npc_bday_unknown">Unknown</string>
+    <string name="islanders_npc_label_status">ACNH Status</string>
+    <string name="islanders_npc_label_services">Services</string>
+    <string name="islanders_npc_label_photo_source">Photo Source</string>
+    <string name="islanders_npc_photo_source_sep">, </string>
+    <string name="islanders_npc_source_hhp">Happy Home Paradise (amiibo vacation home)</string>
+    <string name="islanders_npc_source_roost">The Roost (Brewster reward)</string>
+    <string name="islanders_npc_source_nooklink">NookLink (Nook Points)</string>
+    <string name="islanders_npc_source_toyday">Toy Day (Stockings)</string>
+    <string name="islanders_npc_source_mayday">May Day Tour (Maze reward)</string>
+    <string name="islanders_npc_unlock_title">First Encounter &amp; Unlock</string>
+    <string name="islanders_npc_tip_default_title">Gameplay Tip</string>
+    <string name="islanders_npc_history_title">Series Appearance History</string>
+    <string name="islanders_npc_no_photo_note">No obtainable framed photo in ACNH—encounter tracking only.</string>
+    <string name="islanders_npc_absent_note">Appeared only in earlier titles—cannot be tracked in ACNH.</string>
+
+    <string name="islanders_filter_sheet_title">Filter Villagers</string>
+    <string name="islanders_filter_sheet_reset">Reset All</string>
+    <string name="islanders_filter_sheet_personality">Personality</string>
+    <string name="islanders_filter_sheet_gender">Gender</string>
+    <string name="islanders_filter_sheet_hobby">Hobby</string>
+    <string name="islanders_filter_sheet_birthday_month">Birthday Month</string>
+    <string name="islanders_filter_sheet_species">Species (%1$d)</string>
+    <string name="islanders_filter_sheet_apply">Show %1$d Villagers</string>
+
+    <string name="zodiac_aries">Aries</string>
+    <string name="zodiac_taurus">Taurus</string>
+    <string name="zodiac_gemini">Gemini</string>
+    <string name="zodiac_cancer">Cancer</string>
+    <string name="zodiac_leo">Leo</string>
+    <string name="zodiac_virgo">Virgo</string>
+    <string name="zodiac_libra">Libra</string>
+    <string name="zodiac_scorpio">Scorpio</string>
+    <string name="zodiac_sagittarius">Sagittarius</string>
+    <string name="zodiac_capricorn">Capricorn</string>
+    <string name="zodiac_aquarius">Aquarius</string>
+    <string name="zodiac_pisces">Pisces</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.museum
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,10 +35,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class MuseumTab(val label: String) {
-    Artworks("艺术品"),
-    Critters("生物"),
-    Fossils("化石"),
+enum class MuseumTab(@get:StringRes val labelRes: Int) {
+    Artworks(R.string.museum_tab_artworks),
+    Critters(R.string.museum_tab_critters),
+    Fossils(R.string.museum_tab_fossils),
 }
 
 data class MuseumProgressSummary(
@@ -75,7 +76,7 @@ data class MuseumFilterState(
 
 sealed interface MuseumUiState {
     data object Loading : MuseumUiState
-    data class Error(val message: String) : MuseumUiState
+    data class Error(val message: String?) : MuseumUiState
     data class Ready(
         val filters: MuseumFilterState,
         val progress: MuseumProgressSummary,
@@ -105,7 +106,7 @@ class MuseumViewModel @Inject constructor(
 
     private sealed interface CatalogLoadState {
         data object Loading : CatalogLoadState
-        data class Error(val message: String) : CatalogLoadState
+        data class Error(val message: String?) : CatalogLoadState
         data class Loaded(
             val catalog: ContentCatalog,
             val fossilGroups: Map<String, List<Fossil>>,
@@ -316,23 +317,22 @@ class MuseumViewModel @Inject constructor(
         catalogState.value = CatalogLoadState.Loading
         loadJob = viewModelScope.launch {
             try {
-                val catalog = contentRepository.loadCatalog()
-                val fossilGroups = catalog.fossils
-                    .filter { !it.group.isNullOrBlank() }
-                    .groupBy { it.group.orEmpty() }
-                catalogState.value = CatalogLoadState.Loaded(
-                    catalog = catalog,
-                    fossilGroups = fossilGroups,
-                    fishTotal = catalog.critters.count { it.kind == "fish" },
-                    bugTotal = catalog.critters.count { it.kind == "bug" },
-                    seaTotal = catalog.critters.count { it.kind == "sea" },
-                )
+                contentRepository.observeCatalog().collect { catalog ->
+                    val fossilGroups = catalog.fossils
+                        .filter { !it.group.isNullOrBlank() }
+                        .groupBy { it.group.orEmpty() }
+                    catalogState.value = CatalogLoadState.Loaded(
+                        catalog = catalog,
+                        fossilGroups = fossilGroups,
+                        fishTotal = catalog.critters.count { it.kind == "fish" },
+                        bugTotal = catalog.critters.count { it.kind == "bug" },
+                        seaTotal = catalog.critters.count { it.kind == "sea" },
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
-                catalogState.value = CatalogLoadState.Error(
-                    error.message ?: "无法读取博物馆图鉴数据",
-                )
+                catalogState.value = CatalogLoadState.Error(error.message)
             }
         }
     }

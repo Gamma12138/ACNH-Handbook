@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.flowers
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
@@ -37,29 +40,29 @@ import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 
 private data class HeroSeedPack(
-    val label: String,
+    @get:StringRes val labelRes: Int,
     val assetPath: String,
     val tiltDegrees: Float,
 )
 
 private val heroSeedPacks = listOf(
     HeroSeedPack(
-        label = "玫瑰",
+        labelRes = R.string.flowers_hero_pack_rose,
         assetPath = "images/flowers/rose-pink.webp",
         tiltDegrees = -4.0f,
     ),
     HeroSeedPack(
-        label = "风信子",
+        labelRes = R.string.flowers_hero_pack_hyacinth,
         assetPath = "images/flowers/hyacinth-blue.webp",
         tiltDegrees = -1.2f,
     ),
     HeroSeedPack(
-        label = "郁金香",
+        labelRes = R.string.flowers_hero_pack_tulip,
         assetPath = "images/flowers/tulip-yellow.webp",
         tiltDegrees = 1.6f,
     ),
     HeroSeedPack(
-        label = "波斯菊",
+        labelRes = R.string.flowers_hero_pack_cosmos,
         assetPath = "images/flowers/cosmos-orange.webp",
         tiltDegrees = 4.2f,
     ),
@@ -114,18 +117,18 @@ private fun FlowersHeroCopy(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         AcnhHeroEyebrowPill(
-            text = "ISLAND BOTANICAL NOTES",
+            text = stringResource(R.string.flowers_hero_eyebrow),
             palette = palette,
             showAccentDot = true,
         )
         Text(
-            text = "花卉培育手册",
+            text = stringResource(R.string.flowers_hero_title),
             style = MaterialTheme.typography.headlineSmall,
             color = palette.content,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "按路线逐代杂交，或试算配种概率",
+            text = stringResource(R.string.flowers_hero_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.content.copy(alpha = 0.86f),
         )
@@ -157,21 +160,23 @@ private fun HeroSeedPackRow(
                 border = BorderStroke(1.dp, palette.content.copy(alpha = 0.22f)),
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
+                    val packLabel = stringResource(pack.labelRes)
                     AcnhAssetImage(
                         assetPath = pack.assetPath,
-                        contentDescription = pack.label,
+                        contentDescription = packLabel,
                         modifier = Modifier.size(38.dp),
                     )
                     Text(
-                        text = pack.label,
-                        style = MaterialTheme.typography.labelMedium,
+                        text = packLabel,
+                        style = MaterialTheme.typography.labelSmall,
                         color = palette.content,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -232,7 +237,7 @@ internal fun GardenNoteCard(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "花圃笔记",
+                        text = stringResource(R.string.flowers_garden_note_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
@@ -247,13 +252,13 @@ internal fun GardenNoteCard(
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "给新花留一格空地",
+                        text = stringResource(R.string.flowers_garden_note_heading),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "让两株亲本相邻种植，周围留出空地。与其他同种花隔开，方便确认后代的来源",
+                        text = stringResource(R.string.flowers_garden_note_body),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -271,7 +276,7 @@ internal fun GardenNoteCard(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("查看培育指南")
+                    Text(stringResource(R.string.flowers_garden_note_cta))
                 }
             }
         }
@@ -339,7 +344,7 @@ private fun GardenPlotDiagram(
                                     ) {
                                         AcnhAssetImage(
                                             assetPath = flowerAssetPath,
-                                            contentDescription = "相邻亲本${speciesName}",
+                                            contentDescription = stringResource(R.string.flowers_garden_diagram_cd, speciesName),
                                             modifier = Modifier.size(28.dp),
                                         )
                                     }

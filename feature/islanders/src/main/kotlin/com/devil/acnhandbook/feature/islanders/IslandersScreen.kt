@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
@@ -125,7 +126,7 @@ internal fun IslandersScreen(
                 when (state.options.selectedTab) {
                     IslandersTab.Villagers -> AcnhSearchField(
                         query = state.options.villagerFilters.query,
-                        placeholder = "搜索岛民…",
+                        placeholder = stringResource(R.string.islanders_search_villagers_compact),
                         onQueryChange = onVillagerQueryChange,
                         modifier = Modifier.weight(0.38f),
                     )
@@ -138,7 +139,7 @@ internal fun IslandersScreen(
                         }
                         AcnhSearchField(
                             query = npcQuery,
-                            placeholder = "搜索 NPC…",
+                            placeholder = stringResource(R.string.islanders_search_npcs_compact),
                             onQueryChange = onNpcQueryChange,
                             modifier = Modifier.weight(0.38f),
                         )
@@ -301,7 +302,7 @@ private fun IslandersPrimaryTabs(
     modifier: Modifier = Modifier,
 ) {
     AcnhSegmentedTabs(
-        options = IslandersTab.entries.map { it.label },
+        options = IslandersTab.entries.map { stringResource(it.labelRes) },
         selectedIndex = IslandersTab.entries.indexOf(selected).coerceAtLeast(0),
         onSelect = { index ->
             IslandersTab.entries.getOrNull(index)?.let(onSelect)

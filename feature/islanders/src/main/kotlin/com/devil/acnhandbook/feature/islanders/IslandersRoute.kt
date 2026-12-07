@@ -2,6 +2,7 @@ package com.devil.acnhandbook.feature.islanders
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devil.acnhandbook.designsystem.AcnhContentContainer
@@ -22,9 +23,9 @@ fun IslandersRoute(
 
     AcnhContentContainer {
         when (val current = state) {
-            is IslandersUiState.Loading -> AcnhLoadingState("正在加载岛民与活动数据…")
+            is IslandersUiState.Loading -> AcnhLoadingState(stringResource(R.string.islanders_loading))
             is IslandersUiState.Error -> AcnhErrorState(
-                message = current.message,
+                message = current.message ?: stringResource(R.string.islanders_load_error),
                 onRetry = viewModel::retryLoad,
             )
             is IslandersUiState.Ready -> IslandersScreen(

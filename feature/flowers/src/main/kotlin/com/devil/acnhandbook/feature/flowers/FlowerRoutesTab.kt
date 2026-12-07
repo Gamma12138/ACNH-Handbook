@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -64,9 +65,9 @@ internal fun RoutesTabContent(
     var showNoteDialog by rememberSaveable { mutableStateOf(false) }
     val selectedTarget = state.targetOptions.firstOrNull { it.colorKey == state.selectedTargetColor }
     val finalStep = state.routeSteps.lastOrNull()
-    val seedLabels = remember(state.selectedSpeciesId, state.selectedSpecies, state.catalog) {
+    val seedLabels = remember(state.selectedSpeciesId, state.selectedSpecies, state.catalog, state.labelFormatter) {
         state.selectedSpecies.seeds.keys.map { colorKey ->
-            GeneticsEngine.displayColorLabel(state.selectedSpeciesId, colorKey, state.catalog)
+            GeneticsEngine.displayColorLabel(state.selectedSpeciesId, colorKey, state.catalog, state.labelFormatter)
         }
     }
     val gardenFlowerAsset = remember(state.selectedSpeciesId, state.selectedSpecies) {
@@ -90,7 +91,7 @@ internal fun RoutesTabContent(
 
         item(key = "target_header") {
             Text(
-                text = "目标花色",
+                text = stringResource(R.string.flowers_target_color_header),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -124,6 +125,11 @@ internal fun RoutesTabContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
+                        val fullFlowerName = stringResource(
+                            R.string.flowers_full_name_format,
+                            selectedTarget.label,
+                            state.selectedSpecies.name,
+                        )
                         Surface(
                             shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -131,7 +137,7 @@ internal fun RoutesTabContent(
                         ) {
                             AcnhAssetImage(
                                 assetPath = selectedTarget.assetPath,
-                                contentDescription = "${selectedTarget.label}${state.selectedSpecies.name}",
+                                contentDescription = fullFlowerName,
                                 modifier = Modifier.padding(8.dp),
                             )
                         }
@@ -141,24 +147,32 @@ internal fun RoutesTabContent(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
-                                text = "${selectedTarget.label}${state.selectedSpecies.name}",
+                                text = fullFlowerName,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             val fraction = GeneticsEngine.formatFractionHint(finalStep.probability)
-                            val probText = buildString {
-                                append("终步概率 ")
+                            val pctWithFraction = buildString {
                                 append(GeneticsEngine.formatPercent(finalStep.probability))
                                 if (fraction != null) append(" ($fraction)")
                             }
+                            val probText = stringResource(R.string.flowers_final_step_prob, pctWithFraction)
                             Text(
-                                text = "共 ${state.routeSteps.size} 步 · $probText",
+                                text = stringResource(
+                                    R.string.flowers_route_summary_format,
+                                    state.routeSteps.size,
+                                    probText,
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Medium,
                             )
+                            val seedSep = stringResource(R.string.flowers_seed_list_sep)
                             Text(
-                                text = "商店基础种子：${seedLabels.joinToString("、")}",
+                                text = stringResource(
+                                    R.string.flowers_seed_list_prefix,
+                                    seedLabels.joinToString(seedSep),
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -178,7 +192,11 @@ internal fun RoutesTabContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "苗圃进度 $doneSteps / ${state.routeSteps.size}",
+                                    text = stringResource(
+                                        R.string.flowers_nursery_progress,
+                                        doneSteps,
+                                        state.routeSteps.size,
+                                    ),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold,
@@ -187,7 +205,11 @@ internal fun RoutesTabContent(
                                     onClick = { showNoteDialog = true },
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 ) {
-                                    Text(if (state.routeNote.isBlank()) "记录花圃备注" else "编辑花圃备注")
+                                    Text(
+                                        stringResource(
+                                            if (state.routeNote.isBlank()) R.string.flowers_note_add else R.string.flowers_note_edit,
+                                        ),
+                                    )
                                 }
                             }
                             if (state.routeNote.isNotBlank()) {
@@ -196,7 +218,7 @@ internal fun RoutesTabContent(
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 ) {
                                     Text(
-                                        text = "花圃备注：${state.routeNote}",
+                                        text = stringResource(R.string.flowers_note_display, state.routeNote),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier
@@ -242,20 +264,25 @@ internal fun RoutesTabContent(
         var draft by rememberSaveable(state.selectedSpeciesId, state.selectedTargetColor) {
             mutableStateOf(state.routeNote)
         }
+        val noteFlowerTitle = stringResource(
+            R.string.flowers_full_name_format,
+            selectedTarget.label,
+            state.selectedSpecies.name,
+        )
         AcnhAlertDialog(
             onDismissRequest = { showNoteDialog = false },
-            title = "${selectedTarget.label}${state.selectedSpecies.name} · 花圃备注",
-            confirmLabel = "保存",
+            title = stringResource(R.string.flowers_note_dialog_title, noteFlowerTitle),
+            confirmLabel = stringResource(R.string.flowers_save),
             onConfirm = {
                 onSaveRouteNote(draft)
                 showNoteDialog = false
             },
-            dismissLabel = "取消",
+            dismissLabel = stringResource(R.string.flowers_cancel),
             body = {
                 AcnhTextField(
                     value = draft,
                     onValueChange = { if (it.length <= 120) draft = it },
-                    placeholder = "例如：后山左侧斜坡玫瑰田",
+                    placeholder = stringResource(R.string.flowers_note_placeholder),
                     singleLine = false,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),
@@ -268,7 +295,7 @@ internal fun RoutesTabContent(
                         },
                         isDestructive = true,
                     ) {
-                        Text("清空已有备注")
+                        Text(stringResource(R.string.flowers_note_clear))
                     }
                 }
             },
@@ -325,7 +352,7 @@ private fun BreedingStepCard(
                     color = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                     Text(
-                        text = "第 ${step.stepNumber} 步",
+                        text = stringResource(R.string.flowers_step_badge, step.stepNumber),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -367,7 +394,14 @@ private fun BreedingStepCard(
                     } else {
                         null
                     },
-                    label = { Text(if (completed) "已完成" else "打卡", maxLines = 1) },
+                    label = {
+                        Text(
+                            stringResource(
+                                if (completed) R.string.flowers_step_done else R.string.flowers_step_check_in,
+                            ),
+                            maxLines = 1,
+                        )
+                    },
                 )
             }
 
@@ -392,7 +426,11 @@ private fun BreedingStepCard(
                     } else {
                         FlowersViewModel.flowerImageAsset(speciesId, step.parentBColor)
                     },
-                    label = if (step.isSpecialGoldStep) "金水壶" else step.parentBLabel,
+                    label = if (step.isSpecialGoldStep) {
+                        stringResource(R.string.flowers_gold_can_label)
+                    } else {
+                        step.parentBLabel
+                    },
                     modifier = Modifier.weight(1f),
                 )
                 Text(
@@ -402,7 +440,7 @@ private fun BreedingStepCard(
                 )
                 StepFlowerBadge(
                     assetPath = FlowersViewModel.flowerImageAsset(speciesId, step.targetColor),
-                    label = "${step.targetColorLabel}$speciesName",
+                    label = stringResource(R.string.flowers_full_name_format, step.targetColorLabel, speciesName),
                     highlight = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -410,7 +448,7 @@ private fun BreedingStepCard(
 
             if (step.isSpecialGoldStep) {
                 Text(
-                    text = "说明：用金水壶浇灌黑玫瑰会为其添加金色标记，之后杂交或克隆均有机会产下金玫瑰（单株仅能触发一次，再次浇灌即可续标）",
+                    text = stringResource(R.string.flowers_gold_rose_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -424,7 +462,7 @@ private fun BreedingStepCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "目标基因：$targetFormulas",
+                        text = stringResource(R.string.flowers_target_gene_prefix, targetFormulas),
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -435,7 +473,7 @@ private fun BreedingStepCard(
                         onClick = onTryInCalculator,
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
-                        Text("试算此步")
+                        Text(stringResource(R.string.flowers_try_in_calc))
                     }
                 }
             }

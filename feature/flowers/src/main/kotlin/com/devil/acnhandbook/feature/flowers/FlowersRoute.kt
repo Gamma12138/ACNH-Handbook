@@ -2,6 +2,7 @@ package com.devil.acnhandbook.feature.flowers
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devil.acnhandbook.designsystem.AcnhContentContainer
@@ -16,9 +17,9 @@ fun FlowersRoute(
 
     AcnhContentContainer {
         when (val current = state) {
-            is FlowersUiState.Loading -> AcnhLoadingState("正在加载花卉基因与培育路线…")
+            is FlowersUiState.Loading -> AcnhLoadingState(stringResource(R.string.flowers_loading))
             is FlowersUiState.Error -> AcnhErrorState(
-                message = current.message,
+                message = current.message ?: stringResource(R.string.flowers_load_error),
                 onRetry = viewModel::retryLoad,
             )
             is FlowersUiState.Ready -> FlowersScreen(

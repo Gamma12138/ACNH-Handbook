@@ -1,0 +1,84 @@
+<resources>
+    <string name="cooking_loading">正在准备小岛厨房食谱…</string>
+    <string name="cooking_load_error">无法加载料理图鉴数据</string>
+
+    <string name="cooking_tab_recipes">料理食谱</string>
+    <string name="cooking_tab_ingredients">食材图鉴</string>
+    <string name="cooking_tab_pantry">冰箱反查</string>
+
+    <string name="cooking_category_all">全部</string>
+    <string name="cooking_category_savory">咸味</string>
+    <string name="cooking_category_sweet">甜味</string>
+    <string name="cooking_category_fallback">料理</string>
+
+    <string name="cooking_status_all">全部</string>
+    <string name="cooking_status_learned">已学会</string>
+    <string name="cooking_status_unlearned">未学会</string>
+    <string name="cooking_status_chip_default">学成状态</string>
+
+    <string name="cooking_sort_name">名称</string>
+    <string name="cooking_sort_ingredients_asc">食材数量</string>
+    <string name="cooking_sort_sell_desc">售价从高到低</string>
+    <string name="cooking_sort_name_en">英文名</string>
+
+    <string name="cooking_search_placeholder">搜索料理名称或所需食材</string>
+    <string name="cooking_title_all">全部料理</string>
+    <string name="cooking_title_savory">咸味料理</string>
+    <string name="cooking_title_sweet">甜味料理</string>
+    <string name="cooking_count_summary">匹配 %1$d / %2$d 道</string>
+
+    <string name="cooking_empty_title">没有找到符合条件的料理</string>
+    <string name="cooking_empty_subtitle">试试清除指定食材或关键词后再看</string>
+    <string name="cooking_reset_filters">重置筛选</string>
+
+    <string name="cooking_batch_mark_learned">标为已学会</string>
+    <string name="cooking_batch_mark_unlearned">取消学会</string>
+    <string name="cooking_card_selected">已选中</string>
+    <string name="cooking_card_tap_select">点击选择</string>
+
+    <string name="cooking_hero_eyebrow">ISLAND KITCHEN &amp; PANTRY</string>
+    <string name="cooking_hero_progress">已学会 %1$d / %2$d</string>
+    <string name="cooking_hero_title">料理图鉴</string>
+    <string name="cooking_hero_subtitle">循着岛上的四季食材，把 2.0 版本的每一道料理端上餐桌</string>
+    <string name="cooking_tab_count_format">%1$s %2$d</string>
+
+    <string name="cooking_ingredient_chip_default">指定食材</string>
+    <string name="cooking_ingredient_any">任意食材</string>
+    <string name="cooking_ingredient_option_format">%1$s (%2$d)</string>
+    <string name="cooking_bells_format">%1$s 铃钱</string>
+
+    <string name="cooking_atlas_eyebrow">COOKING INGREDIENTS ATLAS</string>
+    <string name="cooking_atlas_title">食材图鉴</string>
+    <string name="cooking_atlas_subtitle">按植物、海鲜与基础加工分类查找，点击食材可直接查看相关料理</string>
+    <string name="cooking_atlas_total_pill">共 %1$d 种食材</string>
+    <string name="cooking_atlas_plant_pill">植物原料 %1$d 种</string>
+    <string name="cooking_atlas_group_count">%1$d 种</string>
+    <string name="cooking_atlas_recipe_count">%1$d 道料理</string>
+
+    <string name="cooking_pantry_eyebrow">SMART PANTRY MATCH</string>
+    <string name="cooking_pantry_title">冰箱现有食材反查</string>
+    <string name="cooking_pantry_subtitle">勾选包里或收纳里的现有食材，立刻算出可直接下锅和只差 1 种材料的料理</string>
+    <string name="cooking_pantry_selected_pill">已选 %1$d 种食材</string>
+    <string name="cooking_pantry_ready_pill">立即可做 %1$d 道</string>
+    <string name="cooking_pantry_picker_title">点选已有食材</string>
+    <string name="cooking_pantry_clear_count">清空 (%1$d)</string>
+    <string name="cooking_pantry_empty_title">先勾选手头拥有的食材</string>
+    <string name="cooking_pantry_empty_subtitle">点击上方如面粉、砂糖、番茄或海鲜，系统会自动配对可制作的料理</string>
+    <string name="cooking_pantry_no_match_title">暂未匹配到可制作的料理</string>
+    <string name="cooking_pantry_no_match_subtitle">当前已选食材还不足以配出立即可做或仅差 1 种材料的食谱，试试再多勾选几种常见食材</string>
+    <string name="cooking_pantry_clear_selected">清空已选食材</string>
+    <string name="cooking_pantry_ready_header">材料齐备 · 立即可做 (%1$d 道)</string>
+    <string name="cooking_pantry_ready_tag">材料齐备</string>
+    <string name="cooking_pantry_almost_header">仅差 1 种材料 (%1$d 道)</string>
+    <string name="cooking_pantry_missing_tag">缺 %1$s</string>
+
+    <string name="cooking_detail_unit_price">单份 %1$s 铃钱</string>
+    <string name="cooking_detail_batch_title">批量烹饪份数换算</string>
+    <string name="cooking_detail_total_price">总售价 %1$s 铃钱</string>
+    <string name="cooking_detail_dec_portions">减少份数</string>
+    <string name="cooking_detail_inc_portions">增加份数</string>
+    <string name="cooking_detail_portions_format">%1$d 份</string>
+    <string name="cooking_detail_ingredients_header">所需食材清单 (点击食材筛选同款料理)</string>
+    <string name="cooking_detail_qty_format">× %1$d</string>
+    <string name="cooking_detail_done">完成查看</string>
+</resources>

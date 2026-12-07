@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.songs
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,16 +26,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class SongStatusFilter(val label: String) {
-    All("全部"),
-    Owned("已拥有"),
-    Missing("未拥有"),
+enum class SongStatusFilter(@get:StringRes val labelRes: Int) {
+    All(R.string.songs_status_all),
+    Owned(R.string.songs_status_owned),
+    Missing(R.string.songs_status_missing),
 }
 
-enum class SongSortOrder(val label: String) {
-    Default("默认顺序"),
-    DurationDesc("时长从长到短"),
-    NameZh("中文名"),
+enum class SongSortOrder(@get:StringRes val labelRes: Int) {
+    Default(R.string.songs_sort_default),
+    DurationDesc(R.string.songs_sort_duration_desc),
+    NameZh(R.string.songs_sort_name),
 }
 
 data class SongsFilterState(
@@ -59,7 +60,7 @@ sealed interface SongSpectrumUiState {
 
 sealed interface SongsUiState {
     data object Loading : SongsUiState
-    data class Error(val message: String) : SongsUiState
+    data class Error(val message: String?) : SongsUiState
     data class Ready(
         val filters: SongsFilterState,
         val ownedCount: Int,
@@ -87,7 +88,7 @@ class SongsViewModel @Inject constructor(
             val moodCounts: Map<SongMood, Int>,
             val fansBySongId: Map<String, List<Villager>>,
         ) : LoadState
-        data class Failed(val message: String) : LoadState
+        data class Failed(val message: String?) : LoadState
     }
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
@@ -140,20 +141,21 @@ class SongsViewModel @Inject constructor(
         loadState.value = LoadState.Loading
         loadJob = viewModelScope.launch {
             try {
-                val catalog = contentRepository.loadCatalog()
-                val moodCounts = catalog.songs
-                    .mapNotNull { it.resolvedMood() }
-                    .groupingBy { it }
-                    .eachCount()
-                loadState.value = LoadState.Loaded(
-                    songs = catalog.songs,
-                    moodCounts = moodCounts,
-                    fansBySongId = indexSongFans(catalog),
-                )
+                contentRepository.observeCatalog().collect { catalog ->
+                    val moodCounts = catalog.songs
+                        .mapNotNull { it.resolvedMood() }
+                        .groupingBy { it }
+                        .eachCount()
+                    loadState.value = LoadState.Loaded(
+                        songs = catalog.songs,
+                        moodCounts = moodCounts,
+                        fansBySongId = indexSongFans(catalog),
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
-                loadState.value = LoadState.Failed(error.message ?: "无法加载 K.K. 唱片数据")
+                loadState.value = LoadState.Failed(error.message)
             }
         }
     }

@@ -1,0 +1,144 @@
+<resources>
+    <string name="museum_loading">Loading museum collection…</string>
+    <string name="museum_load_error">Unable to load museum data</string>
+
+    <string name="museum_tab_artworks">Art</string>
+    <string name="museum_tab_critters">Critters</string>
+    <string name="museum_tab_fossils">Fossils</string>
+
+    <string name="museum_search_artworks">Search artworks, artists, or clues</string>
+    <string name="museum_search_critters">Search critters, locations, or scientific names</string>
+    <string name="museum_search_fossils">Search fossils or skeleton sets</string>
+
+    <string name="museum_count_title_artworks">Art</string>
+    <string name="museum_count_title_critters">Critterpedia</string>
+    <string name="museum_count_title_fossils">Fossils</string>
+    <string name="museum_count_artworks">%1$d / %2$d</string>
+    <string name="museum_count_critters">%1$d / %2$d</string>
+    <string name="museum_count_fossils">%1$d / %2$d</string>
+
+    <string name="museum_empty_artworks_title">No matching art</string>
+    <string name="museum_empty_artworks_subtitle">Try adjusting your search or forgery/donation filters.</string>
+    <string name="museum_empty_critters_title">No matching critters</string>
+    <string name="museum_empty_critters_subtitle">No fish, bugs, or sea creatures match your current hemisphere, schedule, or filters.</string>
+    <string name="museum_empty_fossils_title">No matching fossils</string>
+    <string name="museum_empty_fossils_subtitle">Try adjusting your search or donation filter.</string>
+    <string name="museum_clear_filters">Clear filters</string>
+
+    <string name="museum_batch_mark_donated">Mark donated</string>
+    <string name="museum_batch_mark_undonated">Unmark donated</string>
+
+    <string name="museum_donation_chip_default">Donation</string>
+    <string name="museum_donation_all">All</string>
+    <string name="museum_donation_missing">Not donated</string>
+    <string name="museum_donation_donated">Donated</string>
+    <string name="museum_donation_menu_cd">Select donation status</string>
+
+    <string name="museum_art_kind_all">All</string>
+    <string name="museum_art_kind_painting">Painting</string>
+    <string name="museum_art_kind_sculpture">Statue</string>
+
+    <string name="museum_art_forgery_all">All</string>
+    <string name="museum_art_forgery_has_fake">Has Fake</string>
+    <string name="museum_art_forgery_genuine_only">Always Real</string>
+
+    <string name="museum_critter_kind_all">All</string>
+    <string name="museum_critter_kind_fish">Fish</string>
+    <string name="museum_critter_kind_bug">Bugs</string>
+    <string name="museum_critter_kind_sea">Sea</string>
+    <string name="museum_critter_kind_sea_full">Sea Creature</string>
+
+    <string name="museum_critter_now">Catch Now</string>
+    <string name="museum_critter_schedule_default">Schedule</string>
+    <string name="museum_critter_leaving_soon">Leaving Soon</string>
+    <string name="museum_critter_shadow_prefix">Shadow: %1$s</string>
+    <string name="museum_critter_month_active">%1$s %2$s</string>
+    <string name="museum_critter_month_inactive">%1$s Inactive</string>
+    <string name="museum_schedule_all_day">All day</string>
+    <string name="museum_schedule_month_hour">%1$s %2$s</string>
+    <string name="museum_hour_format">%1$02d:00</string>
+
+    <string-array name="museum_months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+
+    <string name="museum_fossil_sort_number">By Number</string>
+    <string name="museum_fossil_sort_price_desc">Price (High–Low)</string>
+    <string name="museum_fossil_sort_price_asc">Price (Low–High)</string>
+    <string name="museum_fossil_sort_menu_cd">Select sort order</string>
+
+    <string name="museum_bells_format">%1$s Bells</string>
+    <string name="museum_chip_donated">Donated</string>
+    <string name="museum_chip_donate">Donate</string>
+
+    <string name="museum_hero_art_eyebrow">REDD\'S ART CATALOGUE</string>
+    <string name="museum_hero_art_title">Art Wing</string>
+    <string name="museum_hero_art_subtitle">Spot Redd\'s genuine pieces and complete the gallery.</string>
+    <string name="museum_hero_redd_cd">Redd</string>
+    <string name="museum_hero_donated_progress">Donated %1$d / %2$d</string>
+
+    <string name="museum_hero_critter_eyebrow">ISLAND FIELD GUIDE</string>
+    <string name="museum_hero_critter_title">Critterpedia</string>
+    <string name="museum_hero_hemi_north">Northern Hemisphere</string>
+    <string name="museum_hero_hemi_south">Southern Hemisphere</string>
+    <string name="museum_hero_critter_subtitle">%1$s · Track seasonal island critters</string>
+    <string name="museum_hero_badge_fish">Fish %1$d</string>
+    <string name="museum_hero_badge_bug">Bugs %1$d</string>
+    <string name="museum_hero_badge_sea">Sea %1$d</string>
+
+    <string name="museum_hero_fossil_eyebrow">PALEONTOLOGY WING</string>
+    <string name="museum_hero_fossil_title">Fossil Collection</string>
+    <string name="museum_hero_fossil_subtitle">Assess ancient fossils and complete every skeleton.</string>
+    <string name="museum_hero_fossil_cd">Unassessed fossil</string>
+
+    <string name="museum_art_detail_always_real">Always Real</string>
+    <string name="museum_art_detail_has_fake">Has Fake</string>
+    <string name="museum_art_tab_genuine">Genuine</string>
+    <string name="museum_art_tab_fake">Fake</string>
+    <string name="museum_art_detail_crop_cd">%1$s close-up</string>
+    <string name="museum_art_detail_crop_label">Close-up</string>
+    <string name="museum_art_clue_title">How to Spot the Fake</string>
+    <string name="museum_art_clue_always_real">This piece has no fake version in the game—safe to buy and donate anytime.</string>
+    <string name="museum_art_fake_variants_note">Note: This piece has %1$d fake visual variations.</string>
+    <string name="museum_art_original_title">Real-World Artwork</string>
+    <string name="museum_unknown">Unknown</string>
+    <string name="museum_art_artist_unknown">Artist unknown</string>
+
+    <string name="museum_critter_num_format">%1$s · #%2$d</string>
+    <string name="museum_critter_meta_location">Location</string>
+    <string name="museum_critter_meta_sell">Nook\'s Cranny</string>
+    <string name="museum_critter_meta_cj">C.J. (1.5×)</string>
+    <string name="museum_critter_meta_flick">Flick (1.5×)</string>
+    <string name="museum_critter_meta_weather">Weather</string>
+    <string name="museum_critter_meta_shadow">Shadow Size</string>
+    <string name="museum_critter_meta_speed">Swim Speed</string>
+    <string name="museum_critter_meta_unlock">Unlock Requirement</string>
+    <string name="museum_critter_unlock_format">Catch %1$d critters of this type first</string>
+    <string name="museum_critter_meta_this_month">This Month</string>
+    <string name="museum_critter_not_this_month">Not active this month</string>
+    <string name="museum_critter_calendar_title">Availability Calendar (%1$s)</string>
+
+    <string name="museum_fossil_sell_label">Sell Price: %1$s Bells</string>
+    <string name="museum_fossil_group_title">Skeleton Set · %1$s (%2$d/%3$d)</string>
+
+    <string name="museum_schedule_sheet_title">Filter by Schedule</string>
+    <string name="museum_schedule_now_cta">Now (%1$s)</string>
+    <string name="museum_schedule_month">Month</string>
+    <string name="museum_schedule_all_year">All year</string>
+    <string name="museum_schedule_hour">Hour</string>
+    <string name="museum_schedule_done">Done</string>
+
+    <string name="museum_action_donated_undo">Donated to Museum (Tap to undo)</string>
+    <string name="museum_action_mark_donated">Mark as Donated</string>
+</resources>

@@ -1,0 +1,84 @@
+<resources>
+    <string name="cooking_loading">料理レシピを読み込み中…</string>
+    <string name="cooking_load_error">料理図鑑データを読み込めませんでした</string>
+
+    <string name="cooking_tab_recipes">料理レシピ</string>
+    <string name="cooking_tab_ingredients">食材図鑑</string>
+    <string name="cooking_tab_pantry">食材から検索</string>
+
+    <string name="cooking_category_all">すべて</string>
+    <string name="cooking_category_savory">おかず</string>
+    <string name="cooking_category_sweet">スイーツ</string>
+    <string name="cooking_category_fallback">料理</string>
+
+    <string name="cooking_status_all">すべて</string>
+    <string name="cooking_status_learned">習得済み</string>
+    <string name="cooking_status_unlearned">未習得</string>
+    <string name="cooking_status_chip_default">習得状況</string>
+
+    <string name="cooking_sort_name">名前順</string>
+    <string name="cooking_sort_ingredients_asc">食材が少ない順</string>
+    <string name="cooking_sort_sell_desc">売値が高い順</string>
+    <string name="cooking_sort_name_en">英語名順</string>
+
+    <string name="cooking_search_placeholder">料理名や食材名で検索</string>
+    <string name="cooking_title_all">すべての料理</string>
+    <string name="cooking_title_savory">おかず</string>
+    <string name="cooking_title_sweet">スイーツ</string>
+    <string name="cooking_count_summary">%1$d / %2$d 品</string>
+
+    <string name="cooking_empty_title">条件に合う料理がありません</string>
+    <string name="cooking_empty_subtitle">指定した食材や検索ワードをクリアしてみてください</string>
+    <string name="cooking_reset_filters">絞り込みを解除</string>
+
+    <string name="cooking_batch_mark_learned">習得済みにする</string>
+    <string name="cooking_batch_mark_unlearned">未習得に戻す</string>
+    <string name="cooking_card_selected">選択中</string>
+    <string name="cooking_card_tap_select">タップして選択</string>
+
+    <string name="cooking_hero_eyebrow">ISLAND KITCHEN &amp; PANTRY</string>
+    <string name="cooking_hero_progress">習得済み %1$d / %2$d</string>
+    <string name="cooking_hero_title">料理図鑑</string>
+    <string name="cooking_hero_subtitle">島の四季の食材から、Ver.2.0 のすべての料理レシピをコンプリート</string>
+    <string name="cooking_tab_count_format">%1$s %2$d</string>
+
+    <string name="cooking_ingredient_chip_default">食材で絞り込む</string>
+    <string name="cooking_ingredient_any">すべての食材</string>
+    <string name="cooking_ingredient_option_format">%1$s (%2$d)</string>
+    <string name="cooking_bells_format">%1$s ベル</string>
+
+    <string name="cooking_atlas_eyebrow">COOKING INGREDIENTS ATLAS</string>
+    <string name="cooking_atlas_title">食材図鑑</string>
+    <string name="cooking_atlas_subtitle">作物・海の幸・加工品ごとに一覧表示。食材をタップすると使う料理を確認できます</string>
+    <string name="cooking_atlas_total_pill">全 %1$d 種類</string>
+    <string name="cooking_atlas_plant_pill">作物・植物 %1$d 種</string>
+    <string name="cooking_atlas_group_count">%1$d 種</string>
+    <string name="cooking_atlas_recipe_count">%1$d 品の料理</string>
+
+    <string name="cooking_pantry_eyebrow">SMART PANTRY MATCH</string>
+    <string name="cooking_pantry_title">手持ちの食材から検索</string>
+    <string name="cooking_pantry_subtitle">手持ちや収納にある食材を選ぶと、すぐ作れる料理とあと1種類で作れる料理を表示します</string>
+    <string name="cooking_pantry_selected_pill">選択中 %1$d 種</string>
+    <string name="cooking_pantry_ready_pill">今すぐ作れる %1$d 品</string>
+    <string name="cooking_pantry_picker_title">手持ちの食材を選択</string>
+    <string name="cooking_pantry_clear_count">クリア (%1$d)</string>
+    <string name="cooking_pantry_empty_title">まず手持ちの食材を選びましょう</string>
+    <string name="cooking_pantry_empty_subtitle">上のこむぎこ、さとう、トマト、海の幸などを選ぶと作れる料理が自動で表示されます</string>
+    <string name="cooking_pantry_no_match_title">作れる料理が見つかりません</string>
+    <string name="cooking_pantry_no_match_subtitle">もう少し食材を追加すると、今すぐ作れる料理やあと1種類で作れる料理が表示されます</string>
+    <string name="cooking_pantry_clear_selected">選択をクリア</string>
+    <string name="cooking_pantry_ready_header">すぐ作れる料理 (%1$d 品)</string>
+    <string name="cooking_pantry_ready_tag">すぐ作れる</string>
+    <string name="cooking_pantry_almost_header">あと1種類で作れる (%1$d 品)</string>
+    <string name="cooking_pantry_missing_tag">不足: %1$s</string>
+
+    <string name="cooking_detail_unit_price">1品 %1$s ベル</string>
+    <string name="cooking_detail_batch_title">まとめて作る個数計算</string>
+    <string name="cooking_detail_total_price">合計 %1$s ベル</string>
+    <string name="cooking_detail_dec_portions">個数を減らす</string>
+    <string name="cooking_detail_inc_portions">個数を増やす</string>
+    <string name="cooking_detail_portions_format">%1$d 個</string>
+    <string name="cooking_detail_ingredients_header">必要な食材 (タップで関連料理を表示)</string>
+    <string name="cooking_detail_qty_format">× %1$d</string>
+    <string name="cooking_detail_done">閉じる</string>
+</resources>

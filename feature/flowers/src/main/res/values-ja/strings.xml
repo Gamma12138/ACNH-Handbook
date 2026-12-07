@@ -1,0 +1,100 @@
+<resources>
+    <string name="flowers_loading">花の遺伝子と交配ルートを読み込み中…</string>
+    <string name="flowers_load_error">花のデータを読み込めませんでした</string>
+    <string name="flowers_empty_catalog_error">花の図鑑データが空です</string>
+
+    <string name="flowers_tab_routes">交配ルート</string>
+    <string name="flowers_tab_calculator">交配計算</string>
+    <string name="flowers_tab_guide">交配ガイド</string>
+
+    <string name="flowers_parent_a">親株 A</string>
+    <string name="flowers_parent_b">親株 B</string>
+
+    <string name="flowers_full_name_format">%1$sの%2$s</string>
+    <string name="flowers_pansy_orange_override">赤黄</string>
+    <string name="flowers_shop_seed_label">種・%1$sの%2$s</string>
+    <string name="flowers_shop_seed_detail">タヌキ商店の種袋 · 固定遺伝子型 (%1$s)</string>
+    <string name="flowers_special_node_label">特殊・%1$sの%2$s</string>
+    <string name="flowers_hybrid_node_label">交配・%1$sの%2$s</string>
+    <string name="flowers_unknown_source_label">不明・%1$sの%2$s</string>
+    <string name="flowers_unknown_single_detail">単一遺伝子型 (%1$s)</string>
+    <string name="flowers_unknown_multi_detail">%2$sの遺伝子型 %1$d 種を範囲推定</string>
+    <string name="flowers_unknown_formula_summary">%1$s ほか全 %2$d 種</string>
+    <string name="flowers_gold_rose_parent_a">黒のバラ</string>
+    <string name="flowers_gold_rose_parent_b">きんのジョウロ</string>
+
+    <string name="flowers_hero_eyebrow">ISLAND BOTANICAL NOTES</string>
+    <string name="flowers_hero_title">花の交配ガイド</string>
+    <string name="flowers_hero_subtitle">手順どおりに交配を進めるか、親株ごとの確率を計算</string>
+    <string name="flowers_hero_pack_rose">バラ</string>
+    <string name="flowers_hero_pack_hyacinth">ヒヤシンス</string>
+    <string name="flowers_hero_pack_tulip">チューリップ</string>
+    <string name="flowers_hero_pack_cosmos">コスモス</string>
+
+    <string name="flowers_garden_note_title">花壇メモ</string>
+    <string name="flowers_garden_note_heading">新芽用の空きマスを空ける</string>
+    <string name="flowers_garden_note_body">親株どうしを隣り合わせに植え、周囲に空きマスを作りましょう。同じ種類の別の花から離すと、咲いた花の親が分かりやすくなります</string>
+    <string name="flowers_garden_note_cta">交配ガイドを見る</string>
+    <string name="flowers_garden_diagram_cd">隣り合う親株 %1$s</string>
+
+    <string name="flowers_target_color_header">目標の色</string>
+    <string name="flowers_final_step_prob">最終確率 %1$s</string>
+    <string name="flowers_route_summary_format">全 %1$d ステップ · %2$s</string>
+    <string name="flowers_seed_list_prefix">お店の種袋：%1$s</string>
+    <string name="flowers_seed_list_sep">・</string>
+    <string name="flowers_nursery_progress">進捗 %1$d / %2$d</string>
+    <string name="flowers_note_add">花壇メモを追加</string>
+    <string name="flowers_note_edit">花壇メモを編集</string>
+    <string name="flowers_note_display">花壇メモ：%1$s</string>
+    <string name="flowers_note_dialog_title">%1$s · 花壇メモ</string>
+    <string name="flowers_note_placeholder">例：裏山左側のバラ花壇</string>
+    <string name="flowers_note_clear">メモを削除</string>
+    <string name="flowers_save">保存</string>
+    <string name="flowers_cancel">キャンセル</string>
+
+    <string name="flowers_step_badge">ステップ %1$d</string>
+    <string name="flowers_step_done">完了</string>
+    <string name="flowers_step_check_in">記録</string>
+    <string name="flowers_gold_can_label">きんのジョウロ</string>
+    <string name="flowers_gold_rose_note">説明：黒のバラにきんのジョウロで水をあげると金のフラグが付き、その後の交配または増殖で金のバラが咲くことがあります（1株につき1回消費され、再度水やりすると復活します）</string>
+    <string name="flowers_target_gene_prefix">目標遺伝子：%1$s</string>
+    <string name="flowers_try_in_calc">計算機で試す</string>
+
+    <string name="flowers_calc_results_header">交配結果 (%1$d 色)</string>
+    <string name="flowers_calc_range_hint">由来不明を含むため、最小〜最大の確率範囲を表示</string>
+    <string name="flowers_calc_exact_hint">色をタップして遺伝子型の内訳を表示</string>
+    <string name="flowers_swap_parents">親株 A / B を入れ替え</string>
+    <string name="flowers_change_parent">変更</string>
+    <string name="flowers_collapse_genes">遺伝子の内訳を閉じる</string>
+    <string name="flowers_expand_genes">遺伝子の内訳を開く</string>
+    <string name="flowers_range_uniform_hint">各遺伝子型が均等と仮定した場合の期待割合：</string>
+    <string name="flowers_view_route_cta">%1$sの交配ルートを見る</string>
+
+    <string name="flowers_picker_title">%1$sを選択</string>
+    <string name="flowers_picker_step_color">1. 色を選ぶ</string>
+    <string name="flowers_picker_step_source">2. 由来・遺伝子を選ぶ</string>
+    <string name="flowers_selected">選択中</string>
+
+    <string name="flowers_guide_title">交配ガイド</string>
+    <string name="flowers_guide_subtitle">あつ森の花の交配ルール、メンデル表記、確率の読み方を解説。各項目をタップして開閉できます</string>
+    <string name="flowers_guide_seed_title">お店の種袋から始める</string>
+    <string name="flowers_guide_seed_body">タヌキ商店やレイジから買う種袋は遺伝子型が固定です。同じ色でも遺伝子が異なる花があるため、ルートで指定された手順の株だけを残しましょう</string>
+    <string name="flowers_guide_alleles_title">AA・Aa・aa の読み方</string>
+    <string name="flowers_guide_alleles_intro">各遺伝子座には2つの対立遺伝子があり、交配時は両親から1つずつランダムに受け継ぎます。Aa × Aa の場合、4通りの組み合わせが同じ確率で現れます：</string>
+    <string name="flowers_guide_alleles_prob">そのため AA・Aa・aa の確率はそれぞれ ¼・½・¼ です。両親ともに Aa Bb から AA BB を得るには両方の座が同時に当たる必要があり、確率は ¼ × ¼ = 1/16 になります</string>
+    <string name="flowers_guide_alleles_notation">本ハンドブックでは先頭3つの座を R・Y・W、バラの4つ目を S と表記します。数字 0・1・2 は各ペアの大文字の数を表し、たとえば 1110 は Rr-Yy-Ww-ss を意味します。花の色は種ごとの全遺伝子の組み合わせで決まります</string>
+    <string name="flowers_guide_watering_title">ペアで植えて毎日水やり</string>
+    <string name="flowers_guide_watering_body">同じ種類の花を2株隣り合わせに植え、他の同種の花から離し、周囲に空きマスを1つ以上残します。つぼみ期以降に水やりや雨が降ると、翌日に交配するチャンスが生まれます</string>
+    <string name="flowers_guide_clone_title">交配と単独増殖の違い</string>
+    <string name="flowers_guide_clone_body">1株だけでも同じ遺伝子のクローンが増えることがあります。同じ手順の親株2本を交配するルートの確率は、別々に咲かせた2株を前提としています。遺伝子型が確定している株なら、クローンどうしでも同じ確率になります</string>
+    <string name="flowers_guide_prob_title">確率の読み方</string>
+    <string name="flowers_guide_prob_body">ルート上の確率は交配が成功した際の色分布を示します。毎日新芽が出るかどうかは水やり人数などにも左右されます。計算機は通常交配を前提とし、金のバラの条件は金のルートを参照してください</string>
+    <string name="flowers_guide_seed_lookup_title">全 %1$d 種類の種袋遺伝子早見表</string>
+    <string name="flowers_guide_references">参考資料</string>
+    <string name="flowers_guide_ref_research">花の交配研究データ ↗</string>
+    <string name="flowers_guide_ref_bluerose">青のバラ交配ルート出典 ↗</string>
+    <string name="flowers_guide_collapse">閉じる</string>
+    <string name="flowers_guide_expand">開く</string>
+    <string name="flowers_punnett_caption">Aa × Aa の交配表</string>
+    <string name="flowers_punnett_gamete">配偶子</string>
+</resources>

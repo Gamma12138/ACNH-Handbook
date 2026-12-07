@@ -45,6 +45,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -125,7 +126,7 @@ internal fun VillagerDetailSheet(
                 ) {
                     AcnhAssetImage(
                         assetPath = villager.icon,
-                        contentDescription = "${villager.name}头像",
+                        contentDescription = stringResource(R.string.islanders_detail_avatar_cd, villager.name),
                         modifier = Modifier.padding(6.dp),
                     )
                 }
@@ -150,20 +151,25 @@ internal fun VillagerDetailSheet(
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    villager.nameEn?.let { nameEn ->
-                        Text(
-                            text = nameEn,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    villager.nameEn
+                        ?.takeIf { !it.equals(villager.name, ignoreCase = true) }
+                        ?.let { nameEn ->
+                            Text(
+                                text = nameEn,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                 }
             }
 
             if (villager.photo != null || villager.house != null) {
                 if (villager.photo != null && villager.house != null) {
                     AcnhSegmentedTabs(
-                        options = listOf("居民照片", "房屋外观"),
+                        options = listOf(
+                            stringResource(R.string.islanders_detail_tab_photo),
+                            stringResource(R.string.islanders_detail_tab_house),
+                        ),
                         selectedIndex = if (showHouse) 1 else 0,
                         onSelect = { showHouse = it == 1 },
                         modifier = Modifier.fillMaxWidth(),
@@ -173,8 +179,8 @@ internal fun VillagerDetailSheet(
 
                 val assetToShow = if (showHouse) villager.house ?: villager.photo else villager.photo ?: villager.house
                 val showcaseCaption = when {
-                    showHouse -> "岛上住宅外观"
-                    hasPhoto -> "照片已归档"
+                    showHouse -> stringResource(R.string.islanders_detail_caption_house)
+                    hasPhoto -> stringResource(R.string.islanders_detail_caption_photo_owned)
                     else -> null
                 }
                 assetToShow?.let { assetPath ->
@@ -214,7 +220,10 @@ internal fun VillagerDetailSheet(
                                     ) {
                                         AcnhAssetImage(
                                             assetPath = path,
-                                            contentDescription = if (showHouse) "${villager.name}房屋外观" else "${villager.name}照片",
+                                            contentDescription = stringResource(
+                                                if (showHouse) R.string.islanders_detail_house_cd else R.string.islanders_detail_photo_cd,
+                                                villager.name,
+                                            ),
                                             modifier = Modifier
                                                 .size(176.dp)
                                                 .then(if (showHouse) Modifier.padding(10.dp) else Modifier),
@@ -244,34 +253,48 @@ internal fun VillagerDetailSheet(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    val locale = currentUiLocale()
                     val villagerZodiac = remember(villager.birthdayMonth, villager.birthdayDay) {
                         BirthdayCalculator.zodiacSign(villager.birthdayMonth, villager.birthdayDay)
                     }
-                    val birthdayLabel = buildString {
-                        append(villager.birthday ?: BirthdayCalculator.formatMonthDayZh(villager.birthdayMonth, villager.birthdayDay))
-                        daysUntilBirthday?.let { days ->
-                            when (days) {
-                                0 -> append(" · 今天生日")
-                                in 1..30 -> append(" · 还有 $days 天")
-                                else -> Unit
-                            }
-                        }
+                    val formattedBaseDate = if (BirthdayCalculator.isValid(villager.birthdayMonth, villager.birthdayDay)) {
+                        BirthdayCalculator.formatMonthDay(villager.birthdayMonth, villager.birthdayDay, locale)
+                    } else {
+                        villager.birthday.orEmpty()
+                    }
+                    val birthdaySuffix = when (daysUntilBirthday) {
+                        0 -> stringResource(R.string.islanders_detail_bday_today_suffix)
+                        in 1..30 -> stringResource(R.string.islanders_detail_bday_days_suffix, daysUntilBirthday ?: 0)
+                        else -> ""
                     }
                     BirthdayDetailRow(
-                        label = "生日",
-                        dateText = birthdayLabel,
+                        label = stringResource(R.string.islanders_detail_label_birthday),
+                        dateText = "$formattedBaseDate$birthdaySuffix",
                         zodiacSign = villagerZodiac,
                     )
-                    DetailKeyValueRow("性别", villager.gender ?: "未知")
-                    DetailKeyValueRow("爱好", villager.hobby ?: "未知")
+                    DetailKeyValueRow(
+                        stringResource(R.string.islanders_detail_label_gender),
+                        villager.gender ?: stringResource(R.string.islanders_detail_unknown),
+                    )
+                    DetailKeyValueRow(
+                        stringResource(R.string.islanders_detail_label_hobby),
+                        villager.hobby ?: stringResource(R.string.islanders_detail_unknown),
+                    )
+                    val localizedPhrase = villager.catchphraseZh?.takeIf { it.isNotBlank() }
+                    val rawPhrase = villager.catchphrase?.takeIf {
+                        it.isNotBlank() && !it.equals(localizedPhrase, ignoreCase = true)
+                    }
                     val catchphraseText = listOfNotNull(
-                        villager.catchphraseZh?.let { "“$it”" },
-                        villager.catchphrase,
+                        localizedPhrase?.let { stringResource(R.string.islanders_quote_format, it) },
+                        rawPhrase,
                     ).joinToString(" · ")
                     if (catchphraseText.isNotEmpty()) {
-                        DetailKeyValueRow("口头禅", catchphraseText)
+                        DetailKeyValueRow(stringResource(R.string.islanders_detail_label_catchphrase), catchphraseText)
                     }
-                    val songText = listOfNotNull(villager.favoriteSong, villager.favoriteSongEn).joinToString(" · ")
+                    val songText = listOfNotNull(
+                        villager.favoriteSong,
+                        villager.favoriteSongEn?.takeIf { !it.equals(villager.favoriteSong, ignoreCase = true) },
+                    ).joinToString(" · ")
                     if (songText.isNotEmpty()) {
                         val jumpSongQuery = villager.favoriteSong ?: villager.favoriteSongEn
                         if (jumpSongQuery != null && onOpenFavoriteSong != null) {
@@ -281,7 +304,7 @@ internal fun VillagerDetailSheet(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "喜欢的歌",
+                                    text = stringResource(R.string.islanders_detail_label_song),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.width(68.dp),
@@ -313,7 +336,7 @@ internal fun VillagerDetailSheet(
                                             modifier = Modifier.weight(1f),
                                         )
                                         Text(
-                                            text = "查看唱片 ›",
+                                            text = stringResource(R.string.islanders_detail_open_song),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.SemiBold,
@@ -322,11 +345,14 @@ internal fun VillagerDetailSheet(
                                 }
                             }
                         } else {
-                            DetailKeyValueRow("喜欢的歌", songText)
+                            DetailKeyValueRow(stringResource(R.string.islanders_detail_label_song), songText)
                         }
                     }
                     if (villager.styles.isNotEmpty()) {
-                        DetailKeyValueRow("风格", villager.styles.joinToString("  "))
+                        DetailKeyValueRow(
+                            stringResource(R.string.islanders_detail_label_style),
+                            villager.styles.joinToString("  "),
+                        )
                     }
                     if (villager.colors.isNotEmpty()) {
                         VillagerPreferenceColorsRow(colors = villager.colors)
@@ -335,7 +361,9 @@ internal fun VillagerDetailSheet(
             }
 
             val sayingZh = villager.favoriteSayingZh?.takeIf { it.isNotBlank() }
-            val sayingEn = villager.favoriteSaying?.takeIf { it.isNotBlank() }
+            val sayingEn = villager.favoriteSaying?.takeIf {
+                it.isNotBlank() && !it.equals(sayingZh, ignoreCase = true)
+            }
             if (sayingZh != null || sayingEn != null) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -347,14 +375,14 @@ internal fun VillagerDetailSheet(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = "写真座右铭",
+                            text = stringResource(R.string.islanders_detail_saying_title),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             fontWeight = FontWeight.SemiBold,
                         )
                         if (sayingZh != null) {
                             Text(
-                                text = "“$sayingZh”",
+                                text = stringResource(R.string.islanders_quote_format, sayingZh),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -362,7 +390,7 @@ internal fun VillagerDetailSheet(
                         }
                         if (sayingEn != null) {
                             Text(
-                                text = "“$sayingEn”",
+                                text = stringResource(R.string.islanders_quote_format, sayingEn),
                                 style = if (sayingZh != null) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                                 fontStyle = FontStyle.Italic,
                                 color = if (sayingZh != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
@@ -382,7 +410,13 @@ internal fun VillagerDetailSheet(
                 ) {
                     Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("现居岛上 ($residentCount / ${IslandersSave.MAX_RESIDENTS}) · 点击移出")
+                    Text(
+                        stringResource(
+                            R.string.islanders_detail_resident_remove,
+                            residentCount,
+                            IslandersSave.MAX_RESIDENTS,
+                        ),
+                    )
                 }
             } else if (residentCount < IslandersSave.MAX_RESIDENTS) {
                 AcnhOutlinedButton(
@@ -394,7 +428,13 @@ internal fun VillagerDetailSheet(
                 ) {
                     Icon(AcnhIcons.Islanders, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("设为现居邻居 ($residentCount / ${IslandersSave.MAX_RESIDENTS})")
+                    Text(
+                        stringResource(
+                            R.string.islanders_detail_resident_add,
+                            residentCount,
+                            IslandersSave.MAX_RESIDENTS,
+                        ),
+                    )
                 }
             } else {
                 AcnhOutlinedButton(
@@ -403,7 +443,13 @@ internal fun VillagerDetailSheet(
                 ) {
                     Icon(AcnhIcons.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("替换现居邻居 (已满 ${IslandersSave.MAX_RESIDENTS} / ${IslandersSave.MAX_RESIDENTS})")
+                    Text(
+                        stringResource(
+                            R.string.islanders_detail_resident_replace,
+                            IslandersSave.MAX_RESIDENTS,
+                            IslandersSave.MAX_RESIDENTS,
+                        ),
+                    )
                 }
             }
 
@@ -422,7 +468,7 @@ internal fun VillagerDetailSheet(
                     ) {
                         Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("已相遇")
+                        Text(stringResource(R.string.islanders_detail_btn_met))
                     }
                 } else {
                     AcnhOutlinedButton(
@@ -434,7 +480,7 @@ internal fun VillagerDetailSheet(
                     ) {
                         Icon(AcnhIcons.Islanders, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("标记相遇")
+                        Text(stringResource(R.string.islanders_detail_btn_mark_met))
                     }
                 }
 
@@ -449,7 +495,7 @@ internal fun VillagerDetailSheet(
                     ) {
                         Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("已有照片")
+                        Text(stringResource(R.string.islanders_detail_btn_has_photo))
                     }
                 } else {
                     AcnhOutlinedButton(
@@ -461,7 +507,7 @@ internal fun VillagerDetailSheet(
                     ) {
                         Icon(AcnhIcons.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("获得照片")
+                        Text(stringResource(R.string.islanders_detail_btn_mark_photo))
                     }
                 }
             }
@@ -475,8 +521,8 @@ internal fun VillagerDetailSheet(
         }
         AcnhAlertDialog(
             onDismissRequest = { showReplaceDialog = false },
-            title = "小岛已住满 10 位邻居",
-            confirmLabel = "取消",
+            title = stringResource(R.string.islanders_replace_dialog_title),
+            confirmLabel = stringResource(R.string.islanders_replace_dialog_cancel),
             onConfirm = { showReplaceDialog = false },
             isNeutralConfirm = true,
             body = {
@@ -489,7 +535,7 @@ internal fun VillagerDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "选择一位要搬走的现居岛民，为 ${villager.name} 腾出空位",
+                        text = stringResource(R.string.islanders_replace_dialog_prompt, villager.name),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -527,7 +573,7 @@ internal fun VillagerDetailSheet(
                                     )
                                 }
                                 Text(
-                                    text = "替换",
+                                    text = stringResource(R.string.islanders_replace_dialog_action),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold,
@@ -579,7 +625,7 @@ internal fun NpcDetailSheet(
                 ) {
                     AcnhAssetImage(
                         assetPath = npc.icon,
-                        contentDescription = "${npc.name}角色图",
+                        contentDescription = stringResource(R.string.islanders_npc_portrait_cd, npc.name),
                         modifier = Modifier.padding(6.dp),
                     )
                 }
@@ -593,7 +639,13 @@ internal fun NpcDetailSheet(
                     ) {
                         if (npc.isArchive) {
                             AcnhStatusTag(
-                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "amiibo 客串" else "本作完全缺席",
+                                text = stringResource(
+                                    if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) {
+                                        R.string.islanders_tag_amiibo_cameo
+                                    } else {
+                                        R.string.islanders_tag_absent_acnh
+                                    },
+                                ),
                                 tone = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) AcnhTagTone.Positive else AcnhTagTone.Caution,
                             )
                         } else {
@@ -610,7 +662,7 @@ internal fun NpcDetailSheet(
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    npc.nameEn?.takeIf { it != npc.name }?.let { nameEn ->
+                    npc.nameEn?.takeIf { !it.equals(npc.name, ignoreCase = true) }?.let { nameEn ->
                         Text(
                             text = nameEn,
                             style = MaterialTheme.typography.bodyMedium,
@@ -622,8 +674,8 @@ internal fun NpcDetailSheet(
 
             npc.photo?.let { photoPath ->
                 val photoCaption = when {
-                    hasPhoto -> "照片已归档"
-                    npc.isArchive && !canTrack -> "旧日档案"
+                    hasPhoto -> stringResource(R.string.islanders_detail_caption_photo_owned)
+                    npc.isArchive && !canTrack -> stringResource(R.string.islanders_detail_caption_legacy)
                     else -> null
                 }
                 Box(
@@ -657,7 +709,7 @@ internal fun NpcDetailSheet(
                             ) {
                                 AcnhAssetImage(
                                     assetPath = photoPath,
-                                    contentDescription = "${npc.name}照片",
+                                    contentDescription = stringResource(R.string.islanders_detail_photo_cd, npc.name),
                                     modifier = Modifier
                                         .size(168.dp)
                                         .then(if (canTrackPhoto) Modifier else Modifier.padding(12.dp)),
@@ -685,28 +737,31 @@ internal fun NpcDetailSheet(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    npc.role?.let { DetailKeyValueRow("职责", it) }
-                    npc.location?.let { DetailKeyValueRow("地点", it) }
-                    npc.species?.let { DetailKeyValueRow("种族", it) }
-                    val npcBirthdayText = remember(npc.birthday) {
-                        BirthdayCalculator.formatMonthDayZh(npc.birthday) ?: npc.birthday ?: "生日不明"
-                    }
+                    val locale = currentUiLocale()
+                    npc.role?.let { DetailKeyValueRow(stringResource(R.string.islanders_npc_label_role), it) }
+                    npc.location?.let { DetailKeyValueRow(stringResource(R.string.islanders_npc_label_location), it) }
+                    npc.species?.let { DetailKeyValueRow(stringResource(R.string.islanders_npc_label_species), it) }
+                    val npcBirthdayText = BirthdayCalculator.formatMonthDay(npc.birthday, locale)
+                        ?: npc.birthday
+                        ?: stringResource(R.string.islanders_npc_bday_unknown)
                     val npcZodiac = remember(npc.birthday) {
                         BirthdayCalculator.zodiacSign(npc.birthday)
                     }
                     BirthdayDetailRow(
-                        label = "生日",
+                        label = stringResource(R.string.islanders_detail_label_birthday),
                         dateText = npcBirthdayText,
                         zodiacSign = npcZodiac,
                     )
-                    npc.currentStatus?.let { DetailKeyValueRow("本作现状", it) }
+                    npc.currentStatus?.let { DetailKeyValueRow(stringResource(R.string.islanders_npc_label_status), it) }
                     npc.description
                         ?.takeIf { it != npc.currentStatus }
-                        ?.let { DetailKeyValueRow("服务内容", it) }
+                        ?.let { DetailKeyValueRow(stringResource(R.string.islanders_npc_label_services), it) }
                 }
             }
 
             if (canTrackPhoto) {
+                val sep = stringResource(R.string.islanders_npc_photo_source_sep)
+                val sourceLabels = photoSources.map { stringResource(it.labelRes()) }.joinToString(sep)
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
@@ -718,13 +773,13 @@ internal fun NpcDetailSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "照片来源",
+                            text = stringResource(R.string.islanders_npc_label_photo_source),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = photoSources.joinToString("、"),
+                            text = sourceLabels,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -744,7 +799,7 @@ internal fun NpcDetailSheet(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = "首次相遇与解锁条件",
+                            text = stringResource(R.string.islanders_npc_unlock_title),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.SemiBold,
@@ -769,7 +824,7 @@ internal fun NpcDetailSheet(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = tip.title ?: "机制提示",
+                            text = tip.title ?: stringResource(R.string.islanders_npc_tip_default_title),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             fontWeight = FontWeight.SemiBold,
@@ -788,7 +843,7 @@ internal fun NpcDetailSheet(
             if (npc.functionalHistory.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "历代作品档案",
+                        text = stringResource(R.string.islanders_npc_history_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -838,7 +893,7 @@ internal fun NpcDetailSheet(
                         ) {
                             Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("已相遇")
+                            Text(stringResource(R.string.islanders_detail_btn_met))
                         }
                     } else {
                         AcnhOutlinedButton(
@@ -850,7 +905,7 @@ internal fun NpcDetailSheet(
                         ) {
                             Icon(AcnhIcons.Islanders, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("标记相遇")
+                            Text(stringResource(R.string.islanders_detail_btn_mark_met))
                         }
                     }
 
@@ -866,7 +921,7 @@ internal fun NpcDetailSheet(
                             ) {
                                 Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("已有照片")
+                                Text(stringResource(R.string.islanders_detail_btn_has_photo))
                             }
                         } else {
                             AcnhOutlinedButton(
@@ -878,21 +933,21 @@ internal fun NpcDetailSheet(
                             ) {
                                 Icon(AcnhIcons.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("获得照片")
+                                Text(stringResource(R.string.islanders_detail_btn_mark_photo))
                             }
                         }
                     }
                 }
                 if (!canTrackPhoto) {
                     AcnhStatusTag(
-                        text = "该角色在本作无官方照片道具，仅可记录相遇",
+                        text = stringResource(R.string.islanders_npc_no_photo_note),
                         tone = AcnhTagTone.Neutral,
                         large = true,
                     )
                 }
             } else {
                 AcnhStatusTag(
-                    text = "该角色仅在早期主机作品登场，本作无法记录相遇与照片",
+                    text = stringResource(R.string.islanders_npc_absent_note),
                     tone = AcnhTagTone.Caution,
                     large = true,
                 )
@@ -934,18 +989,18 @@ internal fun VillagerFilterSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "筛选岛民条件",
+                    text = stringResource(R.string.islanders_filter_sheet_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 if (filters.hasAnyFilter) {
                     AcnhTextButton(onClick = onReset) {
-                        Text("全部重置")
+                        Text(stringResource(R.string.islanders_filter_sheet_reset))
                     }
                 }
             }
 
-            FilterSectionLabel("性格")
+            FilterSectionLabel(stringResource(R.string.islanders_filter_sheet_personality))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -966,7 +1021,7 @@ internal fun VillagerFilterSheet(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterSectionLabel("性别")
+                    FilterSectionLabel(stringResource(R.string.islanders_filter_sheet_gender))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -983,7 +1038,7 @@ internal fun VillagerFilterSheet(
                     }
                 }
                 Column(modifier = Modifier.weight(2f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterSectionLabel("爱好")
+                    FilterSectionLabel(stringResource(R.string.islanders_filter_sheet_hobby))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -1001,7 +1056,7 @@ internal fun VillagerFilterSheet(
                 }
             }
 
-            FilterSectionLabel("生日月份")
+            FilterSectionLabel(stringResource(R.string.islanders_filter_sheet_birthday_month))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..12).chunked(4).forEach { rowMonths ->
                     Row(
@@ -1016,7 +1071,7 @@ internal fun VillagerFilterSheet(
                                 unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 label = {
                                     Text(
-                                        text = "${month}月",
+                                        text = formatIslanderMonthShort(month),
                                         maxLines = 1,
                                     )
                                 },
@@ -1027,7 +1082,7 @@ internal fun VillagerFilterSheet(
                 }
             }
 
-            FilterSectionLabel("种族 (${speciesOptions.size} 种)")
+            FilterSectionLabel(stringResource(R.string.islanders_filter_sheet_species, speciesOptions.size))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -1048,7 +1103,7 @@ internal fun VillagerFilterSheet(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text("查看匹配结果 ($resultCount 位)")
+                Text(stringResource(R.string.islanders_filter_sheet_apply, resultCount))
             }
         }
     }
@@ -1108,7 +1163,7 @@ private fun VillagerPreferenceColorsRow(colors: List<String>) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "偏好",
+            text = stringResource(R.string.islanders_detail_label_colors),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(68.dp),
@@ -1191,69 +1246,74 @@ private fun villagerColorStyle(colorName: String, darkTheme: Boolean): VillagerC
         listOf(Color(0xFFD32F2F), Color(0xFFE65100), Color(0xFF2E7D32), Color(0xFF1565C0), Color(0xFF7B1FA2))
     }
     return when (colorName) {
-        "粉色" -> VillagerColorPalette(
+        "粉色", "ピンク", "Pink" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFFF96BC) else Color(0xFFC2185B),
             dot = Color(0xFFF06292),
             container = if (darkTheme) Color(0xFF3E222E) else Color(0xFFFCE4EC),
         )
-        "红色" -> VillagerColorPalette(
+        "红色", "紅色", "レッド", "Red" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFFF8686) else Color(0xFFC62828),
             dot = Color(0xFFE53935),
             container = if (darkTheme) Color(0xFF412121) else Color(0xFFFFEBEE),
         )
-        "橙色" -> VillagerColorPalette(
+        "橙色", "橘色", "オレンジ", "Orange" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFFFAE5C) else Color(0xFFC65102),
             dot = Color(0xFFFB8C00),
             container = if (darkTheme) Color(0xFF402B19) else Color(0xFFFFF3E0),
         )
-        "黄色" -> VillagerColorPalette(
+        "黄色", "黃色", "イエロー", "Yellow" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFFFDC5E) else Color(0xFF9C6900),
             dot = Color(0xFFFBC02D),
             container = if (darkTheme) Color(0xFF3C3318) else Color(0xFFFFF8E1),
         )
-        "绿色" -> VillagerColorPalette(
+        "绿色", "綠色", "グリーン", "Green" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFF7FE394) else Color(0xFF1E7E34),
             dot = Color(0xFF43A047),
             container = if (darkTheme) Color(0xFF1D3824) else Color(0xFFE8F5E9),
         )
-        "蓝色" -> VillagerColorPalette(
+        "浅蓝", "水蓝色", "水藍色", "みずいろ", "Aqua" -> VillagerColorPalette(
+            text = if (darkTheme) Color(0xFF7DE2F5) else Color(0xFF00798C),
+            dot = Color(0xFF26C6DA),
+            container = if (darkTheme) Color(0xFF1A353B) else Color(0xFFE0F7FA),
+        )
+        "蓝色", "藍色", "ブルー", "Blue" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFF80BEFF) else Color(0xFF1565C0),
             dot = Color(0xFF1E88E5),
             container = if (darkTheme) Color(0xFF1D3044) else Color(0xFFE3F2FD),
         )
-        "紫色" -> VillagerColorPalette(
+        "紫色", "パープル", "Purple" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFD69EFF) else Color(0xFF6A1B9A),
             dot = Color(0xFF8E24AA),
             container = if (darkTheme) Color(0xFF332140) else Color(0xFFF3E5F5),
         )
-        "棕色" -> VillagerColorPalette(
+        "棕色", "ブラウン", "Brown" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFD6A891) else Color(0xFF6D4C41),
             dot = Color(0xFF8D6E63),
             container = if (darkTheme) Color(0xFF382A24) else Color(0xFFEFEBE9),
         )
-        "米色" -> VillagerColorPalette(
+        "米色", "ベージュ", "Beige" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFEBD2A9) else Color(0xFF85653B),
             dot = Color(0xFFD7BC91),
             container = if (darkTheme) Color(0xFF383227) else Color(0xFFF7F0E2),
         )
-        "灰色" -> VillagerColorPalette(
+        "灰色", "グレー", "Gray" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFC2C9D2) else Color(0xFF525A64),
             dot = Color(0xFF8C949E),
             container = if (darkTheme) Color(0xFF2D3136) else Color(0xFFECEFF2),
         )
-        "黑色" -> VillagerColorPalette(
+        "黑色", "ブラック", "Black" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFE6EAF0) else Color(0xFF1E2329),
             dot = Color(0xFF181B20),
             container = if (darkTheme) Color(0xFF23272D) else Color(0xFFE4E7EB),
             border = if (darkTheme) Color(0xFF525A65) else Color(0xFFBDC3CB),
         )
-        "白色" -> VillagerColorPalette(
+        "白色", "ホワイト", "White" -> VillagerColorPalette(
             text = if (darkTheme) Color(0xFFF8FAFC) else Color(0xFF475569),
             dot = Color(0xFFFFFFFF),
             container = if (darkTheme) Color(0xFF353A42) else Color(0xFFF8FAFC),
             border = if (darkTheme) Color(0xFF646D7A) else Color(0xFFCBD5E1),
         )
-        "彩色" -> VillagerColorPalette(
+        "彩色", "カラフル", "Colorful" -> VillagerColorPalette(
             text = rainbow.first(),
             dot = rainbow.first(),
             container = if (darkTheme) Color(0xFF2D2835) else Color(0xFFF5EFFA),

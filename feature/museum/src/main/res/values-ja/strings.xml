@@ -1,0 +1,144 @@
+<resources>
+    <string name="museum_loading">博物館図鑑を読み込み中…</string>
+    <string name="museum_load_error">博物館データを読み込めませんでした</string>
+
+    <string name="museum_tab_artworks">美術品</string>
+    <string name="museum_tab_critters">生き物</string>
+    <string name="museum_tab_fossils">化石</string>
+
+    <string name="museum_search_artworks">絵画・彫刻・原題・見分け方で検索</string>
+    <string name="museum_search_critters">名前・出現場所・学名で検索</string>
+    <string name="museum_search_fossils">化石名や恐竜セット名で検索</string>
+
+    <string name="museum_count_title_artworks">美術品</string>
+    <string name="museum_count_title_critters">生き物図鑑</string>
+    <string name="museum_count_title_fossils">化石コレクション</string>
+    <string name="museum_count_artworks">%1$d / %2$d 点</string>
+    <string name="museum_count_critters">%1$d / %2$d 種</string>
+    <string name="museum_count_fossils">%1$d / %2$d 個</string>
+
+    <string name="museum_empty_artworks_title">該当する美術品がありません</string>
+    <string name="museum_empty_artworks_subtitle">検索ワードや真贋・寄贈の絞り込みを変更してみてください</string>
+    <string name="museum_empty_critters_title">該当する生き物がありません</string>
+    <string name="museum_empty_critters_subtitle">現在の半球・時間帯・条件に合うサカナ・ムシ・海の幸がありません</string>
+    <string name="museum_empty_fossils_title">該当する化石がありません</string>
+    <string name="museum_empty_fossils_subtitle">検索ワードや寄贈状況の絞り込みを変更してみてください</string>
+    <string name="museum_clear_filters">絞り込みを解除</string>
+
+    <string name="museum_batch_mark_donated">寄贈済みにする</string>
+    <string name="museum_batch_mark_undonated">未寄贈に戻す</string>
+
+    <string name="museum_donation_chip_default">寄贈状況</string>
+    <string name="museum_donation_all">すべて</string>
+    <string name="museum_donation_missing">未寄贈</string>
+    <string name="museum_donation_donated">寄贈済み</string>
+    <string name="museum_donation_menu_cd">寄贈状況を選択</string>
+
+    <string name="museum_art_kind_all">すべて</string>
+    <string name="museum_art_kind_painting">絵画</string>
+    <string name="museum_art_kind_sculpture">彫刻</string>
+
+    <string name="museum_art_forgery_all">すべて</string>
+    <string name="museum_art_forgery_has_fake">偽物あり</string>
+    <string name="museum_art_forgery_genuine_only">本物のみ</string>
+
+    <string name="museum_critter_kind_all">すべて</string>
+    <string name="museum_critter_kind_fish">サカナ</string>
+    <string name="museum_critter_kind_bug">ムシ</string>
+    <string name="museum_critter_kind_sea">海の幸</string>
+    <string name="museum_critter_kind_sea_full">海の幸</string>
+
+    <string name="museum_critter_now">今つかまえられる</string>
+    <string name="museum_critter_schedule_default">時期・時間</string>
+    <string name="museum_critter_leaving_soon">来月いなくなる</string>
+    <string name="museum_critter_shadow_prefix">魚影：%1$s</string>
+    <string name="museum_critter_month_active">%1$s %2$s</string>
+    <string name="museum_critter_month_inactive">%1$s 出現なし</string>
+    <string name="museum_schedule_all_day">終日</string>
+    <string name="museum_schedule_month_hour">%1$s %2$s</string>
+    <string name="museum_hour_format">%1$d時</string>
+
+    <string-array name="museum_months_short">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+
+    <string name="museum_fossil_sort_number">番号順</string>
+    <string name="museum_fossil_sort_price_desc">売値が高い順</string>
+    <string name="museum_fossil_sort_price_asc">売値が安い順</string>
+    <string name="museum_fossil_sort_menu_cd">並び順を選択</string>
+
+    <string name="museum_bells_format">%1$s ベル</string>
+    <string name="museum_chip_donated">寄贈済</string>
+    <string name="museum_chip_donate">寄贈</string>
+
+    <string name="museum_hero_art_eyebrow">REDD\'S ART CATALOGUE</string>
+    <string name="museum_hero_art_title">美術品コレクション</string>
+    <string name="museum_hero_art_subtitle">つねきちの本物を見極めて、美術館をコンプリート</string>
+    <string name="museum_hero_redd_cd">つねきち</string>
+    <string name="museum_hero_donated_progress">寄贈済み %1$d / %2$d</string>
+
+    <string name="museum_hero_critter_eyebrow">ISLAND FIELD GUIDE</string>
+    <string name="museum_hero_critter_title">生き物図鑑</string>
+    <string name="museum_hero_hemi_north">北半球</string>
+    <string name="museum_hero_hemi_south">南半球</string>
+    <string name="museum_hero_critter_subtitle">%1$s · 季節ごとの島の生き物をチェック</string>
+    <string name="museum_hero_badge_fish">サカナ %1$d</string>
+    <string name="museum_hero_badge_bug">ムシ %1$d</string>
+    <string name="museum_hero_badge_sea">海の幸 %1$d</string>
+
+    <string name="museum_hero_fossil_eyebrow">PALEONTOLOGY WING</string>
+    <string name="museum_hero_fossil_title">化石コレクション</string>
+    <string name="museum_hero_fossil_subtitle">古代の化石を鑑定して、恐竜の骨格を完成させよう</string>
+    <string name="museum_hero_fossil_cd">未鑑定の化石</string>
+
+    <string name="museum_art_detail_always_real">本物のみ</string>
+    <string name="museum_art_detail_has_fake">偽物あり</string>
+    <string name="museum_art_tab_genuine">本物</string>
+    <string name="museum_art_tab_fake">偽物</string>
+    <string name="museum_art_detail_crop_cd">%1$s の拡大</string>
+    <string name="museum_art_detail_crop_label">拡大ポイント</string>
+    <string name="museum_art_clue_title">本物・偽物の見分け方</string>
+    <string name="museum_art_clue_always_real">この美術品に偽物は存在しないため、見かけたら安心して購入・寄贈できます</string>
+    <string name="museum_art_fake_variants_note">※ 偽物のバリエーションが %1$d パターンあります</string>
+    <string name="museum_art_original_title">原画・原作データ</string>
+    <string name="museum_unknown">不明</string>
+    <string name="museum_art_artist_unknown">作者不明</string>
+
+    <string name="museum_critter_num_format">%1$s · No.%2$d</string>
+    <string name="museum_critter_meta_location">出現場所</string>
+    <string name="museum_critter_meta_sell">商店の売値</string>
+    <string name="museum_critter_meta_cj">ジャスティン買取</string>
+    <string name="museum_critter_meta_flick">レックス買取</string>
+    <string name="museum_critter_meta_weather">天候</string>
+    <string name="museum_critter_meta_shadow">魚影・サイズ</string>
+    <string name="museum_critter_meta_speed">移動速度</string>
+    <string name="museum_critter_meta_unlock">出現条件</string>
+    <string name="museum_critter_unlock_format">同じカテゴリの生き物を累計 %1$d 匹捕獲</string>
+    <string name="museum_critter_meta_this_month">今月の時間帯</string>
+    <string name="museum_critter_not_this_month">今月は出現しません</string>
+    <string name="museum_critter_calendar_title">出現時期カレンダー (%1$s)</string>
+
+    <string name="museum_fossil_sell_label">売値：%1$s ベル</string>
+    <string name="museum_fossil_group_title">骨格セット · %1$s (%2$d/%3$d)</string>
+
+    <string name="museum_schedule_sheet_title">時期・時間で絞り込む</string>
+    <string name="museum_schedule_now_cta">現在 (%1$s)</string>
+    <string name="museum_schedule_month">月</string>
+    <string name="museum_schedule_all_year">通年</string>
+    <string name="museum_schedule_hour">時間</string>
+    <string name="museum_schedule_done">完了</string>
+
+    <string name="museum_action_donated_undo">博物館に寄贈済み（タップで解除）</string>
+    <string name="museum_action_mark_donated">寄贈済みにする</string>
+</resources>

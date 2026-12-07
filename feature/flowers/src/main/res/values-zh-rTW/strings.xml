@@ -1,0 +1,100 @@
+<resources>
+    <string name="flowers_loading">正在載入花卉基因與培育路線…</string>
+    <string name="flowers_load_error">無法讀取花卉設定資料</string>
+    <string name="flowers_empty_catalog_error">花卉圖鑑資料為空</string>
+
+    <string name="flowers_tab_routes">培育路線</string>
+    <string name="flowers_tab_calculator">配種計算</string>
+    <string name="flowers_tab_guide">培育指南</string>
+
+    <string name="flowers_parent_a">親本 A</string>
+    <string name="flowers_parent_b">親本 B</string>
+
+    <string name="flowers_full_name_format">%1$s%2$s</string>
+    <string name="flowers_pansy_orange_override">紅黃</string>
+    <string name="flowers_shop_seed_label">商店%1$s%2$s</string>
+    <string name="flowers_shop_seed_detail">商店購買種子 · 固定基因型 (%1$s)</string>
+    <string name="flowers_special_node_label">特殊%1$s%2$s</string>
+    <string name="flowers_hybrid_node_label">雜交%1$s%2$s</string>
+    <string name="flowers_unknown_source_label">未知%1$s%2$s</string>
+    <string name="flowers_unknown_single_detail">唯一基因型 (%1$s)</string>
+    <string name="flowers_unknown_multi_detail">涵蓋 %1$d 種%2$s色基因型（依範圍估算）</string>
+    <string name="flowers_unknown_formula_summary">%1$s 等共 %2$d 種</string>
+    <string name="flowers_gold_rose_parent_a">黑玫瑰</string>
+    <string name="flowers_gold_rose_parent_b">金澆花壺</string>
+
+    <string name="flowers_hero_eyebrow">ISLAND BOTANICAL NOTES</string>
+    <string name="flowers_hero_title">花卉培育手冊</string>
+    <string name="flowers_hero_subtitle">依路線逐代雜交，或試算配種機率</string>
+    <string name="flowers_hero_pack_rose">玫瑰</string>
+    <string name="flowers_hero_pack_hyacinth">風信子</string>
+    <string name="flowers_hero_pack_tulip">鬱金香</string>
+    <string name="flowers_hero_pack_cosmos">波斯菊</string>
+
+    <string name="flowers_garden_note_title">花圃筆記</string>
+    <string name="flowers_garden_note_heading">幫新花留一格空地</string>
+    <string name="flowers_garden_note_body">讓兩株親本相鄰種植，周圍留出空地。與其他同種花隔開，方便確認後代的來源</string>
+    <string name="flowers_garden_note_cta">查看培育指南</string>
+    <string name="flowers_garden_diagram_cd">相鄰親本%1$s</string>
+
+    <string name="flowers_target_color_header">目標花色</string>
+    <string name="flowers_final_step_prob">終步機率 %1$s</string>
+    <string name="flowers_route_summary_format">共 %1$d 步 · %2$s</string>
+    <string name="flowers_seed_list_prefix">商店基礎種子：%1$s</string>
+    <string name="flowers_seed_list_sep">、</string>
+    <string name="flowers_nursery_progress">苗圃進度 %1$d / %2$d</string>
+    <string name="flowers_note_add">記錄花圃備註</string>
+    <string name="flowers_note_edit">編輯花圃備註</string>
+    <string name="flowers_note_display">花圃備註：%1$s</string>
+    <string name="flowers_note_dialog_title">%1$s · 花圃備註</string>
+    <string name="flowers_note_placeholder">例如：後山左側斜坡玫瑰田</string>
+    <string name="flowers_note_clear">清空現有備註</string>
+    <string name="flowers_save">儲存</string>
+    <string name="flowers_cancel">取消</string>
+
+    <string name="flowers_step_badge">第 %1$d 步</string>
+    <string name="flowers_step_done">已完成</string>
+    <string name="flowers_step_check_in">打卡</string>
+    <string name="flowers_gold_can_label">金澆花壺</string>
+    <string name="flowers_gold_rose_note">說明：用金澆花壺澆灌黑玫瑰會為其加上金色標記，之後雜交或複製都有機會長出金玫瑰（單株僅能觸發一次，再次澆灌即可續標）</string>
+    <string name="flowers_target_gene_prefix">目標基因：%1$s</string>
+    <string name="flowers_try_in_calc">試算此步</string>
+
+    <string name="flowers_calc_results_header">配種結果 (%1$d 種花色)</string>
+    <string name="flowers_calc_range_hint">含未知來源，顯示最小 ~ 最大可能機率</string>
+    <string name="flowers_calc_exact_hint">點按花色查看基因型明細</string>
+    <string name="flowers_swap_parents">交換親本 A / B</string>
+    <string name="flowers_change_parent">更換</string>
+    <string name="flowers_collapse_genes">收合基因明細</string>
+    <string name="flowers_expand_genes">展開基因明細</string>
+    <string name="flowers_range_uniform_hint">以下為各可能基因型在均勻假設下的期望佔比：</string>
+    <string name="flowers_view_route_cta">查看%1$s培育路線</string>
+
+    <string name="flowers_picker_title">選擇%1$s</string>
+    <string name="flowers_picker_step_color">1. 選擇花色</string>
+    <string name="flowers_picker_step_source">2. 選擇基因來源</string>
+    <string name="flowers_selected">已選取</string>
+
+    <string name="flowers_guide_title">培育指南</string>
+    <string name="flowers_guide_subtitle">動森花卉雜交、孟德爾基因記號與機率讀法說明，點按條目可展開或收合</string>
+    <string name="flowers_guide_seed_title">從種子袋開始</string>
+    <string name="flowers_guide_seed_body">商店種子有固定的基因型。兩株顏色一樣的花可能攜帶不同基因，依路線保留指定步驟的新花</string>
+    <string name="flowers_guide_alleles_title">怎麼讀 AA、Aa、aa？</string>
+    <string name="flowers_guide_alleles_intro">每個位點有兩個等位基因。雜交時，兩株親本各隨機傳下一個。以 Aa × Aa 為例，方格裡四種配對機會相同：</string>
+    <string name="flowers_guide_alleles_prob">因此 AA、Aa、aa 的機率分別是 ¼、½、¼。若兩株都是 Aa Bb，要得到 AA BB，兩個位點必須同時命中，機率為 ¼ × ¼ = 1/16</string>
+    <string name="flowers_guide_alleles_notation">本手冊用 R、Y、W 依序表示遊戲的前三個位點，玫瑰另有第四個位點 S。數字 0、1、2 表示這一對裡有幾個大寫字母，例如 1110 寫成 Rr-Yy-Ww-ss。花色要由該花種的整組基因查表確定</string>
+    <string name="flowers_guide_watering_title">成對種植，每天澆水</string>
+    <string name="flowers_guide_watering_body">將兩株同種花相鄰放置，與其他同種花隔開，周圍至少留一個可生長的空格。進入花苞期後，澆水或下雨都能讓花在隔天有機會繁殖</string>
+    <string name="flowers_guide_clone_title">區分雜交與複製</string>
+    <string name="flowers_guide_clone_body">單株也可能繁殖出基因相同的複製花。若兩株親本來自同一步驟，路線機率依分別培育的兩株計算。只有在基因型已經確定時，用它的複製株配對才一定得到相同的機率</string>
+    <string name="flowers_guide_prob_title">讀懂機率</string>
+    <string name="flowers_guide_prob_body">路線給出一次成功雜交的結果分布。每天是否長出新花還受澆水等條件影響。計算機預設依普通雜交計算，金玫瑰的特殊條件請看金色路線</string>
+    <string name="flowers_guide_seed_lookup_title">全 %1$d 種花卉商店種子基因速查</string>
+    <string name="flowers_guide_references">參考資料</string>
+    <string name="flowers_guide_ref_research">花卉繁殖研究 ↗</string>
+    <string name="flowers_guide_ref_bluerose">藍玫瑰路線來源 ↗</string>
+    <string name="flowers_guide_collapse">收合</string>
+    <string name="flowers_guide_expand">展開</string>
+    <string name="flowers_punnett_caption">Aa × Aa 的遺傳方格</string>
+    <string name="flowers_punnett_gamete">配子</string>
+</resources>

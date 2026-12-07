@@ -2,6 +2,7 @@ package com.devil.acnhandbook.feature.cooking
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devil.acnhandbook.designsystem.AcnhContentContainer
@@ -16,9 +17,9 @@ fun CookingRoute(
 
     AcnhContentContainer {
         when (val current = state) {
-            is CookingUiState.Loading -> AcnhLoadingState("正在准备小岛厨房食谱…")
+            is CookingUiState.Loading -> AcnhLoadingState(stringResource(R.string.cooking_loading))
             is CookingUiState.Error -> AcnhErrorState(
-                message = current.message,
+                message = current.message ?: stringResource(R.string.cooking_load_error),
                 onRetry = viewModel::retryLoad,
             )
             is CookingUiState.Ready -> CookingScreen(

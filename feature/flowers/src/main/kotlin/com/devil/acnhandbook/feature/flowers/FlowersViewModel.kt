@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.flowers
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,8 @@ import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.flowers.BreedingStep
 import com.devil.acnhandbook.domain.flowers.CrossCalculationResult
+import com.devil.acnhandbook.domain.flowers.DefaultFlowerLabelFormatter
+import com.devil.acnhandbook.domain.flowers.FlowerLabelFormatter
 import com.devil.acnhandbook.domain.flowers.GeneticsEngine
 import com.devil.acnhandbook.domain.flowers.ParentVariant
 import com.devil.acnhandbook.domain.save.FlowerProgressSave
@@ -24,15 +27,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class FlowersTab(val label: String) {
-    Routes("培育路线"),
-    Calculator("配种计算"),
-    Guide("培育指南"),
+enum class FlowersTab(@get:StringRes val labelRes: Int) {
+    Routes(R.string.flowers_tab_routes),
+    Calculator(R.string.flowers_tab_calculator),
+    Guide(R.string.flowers_tab_guide),
 }
 
-enum class ParentSlot(val title: String) {
-    A("亲本 A"),
-    B("亲本 B"),
+enum class ParentSlot(@get:StringRes val titleRes: Int) {
+    A(R.string.flowers_parent_a),
+    B(R.string.flowers_parent_b),
 }
 
 data class SpeciesOption(
@@ -51,13 +54,14 @@ data class TargetColorOption(
 
 sealed interface FlowersUiState {
     data object Loading : FlowersUiState
-    data class Error(val message: String) : FlowersUiState
+    data class Error(val message: String?) : FlowersUiState
     data class Ready(
         val selectedTab: FlowersTab,
         val speciesOptions: List<SpeciesOption>,
         val selectedSpeciesId: String,
         val selectedSpecies: FlowerSpecies,
         val catalog: FlowerCatalog,
+        val labelFormatter: FlowerLabelFormatter,
         val targetOptions: List<TargetColorOption>,
         val selectedTargetColor: String,
         val routeSteps: List<BreedingStep>,
@@ -77,12 +81,29 @@ class FlowersViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
     private val progressRepository: ProgressRepository,
     private val savedStateHandle: SavedStateHandle,
+    private val labelFormatterFactory: FlowerLabelFormatterFactory,
 ) : ViewModel() {
+
+    constructor(
+        contentRepository: ContentDataSource,
+        progressRepository: ProgressRepository,
+        savedStateHandle: SavedStateHandle,
+    ) : this(
+        contentRepository = contentRepository,
+        progressRepository = progressRepository,
+        savedStateHandle = savedStateHandle,
+        labelFormatterFactory = FlowerLabelFormatterFactory { DefaultFlowerLabelFormatter },
+    )
 
     private sealed interface LoadState {
         data object Loading : LoadState
-        data class Error(val message: String) : LoadState
-        data class Loaded(val catalog: FlowerCatalog, val phenotypes: PhenotypeTable) : LoadState
+        data class Error(val message: String?) : LoadState
+        data class Loaded(
+            val catalog: FlowerCatalog,
+            val phenotypes: PhenotypeTable,
+            val localeKey: String,
+            val formatter: FlowerLabelFormatter,
+        ) : LoadState
     }
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
@@ -98,7 +119,7 @@ class FlowersViewModel @Inject constructor(
         when (load) {
             is LoadState.Loading -> FlowersUiState.Loading
             is LoadState.Error -> FlowersUiState.Error(load.message)
-            is LoadState.Loaded -> buildReadyState(load.catalog, load.phenotypes, flowerProgress)
+            is LoadState.Loaded -> buildReadyState(load, flowerProgress)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -245,29 +266,37 @@ class FlowersViewModel @Inject constructor(
         loadState.value = LoadState.Loading
         loadJob = viewModelScope.launch {
             try {
-                val loadedCatalog = contentRepository.loadCatalog()
-                loadState.value = if (loadedCatalog.flowers.species.isEmpty()) {
-                    LoadState.Error("花卉图鉴数据为空")
-                } else {
-                    LoadState.Loaded(loadedCatalog.flowers, loadedCatalog.phenotypes)
+                contentRepository.observeCatalog().collect { loadedCatalog ->
+                    val localeKey = contentRepository.activeLocaleKey.value
+                    variantsCache.clear()
+                    loadState.value = if (loadedCatalog.flowers.species.isEmpty()) {
+                        LoadState.Error(null)
+                    } else {
+                        LoadState.Loaded(
+                            catalog = loadedCatalog.flowers,
+                            phenotypes = loadedCatalog.phenotypes,
+                            localeKey = localeKey,
+                            formatter = labelFormatterFactory.create(localeKey),
+                        )
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
-                loadState.value = LoadState.Error(
-                    error.message ?: "无法读取花卉配置数据",
-                )
+                loadState.value = LoadState.Error(error.message)
             }
         }
     }
 
     private fun buildReadyState(
-        cat: FlowerCatalog,
-        table: PhenotypeTable,
+        loaded: LoadState.Loaded,
         flowerProgress: FlowerProgressSave,
     ): FlowersUiState {
+        val cat = loaded.catalog
+        val table = loaded.phenotypes
+        val formatter = loaded.formatter
         if (cat.species.isEmpty()) {
-            return FlowersUiState.Error("花卉图鉴数据为空")
+            return FlowersUiState.Error(null)
         }
 
         val speciesId = savedStateHandle.get<String>(KEY_SPECIES)
@@ -284,10 +313,10 @@ class FlowersViewModel @Inject constructor(
             ?: species.targets.firstOrNull().orEmpty()
         savedStateHandle[KEY_TARGET_COLOR] = targetColor
 
-        val (availableColors, variantsByColor) = variantsCache.getOrPut(speciesId) {
+        val (availableColors, variantsByColor) = variantsCache.getOrPut("${loaded.localeKey}:$speciesId") {
             val colors = GeneticsEngine.availableColors(speciesId, cat, table)
             colors to colors.associateWith { color ->
-                GeneticsEngine.variants(speciesId, color, cat, table)
+                GeneticsEngine.variants(speciesId, color, cat, table, formatter)
             }
         }
 
@@ -317,17 +346,17 @@ class FlowersViewModel @Inject constructor(
         }
 
         val targetOptions = species.targets.map { color ->
-            colorOption(speciesId, color, cat)
+            colorOption(speciesId, color, cat, formatter)
         }
         val calculatorColorOptions = availableColors.map { color ->
-            colorOption(speciesId, color, cat)
+            colorOption(speciesId, color, cat, formatter)
         }
         val routeSteps = if (targetColor.isNotEmpty()) {
-            GeneticsEngine.breedingRoute(speciesId, targetColor, cat, table)
+            GeneticsEngine.breedingRoute(speciesId, targetColor, cat, table, formatter)
         } else {
             emptyList()
         }
-        val calculation = GeneticsEngine.calculate(speciesId, parentA, parentB, cat, table)
+        val calculation = GeneticsEngine.calculate(speciesId, parentA, parentB, cat, table, formatter)
         val expanded = savedStateHandle.get<List<String>>(KEY_EXPANDED_COLORS).orEmpty().toSet()
 
         return FlowersUiState.Ready(
@@ -336,6 +365,7 @@ class FlowersViewModel @Inject constructor(
             selectedSpeciesId = speciesId,
             selectedSpecies = species,
             catalog = cat,
+            labelFormatter = formatter,
             targetOptions = targetOptions,
             selectedTargetColor = targetColor,
             routeSteps = routeSteps,
@@ -402,11 +432,12 @@ class FlowersViewModel @Inject constructor(
         speciesId: String,
         colorKey: String,
         cat: FlowerCatalog,
+        formatter: FlowerLabelFormatter,
     ): TargetColorOption {
         val color = cat.color(colorKey)
         return TargetColorOption(
             colorKey = colorKey,
-            label = GeneticsEngine.displayColorLabel(speciesId, colorKey, cat),
+            label = GeneticsEngine.displayColorLabel(speciesId, colorKey, cat, formatter),
             hex = color?.hex ?: "#888888",
             assetPath = flowerImageAsset(speciesId, colorKey),
         )

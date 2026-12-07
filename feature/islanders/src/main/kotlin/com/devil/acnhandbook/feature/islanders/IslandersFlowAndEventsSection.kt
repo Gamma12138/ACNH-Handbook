@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.islanders
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -43,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -122,13 +124,13 @@ internal fun FlowsTabContent(
             if (state.options.flowMode == FlowGuideMode.Villagers) {
                 item(key = "vf_hero") {
                     IslandersHeroIllustrationCard(
-                        kicker = "NEIGHBOR FRIENDSHIP ROUTE",
-                        title = "岛民相处流程",
-                        description = "从初次登岛到 150 点解锁照片判定，掌握每日问候、送礼加分与避坑要点",
+                        kicker = stringResource(R.string.islanders_flow_vf_eyebrow),
+                        title = stringResource(R.string.islanders_flow_vf_title),
+                        description = stringResource(R.string.islanders_flow_vf_desc),
                         pills = listOf(
-                            "${state.villagerFlow.phases.size} 个阶段",
-                            "30 点可送礼",
-                            "150 点抽照片",
+                            stringResource(R.string.islanders_flow_vf_pill_phases, state.villagerFlow.phases.size),
+                            stringResource(R.string.islanders_flow_vf_pill_gift),
+                            stringResource(R.string.islanders_flow_vf_pill_photo),
                         ),
                         imagePath = caseVillager?.icon,
                         imageDescription = caseVillager?.name,
@@ -172,17 +174,24 @@ internal fun FlowsTabContent(
                                     modifier = Modifier.weight(1f),
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    AcnhStatusTag(text = "示例邻居 · 点击查看图鉴", tone = AcnhTagTone.Accent)
+                                    AcnhStatusTag(
+                                        text = stringResource(R.string.islanders_flow_case_tag),
+                                        tone = AcnhTagTone.Accent,
+                                    )
                                     Text(
                                         text = caseVillager.nameEn
-                                            ?.takeIf { it.isNotBlank() }
+                                            ?.takeIf { it.isNotBlank() && !it.equals(caseVillager.name, ignoreCase = true) }
                                             ?.let { "${caseVillager.name} ($it)" }
                                             ?: caseVillager.name,
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
-                                        text = "喜欢 ${caseVillager.colors.joinToString("/")} · ${caseVillager.styles.joinToString("/")}",
+                                        text = stringResource(
+                                            R.string.islanders_flow_case_likes,
+                                            caseVillager.colors.joinToString("/"),
+                                            caseVillager.styles.joinToString("/"),
+                                        ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -200,7 +209,7 @@ internal fun FlowsTabContent(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = "每日相处节奏",
+                                    text = stringResource(R.string.islanders_flow_daily_routine_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -260,7 +269,11 @@ internal fun FlowsTabContent(
                                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
                                 ) {
                                     Text(
-                                        text = "古乃欣案例 · $note",
+                                        text = stringResource(
+                                            R.string.islanders_flow_case_note,
+                                            caseVillager?.name.orEmpty(),
+                                            note,
+                                        ),
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.padding(10.dp),
                                     )
@@ -281,7 +294,7 @@ internal fun FlowsTabContent(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = "送礼好感加分规则",
+                                    text = stringResource(R.string.islanders_flow_gifts_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -316,7 +329,7 @@ internal fun FlowsTabContent(
                 if (state.villagerFlow.cautions.isNotEmpty()) {
                     item(key = "vf_cautions") {
                         val penaltyRules = remember(state.villagerFlow.cautions) {
-                            state.villagerFlow.cautions.map(::parseCautionRule)
+                            state.villagerFlow.cautions.mapIndexed(::parseCautionRule)
                         }
                         Surface(
                             shape = MaterialTheme.shapes.medium,
@@ -327,25 +340,26 @@ internal fun FlowsTabContent(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = "会降低好感的做法",
+                                    text = stringResource(R.string.islanders_flow_cautions_title),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 penaltyRules.forEach { rule ->
+                                    val scoreLabel = rule.score ?: stringResource(R.string.islanders_caution_generic_score)
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                         verticalAlignment = Alignment.Top,
                                     ) {
                                         AcnhStatusTag(
-                                            text = rule.score,
-                                            tone = if (rule.score.startsWith("-")) AcnhTagTone.Caution else AcnhTagTone.Neutral,
+                                            text = scoreLabel,
+                                            tone = if (scoreLabel.startsWith("-")) AcnhTagTone.Caution else AcnhTagTone.Neutral,
                                             large = true,
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = rule.label,
+                                                text = stringResource(rule.labelRes),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.SemiBold,
                                             )
@@ -366,22 +380,25 @@ internal fun FlowsTabContent(
                     AcnhHeroSurface { palette ->
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             AcnhHeroEyebrowPill(
-                                text = "ISLAND MILESTONES",
+                                text = stringResource(R.string.islanders_flow_nf_eyebrow),
                                 palette = palette,
                                 showAccentDot = true,
                             )
                             Text(
-                                text = "NPC 解锁流程",
+                                text = stringResource(R.string.islanders_flow_nf_title),
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = palette.content,
                             )
                             Text(
-                                text = "沿着本体主线、免费更新与快乐家乐园 DLC 看清每一位角色何时会登场",
+                                text = stringResource(R.string.islanders_flow_nf_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = palette.content.copy(alpha = 0.88f),
                             )
-                            AcnhHeroEyebrowPill(text = "${state.npcFlow.phases.size} 段解锁路线", palette = palette)
+                            AcnhHeroEyebrowPill(
+                                text = stringResource(R.string.islanders_flow_nf_pill_phases, state.npcFlow.phases.size),
+                                palette = palette,
+                            )
                         }
                     }
                 }
@@ -437,24 +454,23 @@ private fun FriendshipMeterCard(
         }
     }
     val score = sliderState.value.roundToInt().coerceIn(0, 255)
-    val photoChanceText = remember(score) {
+    val photoChanceText = if (score < 150) {
+        stringResource(R.string.islanders_meter_photo_locked)
+    } else {
+        val pct = (6.0 + (score - 150) * 0.04).coerceAtMost(10.2)
+        String.format(Locale.US, "%.2f%%", pct)
+    }
+    val stageTitle = stringResource(
         when {
-            score < 150 -> "0% (需先达到 150 点)"
-            else -> {
-                val pct = (6.0 + (score - 150) * 0.04).coerceAtMost(10.2)
-                String.format(Locale.US, "%.2f%%", pct)
-            }
-        }
-    }
-    val stageTitle = when {
-        score < 30 -> "点头之交 (每天首次聊天 +1)"
-        score < 60 -> "解锁送礼 (包装与偏好可再加分)"
-        score < 100 -> "愿意向玩家出售物品"
-        score < 150 -> "可委托更改口头禅"
-        score < 200 -> "写真判定与专属动作解锁"
-        score < 255 -> "高阶好友 (可收购玩家物品)"
-        else -> "满好感好友 (照片判定达到峰值 10.2%)"
-    }
+            score < 30 -> R.string.islanders_meter_stage_0
+            score < 60 -> R.string.islanders_meter_stage_30
+            score < 100 -> R.string.islanders_meter_stage_60
+            score < 150 -> R.string.islanders_meter_stage_100
+            score < 200 -> R.string.islanders_meter_stage_150
+            score < 255 -> R.string.islanders_meter_stage_200
+            else -> R.string.islanders_meter_stage_255
+        },
+    )
 
     AcnhCard(cornerRadius = 16.dp) {
         Column(
@@ -467,7 +483,7 @@ private fun FriendshipMeterCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "好感度与照片概率模拟",
+                    text = stringResource(R.string.islanders_meter_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -491,7 +507,11 @@ private fun FriendshipMeterCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf(30 to "30 可送礼", 150 to "150 照片", 255 to "255 上限").forEach { (preset, label) ->
+                listOf(
+                    30 to R.string.islanders_meter_preset_30,
+                    150 to R.string.islanders_meter_preset_150,
+                    255 to R.string.islanders_meter_preset_255,
+                ).forEach { (preset, labelRes) ->
                     AcnhFilterChip(
                         selected = score == preset,
                         onClick = {
@@ -499,7 +519,7 @@ private fun FriendshipMeterCard(
                             onSaveScore(preset)
                         },
                         unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        label = { Text(label, maxLines = 1) },
+                        label = { Text(stringResource(labelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -509,7 +529,7 @@ private fun FriendshipMeterCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "单次回礼照片概率",
+                    text = stringResource(R.string.islanders_meter_chance_label),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -708,13 +728,16 @@ private fun FestivalsContent(
 
         item(key = "fest_hero") {
             val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-pyn"] }
+            val hemiName = stringResource(
+                if (state.hemisphere == Hemisphere.North) R.string.islanders_hemi_north else R.string.islanders_hemi_south,
+            )
             IslandersHeroIllustrationCard(
-                kicker = "ISLAND EVENT CALENDAR · ${year} 年",
-                title = "节日与季节商品",
-                description = "按${if (state.hemisphere == Hemisphere.North) "北半球" else "南半球"}日期自动换算 ${year} 年活动档期与 Nook Shopping 季节限定物品",
+                kicker = stringResource(R.string.islanders_events_hero_eyebrow, year),
+                title = stringResource(R.string.islanders_events_hero_title),
+                description = stringResource(R.string.islanders_events_hero_desc, year, hemiName),
                 pills = listOf(
-                    "${state.eventGuide.festivals.size} 个重点活动",
-                    "${state.eventGuide.shoppingEvents.size} 档限定商品",
+                    stringResource(R.string.islanders_events_pill_festivals, state.eventGuide.festivals.size),
+                    stringResource(R.string.islanders_events_pill_shopping, state.eventGuide.shoppingEvents.size),
                 ),
                 imagePath = heroNpc?.icon,
                 imageDescription = heroNpc?.name,
@@ -725,7 +748,7 @@ private fun FestivalsContent(
         item(key = "fest_month_filter") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "重点活动 (${filteredFestivals.size})",
+                    text = stringResource(R.string.islanders_events_festivals_header, filteredFestivals.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -740,10 +763,10 @@ private fun FestivalsContent(
         if (filteredFestivals.isEmpty()) {
             item(key = "fest_empty") {
                 AcnhEmptyState(
-                    title = "本月暂无重点节日",
-                    subtitle = "切换其他月份或点按下方恢复全年视图",
+                    title = stringResource(R.string.islanders_events_festivals_empty_title),
+                    subtitle = stringResource(R.string.islanders_events_festivals_empty_subtitle),
                     icon = AcnhIcons.CalendarToday,
-                    actionLabel = if (festivalMonth != null) "查看全年活动" else null,
+                    actionLabel = if (festivalMonth != null) stringResource(R.string.islanders_events_view_full_year) else null,
                     onAction = if (festivalMonth != null) { { onSetFestivalMonth(null) } } else null,
                 )
             }
@@ -765,7 +788,7 @@ private fun FestivalsContent(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
                 Text(
-                    text = "季节商品档期 (${filteredShopping.size} 档)",
+                    text = stringResource(R.string.islanders_events_shopping_header, filteredShopping.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -775,22 +798,22 @@ private fun FestivalsContent(
                     onSelect = onSetShoppingMonth,
                 )
                 val types = listOf(
-                    null to "全部",
-                    "furniture" to "家具",
-                    "clothing" to "服饰",
-                    "interior" to "室内",
-                    "tool" to "工具",
-                    "other" to "其他",
+                    null to R.string.islanders_shop_type_all,
+                    "furniture" to R.string.islanders_shop_type_furniture,
+                    "clothing" to R.string.islanders_shop_type_clothing,
+                    "interior" to R.string.islanders_shop_type_interior,
+                    "tool" to R.string.islanders_shop_type_tool,
+                    "other" to R.string.islanders_shop_type_other,
                 )
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    types.forEach { (key, label) ->
+                    types.forEach { (key, labelRes) ->
                         AcnhFilterChip(
                             selected = shoppingType == key,
                             onClick = { onSetShoppingType(key) },
-                            label = { Text(label) },
+                            label = { Text(stringResource(labelRes)) },
                         )
                     }
                 }
@@ -800,10 +823,10 @@ private fun FestivalsContent(
         if (filteredShopping.isEmpty()) {
             item(key = "shop_empty") {
                 AcnhEmptyState(
-                    title = "当前筛选下暂无季节限定商品",
-                    subtitle = "切换月份或物品类型后即可查看完整档期",
+                    title = stringResource(R.string.islanders_events_shopping_empty_title),
+                    subtitle = stringResource(R.string.islanders_events_shopping_empty_subtitle),
                     icon = AcnhIcons.CalendarToday,
-                    actionLabel = if (shoppingMonth != null || shoppingType != null) "重置筛选" else null,
+                    actionLabel = if (shoppingMonth != null || shoppingType != null) stringResource(R.string.islanders_reset_filters) else null,
                     onAction = if (shoppingMonth != null || shoppingType != null) {
                         {
                             onSetShoppingMonth(null)
@@ -870,7 +893,7 @@ private fun FestivalCard(
                     AcnhStatusTag(text = tag, tone = AcnhTagTone.Accent)
                 }
                 Spacer(Modifier.weight(1f))
-                AcnhStatusTag(text = status.label, tone = statusTone)
+                AcnhStatusTag(text = stringResource(status.labelRes()), tone = statusTone)
             }
 
             Row(
@@ -884,24 +907,31 @@ private fun FestivalCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
-                    festival.nameEn?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    festival.nameEn
+                        ?.takeIf { !it.equals(festival.name, ignoreCase = true) }
+                        ?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                 }
                 Icon(
                     imageVector = if (expanded) AcnhIcons.ExpandLess else AcnhIcons.ExpandMore,
-                    contentDescription = if (expanded) "收起" else "展开",
+                    contentDescription = stringResource(if (expanded) R.string.islanders_collapse else R.string.islanders_expand),
                 )
             }
 
+            val locale = currentUiLocale()
+            val formattedRanges = EventCalendar.formatRanges(activeRanges, year, locale)
             val dateText = if (resolved.differsByHemisphere) {
-                "${if (hemisphere == Hemisphere.South) "南半球" else "北半球"} · ${EventCalendar.formatRanges(activeRanges, year)}"
+                val hemiLabel = stringResource(
+                    if (hemisphere == Hemisphere.South) R.string.islanders_hemi_south else R.string.islanders_hemi_north,
+                )
+                "$hemiLabel · $formattedRanges"
             } else {
-                EventCalendar.formatRanges(activeRanges, year)
+                formattedRanges
             }
             Text(
                 text = listOfNotNull(dateText, festival.time, festival.place).joinToString(" · "),
@@ -935,7 +965,11 @@ private fun FestivalCard(
                 ) {
                     HorizontalDivider()
                     if (festival.steps.isNotEmpty()) {
-                        Text("参与流程", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.islanders_festival_steps_title),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
                         festival.steps.forEachIndexed { i, step ->
                             Text("${i + 1}. $step", style = MaterialTheme.typography.bodySmall)
                         }
@@ -945,6 +979,13 @@ private fun FestivalCard(
                         guide.intro?.let { intro ->
                             Text(intro, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                         }
+                        val hemiShort = stringResource(
+                            if (hemisphere == Hemisphere.South) {
+                                R.string.islanders_hemi_south_short
+                            } else {
+                                R.string.islanders_hemi_north_short
+                            },
+                        )
                         guide.recipes.forEach { dish ->
                             Surface(
                                 shape = MaterialTheme.shapes.small,
@@ -967,8 +1008,23 @@ private fun FestivalCard(
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
                                         Text(dish.name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                                        Text("基础 (${if (hemisphere == Hemisphere.South) "南" else "北"}): ${if (hemisphere == Hemisphere.South) dish.baseSouth else dish.baseNorth}", style = MaterialTheme.typography.bodySmall)
-                                        Text("隐藏: ${dish.secret} → ${dish.secretReward}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                        Text(
+                                            text = stringResource(
+                                                R.string.islanders_festival_recipe_base,
+                                                hemiShort,
+                                                if (hemisphere == Hemisphere.South) dish.baseSouth else dish.baseNorth,
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                R.string.islanders_festival_recipe_secret,
+                                                dish.secret,
+                                                dish.secretReward,
+                                            ),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
                                     }
                                 }
                             }
@@ -997,7 +1053,7 @@ private fun FestivalCard(
                                         tint = MaterialTheme.colorScheme.error,
                                     )
                                     Text(
-                                        text = "容易错过",
+                                        text = stringResource(R.string.islanders_festival_tips_title),
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onErrorContainer,
@@ -1031,10 +1087,15 @@ private fun ShoppingEventCard(
     val resolved = remember(event.id, year) { EventCalendar.resolveShopping(event, year) }
     val activeRanges = if (hemisphere == Hemisphere.South) resolved.southern else resolved.northern
     val status = EventCalendar.statusOf(activeRanges, today, year)
+    val locale = currentUiLocale()
+    val formattedRanges = EventCalendar.formatRanges(activeRanges, year, locale)
     val dateLabel = if (resolved.differsByHemisphere) {
-        "${if (hemisphere == Hemisphere.South) "南半球" else "北半球"} ${EventCalendar.formatRanges(activeRanges, year)}"
+        val hemiLabel = stringResource(
+            if (hemisphere == Hemisphere.South) R.string.islanders_hemi_south else R.string.islanders_hemi_north,
+        )
+        "$hemiLabel $formattedRanges"
     } else {
-        EventCalendar.formatRanges(activeRanges, year)
+        formattedRanges
     }
 
     AcnhCard(cornerRadius = 16.dp) {
@@ -1049,12 +1110,14 @@ private fun ShoppingEventCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(event.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    event.nameEn?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    event.nameEn
+                        ?.takeIf { !it.equals(event.name, ignoreCase = true) }
+                        ?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                 }
                 AcnhStatusTag(
-                    text = status.label,
+                    text = stringResource(status.labelRes()),
                     tone = when (status) {
                         EventStatus.Live -> AcnhTagTone.Positive
                         EventStatus.Upcoming -> AcnhTagTone.Accent
@@ -1118,12 +1181,12 @@ private fun RequestsContent(
         item(key = "req_hero") {
             val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-gul"] }
             IslandersHeroIllustrationCard(
-                kicker = "ISLAND REQUEST BOARD",
-                title = "NPC 委托清单",
-                description = "汇总特殊来访、岛民日常与度假区任务步骤与对应奖励",
+                kicker = stringResource(R.string.islanders_req_eyebrow),
+                title = stringResource(R.string.islanders_req_title),
+                description = stringResource(R.string.islanders_req_desc),
                 pills = listOf(
-                    "$totalRequests 条委托流程",
-                    "${state.eventGuide.requestGroups.size} 类来源",
+                    stringResource(R.string.islanders_req_pill_count, totalRequests),
+                    stringResource(R.string.islanders_req_pill_groups, state.eventGuide.requestGroups.size),
                 ),
                 imagePath = heroNpc?.icon,
                 imageDescription = heroNpc?.name,
@@ -1189,12 +1252,15 @@ private fun RequestAccordionCard(
                 }
                 Icon(
                     imageVector = if (expanded) AcnhIcons.ExpandLess else AcnhIcons.ExpandMore,
-                    contentDescription = if (expanded) "收起" else "展开",
+                    contentDescription = stringResource(if (expanded) R.string.islanders_collapse else R.string.islanders_expand),
                 )
             }
 
             request.reward?.let { reward ->
-                AcnhStatusTag(text = "奖励 · $reward", tone = AcnhTagTone.Positive)
+                AcnhStatusTag(
+                    text = stringResource(R.string.islanders_req_reward_prefix, reward),
+                    tone = AcnhTagTone.Positive,
+                )
             }
 
             AnimatedVisibility(visible = expanded) {
@@ -1272,24 +1338,37 @@ private fun BirthdaysContent(
         }
 
         item(key = "bday_hero") {
+            val locale = currentUiLocale()
+            val formattedPlayerBday = playerBday?.let { BirthdayCalculator.formatMonthDay(it.month, it.day, locale) }
             AcnhHeroSurface { palette ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AcnhHeroEyebrowPill(text = "ISLAND BIRTHDAY CALENDAR", palette = palette, showAccentDot = true)
+                    AcnhHeroEyebrowPill(
+                        text = stringResource(R.string.islanders_bday_eyebrow),
+                        palette = palette,
+                        showAccentDot = true,
+                    )
                     Text(
-                        text = "生日日历",
+                        text = stringResource(R.string.islanders_bday_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content,
                     )
                     Text(
-                        text = "按月份浏览每位岛民生日，提前准备贺卡与包装礼物；设置玩家生日后还可查看倒计时与同天岛民",
+                        text = stringResource(R.string.islanders_bday_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AcnhHeroEyebrowPill(text = "${state.allVillagers.size} 位岛民生日", palette = palette)
                         AcnhHeroEyebrowPill(
-                            text = playerBday?.let { "我的生日 ${it.month}月${it.day}日" } ?: "尚未记录我的生日",
+                            text = stringResource(R.string.islanders_bday_pill_count, state.allVillagers.size),
+                            palette = palette,
+                        )
+                        AcnhHeroEyebrowPill(
+                            text = if (formattedPlayerBday != null) {
+                                stringResource(R.string.islanders_bday_pill_mine, formattedPlayerBday)
+                            } else {
+                                stringResource(R.string.islanders_bday_pill_unset)
+                            },
                             palette = palette,
                         )
                     }
@@ -1298,6 +1377,8 @@ private fun BirthdaysContent(
         }
 
         item(key = "bday_player_card") {
+            val locale = currentUiLocale()
+            val formattedPlayerBday = playerBday?.let { BirthdayCalculator.formatMonthDay(it.month, it.day, locale) }
             AcnhCard(cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier.padding(14.dp),
@@ -1310,16 +1391,20 @@ private fun BirthdaysContent(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = playerBday?.let { "我的生日 · ${it.month} 月 ${it.day} 日" } ?: "尚未设置玩家生日",
+                                text = if (formattedPlayerBday != null) {
+                                    stringResource(R.string.islanders_bday_card_mine, formattedPlayerBday)
+                                } else {
+                                    stringResource(R.string.islanders_bday_card_unset)
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = when (countdownDays) {
-                                    null -> "请前往设置保存你的生日，即可在此查看倒计时与同天过生日的岛民"
-                                    0 -> "今天就是你的生日，记得出门赴约听 K.K. 生日歌"
-                                    1 -> "距离你的生日还有 1 天 · 可前往设置调整"
-                                    else -> "距离你的生日还有 $countdownDays 天 · 可前往设置调整"
+                                    null -> stringResource(R.string.islanders_bday_msg_unset)
+                                    0 -> stringResource(R.string.islanders_bday_msg_today)
+                                    1 -> stringResource(R.string.islanders_bday_msg_tomorrow)
+                                    else -> stringResource(R.string.islanders_bday_msg_days, countdownDays)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1327,11 +1412,11 @@ private fun BirthdaysContent(
                         }
                         if (playerBday != null) {
                             AcnhOutlinedButton(onClick = onOpenSettings) {
-                                Text("去设置")
+                                Text(stringResource(R.string.islanders_bday_open_settings))
                             }
                         } else {
                             AcnhButton(onClick = onOpenSettings) {
-                                Text("去设置")
+                                Text(stringResource(R.string.islanders_bday_open_settings))
                             }
                         }
                     }
@@ -1339,7 +1424,7 @@ private fun BirthdaysContent(
                     if (twinVillagers.isNotEmpty()) {
                         HorizontalDivider()
                         Text(
-                            text = "与你同天过生日的岛民 (${twinVillagers.size} 位)",
+                            text = stringResource(R.string.islanders_bday_twins_header, twinVillagers.size),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
@@ -1382,12 +1467,16 @@ private fun BirthdaysContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (selectedMonth == null) "本月出生的岛民" else "${browseMonth} 月出生的岛民",
+                        text = if (selectedMonth == null) {
+                            stringResource(R.string.islanders_bday_month_this)
+                        } else {
+                            stringResource(R.string.islanders_bday_month_other, formatIslanderMonthShort(browseMonth))
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "${monthVillagers.size} 位",
+                        text = stringResource(R.string.islanders_bday_month_count, monthVillagers.size),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1395,7 +1484,10 @@ private fun BirthdaysContent(
                 MonthFilterBar(
                     selectedMonth = selectedMonth,
                     includeAll = true,
-                    allLabel = "本月 (${state.today.monthValue}月)",
+                    allLabel = stringResource(
+                        R.string.islanders_bday_all_this_month,
+                        formatIslanderMonthShort(state.today.monthValue),
+                    ),
                     excludeMonth = state.today.monthValue,
                     onSelect = onSetBirthdayBrowseMonth,
                 )
@@ -1430,9 +1522,11 @@ private fun BirthdaysContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(villager.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            villager.nameEn?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                            villager.nameEn
+                                ?.takeIf { !it.equals(villager.name, ignoreCase = true) }
+                                ?.let {
+                                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                         }
                         Text(
                             text = listOfNotNull(villager.species, villager.personality).joinToString(" · "),
@@ -1441,7 +1535,11 @@ private fun BirthdaysContent(
                         )
                     }
                     AcnhStatusTag(
-                        text = if (isToday) "今天生日" else "${villager.birthdayDay} 日",
+                        text = if (isToday) {
+                            stringResource(R.string.islanders_bday_today_tag)
+                        } else {
+                            stringResource(R.string.islanders_bday_day_tag, villager.birthdayDay.toString())
+                        },
                         tone = if (isToday) AcnhTagTone.Positive else AcnhTagTone.Accent,
                         large = true,
                     )
@@ -1458,7 +1556,7 @@ private fun FlowModeSwitch(
     modifier: Modifier = Modifier,
 ) {
     AcnhSecondaryTabs(
-        options = FlowGuideMode.entries.map { it.label },
+        options = FlowGuideMode.entries.map { stringResource(it.labelRes) },
         selectedIndex = selected.ordinal,
         onSelect = { index ->
             FlowGuideMode.entries.getOrNull(index)?.let(onSelect)
@@ -1475,7 +1573,7 @@ private fun EventsModeSwitch(
     modifier: Modifier = Modifier,
 ) {
     AcnhSecondaryTabs(
-        options = EventsGuideMode.entries.map { it.label },
+        options = EventsGuideMode.entries.map { stringResource(it.labelRes) },
         selectedIndex = selected.ordinal,
         onSelect = { index ->
             EventsGuideMode.entries.getOrNull(index)?.let(onSelect)
@@ -1489,7 +1587,7 @@ private fun EventsModeSwitch(
 private fun MonthFilterBar(
     selectedMonth: Int?,
     includeAll: Boolean,
-    allLabel: String = "全年",
+    allLabel: String = stringResource(R.string.islanders_bday_all_year),
     excludeMonth: Int? = null,
     onSelect: (Int?) -> Unit,
 ) {
@@ -1511,7 +1609,7 @@ private fun MonthFilterBar(
                 AcnhFilterChip(
                     selected = selectedMonth == month,
                     onClick = { onSelect(if (selectedMonth == month && includeAll) null else month) },
-                    label = { Text("${month}月") },
+                    label = { Text(formatIslanderMonthShort(month)) },
                 )
             }
         }
@@ -1620,23 +1718,23 @@ private fun formatGiftScoreLabel(raw: String?): String {
 }
 
 private data class CautionRule(
-    val score: String,
-    val label: String,
+    val score: String?,
+    @get:StringRes val labelRes: Int,
     val detail: String,
 )
 
-private val DEDUCT_POINTS_REGEX = Regex("扣\\s*(\\d+)\\s*点")
+private val DEDUCT_POINTS_REGEX = Regex("(?:扣|subtract|deducts?|−|-)\\s*(\\d+)")
 
-private fun parseCautionRule(raw: String): CautionRule = when {
-    raw.contains("垃圾") -> CautionRule(score = "-2", label = "送垃圾作礼物", detail = raw)
-    raw.contains("寻宝") -> CautionRule(score = "-1", label = "寻宝超时未挖出", detail = raw)
-    raw.contains("推撞") || raw.contains("捕虫网") -> CautionRule(score = "-3", label = "持续推撞或网打", detail = raw)
-    raw.contains("同一天反复") -> CautionRule(score = "+0", label = "同日重复搭话", detail = raw)
+private fun parseCautionRule(index: Int, raw: String): CautionRule = when (index) {
+    0 -> CautionRule(score = "-2", labelRes = R.string.islanders_caution_trash, detail = raw)
+    1 -> CautionRule(score = "-1", labelRes = R.string.islanders_caution_treasure, detail = raw)
+    2 -> CautionRule(score = "-3", labelRes = R.string.islanders_caution_push, detail = raw)
+    3 -> CautionRule(score = "+0", labelRes = R.string.islanders_caution_repeat_chat, detail = raw)
     else -> {
         val points = DEDUCT_POINTS_REGEX.find(raw)?.groupValues?.getOrNull(1)
         CautionRule(
-            score = if (points != null) "-$points" else "扣分",
-            label = "负面互动",
+            score = points?.let { "-$it" },
+            labelRes = R.string.islanders_caution_generic_label,
             detail = raw,
         )
     }

@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,7 @@ internal fun ArtHeroHeader(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             AcnhHeroEyebrowPill(
-                text = "REDD'S ART CATALOGUE",
+                text = stringResource(R.string.museum_hero_art_eyebrow),
                 palette = palette,
                 showAccentDot = true,
             )
@@ -51,25 +52,29 @@ internal fun ArtHeroHeader(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "艺术品收集",
+                        text = stringResource(R.string.museum_hero_art_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content,
                     )
                     Text(
-                        text = "认准狐利真品，完善美术馆馆藏",
+                        text = stringResource(R.string.museum_hero_art_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
                     AcnhHeroEyebrowPill(
-                        text = "已捐赠 ${progress.artworksDonated} / ${progress.artworksTotal}",
+                        text = stringResource(
+                            R.string.museum_hero_donated_progress,
+                            progress.artworksDonated,
+                            progress.artworksTotal,
+                        ),
                         palette = palette,
                     )
                 }
 
                 AcnhAssetImage(
                     assetPath = "artworks/redd.webp",
-                    contentDescription = "狐利",
+                    contentDescription = stringResource(R.string.museum_hero_redd_cd),
                     modifier = Modifier.size(96.dp),
                 )
             }
@@ -88,7 +93,7 @@ internal fun CritterHeroHeader(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AcnhHeroEyebrowPill(
-                text = "ISLAND FIELD GUIDE",
+                text = stringResource(R.string.museum_hero_critter_eyebrow),
                 palette = palette,
                 showAccentDot = true,
             )
@@ -98,7 +103,7 @@ internal fun CritterHeroHeader(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "生物图鉴",
+                    text = stringResource(R.string.museum_hero_critter_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
@@ -108,9 +113,15 @@ internal fun CritterHeroHeader(
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "critter_hemisphere_subtitle",
                 ) { hemisphere ->
-                    val hemiText = if (hemisphere == Hemisphere.North) "北半球" else "南半球"
+                    val hemiText = stringResource(
+                        if (hemisphere == Hemisphere.North) {
+                            R.string.museum_hero_hemi_north
+                        } else {
+                            R.string.museum_hero_hemi_south
+                        },
+                    )
                     Text(
-                        text = "$hemiText · 按季节寻找全岛生物",
+                        text = stringResource(R.string.museum_hero_critter_subtitle, hemiText),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
@@ -118,7 +129,11 @@ internal fun CritterHeroHeader(
             }
 
             AcnhHeroEyebrowPill(
-                text = "已捐赠 ${progress.crittersDonated} / ${progress.crittersTotal}",
+                text = stringResource(
+                    R.string.museum_hero_donated_progress,
+                    progress.crittersDonated,
+                    progress.crittersTotal,
+                ),
                 palette = palette,
             )
 
@@ -128,19 +143,19 @@ internal fun CritterHeroHeader(
             ) {
                 CritterSpecimenBadge(
                     assetPath = "images/critters/fish-2257.webp",
-                    label = "鱼类 ${progress.fishTotal}",
+                    label = stringResource(R.string.museum_hero_badge_fish, progress.fishTotal),
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
                 CritterSpecimenBadge(
                     assetPath = "images/critters/bug-627.webp",
-                    label = "昆虫 ${progress.bugTotal}",
+                    label = stringResource(R.string.museum_hero_badge_bug, progress.bugTotal),
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
                 CritterSpecimenBadge(
                     assetPath = "images/critters/sea-2854.webp",
-                    label = "海洋 ${progress.seaTotal}",
+                    label = stringResource(R.string.museum_hero_badge_sea, progress.seaTotal),
                     palette = palette,
                     modifier = Modifier.weight(1f),
                 )
@@ -160,7 +175,7 @@ internal fun FossilHeroHeader(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             AcnhHeroEyebrowPill(
-                text = "PALEONTOLOGY WING",
+                text = stringResource(R.string.museum_hero_fossil_eyebrow),
                 palette = palette,
                 showAccentDot = true,
             )
@@ -175,25 +190,29 @@ internal fun FossilHeroHeader(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "化石收藏",
+                        text = stringResource(R.string.museum_hero_fossil_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content,
                     )
                     Text(
-                        text = "鉴定远古化石，补全恐龙骨架",
+                        text = stringResource(R.string.museum_hero_fossil_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
                     AcnhHeroEyebrowPill(
-                        text = "已捐赠 ${progress.fossilsDonated} / ${progress.fossilsTotal}",
+                        text = stringResource(
+                            R.string.museum_hero_donated_progress,
+                            progress.fossilsDonated,
+                            progress.fossilsTotal,
+                        ),
                         palette = palette,
                     )
                 }
 
                 AcnhAssetImage(
                     assetPath = "fossils/unassessed-fossil.webp",
-                    contentDescription = "未鉴定化石",
+                    contentDescription = stringResource(R.string.museum_hero_fossil_cd),
                     modifier = Modifier.size(92.dp),
                 )
             }

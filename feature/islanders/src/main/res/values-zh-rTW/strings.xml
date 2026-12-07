@@ -1,0 +1,360 @@
+<resources>
+    <string name="islanders_loading">正在載入島民與活動資料…</string>
+    <string name="islanders_load_error">無法讀取島民與活動資料</string>
+
+    <string name="islanders_tab_villagers">島民</string>
+    <string name="islanders_tab_today">今日</string>
+    <string name="islanders_tab_npcs">NPC</string>
+    <string name="islanders_tab_flows">流程</string>
+    <string name="islanders_tab_events">活動</string>
+
+    <string name="islanders_today_mode_dashboard">今日待辦</string>
+    <string name="islanders_today_mode_turnips">大頭菜預測</string>
+    <string name="islanders_npc_mode_active">NPC 圖鑑</string>
+    <string name="islanders_npc_mode_archive">非常駐檔案</string>
+    <string name="islanders_flow_mode_villagers">島民相處</string>
+    <string name="islanders_flow_mode_npcs">NPC 解鎖</string>
+    <string name="islanders_events_mode_festivals">節日活動</string>
+    <string name="islanders_events_mode_requests">NPC 委託</string>
+    <string name="islanders_events_mode_birthdays">生日日曆</string>
+
+    <string name="islanders_search_villagers_compact">搜尋島民…</string>
+    <string name="islanders_search_npcs_compact">搜尋 NPC…</string>
+    <string name="islanders_search_villagers">搜尋島民名稱、口頭禪、種族或個性</string>
+    <string name="islanders_search_npcs_active">搜尋 NPC 名稱、職責或地點</string>
+    <string name="islanders_search_npcs_archive">搜尋角色名、主機、作品或職責</string>
+
+    <string name="islanders_villagers_title">島民名單</string>
+    <string name="islanders_villagers_count_summary">符合 %1$d / %2$d 位</string>
+    <string name="islanders_villagers_empty_title">沒有符合條件的島民</string>
+    <string name="islanders_villagers_empty_subtitle">調整種族、個性、興趣或清除關鍵字後即可恢復瀏覽</string>
+    <string name="islanders_reset_filters_full">重設篩選條件</string>
+    <string name="islanders_reset_filters">重設篩選</string>
+
+    <string name="islanders_batch_mark_met">標為已相遇</string>
+    <string name="islanders_batch_mark_photo">已有照片</string>
+    <string name="islanders_batch_unmark_met">取消相遇</string>
+    <string name="islanders_batch_unmark_photo">取消照片</string>
+
+    <string name="islanders_villagers_hero_eyebrow">ISLANDER FIELD NOTES</string>
+    <string name="islanders_villagers_hero_title">島民圖鑑</string>
+    <string name="islanders_villagers_hero_subtitle">從初次打招呼到珍藏照片，記錄曾停留小島的每一位鄰居</string>
+    <string name="islanders_pill_residents">現居 %1$d / %2$d</string>
+    <string name="islanders_pill_met">相遇 %1$d / %2$d</string>
+    <string name="islanders_pill_photos">照片 %1$d / %2$d</string>
+
+    <string name="islanders_filter_attributes">屬性篩選</string>
+    <string name="islanders_filter_all_prefix">全部%1$s</string>
+    <string name="islanders_filter_resident_prefix">現居</string>
+    <string name="islanders_filter_resident_collected">現居島上</string>
+    <string name="islanders_filter_resident_missing">非現居</string>
+    <string name="islanders_filter_met_prefix">相遇</string>
+    <string name="islanders_filter_met_collected">已相遇</string>
+    <string name="islanders_filter_met_missing">未相遇</string>
+    <string name="islanders_filter_photo_prefix">照片</string>
+    <string name="islanders_filter_photo_collected">有照片</string>
+    <string name="islanders_filter_photo_missing">無照片</string>
+
+    <string name="islanders_tag_resident">現居</string>
+    <string name="islanders_tag_player">主角</string>
+    <string name="islanders_villager_hobby_prefix">興趣 %1$s</string>
+    <string name="islanders_quote_format">「%1$s」</string>
+    <string name="islanders_pill_action_met">已相遇</string>
+    <string name="islanders_pill_action_meet">相遇</string>
+    <string name="islanders_pill_action_has_photo">已有照片</string>
+    <string name="islanders_pill_action_photo">照片</string>
+
+    <string name="islanders_npc_tab_count">%1$s (%2$d)</string>
+    <string name="islanders_npc_active_title">島上熟悉的面孔</string>
+    <string name="islanders_npc_active_count_summary">符合 %1$d / %2$d 位</string>
+    <string name="islanders_npc_active_empty_title">沒有符合條件的 NPC</string>
+    <string name="islanders_npc_active_empty_subtitle">清除職責分類或關鍵字後再試</string>
+    <string name="islanders_npc_archive_empty_title">沒有符合條件的歷代角色</string>
+    <string name="islanders_npc_archive_empty_subtitle">調整平台、狀態或關鍵字後重試</string>
+    <string name="islanders_npc_archive_cameo_title">可透過 amiibo 邀請</string>
+    <string name="islanders_npc_archive_cameo_count">%1$d 位 · 快樂家樂園可獲照片</string>
+    <string name="islanders_npc_archive_cameo_subtitle">可邀請到鴿巢咖啡、巴獵島攝影棚或快樂家樂園</string>
+    <string name="islanders_npc_archive_absent_title">只留在舊時光</string>
+    <string name="islanders_npc_archive_absent_count">未在《集合啦！動物森友會》登場 (%1$d 位)</string>
+    <string name="islanders_npc_hero_eyebrow_active">ISLAND SERVICE DIRECTORY</string>
+    <string name="islanders_npc_hero_eyebrow_archive">LEGACY FRIENDS • SERIES ARCHIVE</string>
+    <string name="islanders_npc_hero_title_active">NPC 圖鑑</string>
+    <string name="islanders_npc_hero_title_archive">非常駐 NPC 檔案</string>
+    <string name="islanders_npc_hero_desc_active">整理服務處、商店、活動與度假區裡的熟悉面孔，記錄你遇見過誰</string>
+    <string name="islanders_npc_hero_desc_archive">N64 至 3DS 時期的舊友；%1$d 位可透過 amiibo 邀請並在快樂家樂園取得照片</string>
+    <string name="islanders_npc_pill_absent">舊檔 %1$d 位</string>
+    <string name="islanders_npc_filter_all_categories">全部職責</string>
+    <string name="islanders_npc_filter_all_platforms">全部主機</string>
+    <string name="islanders_archive_scope_all">全部舊檔</string>
+    <string name="islanders_archive_scope_cameo">amiibo 客串</string>
+    <string name="islanders_archive_scope_absent">本作完全缺席</string>
+    <string name="islanders_tag_amiibo_cameo">amiibo 客串</string>
+    <string name="islanders_tag_absent_acnh">本作完全缺席</string>
+    <string name="islanders_tag_legacy_card_note">早期主機作品登場 · 查看舊檔詳情</string>
+
+    <string name="islanders_hemi_north">北半球</string>
+    <string name="islanders_hemi_south">南半球</string>
+    <string name="islanders_hemi_north_short">北</string>
+    <string name="islanders_hemi_south_short">南</string>
+    <string name="islanders_today_hero_eyebrow">DAILY ISLAND BRIEF</string>
+    <string name="islanders_today_hero_time">%1$s · %2$s %3$d時</string>
+    <string name="islanders_today_hero_title">今日島務看板</string>
+    <string name="islanders_today_hero_subtitle">現居鄰居送禮速查、即將到來生日、此刻未捐緊迫生物與進行中活動</string>
+    <string name="islanders_today_pill_leaving">下月離開未捐 %1$d 種</string>
+    <string name="islanders_today_pill_events">活動 %1$d 項</string>
+    <string name="islanders_turnip_entry_title">本週大頭菜行情預測</string>
+    <string name="islanders_turnip_entry_cta">前往試算 →</string>
+    <string name="islanders_residents_gift_header">現居鄰居送禮速查 (%1$d/%2$d)</string>
+    <string name="islanders_residents_mark_cta">去標記現居</string>
+    <string name="islanders_residents_manage_cta">管理現居</string>
+    <string name="islanders_residents_empty_title">尚未標記現居小動物</string>
+    <string name="islanders_residents_empty_subtitle">在「島民」頁任意小動物詳情中開啟「現居島上」（最多 10 位），即可在此直接對照偏好顏色與安全禮物</string>
+    <string name="islanders_residents_empty_cta">前往島民名單</string>
+    <string name="islanders_birthdays_header">今日與近期生日</string>
+    <string name="islanders_birthdays_empty">未來兩週內暫無符合的現居鄰居或近期生日</string>
+    <string name="islanders_player_birthday_title">我的生日</string>
+    <string name="islanders_countdown_today">就是今天</string>
+    <string name="islanders_countdown_tomorrow">明天</string>
+    <string name="islanders_countdown_days">%1$d 天後</string>
+    <string name="islanders_urgent_header">此刻未捐生物提醒 (%1$d)</string>
+    <string name="islanders_urgent_leaving_tag">下月離開 %1$d</string>
+    <string name="islanders_urgent_empty">目前時段可出現的生物均已捐贈完成</string>
+    <string name="islanders_live_events_header">當季進行中活動</string>
+    <string name="islanders_tag_festival_live">節日進行中</string>
+    <string name="islanders_tag_nook_shopping">Nook 購物限定</string>
+
+    <string name="islanders_villager_fallback_role">居民</string>
+    <string name="islanders_gift_colors_prefix">偏好顏色：%1$s</string>
+    <string name="islanders_gift_styles_prefix">偏好風格：%1$s</string>
+    <string name="islanders_gift_any">任意</string>
+    <string name="islanders_gift_safe_hint">安全送禮：包裝非特產水果 (≥2)、大型已鑑定化石，或「%1$s / %2$s」服飾</string>
+    <string name="islanders_critter_kind_fish">魚類</string>
+    <string name="islanders_critter_kind_bug">昆蟲</string>
+    <string name="islanders_critter_kind_sea">海洋</string>
+    <string name="islanders_critter_leaving_tag">下月離開</string>
+    <string name="islanders_schedule_all_day">全天</string>
+    <string name="islanders_bells_format">%1$s 鈴錢</string>
+
+    <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
+    <string name="islanders_turnip_clear_week">清空本週</string>
+    <string name="islanders_turnip_setup_title">本週基礎設定</string>
+    <string name="islanders_turnip_sunday_label">週日曹賣買入價 (90–110)</string>
+    <string name="islanders_turnip_prev_pattern_label">上週價格走勢</string>
+    <string name="islanders_turnip_pattern_unknown">未知</string>
+    <string name="islanders_turnip_pattern_fluctuating">波動型</string>
+    <string name="islanders_turnip_pattern_large_spike">三期大漲</string>
+    <string name="islanders_turnip_pattern_decreasing">遞減型</string>
+    <string name="islanders_turnip_pattern_small_spike">四期小漲</string>
+    <string name="islanders_turnip_guaranteed">保底 ≥ %1$d</string>
+    <string name="islanders_turnip_potential_max">預期峰值 %1$d</string>
+    <string name="islanders_turnip_chart_title">半日預測區間圖</string>
+    <string name="islanders_turnip_chart_legend">陰影為預測區間 · 圓點為實際報價</string>
+    <string name="islanders_turnip_grid_header">週一至週六 AM/PM 報價錄入</string>
+    <string name="islanders_turnip_slot_entered">已填</string>
+    <string name="islanders_turnip_slot_placeholder">報價</string>
+    <string name="islanders_turnip_slot_am">%1$s AM</string>
+    <string name="islanders_turnip_slot_pm">%1$s PM</string>
+
+    <string-array name="islanders_turnip_days">
+        <item>週一</item>
+        <item>週二</item>
+        <item>週三</item>
+        <item>週四</item>
+        <item>週五</item>
+        <item>週六</item>
+    </string-array>
+
+    <string name="islanders_turnip_headline_inconsistent">目前報價與常規走勢不符</string>
+    <string name="islanders_turnip_headline_high">高機率為%1$s (%2$d%%)</string>
+    <string name="islanders_turnip_headline_most_likely">最可能：%1$s (%2$d%%)</string>
+    <string name="islanders_turnip_advice_inconsistent">請檢查週日買入價 (90–110) 或已輸入的半日價格是否有誤</string>
+    <string name="islanders_turnip_advice_no_data">填入週日曹賣買入價與週一至週六半日報價，即可縮小本週大頭菜走勢範圍</string>
+    <string name="islanders_turnip_advice_decreasing">高機率進入遞減型，建議盡早出貨或前往好友高價島止損</string>
+    <string name="islanders_turnip_advice_large_spike">重點留意 %1$s，有機會衝擊三期高點（最高 %2$d 鈴錢）</string>
+    <string name="islanders_turnip_advice_guaranteed_peak">本週保底不低於 %1$d 鈴錢，高點可重點關注 %2$s（最高 %3$d）</string>
+    <string name="islanders_turnip_advice_summary">預期峰值最高 %1$d 鈴錢，保底至少 %2$d 鈴錢，持續輸入半日報價可進一步收斂</string>
+
+    <string name="islanders_flow_vf_eyebrow">NEIGHBOR FRIENDSHIP ROUTE</string>
+    <string name="islanders_flow_vf_title">島民相處流程</string>
+    <string name="islanders_flow_vf_desc">從初次登島到 150 點解鎖照片判定，掌握每日問候、送禮加分與避坑要點</string>
+    <string name="islanders_flow_vf_pill_phases">%1$d 個階段</string>
+    <string name="islanders_flow_vf_pill_gift">30 點可送禮</string>
+    <string name="islanders_flow_vf_pill_photo">150 點抽照片</string>
+    <string name="islanders_flow_case_tag">範例鄰居 · 點按查看圖鑑</string>
+    <string name="islanders_flow_case_likes">喜歡 %1$s · %2$s</string>
+    <string name="islanders_flow_daily_routine_title">每日相處節奏</string>
+    <string name="islanders_flow_case_note">%1$s案例 · %2$s</string>
+    <string name="islanders_flow_gifts_title">送禮好感加分規則</string>
+    <string name="islanders_flow_cautions_title">會降低好感的做法</string>
+    <string name="islanders_caution_trash">送垃圾當禮物</string>
+    <string name="islanders_caution_treasure">尋寶超時未挖出</string>
+    <string name="islanders_caution_push">持續推撞或網打</string>
+    <string name="islanders_caution_repeat_chat">同日重複搭話</string>
+    <string name="islanders_caution_generic_score">扣分</string>
+    <string name="islanders_caution_generic_label">負面互動</string>
+
+    <string name="islanders_flow_nf_eyebrow">ISLAND MILESTONES</string>
+    <string name="islanders_flow_nf_title">NPC 解鎖流程</string>
+    <string name="islanders_flow_nf_desc">沿著本體主線、免費更新與快樂家樂園 DLC 看清每位角色何時登場</string>
+    <string name="islanders_flow_nf_pill_phases">%1$d 段解鎖路線</string>
+
+    <string name="islanders_meter_title">好感度與照片機率模擬</string>
+    <string name="islanders_meter_photo_locked">0% (需先達到 150 點)</string>
+    <string name="islanders_meter_stage_0">點頭之交 (每天首次聊天 +1)</string>
+    <string name="islanders_meter_stage_30">解鎖送禮 (包裝與偏好可再加分)</string>
+    <string name="islanders_meter_stage_60">願意向玩家出售物品</string>
+    <string name="islanders_meter_stage_100">可委託更改口頭禪</string>
+    <string name="islanders_meter_stage_150">照片判定與專屬表情解鎖</string>
+    <string name="islanders_meter_stage_200">高階好友 (可收購玩家物品)</string>
+    <string name="islanders_meter_stage_255">滿好感好友 (照片判定達峰值 10.2%)</string>
+    <string name="islanders_meter_preset_30">30 可送禮</string>
+    <string name="islanders_meter_preset_150">150 照片</string>
+    <string name="islanders_meter_preset_255">255 上限</string>
+    <string name="islanders_meter_chance_label">單次回禮照片機率</string>
+
+    <string name="islanders_events_hero_eyebrow">ISLAND EVENT CALENDAR · %1$d 年</string>
+    <string name="islanders_events_hero_title">節日與季節商品</string>
+    <string name="islanders_events_hero_desc">依%2$s日期自動換算 %1$d 年活動檔期與 Nook Shopping 季節限定物品</string>
+    <string name="islanders_events_pill_festivals">%1$d 個重點活動</string>
+    <string name="islanders_events_pill_shopping">%1$d 檔限定商品</string>
+    <string name="islanders_events_festivals_header">重點活動 (%1$d)</string>
+    <string name="islanders_events_festivals_empty_title">本月暫無重點節日</string>
+    <string name="islanders_events_festivals_empty_subtitle">切換其他月份或點按下方恢復全年檢視</string>
+    <string name="islanders_events_view_full_year">查看全年活動</string>
+    <string name="islanders_events_shopping_header">季節商品檔期 (%1$d 檔)</string>
+    <string name="islanders_events_shopping_empty_title">目前篩選下暫無季節限定商品</string>
+    <string name="islanders_events_shopping_empty_subtitle">切換月份或物品類型後即可查看完整檔期</string>
+    <string name="islanders_shop_type_all">全部</string>
+    <string name="islanders_shop_type_furniture">家具</string>
+    <string name="islanders_shop_type_clothing">服飾</string>
+    <string name="islanders_shop_type_interior">室內</string>
+    <string name="islanders_shop_type_tool">工具</string>
+    <string name="islanders_shop_type_other">其他</string>
+    <string name="islanders_event_status_live">進行中</string>
+    <string name="islanders_event_status_upcoming">即將開始</string>
+    <string name="islanders_event_status_ended">已結束</string>
+    <string name="islanders_expand">展開</string>
+    <string name="islanders_collapse">收合</string>
+    <string name="islanders_festival_steps_title">參與流程</string>
+    <string name="islanders_festival_recipe_base">基礎 (%1$s): %2$s</string>
+    <string name="islanders_festival_recipe_secret">隱藏: %1$s → %2$s</string>
+    <string name="islanders_festival_tips_title">容易錯過</string>
+
+    <string name="islanders_req_eyebrow">ISLAND REQUEST BOARD</string>
+    <string name="islanders_req_title">NPC 委託清單</string>
+    <string name="islanders_req_desc">彙整特殊來訪、島民日常與度假區任務步驟與對應獎勵</string>
+    <string name="islanders_req_pill_count">%1$d 條委託流程</string>
+    <string name="islanders_req_pill_groups">%1$d 類來源</string>
+    <string name="islanders_req_reward_prefix">獎勵 · %1$s</string>
+
+    <string name="islanders_bday_eyebrow">ISLAND BIRTHDAY CALENDAR</string>
+    <string name="islanders_bday_title">生日日曆</string>
+    <string name="islanders_bday_desc">依月份瀏覽每位島民生日，提前準備賀卡與包裝禮物；設定玩家生日後還可查看倒數與同天島民</string>
+    <string name="islanders_bday_pill_count">%1$d 位島民生日</string>
+    <string name="islanders_bday_pill_mine">我的生日 %1$s</string>
+    <string name="islanders_bday_pill_unset">尚未記錄我的生日</string>
+    <string name="islanders_bday_card_mine">我的生日 · %1$s</string>
+    <string name="islanders_bday_card_unset">尚未設定玩家生日</string>
+    <string name="islanders_bday_msg_unset">請前往設定儲存你的生日，即可在此查看倒數與同天過生日的島民</string>
+    <string name="islanders_bday_msg_today">今天就是你的生日，記得赴約聽 K.K. 生日歌</string>
+    <string name="islanders_bday_msg_tomorrow">距離你的生日還有 1 天 · 可前往設定調整</string>
+    <string name="islanders_bday_msg_days">距離你的生日還有 %1$d 天 · 可前往設定調整</string>
+    <string name="islanders_bday_open_settings">去設定</string>
+    <string name="islanders_bday_twins_header">與你同天過生日的島民 (%1$d 位)</string>
+    <string name="islanders_bday_month_this">本月出生的島民</string>
+    <string name="islanders_bday_month_other">%1$s出生的島民</string>
+    <string name="islanders_bday_month_count">%1$d 位</string>
+    <string name="islanders_bday_all_this_month">本月 (%1$s)</string>
+    <string name="islanders_bday_all_year">全年</string>
+    <string name="islanders_bday_today_tag">今天生日</string>
+    <string name="islanders_bday_day_tag">%1$s 日</string>
+
+    <string-array name="islanders_months_short">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+
+    <string name="islanders_detail_avatar_cd">%1$s頭像</string>
+    <string name="islanders_detail_tab_photo">居民照片</string>
+    <string name="islanders_detail_tab_house">房屋外觀</string>
+    <string name="islanders_detail_caption_house">島上住宅外觀</string>
+    <string name="islanders_detail_caption_photo_owned">照片已歸檔</string>
+    <string name="islanders_detail_caption_legacy">舊日檔案</string>
+    <string name="islanders_detail_house_cd">%1$s房屋外觀</string>
+    <string name="islanders_detail_photo_cd">%1$s照片</string>
+    <string name="islanders_detail_bday_today_suffix"> · 今天生日</string>
+    <string name="islanders_detail_bday_days_suffix"> · 還有 %1$d 天</string>
+    <string name="islanders_detail_label_birthday">生日</string>
+    <string name="islanders_detail_label_gender">性別</string>
+    <string name="islanders_detail_label_hobby">興趣</string>
+    <string name="islanders_detail_label_catchphrase">口頭禪</string>
+    <string name="islanders_detail_label_song">喜歡的歌</string>
+    <string name="islanders_detail_open_song">查看唱片 ›</string>
+    <string name="islanders_detail_label_style">風格</string>
+    <string name="islanders_detail_label_colors">偏好</string>
+    <string name="islanders_detail_unknown">未知</string>
+    <string name="islanders_detail_saying_title">照片座右銘</string>
+    <string name="islanders_detail_resident_remove">現居島上 (%1$d / %2$d) · 點按移出</string>
+    <string name="islanders_detail_resident_add">設為現居鄰居 (%1$d / %2$d)</string>
+    <string name="islanders_detail_resident_replace">替換現居鄰居 (已滿 %1$d / %2$d)</string>
+    <string name="islanders_detail_btn_met">已相遇</string>
+    <string name="islanders_detail_btn_mark_met">標記相遇</string>
+    <string name="islanders_detail_btn_has_photo">已有照片</string>
+    <string name="islanders_detail_btn_mark_photo">獲得照片</string>
+    <string name="islanders_replace_dialog_title">小島已住滿 10 位鄰居</string>
+    <string name="islanders_replace_dialog_cancel">取消</string>
+    <string name="islanders_replace_dialog_prompt">選擇一位要搬走的現居島民，為 %1$s 騰出空位</string>
+    <string name="islanders_replace_dialog_action">替換</string>
+
+    <string name="islanders_npc_portrait_cd">%1$s角色圖</string>
+    <string name="islanders_npc_label_role">職責</string>
+    <string name="islanders_npc_label_location">地點</string>
+    <string name="islanders_npc_label_species">種族</string>
+    <string name="islanders_npc_bday_unknown">生日不明</string>
+    <string name="islanders_npc_label_status">本作現況</string>
+    <string name="islanders_npc_label_services">服務內容</string>
+    <string name="islanders_npc_label_photo_source">照片來源</string>
+    <string name="islanders_npc_photo_source_sep">、</string>
+    <string name="islanders_npc_source_hhp">快樂家樂園 (amiibo 建別墅)</string>
+    <string name="islanders_npc_source_roost">鴿巢咖啡 (老闆贈禮)</string>
+    <string name="islanders_npc_source_nooklink">NookLink (狸點數兌換)</string>
+    <string name="islanders_npc_source_toyday">平安夜 (聖誕襪)</string>
+    <string name="islanders_npc_source_mayday">勞動節旅行 (迷宮獎勵)</string>
+    <string name="islanders_npc_unlock_title">初次相遇與解鎖條件</string>
+    <string name="islanders_npc_tip_default_title">機制提示</string>
+    <string name="islanders_npc_history_title">歷代作品檔案</string>
+    <string name="islanders_npc_no_photo_note">該角色在本作無官方照片道具，僅可記錄相遇</string>
+    <string name="islanders_npc_absent_note">該角色僅在早期主機作品登場，本作無法記錄相遇與照片</string>
+
+    <string name="islanders_filter_sheet_title">篩選島民條件</string>
+    <string name="islanders_filter_sheet_reset">全部重設</string>
+    <string name="islanders_filter_sheet_personality">個性</string>
+    <string name="islanders_filter_sheet_gender">性別</string>
+    <string name="islanders_filter_sheet_hobby">興趣</string>
+    <string name="islanders_filter_sheet_birthday_month">生日月份</string>
+    <string name="islanders_filter_sheet_species">種族 (%1$d 種)</string>
+    <string name="islanders_filter_sheet_apply">查看符合結果 (%1$d 位)</string>
+
+    <string name="zodiac_aries">牡羊座</string>
+    <string name="zodiac_taurus">金牛座</string>
+    <string name="zodiac_gemini">雙子座</string>
+    <string name="zodiac_cancer">巨蟹座</string>
+    <string name="zodiac_leo">獅子座</string>
+    <string name="zodiac_virgo">處女座</string>
+    <string name="zodiac_libra">天秤座</string>
+    <string name="zodiac_scorpio">天蠍座</string>
+    <string name="zodiac_sagittarius">射手座</string>
+    <string name="zodiac_capricorn">摩羯座</string>
+    <string name="zodiac_aquarius">水瓶座</string>
+    <string name="zodiac_pisces">雙魚座</string>
+</resources>

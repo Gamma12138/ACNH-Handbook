@@ -71,6 +71,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -212,7 +213,7 @@ internal fun SongsScreen(
                 )
                 AcnhSearchField(
                     query = state.filters.query,
-                    placeholder = "搜索唱片中文名或英文名",
+                    placeholder = stringResource(R.string.songs_search_placeholder),
                     onQueryChange = onQueryChange,
                     modifier = Modifier.weight(1f),
                 )
@@ -226,7 +227,7 @@ internal fun SongsScreen(
             ) {
                 AcnhSearchField(
                     query = state.filters.query,
-                    placeholder = "搜索唱片中文名或英文名",
+                    placeholder = stringResource(R.string.songs_search_placeholder),
                     onQueryChange = onQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -285,14 +286,17 @@ internal fun SongsScreen(
                 }
 
                 item(span = { GridItemSpan(maxLineSpan) }, key = "songs_heading") {
-                    val statusHeading = when (state.filters.status) {
-                        SongStatusFilter.All -> "全部唱片"
-                        SongStatusFilter.Owned -> "已拥有唱片"
-                        SongStatusFilter.Missing -> "待收集唱片"
-                    }
+                    val statusHeading = stringResource(
+                        when (state.filters.status) {
+                            SongStatusFilter.All -> R.string.songs_heading_all
+                            SongStatusFilter.Owned -> R.string.songs_heading_owned
+                            SongStatusFilter.Missing -> R.string.songs_heading_missing
+                        },
+                    )
+                    val moodLabel = state.filters.mood?.let { stringResource(it.labelRes()) }
                     AcnhCollectionCountHeader(
-                        title = state.filters.mood?.let { "$statusHeading · ${it.label}" } ?: statusHeading,
-                        countSummary = "匹配 ${state.songs.size} / ${state.totalCount} 张",
+                        title = if (moodLabel != null) "$statusHeading · $moodLabel" else statusHeading,
+                        countSummary = stringResource(R.string.songs_count_summary, state.songs.size, state.totalCount),
                         batchActive = batchMode,
                         onEnterBatchMode = if (state.songs.isNotEmpty()) {
                             { batchMode = true }
@@ -305,10 +309,10 @@ internal fun SongsScreen(
                 if (state.songs.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "songs_empty") {
                         AcnhEmptyState(
-                            title = "没有符合条件的唱片",
-                            subtitle = "试试清除搜索词或切换全部唱片浏览",
+                            title = stringResource(R.string.songs_empty_title),
+                            subtitle = stringResource(R.string.songs_empty_subtitle),
                             icon = AcnhIcons.Songs,
-                            actionLabel = if (state.filters.hasAnyFilter) "查看全部唱片" else null,
+                            actionLabel = if (state.filters.hasAnyFilter) stringResource(R.string.songs_empty_action) else null,
                             onAction = if (state.filters.hasAnyFilter) onResetFilters else null,
                         )
                     }
@@ -358,7 +362,7 @@ internal fun SongsScreen(
                 },
                 actions = listOf(
                     AcnhBatchAction(
-                        label = "标为已拥有",
+                        label = stringResource(R.string.songs_batch_mark_owned),
                         emphasized = true,
                         onClick = {
                             onBatchSetOwned(selectedBatchIds, true)
@@ -367,7 +371,7 @@ internal fun SongsScreen(
                         },
                     ),
                     AcnhBatchAction(
-                        label = "取消拥有",
+                        label = stringResource(R.string.songs_batch_unmark_owned),
                         onClick = {
                             onBatchSetOwned(selectedBatchIds, false)
                             selectedBatchIds = emptySet()
@@ -427,18 +431,18 @@ private fun SongsHeroHeader(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "K.K. 唱片收藏",
+                        text = stringResource(R.string.songs_hero_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content,
                     )
                     Text(
-                        text = "收集岛上现场旋律，填满你的唱片架",
+                        text = stringResource(R.string.songs_hero_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
                     AcnhHeroEyebrowPill(
-                        text = "已拥有 $ownedCount / $totalCount",
+                        text = stringResource(R.string.songs_hero_owned, ownedCount, totalCount),
                         palette = palette,
                     )
                 }
@@ -461,7 +465,7 @@ private fun SongsStatusSegmentedRow(
     compact: Boolean = false,
 ) {
     AcnhSegmentedTabs(
-        options = SongStatusFilter.entries.map { it.label },
+        options = SongStatusFilter.entries.map { stringResource(it.labelRes) },
         selectedIndex = SongStatusFilter.entries.indexOf(selected).coerceAtLeast(0),
         onSelect = { index ->
             SongStatusFilter.entries.getOrNull(index)?.let(onSelect)
@@ -503,7 +507,7 @@ private fun SongsControlsRow(
                 leadingIcon = {
                     Icon(AcnhIcons.Shuffle, contentDescription = null, modifier = Modifier.size(16.dp))
                 },
-                label = { Text("随机金曲") },
+                label = { Text(stringResource(R.string.songs_random_pick)) },
                 role = Role.Button,
             )
 
@@ -514,9 +518,9 @@ private fun SongsControlsRow(
             )
 
             AcnhDropdownFilterChip(
-                label = filters.sort.label,
+                label = stringResource(filters.sort.labelRes),
                 selected = filters.sort != SongSortOrder.Default,
-                options = SongSortOrder.entries.map { it to it.label },
+                options = SongSortOrder.entries.map { it to stringResource(it.labelRes) },
                 current = filters.sort,
                 onSelect = onSortOrderChange,
             )
@@ -534,20 +538,22 @@ private fun MoodFilterDropdownChip(
     moodCounts: Map<SongMood, Int>,
     onSelectMood: (SongMood?) -> Unit,
 ) {
-    val options = remember(moodCounts) {
+    val allMoodCountLabel = stringResource(R.string.songs_mood_all_count, moodCounts.values.sum())
+    val moodLabels = SongMood.entries.associateWith { stringResource(it.labelRes()) }
+    val options = remember(moodCounts, allMoodCountLabel, moodLabels) {
         buildList<Pair<SongMood?, String>> {
-            add(null to "全部心情 (${moodCounts.values.sum()})")
+            add(null to allMoodCountLabel)
             SongMood.entries.filter { it.isSaturdayMood }.forEach { mood ->
-                add(mood to "${mood.label} (${moodCounts[mood] ?: 0})")
+                add(mood to "${moodLabels[mood]} (${moodCounts[mood] ?: 0})")
             }
             SongMood.entries.filterNot { it.isSaturdayMood }.forEach { mood ->
-                add(mood to "${mood.label} (${moodCounts[mood] ?: 0})")
+                add(mood to "${moodLabels[mood]} (${moodCounts[mood] ?: 0})")
             }
         }
     }
 
     AcnhDropdownFilterChip(
-        label = selectedMood?.label ?: "全部心情",
+        label = selectedMood?.let { moodLabels[it] } ?: stringResource(R.string.songs_mood_all),
         selected = selectedMood != null,
         options = options,
         current = selectedMood,
@@ -605,7 +611,7 @@ private fun SongAlbumCard(
             ) {
                 AcnhAssetImage(
                     assetPath = song.icon,
-                    contentDescription = "${song.name}专辑封面",
+                    contentDescription = stringResource(R.string.songs_cover_cd, song.name),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -639,7 +645,7 @@ private fun SongAlbumCard(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = AcnhIcons.Check,
-                                contentDescription = "已拥有",
+                                contentDescription = stringResource(R.string.songs_card_owned),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(15.dp),
                             )
@@ -656,10 +662,11 @@ private fun SongAlbumCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val showEn = song.nameEn?.takeIf { !it.equals(song.name, ignoreCase = true) }
                 Text(
                     text = listOfNotNull(
-                        song.nameEn,
-                        if (fanCount > 0) "$fanCount 位岛民喜欢" else null,
+                        showEn,
+                        if (fanCount > 0) stringResource(R.string.songs_fan_count, fanCount) else null,
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -695,12 +702,14 @@ private fun SongAlbumCard(
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        text = when {
-                            batchMode && selected -> "已选中"
-                            batchMode -> "点击选择"
-                            owned -> "已拥有"
-                            else -> "未拥有"
-                        },
+                        text = stringResource(
+                            when {
+                                batchMode && selected -> R.string.songs_card_selected
+                                batchMode -> R.string.songs_card_tap_select
+                                owned -> R.string.songs_card_owned
+                                else -> R.string.songs_card_missing
+                            },
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (owned || selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = toggleFg,
@@ -869,18 +878,22 @@ private fun SongVinylDetailSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                song.nameEn?.let { AcnhStatusTag(text = it, tone = AcnhTagTone.Neutral, large = true) }
-                song.duration?.let { AcnhStatusTag(text = "时长 $it", tone = AcnhTagTone.Neutral, large = true) }
+                song.nameEn?.takeIf { !it.equals(song.name, ignoreCase = true) }?.let {
+                    AcnhStatusTag(text = it, tone = AcnhTagTone.Neutral, large = true)
+                }
+                song.duration?.let {
+                    AcnhStatusTag(text = stringResource(R.string.songs_detail_duration, it), tone = AcnhTagTone.Neutral, large = true)
+                }
                 songMood?.let { mood ->
                     val tone = when {
                         mood.isSaturdayMood -> AcnhTagTone.Accent
                         mood == SongMood.HiddenRequest -> AcnhTagTone.Caution
                         else -> AcnhTagTone.Positive
                     }
-                    AcnhStatusTag(text = mood.detailTag, tone = tone, large = true)
+                    AcnhStatusTag(text = stringResource(mood.detailTagRes()), tone = tone, large = true)
                 }
                 AcnhStatusTag(
-                    text = if (owned) "已收录唱片架" else "尚未拥有",
+                    text = stringResource(if (owned) R.string.songs_detail_shelved else R.string.songs_detail_not_owned),
                     tone = if (owned) AcnhTagTone.Positive else AcnhTagTone.Neutral,
                     large = true,
                 )
@@ -912,12 +925,14 @@ private fun SongVinylDetailSheet(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = if (mood.isSaturdayMood) "周六点歌心情" else "获取方式",
+                            text = stringResource(
+                                if (mood.isSaturdayMood) R.string.songs_detail_mood_title else R.string.songs_detail_obtain_title,
+                            ),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = mood.promptHint,
+                            text = stringResource(mood.promptHintRes()),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -936,7 +951,7 @@ private fun SongVinylDetailSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "最喜欢这首歌的岛民 (${fans.size} 位)",
+                            text = stringResource(R.string.songs_detail_fans_title, fans.size),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -993,7 +1008,7 @@ private fun SongVinylDetailSheet(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(if (spinning) "暂停唱盘" else "旋转唱盘")
+                    Text(stringResource(if (spinning) R.string.songs_vinyl_pause else R.string.songs_vinyl_spin))
                 }
 
                 if (owned) {
@@ -1010,7 +1025,7 @@ private fun SongVinylDetailSheet(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("已拥有")
+                        Text(stringResource(R.string.songs_card_owned))
                     }
                 } else {
                     AcnhButton(
@@ -1026,7 +1041,7 @@ private fun SongVinylDetailSheet(
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("标为已拥有")
+                        Text(stringResource(R.string.songs_detail_mark_owned))
                     }
                 }
             }
@@ -1089,7 +1104,7 @@ private fun VinylTurntableStage(
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
-                    onClickLabel = if (spinning) "暂停唱盘" else "旋转唱盘",
+                    onClickLabel = stringResource(if (spinning) R.string.songs_vinyl_pause else R.string.songs_vinyl_spin),
                     onClick = onToggleSpin,
                 )
                 .padding(vertical = 14.dp),
@@ -1452,20 +1467,25 @@ private fun SongSpectrumVisualizerCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "实况频谱 · ${spectrum?.bands ?: SongSpectrumCodec.DEFAULT_BANDS} 频段",
+                    text = stringResource(
+                        R.string.songs_spectrum_title,
+                        spectrum?.bands ?: SongSpectrumCodec.DEFAULT_BANDS,
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = when (spectrumState) {
-                        SongSpectrumUiState.Idle, SongSpectrumUiState.Loading -> "加载中"
-                        SongSpectrumUiState.Unavailable -> "暂无频谱数据"
-                        is SongSpectrumUiState.Ready -> when {
-                            isScrubbing -> "拖动预览"
-                            spinning -> "静音视觉模拟"
-                            else -> "已暂停"
-                        }
-                    },
+                    text = stringResource(
+                        when (spectrumState) {
+                            SongSpectrumUiState.Idle, SongSpectrumUiState.Loading -> R.string.songs_spectrum_loading
+                            SongSpectrumUiState.Unavailable -> R.string.songs_spectrum_unavailable
+                            is SongSpectrumUiState.Ready -> when {
+                                isScrubbing -> R.string.songs_spectrum_scrubbing
+                                spinning -> R.string.songs_spectrum_simulating
+                                else -> R.string.songs_spectrum_paused
+                            }
+                        },
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1614,4 +1634,37 @@ private fun formatSpectrumTime(seconds: Int): String {
     val mins = safe / 60
     val secs = safe % 60
     return "%02d:%02d".format(mins, secs)
+}
+
+private fun SongMood.labelRes(): Int = when (this) {
+    SongMood.Good -> R.string.song_mood_good
+    SongMood.Grumpy -> R.string.song_mood_grumpy
+    SongMood.Lazy -> R.string.song_mood_lazy
+    SongMood.Blue -> R.string.song_mood_blue
+    SongMood.Unsure -> R.string.song_mood_unsure
+    SongMood.HiddenRequest -> R.string.song_mood_hidden
+    SongMood.FirstLive -> R.string.song_mood_first_live
+    SongMood.Birthday -> R.string.song_mood_birthday
+}
+
+private fun SongMood.detailTagRes(): Int = when (this) {
+    SongMood.Good -> R.string.song_mood_good_tag
+    SongMood.Grumpy -> R.string.song_mood_grumpy_tag
+    SongMood.Lazy -> R.string.song_mood_lazy_tag
+    SongMood.Blue -> R.string.song_mood_blue_tag
+    SongMood.Unsure -> R.string.song_mood_unsure_tag
+    SongMood.HiddenRequest -> R.string.song_mood_hidden_tag
+    SongMood.FirstLive -> R.string.song_mood_first_live_tag
+    SongMood.Birthday -> R.string.song_mood_birthday_tag
+}
+
+private fun SongMood.promptHintRes(): Int = when (this) {
+    SongMood.Good -> R.string.song_mood_good_hint
+    SongMood.Grumpy -> R.string.song_mood_grumpy_hint
+    SongMood.Lazy -> R.string.song_mood_lazy_hint
+    SongMood.Blue -> R.string.song_mood_blue_hint
+    SongMood.Unsure -> R.string.song_mood_unsure_hint
+    SongMood.HiddenRequest -> R.string.song_mood_hidden_hint
+    SongMood.FirstLive -> R.string.song_mood_first_live_hint
+    SongMood.Birthday -> R.string.song_mood_birthday_hint
 }

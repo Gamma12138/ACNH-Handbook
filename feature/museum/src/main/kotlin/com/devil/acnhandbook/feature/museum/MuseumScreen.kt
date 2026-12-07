@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.museum
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -150,9 +152,9 @@ fun MuseumScreen(
         MuseumTab.Fossils -> state.filters.fossilQuery
     }
     val searchPlaceholder = when (state.filters.selectedTab) {
-        MuseumTab.Artworks -> "搜索名画、雕塑、原作或真伪线索"
-        MuseumTab.Critters -> "搜索生物名称、地点或学名"
-        MuseumTab.Fossils -> "搜索化石名称或所属恐龙骨架组"
+        MuseumTab.Artworks -> stringResource(R.string.museum_search_artworks)
+        MuseumTab.Critters -> stringResource(R.string.museum_search_critters)
+        MuseumTab.Fossils -> stringResource(R.string.museum_search_fossils)
     }
     val onSearchChange: (String) -> Unit = when (state.filters.selectedTab) {
         MuseumTab.Artworks -> onArtworkQueryChange
@@ -305,9 +307,12 @@ fun MuseumScreen(
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
                     val (countTitle, countSummary) = when (state.filters.selectedTab) {
-                        MuseumTab.Artworks -> "艺术品" to "${state.artworks.size} / ${state.progress.artworksTotal} 件"
-                        MuseumTab.Critters -> "生物图鉴" to "${state.critters.size} / ${state.progress.crittersTotal} 种"
-                        MuseumTab.Fossils -> "化石收藏" to "${state.fossils.size} / ${state.progress.fossilsTotal} 个"
+                        MuseumTab.Artworks -> stringResource(R.string.museum_count_title_artworks) to
+                            stringResource(R.string.museum_count_artworks, state.artworks.size, state.progress.artworksTotal)
+                        MuseumTab.Critters -> stringResource(R.string.museum_count_title_critters) to
+                            stringResource(R.string.museum_count_critters, state.critters.size, state.progress.crittersTotal)
+                        MuseumTab.Fossils -> stringResource(R.string.museum_count_title_fossils) to
+                            stringResource(R.string.museum_count_fossils, state.fossils.size, state.progress.fossilsTotal)
                     }
                     AcnhCollectionCountHeader(
                         title = countTitle,
@@ -327,24 +332,24 @@ fun MuseumScreen(
                 ) {
                     when (state.filters.selectedTab) {
                         MuseumTab.Artworks -> AcnhEmptyState(
-                            title = "没有匹配的艺术品",
-                            subtitle = "调整搜索关键词或真伪/捐赠筛选条件试试看",
+                            title = stringResource(R.string.museum_empty_artworks_title),
+                            subtitle = stringResource(R.string.museum_empty_artworks_subtitle),
                             icon = AcnhIcons.Museum,
-                            actionLabel = "清除筛选",
+                            actionLabel = stringResource(R.string.museum_clear_filters),
                             onAction = onResetArtworkFilters,
                         )
                         MuseumTab.Critters -> AcnhEmptyState(
-                            title = "没有匹配的生物",
-                            subtitle = "当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物",
+                            title = stringResource(R.string.museum_empty_critters_title),
+                            subtitle = stringResource(R.string.museum_empty_critters_subtitle),
                             icon = AcnhIcons.Museum,
-                            actionLabel = "清除筛选",
+                            actionLabel = stringResource(R.string.museum_clear_filters),
                             onAction = onResetCritterFilters,
                         )
                         MuseumTab.Fossils -> AcnhEmptyState(
-                            title = "没有匹配的化石",
-                            subtitle = "调整搜索关键词或捐赠状态筛选试试看",
+                            title = stringResource(R.string.museum_empty_fossils_title),
+                            subtitle = stringResource(R.string.museum_empty_fossils_subtitle),
                             icon = AcnhIcons.Museum,
-                            actionLabel = "清除筛选",
+                            actionLabel = stringResource(R.string.museum_clear_filters),
                             onAction = onResetFossilFilters,
                         )
                     }
@@ -448,12 +453,12 @@ fun MuseumScreen(
                 },
                 actions = listOf(
                     AcnhBatchAction(
-                        label = "标为已捐赠",
+                        label = stringResource(R.string.museum_batch_mark_donated),
                         emphasized = true,
                         onClick = { applyBatchDonated(true) },
                     ),
                     AcnhBatchAction(
-                        label = "取消捐赠",
+                        label = stringResource(R.string.museum_batch_mark_undonated),
                         onClick = { applyBatchDonated(false) },
                     ),
                 ),
@@ -523,7 +528,7 @@ private fun MuseumTabRow(
     modifier: Modifier = Modifier,
 ) {
     AcnhSegmentedTabs(
-        options = MuseumTab.entries.map { it.label },
+        options = MuseumTab.entries.map { stringResource(it.labelRes) },
         selectedIndex = MuseumTab.entries.indexOf(selectedTab).coerceAtLeast(0),
         onSelect = { index ->
             MuseumTab.entries.getOrNull(index)?.let(onSelectTab)
@@ -547,7 +552,7 @@ private fun ArtworkFilterRow(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         AcnhSecondaryTabs(
-            options = ArtworkKindFilter.entries.map { it.label },
+            options = ArtworkKindFilter.entries.map { stringResource(it.labelRes()) },
             selectedIndex = ArtworkKindFilter.entries.indexOf(kind).coerceAtLeast(0),
             onSelect = { index ->
                 ArtworkKindFilter.entries.getOrNull(index)?.let(onKindChange)
@@ -571,7 +576,7 @@ private fun ArtworkFilterRow(
                     onClick = {
                         onForgeryChange(if (selected) ArtworkForgeryFilter.All else item)
                     },
-                    label = { Text(item.label) },
+                    label = { Text(stringResource(item.labelRes())) },
                 )
             }
             item {
@@ -605,23 +610,19 @@ private fun CritterFilterRow(
 ) {
     val isNowSelected = filters.critterMonth == currentMonth && filters.critterHour == currentHour
     val scheduleLabel = when {
-        filters.critterMonth != null && filters.critterHour != null ->
-            "${filters.critterMonth}月 ${filters.critterHour}时"
-        filters.critterMonth != null -> "${filters.critterMonth}月"
-        filters.critterHour != null -> "${filters.critterHour}时"
-        else -> "时段"
+        filters.critterMonth != null && filters.critterHour != null -> stringResource(
+            R.string.museum_schedule_month_hour,
+            formatShortMonth(filters.critterMonth),
+            formatHour(filters.critterHour),
+        )
+        filters.critterMonth != null -> formatShortMonth(filters.critterMonth)
+        filters.critterHour != null -> formatHour(filters.critterHour)
+        else -> stringResource(R.string.museum_critter_schedule_default)
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         AcnhSecondaryTabs(
-            options = CritterKindFilter.entries.map { item ->
-                when (item) {
-                    CritterKindFilter.All -> "全部"
-                    CritterKindFilter.Fish -> "鱼类"
-                    CritterKindFilter.Bug -> "昆虫"
-                    CritterKindFilter.Sea -> "海洋"
-                }
-            },
+            options = CritterKindFilter.entries.map { stringResource(it.labelRes()) },
             selectedIndex = CritterKindFilter.entries.indexOf(filters.critterKind).coerceAtLeast(0),
             onSelect = { index ->
                 CritterKindFilter.entries.getOrNull(index)?.let(onKindChange)
@@ -638,7 +639,7 @@ private fun CritterFilterRow(
                 AcnhFilterChip(
                     selected = isNowSelected,
                     onClick = onApplyNowPreset,
-                    label = { Text("此刻可抓") },
+                    label = { Text(stringResource(R.string.museum_critter_now)) },
                 )
             }
             item {
@@ -659,7 +660,7 @@ private fun CritterFilterRow(
                 AcnhFilterChip(
                     selected = filters.critterLeavingSoonOnly,
                     onClick = { onLeavingSoonChange(!filters.critterLeavingSoonOnly) },
-                    label = { Text("下月离开") },
+                    label = { Text(stringResource(R.string.museum_critter_leaving_soon)) },
                 )
             }
             item {
@@ -700,11 +701,11 @@ private fun FossilFilterRow(
             onStatusChange = onStatusChange,
         )
         AcnhDropdownFilterChip(
-            label = sort.label,
+            label = stringResource(sort.labelRes()),
             selected = sort != FossilSort.Number,
-            options = FossilSort.entries.map { it to it.label },
+            options = FossilSort.entries.map { it to stringResource(it.labelRes()) },
             current = sort,
-            trailingContentDescription = "选择排序方式",
+            trailingContentDescription = stringResource(R.string.museum_fossil_sort_menu_cd),
             onSelect = onSortChange,
         )
         if (hasActiveFilters) {
@@ -719,16 +720,16 @@ private fun DonationStatusMenuChip(
     onStatusChange: (DonationFilter) -> Unit,
 ) {
     val chipLabel = when (status) {
-        DonationFilter.All -> "捐赠状态"
-        DonationFilter.Missing -> "未捐赠"
-        DonationFilter.Donated -> "已捐赠"
+        DonationFilter.All -> stringResource(R.string.museum_donation_chip_default)
+        DonationFilter.Missing -> stringResource(R.string.museum_donation_missing)
+        DonationFilter.Donated -> stringResource(R.string.museum_donation_donated)
     }
     AcnhDropdownFilterChip(
         label = chipLabel,
         selected = status != DonationFilter.All,
-        options = DonationFilter.entries.map { it to it.label },
+        options = DonationFilter.entries.map { it to stringResource(it.labelRes()) },
         current = status,
-        trailingContentDescription = "选择捐赠状态",
+        trailingContentDescription = stringResource(R.string.museum_donation_menu_cd),
         onSelect = onStatusChange,
     )
 }
@@ -787,9 +788,23 @@ private fun ArtworkCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AcnhStatusTag(text = if (artwork.kind == "painting") "名画" else "雕塑")
                     AcnhStatusTag(
-                        text = if (artwork.isAlwaysGenuine) "绝无赝品" else "有赝品",
+                        text = stringResource(
+                            if (artwork.kind == "painting") {
+                                R.string.museum_art_kind_painting
+                            } else {
+                                R.string.museum_art_kind_sculpture
+                            },
+                        ),
+                    )
+                    AcnhStatusTag(
+                        text = stringResource(
+                            if (artwork.isAlwaysGenuine) {
+                                R.string.museum_art_forgery_genuine_only
+                            } else {
+                                R.string.museum_art_forgery_has_fake
+                            },
+                        ),
                         tone = if (artwork.isAlwaysGenuine) AcnhTagTone.Positive else AcnhTagTone.Caution,
                     )
                 }
@@ -829,9 +844,9 @@ private fun CritterCard(
     val availableNow = CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
     val leavingSoon = CritterSchedule.isLeavingNextMonth(critter, hemisphere, currentMonth)
     val kindLabel = when (critter.kind) {
-        "fish" -> "鱼类"
-        "bug" -> "昆虫"
-        "sea" -> "海洋"
+        "fish" -> stringResource(R.string.museum_critter_kind_fish)
+        "bug" -> stringResource(R.string.museum_critter_kind_bug)
+        "sea" -> stringResource(R.string.museum_critter_kind_sea)
         else -> critter.kind
     }
 
@@ -871,11 +886,14 @@ private fun CritterCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val shadowLabel = critter.shadow?.takeIf { it.isNotBlank() }?.let {
+                    stringResource(R.string.museum_critter_shadow_prefix, it)
+                }
                 val infoLine = listOfNotNull(
                     kindLabel,
                     critter.place,
                     critter.weather?.takeIf { it.isNotBlank() },
-                    critter.shadow?.takeIf { it.isNotBlank() }?.let { "鱼影$it" },
+                    shadowLabel,
                     critter.speed?.takeIf { it.isNotBlank() },
                 ).joinToString(" · ")
                 Text(
@@ -896,12 +914,20 @@ private fun CritterCard(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val monthLabel = formatShortMonth(currentMonth)
                     AcnhStatusTag(
-                        text = if (monthSpec.isNotBlank()) "${currentMonth}月 $monthSpec" else "${currentMonth}月休眠",
+                        text = if (monthSpec.isNotBlank()) {
+                            stringResource(R.string.museum_critter_month_active, monthLabel, formatScheduleSpec(monthSpec))
+                        } else {
+                            stringResource(R.string.museum_critter_month_inactive, monthLabel)
+                        },
                         tone = if (availableNow) AcnhTagTone.Positive else AcnhTagTone.Neutral,
                     )
                     if (leavingSoon) {
-                        AcnhStatusTag(text = "下月离开", tone = AcnhTagTone.Caution)
+                        AcnhStatusTag(
+                            text = stringResource(R.string.museum_critter_leaving_soon),
+                            tone = AcnhTagTone.Caution,
+                        )
                     }
                 }
             }
@@ -969,7 +995,7 @@ private fun FossilCard(
                 )
                 val meta = listOfNotNull(
                     fossil.group?.takeIf { it.isNotBlank() },
-                    "${formatBells(fossil.sell)} 铃钱",
+                    stringResource(R.string.museum_bells_format, formatBells(fossil.sell)),
                 ).joinToString(" · ")
                 Text(
                     text = meta,
@@ -1016,6 +1042,48 @@ private fun DonatedToggleChip(
         } else {
             null
         },
-        label = { Text(if (isDonated) "已捐" else "捐赠", maxLines = 1, softWrap = false) },
+        label = {
+            Text(
+                stringResource(if (isDonated) R.string.museum_chip_donated else R.string.museum_chip_donate),
+                maxLines = 1,
+                softWrap = false,
+            )
+        },
     )
+}
+
+@StringRes
+private fun DonationFilter.labelRes(): Int = when (this) {
+    DonationFilter.All -> R.string.museum_donation_all
+    DonationFilter.Missing -> R.string.museum_donation_missing
+    DonationFilter.Donated -> R.string.museum_donation_donated
+}
+
+@StringRes
+private fun ArtworkKindFilter.labelRes(): Int = when (this) {
+    ArtworkKindFilter.All -> R.string.museum_art_kind_all
+    ArtworkKindFilter.Painting -> R.string.museum_art_kind_painting
+    ArtworkKindFilter.Statue -> R.string.museum_art_kind_sculpture
+}
+
+@StringRes
+private fun ArtworkForgeryFilter.labelRes(): Int = when (this) {
+    ArtworkForgeryFilter.All -> R.string.museum_art_forgery_all
+    ArtworkForgeryFilter.HasFake -> R.string.museum_art_forgery_has_fake
+    ArtworkForgeryFilter.AlwaysGenuine -> R.string.museum_art_forgery_genuine_only
+}
+
+@StringRes
+private fun CritterKindFilter.labelRes(): Int = when (this) {
+    CritterKindFilter.All -> R.string.museum_critter_kind_all
+    CritterKindFilter.Fish -> R.string.museum_critter_kind_fish
+    CritterKindFilter.Bug -> R.string.museum_critter_kind_bug
+    CritterKindFilter.Sea -> R.string.museum_critter_kind_sea
+}
+
+@StringRes
+private fun FossilSort.labelRes(): Int = when (this) {
+    FossilSort.Number -> R.string.museum_fossil_sort_number
+    FossilSort.SellDesc -> R.string.museum_fossil_sort_price_desc
+    FossilSort.SellAsc -> R.string.museum_fossil_sort_price_asc
 }

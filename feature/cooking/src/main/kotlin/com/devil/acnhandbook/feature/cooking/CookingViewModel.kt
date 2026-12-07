@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.cooking
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,29 +24,29 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class CookingTab(val label: String) {
-    Recipes("料理食谱"),
-    Ingredients("食材图鉴"),
-    PantryMatch("冰箱反查"),
+enum class CookingTab(@get:StringRes val labelRes: Int) {
+    Recipes(R.string.cooking_tab_recipes),
+    Ingredients(R.string.cooking_tab_ingredients),
+    PantryMatch(R.string.cooking_tab_pantry),
 }
 
-enum class CookingCategoryFilter(val wire: String?, val label: String) {
-    All(null, "全部"),
-    Savory("savory", "咸味"),
-    Sweet("sweet", "甜味"),
+enum class CookingCategoryFilter(val wire: String?, @get:StringRes val labelRes: Int) {
+    All(null, R.string.cooking_category_all),
+    Savory("savory", R.string.cooking_category_savory),
+    Sweet("sweet", R.string.cooking_category_sweet),
 }
 
-enum class CookingStatusFilter(val label: String) {
-    All("全部"),
-    Learned("已学会"),
-    Unlearned("未学会"),
+enum class CookingStatusFilter(@get:StringRes val labelRes: Int) {
+    All(R.string.cooking_status_all),
+    Learned(R.string.cooking_status_learned),
+    Unlearned(R.string.cooking_status_unlearned),
 }
 
-enum class CookingSortOrder(val label: String) {
-    NameZh("中文名"),
-    IngredientsAsc("食材数量"),
-    SellDesc("售价从高到低"),
-    NameEn("英文名"),
+enum class CookingSortOrder(@get:StringRes val labelRes: Int) {
+    NameZh(R.string.cooking_sort_name),
+    IngredientsAsc(R.string.cooking_sort_ingredients_asc),
+    SellDesc(R.string.cooking_sort_sell_desc),
+    NameEn(R.string.cooking_sort_name_en),
 }
 
 data class IngredientAtlasGroupUi(
@@ -78,7 +79,7 @@ data class CookingFilterState(
 
 sealed interface CookingUiState {
     data object Loading : CookingUiState
-    data class Error(val message: String) : CookingUiState
+    data class Error(val message: String?) : CookingUiState
     data class Ready(
         val filters: CookingFilterState,
         val catalog: CookingCatalog,
@@ -108,7 +109,7 @@ class CookingViewModel @Inject constructor(
             val ingredientsByNameEn: Map<String, Ingredient>,
             val atlasGroups: List<IngredientAtlasGroupUi>,
         ) : LoadState
-        data class Failed(val message: String) : LoadState
+        data class Failed(val message: String?) : LoadState
     }
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
@@ -158,26 +159,27 @@ class CookingViewModel @Inject constructor(
         loadState.value = LoadState.Loading
         loadJob = viewModelScope.launch {
             try {
-                val catalog = contentRepository.loadCatalog()
-                val ingredientMap = catalog.cooking.ingredients.mapNotNull { ing ->
-                    ing.nameEn?.let { it to ing }
-                }.toMap()
-                val atlasGroups = catalog.cookingGroups.ingredientAtlasCategories.map { group ->
-                    IngredientAtlasGroupUi(
-                        id = group.id,
-                        label = group.label,
-                        ingredients = group.names.mapNotNull { ingredientMap[it] },
+                contentRepository.observeCatalog().collect { catalog ->
+                    val ingredientMap = catalog.cooking.ingredients.mapNotNull { ing ->
+                        ing.nameEn?.let { it to ing }
+                    }.toMap()
+                    val atlasGroups = catalog.cookingGroups.ingredientAtlasCategories.map { group ->
+                        IngredientAtlasGroupUi(
+                            id = group.id,
+                            label = group.label,
+                            ingredients = group.names.mapNotNull { ingredientMap[it] },
+                        )
+                    }
+                    loadState.value = LoadState.Loaded(
+                        catalog = catalog,
+                        ingredientsByNameEn = ingredientMap,
+                        atlasGroups = atlasGroups,
                     )
                 }
-                loadState.value = LoadState.Loaded(
-                    catalog = catalog,
-                    ingredientsByNameEn = ingredientMap,
-                    atlasGroups = atlasGroups,
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
-                loadState.value = LoadState.Failed(error.message ?: "无法加载料理图鉴数据")
+                loadState.value = LoadState.Failed(error.message)
             }
         }
     }

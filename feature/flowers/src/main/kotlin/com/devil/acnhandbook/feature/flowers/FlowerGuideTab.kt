@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -90,13 +91,13 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = "培育指南",
+                    text = stringResource(R.string.flowers_guide_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "动森花卉杂交、孟德尔基因记号与概率读法说明，点击条目可展开或收起",
+                    text = stringResource(R.string.flowers_guide_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -105,12 +106,12 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
 
         item(key = "topic_seed_bags") {
             GuideAccordionCard(
-                title = "从种子袋开始",
+                title = stringResource(R.string.flowers_guide_seed_title),
                 expanded = GuideTopicId.SeedBags.name in expandedTopics,
                 onToggle = { toggleTopic(GuideTopicId.SeedBags) },
             ) {
                 Text(
-                    text = "商店种子有固定的基因型。两株颜色一样的花可能携带不同基因，按路线保留指定步骤的新花",
+                    text = stringResource(R.string.flowers_guide_seed_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -119,13 +120,13 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
 
         item(key = "topic_alleles") {
             GuideAccordionCard(
-                title = "怎样读 AA、Aa、aa？",
+                title = stringResource(R.string.flowers_guide_alleles_title),
                 expanded = GuideTopicId.Alleles.name in expandedTopics,
                 onToggle = { toggleTopic(GuideTopicId.Alleles) },
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "每个位点有两个等位基因。杂交时，两株亲本各随机传下一个。以 Aa × Aa 为例，方格里四种配对机会相同：",
+                        text = stringResource(R.string.flowers_guide_alleles_intro),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -133,12 +134,12 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                     PunnettSquareTable()
 
                     Text(
-                        text = "所以 AA、Aa、aa 的概率分别是 ¼、½、¼。若两株都是 Aa Bb，要得到 AA BB，两个位点必须同时命中，概率为 ¼ × ¼ = 1/16",
+                        text = stringResource(R.string.flowers_guide_alleles_prob),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "本手册用 R、Y、W 依次表示游戏的前三个位点，玫瑰另有第四个位点 S。数字 0、1、2 表示这一对里有几个大写字母，例如 1110 写成 Rr-Yy-Ww-ss。花色要由该花种的整组基因查表确定",
+                        text = stringResource(R.string.flowers_guide_alleles_notation),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -148,12 +149,12 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
 
         item(key = "topic_watering") {
             GuideAccordionCard(
-                title = "成对种植，每天浇水",
+                title = stringResource(R.string.flowers_guide_watering_title),
                 expanded = GuideTopicId.PairingAndWatering.name in expandedTopics,
                 onToggle = { toggleTopic(GuideTopicId.PairingAndWatering) },
             ) {
                 Text(
-                    text = "将两株同种花相邻放置，与其他同种花隔开，周围至少留一个可生长的空格。进入花苞期后，浇水或下雨都能让花在次日有机会繁殖",
+                    text = stringResource(R.string.flowers_guide_watering_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -162,12 +163,12 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
 
         item(key = "topic_cloning") {
             GuideAccordionCard(
-                title = "区分杂交和克隆",
+                title = stringResource(R.string.flowers_guide_clone_title),
                 expanded = GuideTopicId.CrossVsClone.name in expandedTopics,
                 onToggle = { toggleTopic(GuideTopicId.CrossVsClone) },
             ) {
                 Text(
-                    text = "单株也可能繁殖出基因相同的克隆花。若两株亲本来自同一步骤，路线概率按分别培育的两株计算。只有在基因型已经确定时，用它的克隆株配对才一定得到同样的概率",
+                    text = stringResource(R.string.flowers_guide_clone_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -176,12 +177,12 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
 
         item(key = "topic_probability") {
             GuideAccordionCard(
-                title = "读懂概率",
+                title = stringResource(R.string.flowers_guide_prob_title),
                 expanded = GuideTopicId.ProbabilityMeaning.name in expandedTopics,
                 onToggle = { toggleTopic(GuideTopicId.ProbabilityMeaning) },
             ) {
                 Text(
-                    text = "路线给出一次成功杂交的结果分布。每天是否长出新花还受浇水等条件影响。计算器默认按普通杂交计算，金玫瑰的特殊条件请看金色路线",
+                    text = stringResource(R.string.flowers_guide_prob_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -190,7 +191,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
 
         item(key = "topic_seed_lookup") {
             GuideAccordionCard(
-                title = "全 ${state.catalog.species.size} 种花卉商店种子基因速查",
+                title = stringResource(R.string.flowers_guide_seed_lookup_title, state.catalog.species.size),
                 expanded = GuideTopicId.SeedLookup.name in expandedTopics,
                 onToggle = { toggleTopic(GuideTopicId.SeedLookup) },
             ) {
@@ -209,14 +210,23 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                 )
+                                val enSuffix = species.en
+                                    ?.takeIf { !it.equals(species.name, ignoreCase = true) }
+                                    ?.let { " ($it)" }
+                                    .orEmpty()
                                 Text(
-                                    text = "${species.name}${species.en?.let { " ($it)" }.orEmpty()}",
+                                    text = "${species.name}$enSuffix",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
                             val seedLine = species.seeds.entries.joinToString("  ·  ") { (colorKey, gene) ->
-                                val label = GeneticsEngine.displayColorLabel(speciesId, colorKey, state.catalog)
+                                val label = GeneticsEngine.displayColorLabel(
+                                    speciesId,
+                                    colorKey,
+                                    state.catalog,
+                                    state.labelFormatter,
+                                )
                                 "$label $gene (${GeneticsEngine.alleleFormula(gene)})"
                             }
                             Text(
@@ -246,7 +256,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "参考资料",
+                        text = stringResource(R.string.flowers_guide_references),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
@@ -266,7 +276,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                                 .heightIn(min = 48.dp),
                         ) {
                             Text(
-                                text = "花卉繁殖研究 ↗",
+                                text = stringResource(R.string.flowers_guide_ref_research),
                                 textAlign = TextAlign.Center,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -283,7 +293,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                                 .heightIn(min = 48.dp),
                         ) {
                             Text(
-                                text = "蓝玫瑰路线来源 ↗",
+                                text = stringResource(R.string.flowers_guide_ref_bluerose),
                                 textAlign = TextAlign.Center,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -334,7 +344,9 @@ private fun GuideAccordionCard(
                 )
                 Icon(
                     imageVector = if (expanded) AcnhIcons.ExpandLess else AcnhIcons.ExpandMore,
-                    contentDescription = if (expanded) "收起" else "展开",
+                    contentDescription = stringResource(
+                        if (expanded) R.string.flowers_guide_collapse else R.string.flowers_guide_expand,
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -360,7 +372,7 @@ private fun GuideAccordionCard(
 private fun PunnettSquareTable() {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = "Aa × Aa 的遗传方格",
+            text = stringResource(R.string.flowers_punnett_caption),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -370,7 +382,10 @@ private fun PunnettSquareTable() {
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                PunnettRow(cells = listOf("配子", "A", "a"), isHeaderRow = true)
+                PunnettRow(
+                    cells = listOf(stringResource(R.string.flowers_punnett_gamete), "A", "a"),
+                    isHeaderRow = true,
+                )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 PunnettRow(cells = listOf("A", "AA", "Aa"), isHeaderRow = false)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

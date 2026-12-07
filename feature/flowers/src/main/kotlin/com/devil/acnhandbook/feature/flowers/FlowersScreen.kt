@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
@@ -145,7 +146,7 @@ private fun FlowersSegmentedTabs(
     modifier: Modifier = Modifier,
 ) {
     AcnhSegmentedTabs(
-        options = FlowersTab.entries.map { it.label },
+        options = FlowersTab.entries.map { stringResource(it.labelRes) },
         selectedIndex = FlowersTab.entries.indexOf(selectedTab).coerceAtLeast(0),
         onSelect = { onSelectTab(FlowersTab.entries[it]) },
         compact = compact,

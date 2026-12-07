@@ -1,0 +1,360 @@
+<resources>
+    <string name="islanders_loading">住民とイベントデータを読み込み中…</string>
+    <string name="islanders_load_error">住民・イベントデータを読み込めませんでした</string>
+
+    <string name="islanders_tab_villagers">住民</string>
+    <string name="islanders_tab_today">今日</string>
+    <string name="islanders_tab_npcs">NPC</string>
+    <string name="islanders_tab_flows">攻略</string>
+    <string name="islanders_tab_events">イベント</string>
+
+    <string name="islanders_today_mode_dashboard">今日のまとめ</string>
+    <string name="islanders_today_mode_turnips">カブ価予測</string>
+    <string name="islanders_npc_mode_active">NPC 図鑑</string>
+    <string name="islanders_npc_mode_archive">過去作アーカイブ</string>
+    <string name="islanders_flow_mode_villagers">親密度ガイド</string>
+    <string name="islanders_flow_mode_npcs">NPC 解放順</string>
+    <string name="islanders_events_mode_festivals">季節イベント</string>
+    <string name="islanders_events_mode_requests">NPC お願い</string>
+    <string name="islanders_events_mode_birthdays">誕生日</string>
+
+    <string name="islanders_search_villagers_compact">住民を検索…</string>
+    <string name="islanders_search_npcs_compact">NPC を検索…</string>
+    <string name="islanders_search_villagers">名前・口ぐせ・種族・性格で検索</string>
+    <string name="islanders_search_npcs_active">NPC 名・役割・場所で検索</string>
+    <string name="islanders_search_npcs_archive">名前・機種・作品・役割で検索</string>
+
+    <string name="islanders_villagers_title">住民リスト</string>
+    <string name="islanders_villagers_count_summary">%1$d / %2$d 人</string>
+    <string name="islanders_villagers_empty_title">条件に合う住民がいません</string>
+    <string name="islanders_villagers_empty_subtitle">種族・性格・趣味の絞り込みや検索ワードを変更してみてください</string>
+    <string name="islanders_reset_filters_full">絞り込みを解除</string>
+    <string name="islanders_reset_filters">解除</string>
+
+    <string name="islanders_batch_mark_met">出会ったにする</string>
+    <string name="islanders_batch_mark_photo">写真あり</string>
+    <string name="islanders_batch_unmark_met">出会いを解除</string>
+    <string name="islanders_batch_unmark_photo">写真を解除</string>
+
+    <string name="islanders_villagers_hero_eyebrow">ISLANDER FIELD NOTES</string>
+    <string name="islanders_villagers_hero_title">住民図鑑</string>
+    <string name="islanders_villagers_hero_subtitle">初めてのあいさつから写真コレクションまで、島で暮らした仲間を記録</string>
+    <string name="islanders_pill_residents">住民 %1$d / %2$d</string>
+    <string name="islanders_pill_met">出会い %1$d / %2$d</string>
+    <string name="islanders_pill_photos">写真 %1$d / %2$d</string>
+
+    <string name="islanders_filter_attributes">絞り込み</string>
+    <string name="islanders_filter_all_prefix">すべての%1$s</string>
+    <string name="islanders_filter_resident_prefix">島に居住</string>
+    <string name="islanders_filter_resident_collected">現在の住民</string>
+    <string name="islanders_filter_resident_missing">未居住</string>
+    <string name="islanders_filter_met_prefix">出会い</string>
+    <string name="islanders_filter_met_collected">出会った</string>
+    <string name="islanders_filter_met_missing">未遭遇</string>
+    <string name="islanders_filter_photo_prefix">写真</string>
+    <string name="islanders_filter_photo_collected">写真あり</string>
+    <string name="islanders_filter_photo_missing">写真なし</string>
+
+    <string name="islanders_tag_resident">居住中</string>
+    <string name="islanders_tag_player">自分</string>
+    <string name="islanders_villager_hobby_prefix">趣味：%1$s</string>
+    <string name="islanders_quote_format">「%1$s」</string>
+    <string name="islanders_pill_action_met">出会った</string>
+    <string name="islanders_pill_action_meet">出会い</string>
+    <string name="islanders_pill_action_has_photo">写真あり</string>
+    <string name="islanders_pill_action_photo">写真</string>
+
+    <string name="islanders_npc_tab_count">%1$s (%2$d)</string>
+    <string name="islanders_npc_active_title">島のおなじみメンバー</string>
+    <string name="islanders_npc_active_count_summary">%1$d / %2$d 人</string>
+    <string name="islanders_npc_active_empty_title">条件に合う NPC がいません</string>
+    <string name="islanders_npc_active_empty_subtitle">カテゴリや検索ワードをクリアして再試行してください</string>
+    <string name="islanders_npc_archive_empty_title">該当する過去作キャラクターがいません</string>
+    <string name="islanders_npc_archive_empty_subtitle">機種・登場状況・検索ワードを変更してみてください</string>
+    <string name="islanders_npc_archive_cameo_title">amiibo で招待可能</string>
+    <string name="islanders_npc_archive_cameo_count">%1$d 人 · ハッピーホームパラダイスで写真入手可</string>
+    <string name="islanders_npc_archive_cameo_subtitle">喫茶ハトの巣・パニーの島・ハッピーホームパラダイスに招待できます</string>
+    <string name="islanders_npc_archive_absent_title">過去作のみ登場</string>
+    <string name="islanders_npc_archive_absent_count">『あつまれ どうぶつの森』未登場 (%1$d 人)</string>
+    <string name="islanders_npc_hero_eyebrow_active">ISLAND SERVICE DIRECTORY</string>
+    <string name="islanders_npc_hero_eyebrow_archive">LEGACY FRIENDS • SERIES ARCHIVE</string>
+    <string name="islanders_npc_hero_title_active">NPC 図鑑</string>
+    <string name="islanders_npc_hero_title_archive">過去作 NPC アーカイブ</string>
+    <string name="islanders_npc_hero_desc_active">案内所・お店・イベント・リゾートのキャラクターを一覧で記録</string>
+    <string name="islanders_npc_hero_desc_archive">N64〜3DS の懐かしい仲間たち。うち %1$d 人は amiibo 招待とハッピーホームパラダイスで写真入手可能</string>
+    <string name="islanders_npc_pill_absent">未登場 %1$d 人</string>
+    <string name="islanders_npc_filter_all_categories">すべての役割</string>
+    <string name="islanders_npc_filter_all_platforms">すべての機種</string>
+    <string name="islanders_archive_scope_all">すべて</string>
+    <string name="islanders_archive_scope_cameo">amiibo 招待</string>
+    <string name="islanders_archive_scope_absent">本作未登場</string>
+    <string name="islanders_tag_amiibo_cameo">amiibo 招待</string>
+    <string name="islanders_tag_absent_acnh">本作未登場</string>
+    <string name="islanders_tag_legacy_card_note">過去作に登場 · タップして詳細</string>
+
+    <string name="islanders_hemi_north">北半球</string>
+    <string name="islanders_hemi_south">南半球</string>
+    <string name="islanders_hemi_north_short">北</string>
+    <string name="islanders_hemi_south_short">南</string>
+    <string name="islanders_today_hero_eyebrow">DAILY ISLAND BRIEF</string>
+    <string name="islanders_today_hero_time">%1$s · %2$s %3$d時</string>
+    <string name="islanders_today_hero_title">今日の島ボード</string>
+    <string name="islanders_today_hero_subtitle">住民プレゼント早見表・もうすぐ誕生日・今つかまえられる未寄贈生き物・開催中イベント</string>
+    <string name="islanders_today_pill_leaving">来月まで未寄贈 %1$d 種</string>
+    <string name="islanders_today_pill_events">開催中イベント %1$d 件</string>
+    <string name="islanders_turnip_entry_title">今週のカブ価予測</string>
+    <string name="islanders_turnip_entry_cta">予測へ →</string>
+    <string name="islanders_residents_gift_header">住民プレゼント早見表 (%1$d/%2$d)</string>
+    <string name="islanders_residents_mark_cta">住民を登録</string>
+    <string name="islanders_residents_manage_cta">住民管理</string>
+    <string name="islanders_residents_empty_title">現在の住民が未登録です</string>
+    <string name="islanders_residents_empty_subtitle">「住民」タブの詳細から現在の住民（最大10人）を登録すると、好みの色や安全なプレゼントをここで確認できます</string>
+    <string name="islanders_residents_empty_cta">住民リストへ</string>
+    <string name="islanders_birthdays_header">今日ともうすぐの誕生日</string>
+    <string name="islanders_birthdays_empty">今後2週間以内に該当する誕生日はありません</string>
+    <string name="islanders_player_birthday_title">自分の誕生日</string>
+    <string name="islanders_countdown_today">今日</string>
+    <string name="islanders_countdown_tomorrow">明日</string>
+    <string name="islanders_countdown_days">あと %1$d 日</string>
+    <string name="islanders_urgent_header">今つかまえられる未寄贈 (%1$d)</string>
+    <string name="islanders_urgent_leaving_tag">来月終了 %1$d</string>
+    <string name="islanders_urgent_empty">今の時間帯に出現する生き物はすべて寄贈済みです</string>
+    <string name="islanders_live_events_header">開催中の季節イベント</string>
+    <string name="islanders_tag_festival_live">開催中</string>
+    <string name="islanders_tag_nook_shopping">たぬきショッピング限定</string>
+
+    <string name="islanders_villager_fallback_role">住民</string>
+    <string name="islanders_gift_colors_prefix">好みの色：%1$s</string>
+    <string name="islanders_gift_styles_prefix">好みのスタイル：%1$s</string>
+    <string name="islanders_gift_any">すべて</string>
+    <string name="islanders_gift_safe_hint">おすすめ：ラッピングした島以外のフルーツ2個以上・鑑定済み大型化石、または「%1$s / %2$s」の服</string>
+    <string name="islanders_critter_kind_fish">サカナ</string>
+    <string name="islanders_critter_kind_bug">ムシ</string>
+    <string name="islanders_critter_kind_sea">海の幸</string>
+    <string name="islanders_critter_leaving_tag">来月終了</string>
+    <string name="islanders_schedule_all_day">終日</string>
+    <string name="islanders_bells_format">%1$s ベル</string>
+
+    <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
+    <string name="islanders_turnip_clear_week">今週をクリア</string>
+    <string name="islanders_turnip_setup_title">今週の基本設定</string>
+    <string name="islanders_turnip_sunday_label">日曜日のウリの売値 (90–110)</string>
+    <string name="islanders_turnip_prev_pattern_label">先週のカブ価パターン</string>
+    <string name="islanders_turnip_pattern_unknown">不明</string>
+    <string name="islanders_turnip_pattern_fluctuating">波型</string>
+    <string name="islanders_turnip_pattern_large_spike">跳ね大型</string>
+    <string name="islanders_turnip_pattern_decreasing">減少型</string>
+    <string name="islanders_turnip_pattern_small_spike">跳ね小型</string>
+    <string name="islanders_turnip_guaranteed">最低保証 ≥ %1$d</string>
+    <string name="islanders_turnip_potential_max">予想最大 %1$d</string>
+    <string name="islanders_turnip_chart_title">午前・午後 予測レンジ</string>
+    <string name="islanders_turnip_chart_legend">帯：予測範囲 · 点：入力したカブ価</string>
+    <string name="islanders_turnip_grid_header">月〜土 午前/午後 カブ価入力</string>
+    <string name="islanders_turnip_slot_entered">入力済</string>
+    <string name="islanders_turnip_slot_placeholder">カブ価</string>
+    <string name="islanders_turnip_slot_am">%1$s 午前</string>
+    <string name="islanders_turnip_slot_pm">%1$s 午後</string>
+
+    <string-array name="islanders_turnip_days">
+        <item>月</item>
+        <item>火</item>
+        <item>水</item>
+        <item>木</item>
+        <item>金</item>
+        <item>土</item>
+    </string-array>
+
+    <string name="islanders_turnip_headline_inconsistent">入力値が通常パターンに一致しません</string>
+    <string name="islanders_turnip_headline_high">%1$sの可能性が高い (%2$d%%)</string>
+    <string name="islanders_turnip_headline_most_likely">最有力：%1$s (%2$d%%)</string>
+    <string name="islanders_turnip_advice_inconsistent">日曜の買値 (90〜110) や入力した午前・午後のカブ価に誤りがないか確認してください</string>
+    <string name="islanders_turnip_advice_no_data">日曜のウリの売値と月〜土の午前・午後カブ価を入力すると、今週のパターンを絞り込めます</string>
+    <string name="islanders_turnip_advice_decreasing">減少型の可能性が高いため、早めの売却やフレンドの高値島での売却をおすすめします</string>
+    <string name="islanders_turnip_advice_large_spike">%1$s に注目。跳ね大型ピーク（最大 %2$d ベル）のチャンスがあります</string>
+    <string name="islanders_turnip_advice_guaranteed_peak">今週の最低保証は %1$d ベル以上。ピーク候補は %2$s（最大 %3$d ベル）です</string>
+    <string name="islanders_turnip_advice_summary">予想最大 %1$d ベル・最低保証 %2$d ベル。午前・午後を入力するほど精度が上がります</string>
+
+    <string name="islanders_flow_vf_eyebrow">NEIGHBOR FRIENDSHIP ROUTE</string>
+    <string name="islanders_flow_vf_title">住民との親密度ガイド</string>
+    <string name="islanders_flow_vf_desc">移住初日から150ptの写真抽選まで、毎日のルーティンやプレゼント加点を解説</string>
+    <string name="islanders_flow_vf_pill_phases">全 %1$d 段階</string>
+    <string name="islanders_flow_vf_pill_gift">30pt プレゼント</string>
+    <string name="islanders_flow_vf_pill_photo">150pt 写真</string>
+    <string name="islanders_flow_case_tag">モデル住民 · タップで図鑑を開く</string>
+    <string name="islanders_flow_case_likes">好み：%1$s · %2$s</string>
+    <string name="islanders_flow_daily_routine_title">毎日の親密度ルーティン</string>
+    <string name="islanders_flow_case_note">%1$sの例 · %2$s</string>
+    <string name="islanders_flow_gifts_title">プレゼント親密度ボーナス</string>
+    <string name="islanders_flow_cautions_title">親密度が下がる行動</string>
+    <string name="islanders_caution_trash">ゴミをプレゼント</string>
+    <string name="islanders_caution_treasure">宝探し失敗</string>
+    <string name="islanders_caution_push">押す・アミで叩く</string>
+    <string name="islanders_caution_repeat_chat">同日の重複会話</string>
+    <string name="islanders_caution_generic_score">減点</string>
+    <string name="islanders_caution_generic_label">マイナス行動</string>
+
+    <string name="islanders_flow_nf_eyebrow">ISLAND MILESTONES</string>
+    <string name="islanders_flow_nf_title">NPC 解放チャート</string>
+    <string name="islanders_flow_nf_desc">本編ストーリー・無料アップデート・ハッピーホームパラダイス DLC での登場順</string>
+    <string name="islanders_flow_nf_pill_phases">全 %1$d ステージ</string>
+
+    <string name="islanders_meter_title">親密度・写真確率シミュレーター</string>
+    <string name="islanders_meter_photo_locked">0% (150pt 以上で解放)</string>
+    <string name="islanders_meter_stage_0">顔見知り (毎日初回会話 +1)</string>
+    <string name="islanders_meter_stage_30">プレゼント解放 (ラッピング・好みで加点)</string>
+    <string name="islanders_meter_stage_60">住民がアイテムを売ってくれることがある</string>
+    <string name="islanders_meter_stage_100">口ぐせ変更の相談が発生</string>
+    <string name="islanders_meter_stage_150">写真抽選＆親友リアクション解放</string>
+    <string name="islanders_meter_stage_200">大親友 (手持ちアイテムを買い取ってくれる)</string>
+    <string name="islanders_meter_stage_255">親密度カンスト (写真確率最大 10.2%)</string>
+    <string name="islanders_meter_preset_30">30 贈呈</string>
+    <string name="islanders_meter_preset_150">150 写真</string>
+    <string name="islanders_meter_preset_255">255 最大</string>
+    <string name="islanders_meter_chance_label">お返し1回あたりの写真確率</string>
+
+    <string name="islanders_events_hero_eyebrow">ISLAND EVENT CALENDAR · %1$d年</string>
+    <string name="islanders_events_hero_title">季節イベント・限定商品</string>
+    <string name="islanders_events_hero_desc">%2$sの %1$d年開催日程とたぬきショッピング季節限定アイテムを自動計算</string>
+    <string name="islanders_events_pill_festivals">主要イベント %1$d 件</string>
+    <string name="islanders_events_pill_shopping">限定期間 %1$d 件</string>
+    <string name="islanders_events_festivals_header">主要イベント (%1$d)</string>
+    <string name="islanders_events_festivals_empty_title">この月の主要イベントはありません</string>
+    <string name="islanders_events_festivals_empty_subtitle">別の月に切り替えるか、下から通年表示に戻せます</string>
+    <string name="islanders_events_view_full_year">通年表示にする</string>
+    <string name="islanders_events_shopping_header">季節限定商品 (%1$d 件)</string>
+    <string name="islanders_events_shopping_empty_title">該当する季節限定商品がありません</string>
+    <string name="islanders_events_shopping_empty_subtitle">月やアイテム種別を切り替えて確認してください</string>
+    <string name="islanders_shop_type_all">すべて</string>
+    <string name="islanders_shop_type_furniture">家具</string>
+    <string name="islanders_shop_type_clothing">ファッション</string>
+    <string name="islanders_shop_type_interior">内装</string>
+    <string name="islanders_shop_type_tool">どうぐ</string>
+    <string name="islanders_shop_type_other">その他</string>
+    <string name="islanders_event_status_live">開催中</string>
+    <string name="islanders_event_status_upcoming">開催予定</string>
+    <string name="islanders_event_status_ended">終了</string>
+    <string name="islanders_expand">開く</string>
+    <string name="islanders_collapse">閉じる</string>
+    <string name="islanders_festival_steps_title">参加手順</string>
+    <string name="islanders_festival_recipe_base">基本 (%1$s)：%2$s</string>
+    <string name="islanders_festival_recipe_secret">隠し味：%1$s → %2$s</string>
+    <string name="islanders_festival_tips_title">見落とし注意</string>
+
+    <string name="islanders_req_eyebrow">ISLAND REQUEST BOARD</string>
+    <string name="islanders_req_title">NPC お願いリスト</string>
+    <string name="islanders_req_desc">訪問者・住民・リゾート施設のお願い手順と報酬をまとめて確認</string>
+    <string name="islanders_req_pill_count">お願い %1$d 件</string>
+    <string name="islanders_req_pill_groups">%1$d カテゴリ</string>
+    <string name="islanders_req_reward_prefix">報酬 · %1$s</string>
+
+    <string name="islanders_bday_eyebrow">ISLAND BIRTHDAY CALENDAR</string>
+    <string name="islanders_bday_title">誕生日カレンダー</string>
+    <string name="islanders_bday_desc">月別に住民の誕生日をチェック。自分の誕生日を登録するとカウントダウンや同じ誕生日の住民も分かります</string>
+    <string name="islanders_bday_pill_count">全 %1$d 人</string>
+    <string name="islanders_bday_pill_mine">自分の誕生日 %1$s</string>
+    <string name="islanders_bday_pill_unset">自分の誕生日未設定</string>
+    <string name="islanders_bday_card_mine">自分の誕生日 · %1$s</string>
+    <string name="islanders_bday_card_unset">自分の誕生日が未設定です</string>
+    <string name="islanders_bday_msg_unset">設定画面で誕生日を保存すると、カウントダウンと同じ誕生日の住民を確認できます</string>
+    <string name="islanders_bday_msg_today">お誕生日おめでとう！とたけけの「きみのたんじょうび」を楽しもう</string>
+    <string name="islanders_bday_msg_tomorrow">誕生日まであと 1 日 · 設定で変更可能</string>
+    <string name="islanders_bday_msg_days">誕生日まであと %1$d 日 · 設定で変更可能</string>
+    <string name="islanders_bday_open_settings">設定へ</string>
+    <string name="islanders_bday_twins_header">同じ誕生日の住民 (%1$d 人)</string>
+    <string name="islanders_bday_month_this">今月誕生日の住民</string>
+    <string name="islanders_bday_month_other">%1$s生まれの住民</string>
+    <string name="islanders_bday_month_count">%1$d 人</string>
+    <string name="islanders_bday_all_this_month">今月 (%1$s)</string>
+    <string name="islanders_bday_all_year">通年</string>
+    <string name="islanders_bday_today_tag">今日が誕生日</string>
+    <string name="islanders_bday_day_tag">%1$s日</string>
+
+    <string-array name="islanders_months_short">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+
+    <string name="islanders_detail_avatar_cd">%1$sのアイコン</string>
+    <string name="islanders_detail_tab_photo">住民の写真</string>
+    <string name="islanders_detail_tab_house">家の外観</string>
+    <string name="islanders_detail_caption_house">島の家の外観</string>
+    <string name="islanders_detail_caption_photo_owned">写真を入手済み</string>
+    <string name="islanders_detail_caption_legacy">過去作アーカイブ</string>
+    <string name="islanders_detail_house_cd">%1$sの家の外観</string>
+    <string name="islanders_detail_photo_cd">%1$sの写真</string>
+    <string name="islanders_detail_bday_today_suffix"> · 今日が誕生日</string>
+    <string name="islanders_detail_bday_days_suffix"> · あと %1$d 日</string>
+    <string name="islanders_detail_label_birthday">誕生日</string>
+    <string name="islanders_detail_label_gender">性別</string>
+    <string name="islanders_detail_label_hobby">趣味</string>
+    <string name="islanders_detail_label_catchphrase">口ぐせ</string>
+    <string name="islanders_detail_label_song">好きな曲</string>
+    <string name="islanders_detail_open_song">曲を見る ›</string>
+    <string name="islanders_detail_label_style">スタイル</string>
+    <string name="islanders_detail_label_colors">好みの色</string>
+    <string name="islanders_detail_unknown">不明</string>
+    <string name="islanders_detail_saying_title">好きな言葉</string>
+    <string name="islanders_detail_resident_remove">現在の住民 (%1$d / %2$d) · タップで外す</string>
+    <string name="islanders_detail_resident_add">現在の住民に登録 (%1$d / %2$d)</string>
+    <string name="islanders_detail_resident_replace">現在の住民を入れ替える (満員 %1$d / %2$d)</string>
+    <string name="islanders_detail_btn_met">出会った</string>
+    <string name="islanders_detail_btn_mark_met">出会ったにする</string>
+    <string name="islanders_detail_btn_has_photo">写真あり</string>
+    <string name="islanders_detail_btn_mark_photo">写真を入手</string>
+    <string name="islanders_replace_dialog_title">島は10人で満員です</string>
+    <string name="islanders_replace_dialog_cancel">キャンセル</string>
+    <string name="islanders_replace_dialog_prompt">%1$s を迎えるために引っ越す住民を選んでください</string>
+    <string name="islanders_replace_dialog_action">入れ替え</string>
+
+    <string name="islanders_npc_portrait_cd">%1$sのイラスト</string>
+    <string name="islanders_npc_label_role">役割</string>
+    <string name="islanders_npc_label_location">場所</string>
+    <string name="islanders_npc_label_species">種族</string>
+    <string name="islanders_npc_bday_unknown">誕生日不明</string>
+    <string name="islanders_npc_label_status">本作の状況</string>
+    <string name="islanders_npc_label_services">サービス内容</string>
+    <string name="islanders_npc_label_photo_source">写真の入手先</string>
+    <string name="islanders_npc_photo_source_sep">・</string>
+    <string name="islanders_npc_source_hhp">ハッピーホームパラダイス (amiibo 別荘)</string>
+    <string name="islanders_npc_source_roost">喫茶ハトの巣 (マスターの贈り物)</string>
+    <string name="islanders_npc_source_nooklink">タヌポータル (タヌポイント交換)</string>
+    <string name="islanders_npc_source_toyday">クリスマスイブ (くつした)</string>
+    <string name="islanders_npc_source_mayday">メーデーツアー (迷路報酬)</string>
+    <string name="islanders_npc_unlock_title">初登場・解放条件</string>
+    <string name="islanders_npc_tip_default_title">豆知識</string>
+    <string name="islanders_npc_history_title">シリーズ登場履歴</string>
+    <string name="islanders_npc_no_photo_note">本作には写真アイテムがないため、出会いのみ記録できます</string>
+    <string name="islanders_npc_absent_note">過去作のみの登場キャラクターのため、本作では記録できません</string>
+
+    <string name="islanders_filter_sheet_title">住民を絞り込む</string>
+    <string name="islanders_filter_sheet_reset">すべて解除</string>
+    <string name="islanders_filter_sheet_personality">性格</string>
+    <string name="islanders_filter_sheet_gender">性別</string>
+    <string name="islanders_filter_sheet_hobby">趣味</string>
+    <string name="islanders_filter_sheet_birthday_month">誕生月</string>
+    <string name="islanders_filter_sheet_species">種族 (%1$d 種)</string>
+    <string name="islanders_filter_sheet_apply">条件に合う %1$d 人を表示</string>
+
+    <string name="zodiac_aries">おひつじ座</string>
+    <string name="zodiac_taurus">おうし座</string>
+    <string name="zodiac_gemini">ふたご座</string>
+    <string name="zodiac_cancer">かに座</string>
+    <string name="zodiac_leo">しし座</string>
+    <string name="zodiac_virgo">おとめ座</string>
+    <string name="zodiac_libra">てんびん座</string>
+    <string name="zodiac_scorpio">さそり座</string>
+    <string name="zodiac_sagittarius">いて座</string>
+    <string name="zodiac_capricorn">やぎ座</string>
+    <string name="zodiac_aquarius">みずがめ座</string>
+    <string name="zodiac_pisces">うお座</string>
+</resources>

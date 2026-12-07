@@ -1,0 +1,144 @@
+<resources>
+    <string name="museum_loading">正在載入博物館圖鑑…</string>
+    <string name="museum_load_error">無法讀取博物館圖鑑資料</string>
+
+    <string name="museum_tab_artworks">藝術品</string>
+    <string name="museum_tab_critters">生物</string>
+    <string name="museum_tab_fossils">化石</string>
+
+    <string name="museum_search_artworks">搜尋名畫、雕塑、原作或真偽線索</string>
+    <string name="museum_search_critters">搜尋生物名稱、地點或學名</string>
+    <string name="museum_search_fossils">搜尋化石名稱或所屬恐龍骨架組</string>
+
+    <string name="museum_count_title_artworks">藝術品</string>
+    <string name="museum_count_title_critters">生物圖鑑</string>
+    <string name="museum_count_title_fossils">化石收藏</string>
+    <string name="museum_count_artworks">%1$d / %2$d 件</string>
+    <string name="museum_count_critters">%1$d / %2$d 種</string>
+    <string name="museum_count_fossils">%1$d / %2$d 個</string>
+
+    <string name="museum_empty_artworks_title">沒有符合的藝術品</string>
+    <string name="museum_empty_artworks_subtitle">調整搜尋關鍵字或真偽/捐贈篩選條件試試看</string>
+    <string name="museum_empty_critters_title">沒有符合的生物</string>
+    <string name="museum_empty_critters_subtitle">目前半球、時段或篩選條件下暫無符合條件的魚類、昆蟲或海洋生物</string>
+    <string name="museum_empty_fossils_title">沒有符合的化石</string>
+    <string name="museum_empty_fossils_subtitle">調整搜尋關鍵字或捐贈狀態篩選試試看</string>
+    <string name="museum_clear_filters">清除篩選</string>
+
+    <string name="museum_batch_mark_donated">標為已捐贈</string>
+    <string name="museum_batch_mark_undonated">取消捐贈</string>
+
+    <string name="museum_donation_chip_default">捐贈狀態</string>
+    <string name="museum_donation_all">全部</string>
+    <string name="museum_donation_missing">未捐贈</string>
+    <string name="museum_donation_donated">已捐贈</string>
+    <string name="museum_donation_menu_cd">選擇捐贈狀態</string>
+
+    <string name="museum_art_kind_all">全部</string>
+    <string name="museum_art_kind_painting">名畫</string>
+    <string name="museum_art_kind_sculpture">雕塑</string>
+
+    <string name="museum_art_forgery_all">全部</string>
+    <string name="museum_art_forgery_has_fake">有贗品</string>
+    <string name="museum_art_forgery_genuine_only">絕無贗品</string>
+
+    <string name="museum_critter_kind_all">全部</string>
+    <string name="museum_critter_kind_fish">魚類</string>
+    <string name="museum_critter_kind_bug">昆蟲</string>
+    <string name="museum_critter_kind_sea">海洋</string>
+    <string name="museum_critter_kind_sea_full">海洋生物</string>
+
+    <string name="museum_critter_now">此刻可抓</string>
+    <string name="museum_critter_schedule_default">時段</string>
+    <string name="museum_critter_leaving_soon">下月離開</string>
+    <string name="museum_critter_shadow_prefix">魚影%1$s</string>
+    <string name="museum_critter_month_active">%1$s %2$s</string>
+    <string name="museum_critter_month_inactive">%1$s休眠</string>
+    <string name="museum_schedule_all_day">全天</string>
+    <string name="museum_schedule_month_hour">%1$s %2$s</string>
+    <string name="museum_hour_format">%1$d時</string>
+
+    <string-array name="museum_months_short">
+        <item>1月</item>
+        <item>2月</item>
+        <item>3月</item>
+        <item>4月</item>
+        <item>5月</item>
+        <item>6月</item>
+        <item>7月</item>
+        <item>8月</item>
+        <item>9月</item>
+        <item>10月</item>
+        <item>11月</item>
+        <item>12月</item>
+    </string-array>
+
+    <string name="museum_fossil_sort_number">依編號</string>
+    <string name="museum_fossil_sort_price_desc">售價由高到低</string>
+    <string name="museum_fossil_sort_price_asc">售價由低到高</string>
+    <string name="museum_fossil_sort_menu_cd">選擇排序方式</string>
+
+    <string name="museum_bells_format">%1$s 鈴錢</string>
+    <string name="museum_chip_donated">已捐</string>
+    <string name="museum_chip_donate">捐贈</string>
+
+    <string name="museum_hero_art_eyebrow">REDD\'S ART CATALOGUE</string>
+    <string name="museum_hero_art_title">藝術品收集</string>
+    <string name="museum_hero_art_subtitle">認準狐利真品，完善美術館館藏</string>
+    <string name="museum_hero_redd_cd">狐利</string>
+    <string name="museum_hero_donated_progress">已捐贈 %1$d / %2$d</string>
+
+    <string name="museum_hero_critter_eyebrow">ISLAND FIELD GUIDE</string>
+    <string name="museum_hero_critter_title">生物圖鑑</string>
+    <string name="museum_hero_hemi_north">北半球</string>
+    <string name="museum_hero_hemi_south">南半球</string>
+    <string name="museum_hero_critter_subtitle">%1$s · 依季節尋找全島生物</string>
+    <string name="museum_hero_badge_fish">魚類 %1$d</string>
+    <string name="museum_hero_badge_bug">昆蟲 %1$d</string>
+    <string name="museum_hero_badge_sea">海洋 %1$d</string>
+
+    <string name="museum_hero_fossil_eyebrow">PALEONTOLOGY WING</string>
+    <string name="museum_hero_fossil_title">化石收藏</string>
+    <string name="museum_hero_fossil_subtitle">鑑定遠古化石，補全恐龍骨架</string>
+    <string name="museum_hero_fossil_cd">未鑑定化石</string>
+
+    <string name="museum_art_detail_always_real">絕無贗品</string>
+    <string name="museum_art_detail_has_fake">存在贗品</string>
+    <string name="museum_art_tab_genuine">真品外觀</string>
+    <string name="museum_art_tab_fake">贗品對照</string>
+    <string name="museum_art_detail_crop_cd">%1$s 細節</string>
+    <string name="museum_art_detail_crop_label">細節局部</string>
+    <string name="museum_art_clue_title">真偽鑑別要點</string>
+    <string name="museum_art_clue_always_real">該作品在遊戲內不存在贗品，遇到即可放心購買並捐贈</string>
+    <string name="museum_art_fake_variants_note">註：該作品存在 %1$d 種贗品表現變化</string>
+    <string name="museum_art_original_title">原作檔案</string>
+    <string name="museum_unknown">未知</string>
+    <string name="museum_art_artist_unknown">作者資訊未知</string>
+
+    <string name="museum_critter_num_format">%1$s · 編號 #%2$d</string>
+    <string name="museum_critter_meta_location">出現地點</string>
+    <string name="museum_critter_meta_sell">商店售價</string>
+    <string name="museum_critter_meta_cj">俞司廷收購</string>
+    <string name="museum_critter_meta_flick">龍克斯收購</string>
+    <string name="museum_critter_meta_weather">天氣要求</string>
+    <string name="museum_critter_meta_shadow">魚影/體型</string>
+    <string name="museum_critter_meta_speed">移動速度</string>
+    <string name="museum_critter_meta_unlock">解鎖條件</string>
+    <string name="museum_critter_unlock_format">累計捕獲任意同類生物 %1$d 隻後出現</string>
+    <string name="museum_critter_meta_this_month">當月時段</string>
+    <string name="museum_critter_not_this_month">本月不出沒</string>
+    <string name="museum_critter_calendar_title">出沒月份日曆 (%1$s)</string>
+
+    <string name="museum_fossil_sell_label">商店售價：%1$s 鈴錢</string>
+    <string name="museum_fossil_group_title">所屬骨架組 · %1$s (%2$d/%3$d)</string>
+
+    <string name="museum_schedule_sheet_title">依出沒時段篩選</string>
+    <string name="museum_schedule_now_cta">此刻 (%1$s)</string>
+    <string name="museum_schedule_month">月份</string>
+    <string name="museum_schedule_all_year">全年</string>
+    <string name="museum_schedule_hour">小時</string>
+    <string name="museum_schedule_done">完成</string>
+
+    <string name="museum_action_donated_undo">已捐贈到博物館（點按取消）</string>
+    <string name="museum_action_mark_donated">標記為已捐贈</string>
+</resources>

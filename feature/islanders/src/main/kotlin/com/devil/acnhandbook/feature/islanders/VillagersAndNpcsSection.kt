@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,7 @@ import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
+import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.NpcFilterState
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
@@ -180,8 +182,12 @@ internal fun VillagersTabContent(
 
                 item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_count") {
                     AcnhCollectionCountHeader(
-                        title = "岛民名单",
-                        countSummary = "匹配 ${state.villagers.size} / ${state.progress.villagersTotal} 位",
+                        title = stringResource(R.string.islanders_villagers_title),
+                        countSummary = stringResource(
+                            R.string.islanders_villagers_count_summary,
+                            state.villagers.size,
+                            state.progress.villagersTotal,
+                        ),
                         batchActive = batchMode,
                         onEnterBatchMode = if (state.villagers.isNotEmpty()) {
                             { batchMode = true }
@@ -194,10 +200,10 @@ internal fun VillagersTabContent(
                 if (state.villagers.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_empty") {
                         AcnhEmptyState(
-                            title = "没有符合条件的岛民",
-                            subtitle = "调整种族、性格、兴趣或清除关键词后即可恢复浏览",
+                            title = stringResource(R.string.islanders_villagers_empty_title),
+                            subtitle = stringResource(R.string.islanders_villagers_empty_subtitle),
                             icon = AcnhIcons.Islanders,
-                            actionLabel = if (filters.hasAnyFilter) "重置筛选条件" else null,
+                            actionLabel = if (filters.hasAnyFilter) stringResource(R.string.islanders_reset_filters_full) else null,
                             onAction = if (filters.hasAnyFilter) onResetFilters else null,
                         )
                     }
@@ -252,7 +258,7 @@ internal fun VillagersTabContent(
                 },
                 actions = listOf(
                     AcnhBatchAction(
-                        label = "标为已相遇",
+                        label = stringResource(R.string.islanders_batch_mark_met),
                         emphasized = true,
                         onClick = {
                             onBatchSetMet(visibleSelectedIds, true)
@@ -261,7 +267,7 @@ internal fun VillagersTabContent(
                         },
                     ),
                     AcnhBatchAction(
-                        label = "已有照片",
+                        label = stringResource(R.string.islanders_batch_mark_photo),
                         emphasized = true,
                         onClick = {
                             onBatchSetPhoto(visibleSelectedIds, true)
@@ -270,7 +276,7 @@ internal fun VillagersTabContent(
                         },
                     ),
                     AcnhBatchAction(
-                        label = "取消相遇",
+                        label = stringResource(R.string.islanders_batch_unmark_met),
                         onClick = {
                             onBatchSetMet(visibleSelectedIds, false)
                             selectedBatchIds = emptySet()
@@ -278,7 +284,7 @@ internal fun VillagersTabContent(
                         },
                     ),
                     AcnhBatchAction(
-                        label = "取消照片",
+                        label = stringResource(R.string.islanders_batch_unmark_photo),
                         onClick = {
                             onBatchSetPhoto(visibleSelectedIds, false)
                             selectedBatchIds = emptySet()
@@ -292,6 +298,7 @@ internal fun VillagersTabContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VillagersHeroHeader(
     progress: IslandersProgressSummary,
@@ -309,34 +316,35 @@ private fun VillagersHeroHeader(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 AcnhHeroEyebrowPill(
-                    text = "ISLANDER FIELD NOTES",
+                    text = stringResource(R.string.islanders_villagers_hero_eyebrow),
                     palette = palette,
                     showAccentDot = true,
                 )
                 Text(
-                    text = "岛民图鉴",
+                    text = stringResource(R.string.islanders_villagers_hero_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
                 Text(
-                    text = "从初次打招呼到珍藏照片，记录曾停留小岛的每一位邻居",
+                    text = stringResource(R.string.islanders_villagers_hero_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.content.copy(alpha = 0.88f),
                 )
-                Row(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     AcnhHeroEyebrowPill(
-                        text = "现居 ${progress.villagersResidents} / 10",
+                        text = stringResource(R.string.islanders_pill_residents, progress.villagersResidents, 10),
                         palette = palette,
                     )
                     AcnhHeroEyebrowPill(
-                        text = "相遇 ${progress.villagersMet} / ${progress.villagersTotal}",
+                        text = stringResource(R.string.islanders_pill_met, progress.villagersMet, progress.villagersTotal),
                         palette = palette,
                     )
                     AcnhHeroEyebrowPill(
-                        text = "照片 ${progress.villagersPhotos} / ${progress.villagersTotal}",
+                        text = stringResource(R.string.islanders_pill_photos, progress.villagersPhotos, progress.villagersTotal),
                         palette = palette,
                     )
                 }
@@ -375,7 +383,7 @@ private fun VillagerFilterControls(
         if (showSearch) {
             AcnhSearchField(
                 query = filters.query,
-                placeholder = "搜索岛民名称、口头禅、种族或性格",
+                placeholder = stringResource(R.string.islanders_search_villagers),
                 onQueryChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -410,30 +418,30 @@ private fun VillagerFilterControls(
                         Icon(AcnhIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 },
-                label = { Text("属性筛选") },
+                label = { Text(stringResource(R.string.islanders_filter_attributes)) },
             )
 
             ProgressFilterMenuChip(
-                prefix = "现居",
+                prefix = stringResource(R.string.islanders_filter_resident_prefix),
                 selected = filters.residentFilter,
-                collectedLabel = "现居岛上",
-                missingLabel = "非现居",
+                collectedLabel = stringResource(R.string.islanders_filter_resident_collected),
+                missingLabel = stringResource(R.string.islanders_filter_resident_missing),
                 onSelect = onResidentFilterChange,
             )
 
             ProgressFilterMenuChip(
-                prefix = "相遇",
+                prefix = stringResource(R.string.islanders_filter_met_prefix),
                 selected = filters.metFilter,
-                collectedLabel = "已相遇",
-                missingLabel = "未相遇",
+                collectedLabel = stringResource(R.string.islanders_filter_met_collected),
+                missingLabel = stringResource(R.string.islanders_filter_met_missing),
                 onSelect = onMetFilterChange,
             )
 
             ProgressFilterMenuChip(
-                prefix = "照片",
+                prefix = stringResource(R.string.islanders_filter_photo_prefix),
                 selected = filters.photoFilter,
-                collectedLabel = "有照片",
-                missingLabel = "无照片",
+                collectedLabel = stringResource(R.string.islanders_filter_photo_collected),
+                missingLabel = stringResource(R.string.islanders_filter_photo_missing),
                 onSelect = onPhotoFilterChange,
             )
 
@@ -502,7 +510,7 @@ private fun VillagerGridCard(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = AcnhIcons.Check,
-                                    contentDescription = "已相遇",
+                                    contentDescription = stringResource(R.string.islanders_filter_met_collected),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(14.dp),
                                 )
@@ -515,13 +523,14 @@ private fun VillagerGridCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    val locale = currentUiLocale()
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (resident) {
                             AcnhStatusTag(
-                                text = "现居",
+                                text = stringResource(R.string.islanders_tag_resident),
                                 tone = AcnhTagTone.Positive,
                             )
                         }
@@ -529,7 +538,12 @@ private fun VillagerGridCard(
                             text = listOfNotNull(villager.species, villager.personality).joinToString(" · "),
                             tone = AcnhTagTone.Accent,
                         )
-                        villager.birthday?.let { bday ->
+                        val formattedBday = if (BirthdayCalculator.isValid(villager.birthdayMonth, villager.birthdayDay)) {
+                            BirthdayCalculator.formatMonthDay(villager.birthdayMonth, villager.birthdayDay, locale)
+                        } else {
+                            villager.birthday
+                        }
+                        formattedBday?.let { bday ->
                             AcnhStatusTag(text = bday, tone = AcnhTagTone.Neutral)
                         }
                     }
@@ -544,24 +558,23 @@ private fun VillagerGridCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        villager.nameEn?.let { nameEn ->
-                            Text(
-                                text = nameEn,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        villager.nameEn
+                            ?.takeIf { !it.equals(villager.name, ignoreCase = true) }
+                            ?.let { nameEn ->
+                                Text(
+                                    text = nameEn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                     }
-                    val subtitle = buildString {
-                        villager.hobby?.let { append("爱好 $it") }
-                        val phrase = villager.catchphraseZh ?: villager.catchphrase
-                        if (!phrase.isNullOrBlank()) {
-                            if (isNotEmpty()) append(" · ")
-                            append("“$phrase”")
-                        }
-                    }
+                    val hobbyPart = villager.hobby?.let { stringResource(R.string.islanders_villager_hobby_prefix, it) }
+                    val phrasePart = (villager.catchphraseZh ?: villager.catchphrase)
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { stringResource(R.string.islanders_quote_format, it) }
+                    val subtitle = listOfNotNull(hobbyPart, phrasePart).joinToString(" · ")
                     if (subtitle.isNotEmpty()) {
                         Text(
                             text = subtitle,
@@ -588,14 +601,18 @@ private fun VillagerGridCard(
                 ) {
                     ProgressTogglePill(
                         checked = met,
-                        label = if (met) "已相遇" else "相遇",
+                        label = stringResource(
+                            if (met) R.string.islanders_pill_action_met else R.string.islanders_pill_action_meet,
+                        ),
                         icon = if (met) AcnhIcons.Check else AcnhIcons.Islanders,
                         onClick = onToggleMet,
                         modifier = Modifier.weight(1f),
                     )
                     ProgressTogglePill(
                         checked = hasPhoto,
-                        label = if (hasPhoto) "已有照片" else "照片",
+                        label = stringResource(
+                            if (hasPhoto) R.string.islanders_pill_action_has_photo else R.string.islanders_pill_action_photo,
+                        ),
                         icon = if (hasPhoto) AcnhIcons.Check else AcnhIcons.PhotoCamera,
                         onClick = onTogglePhoto,
                         modifier = Modifier.weight(1f),
@@ -658,14 +675,6 @@ internal fun NpcsTabContent(
     LaunchedEffect(selectableIds, batchMode) {
         if (batchMode && selectedBatchIds.any { it !in selectableIdSet }) {
             selectedBatchIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in selectableIdSet }
-        }
-    }
-
-    val visibleIds = remember(state.villagers) { state.villagers.map { it.id } }
-    val visibleIdSet = remember(visibleIds) { visibleIds.toHashSet() }
-    LaunchedEffect(visibleIds, batchMode) {
-        if (batchMode && selectedBatchIds.any { it !in visibleIdSet }) {
-            selectedBatchIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
         }
     }
 
@@ -768,8 +777,12 @@ internal fun NpcsTabContent(
                 if (!isArchive) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "npc_active_count") {
                         AcnhCollectionCountHeader(
-                            title = "岛上熟悉的面孔",
-                            countSummary = "匹配 ${state.activeNpcs.size} / ${state.progress.activeNpcsTotal} 位",
+                            title = stringResource(R.string.islanders_npc_active_title),
+                            countSummary = stringResource(
+                                R.string.islanders_npc_active_count_summary,
+                                state.activeNpcs.size,
+                                state.progress.activeNpcsTotal,
+                            ),
                             batchActive = batchMode,
                             onEnterBatchMode = if (selectableIds.isNotEmpty()) {
                                 { batchMode = true }
@@ -781,10 +794,10 @@ internal fun NpcsTabContent(
                     if (state.activeNpcs.isEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "npc_active_empty") {
                             AcnhEmptyState(
-                                title = "没有符合条件的 NPC",
-                                subtitle = "清除职责分类或关键词后再试",
+                                title = stringResource(R.string.islanders_npc_active_empty_title),
+                                subtitle = stringResource(R.string.islanders_npc_active_empty_subtitle),
                                 icon = AcnhIcons.Islanders,
-                                actionLabel = if (filters.hasAnyFilter) "重置筛选" else null,
+                                actionLabel = if (filters.hasAnyFilter) stringResource(R.string.islanders_reset_filters) else null,
                                 onAction = if (filters.hasAnyFilter) onResetFilters else null,
                             )
                         }
@@ -818,10 +831,10 @@ internal fun NpcsTabContent(
                     if (cameo.isEmpty() && absent.isEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "npc_archive_empty") {
                             AcnhEmptyState(
-                                title = "没有符合条件的历代角色",
-                                subtitle = "调整平台、状态或关键词后重试",
+                                title = stringResource(R.string.islanders_npc_archive_empty_title),
+                                subtitle = stringResource(R.string.islanders_npc_archive_empty_subtitle),
                                 icon = AcnhIcons.Islanders,
-                                actionLabel = if (filters.hasAnyFilter) "重置筛选" else null,
+                                actionLabel = if (filters.hasAnyFilter) stringResource(R.string.islanders_reset_filters) else null,
                                 onAction = if (filters.hasAnyFilter) onResetFilters else null,
                             )
                         }
@@ -829,9 +842,9 @@ internal fun NpcsTabContent(
                         if (cameo.isNotEmpty()) {
                             item(span = { GridItemSpan(maxLineSpan) }, key = "archive_cameo_head") {
                                 AcnhCollectionCountHeader(
-                                    title = "可通过 amiibo 邀请",
-                                    countSummary = "${cameo.size} 位 · 快乐家乐园可获照片",
-                                    subtitle = "可邀请到鸽巢咖啡、巴猎岛摄影棚或快乐家乐园",
+                                    title = stringResource(R.string.islanders_npc_archive_cameo_title),
+                                    countSummary = stringResource(R.string.islanders_npc_archive_cameo_count, cameo.size),
+                                    subtitle = stringResource(R.string.islanders_npc_archive_cameo_subtitle),
                                     batchActive = batchMode,
                                     onEnterBatchMode = { batchMode = true },
                                 )
@@ -862,8 +875,8 @@ internal fun NpcsTabContent(
                         if (absent.isNotEmpty()) {
                             item(span = { GridItemSpan(maxLineSpan) }, key = "archive_absent_head") {
                                 AcnhCollectionCountHeader(
-                                    title = "只留在旧时光",
-                                    countSummary = "未在《集合啦！动物森友会》登场 (${absent.size} 位)",
+                                    title = stringResource(R.string.islanders_npc_archive_absent_title),
+                                    countSummary = stringResource(R.string.islanders_npc_archive_absent_count, absent.size),
                                     batchActive = batchMode,
                                     onEnterBatchMode = null,
                                 )
@@ -910,7 +923,7 @@ internal fun NpcsTabContent(
                 actions = buildList {
                     add(
                         AcnhBatchAction(
-                            label = "标为已相遇",
+                            label = stringResource(R.string.islanders_batch_mark_met),
                             emphasized = true,
                             onClick = {
                                 onBatchSetMet(currentGroup, visibleSelectedIds, true)
@@ -921,7 +934,7 @@ internal fun NpcsTabContent(
                     )
                     add(
                         AcnhBatchAction(
-                            label = "已有照片",
+                            label = stringResource(R.string.islanders_batch_mark_photo),
                             emphasized = true,
                             enabled = anySelectedSupportsPhoto,
                             onClick = {
@@ -933,7 +946,7 @@ internal fun NpcsTabContent(
                     )
                     add(
                         AcnhBatchAction(
-                            label = "取消相遇",
+                            label = stringResource(R.string.islanders_batch_unmark_met),
                             onClick = {
                                 onBatchSetMet(currentGroup, visibleSelectedIds, false)
                                 selectedBatchIds = emptySet()
@@ -943,7 +956,7 @@ internal fun NpcsTabContent(
                     )
                     add(
                         AcnhBatchAction(
-                            label = "取消照片",
+                            label = stringResource(R.string.islanders_batch_unmark_photo),
                             enabled = anySelectedSupportsPhoto,
                             onClick = {
                                 onBatchSetPhoto(currentGroup, visibleSelectedIds, false)
@@ -968,8 +981,8 @@ private fun NpcDirectorySwitch(
 ) {
     AcnhSecondaryTabs(
         options = listOf(
-            "${NpcDirectoryMode.Active.label} ($activeCount)",
-            "${NpcDirectoryMode.Archive.label} ($archiveCount)",
+            stringResource(R.string.islanders_npc_tab_count, stringResource(NpcDirectoryMode.Active.labelRes), activeCount),
+            stringResource(R.string.islanders_npc_tab_count, stringResource(NpcDirectoryMode.Archive.labelRes), archiveCount),
         ),
         selectedIndex = selected.ordinal,
         onSelect = { index ->
@@ -998,21 +1011,33 @@ private fun NpcHeroHeader(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 AcnhHeroEyebrowPill(
-                    text = if (isArchive) "LEGACY FRIENDS • SERIES ARCHIVE" else "ISLAND SERVICE DIRECTORY",
+                    text = stringResource(
+                        if (isArchive) {
+                            R.string.islanders_npc_hero_eyebrow_archive
+                        } else {
+                            R.string.islanders_npc_hero_eyebrow_active
+                        },
+                    ),
                     palette = palette,
                     showAccentDot = true,
                 )
                 Text(
-                    text = if (isArchive) "非常驻 NPC 档案" else "NPC 图鉴",
+                    text = stringResource(
+                        if (isArchive) {
+                            R.string.islanders_npc_hero_title_archive
+                        } else {
+                            R.string.islanders_npc_hero_title_active
+                        },
+                    ),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
                 Text(
                     text = if (isArchive) {
-                        "N64 至 3DS 时期的旧友；${progress.archiveCameoTotal} 位可通过 amiibo 邀请并在快乐家乐园取得照片"
+                        stringResource(R.string.islanders_npc_hero_desc_archive, progress.archiveCameoTotal)
                     } else {
-                        "整理服务处、商店、活动与度假区里的熟悉面孔，记录你遇见过谁"
+                        stringResource(R.string.islanders_npc_hero_desc_active)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.content.copy(alpha = 0.88f),
@@ -1023,24 +1048,40 @@ private fun NpcHeroHeader(
                 ) {
                     if (isArchive) {
                         AcnhHeroEyebrowPill(
-                            text = "相遇 ${progress.archiveCameoMet} / ${progress.archiveCameoTotal}",
+                            text = stringResource(
+                                R.string.islanders_pill_met,
+                                progress.archiveCameoMet,
+                                progress.archiveCameoTotal,
+                            ),
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
-                            text = "照片 ${progress.archiveCameoPhotos} / ${progress.archiveCameoPhotosTotal}",
+                            text = stringResource(
+                                R.string.islanders_pill_photos,
+                                progress.archiveCameoPhotos,
+                                progress.archiveCameoPhotosTotal,
+                            ),
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
-                            text = "旧档 ${progress.archiveAbsentTotal} 位",
+                            text = stringResource(R.string.islanders_npc_pill_absent, progress.archiveAbsentTotal),
                             palette = palette,
                         )
                     } else {
                         AcnhHeroEyebrowPill(
-                            text = "相遇 ${progress.activeNpcsMet} / ${progress.activeNpcsTotal}",
+                            text = stringResource(
+                                R.string.islanders_pill_met,
+                                progress.activeNpcsMet,
+                                progress.activeNpcsTotal,
+                            ),
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
-                            text = "照片 ${progress.activeNpcsPhotos} / ${progress.activeNpcsPhotosTotal}",
+                            text = stringResource(
+                                R.string.islanders_pill_photos,
+                                progress.activeNpcsPhotos,
+                                progress.activeNpcsPhotosTotal,
+                            ),
                             palette = palette,
                         )
                     }
@@ -1080,7 +1121,9 @@ private fun NpcFilterControls(
         if (showSearch) {
             AcnhSearchField(
                 query = filters.query,
-                placeholder = if (isArchive) "搜索角色名、主机、作品或职责" else "搜索 NPC 名称、职责或地点",
+                placeholder = stringResource(
+                    if (isArchive) R.string.islanders_search_npcs_archive else R.string.islanders_search_npcs_active,
+                ),
                 onQueryChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -1094,10 +1137,11 @@ private fun NpcFilterControls(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (!isArchive && categories.isNotEmpty()) {
+                val allCategories = stringResource(R.string.islanders_npc_filter_all_categories)
                 AcnhDropdownFilterChip(
-                    label = filters.category ?: "全部职责",
+                    label = filters.category ?: allCategories,
                     selected = filters.category != null,
-                    options = listOf<Pair<String?, String>>(null to "全部职责") + categories.map { it to it },
+                    options = listOf<Pair<String?, String>>(null to allCategories) + categories.map { it to it },
                     current = filters.category,
                     onSelect = onCategoryChange,
                 )
@@ -1105,17 +1149,18 @@ private fun NpcFilterControls(
 
             if (isArchive) {
                 AcnhDropdownFilterChip(
-                    label = filters.archiveScope.label,
+                    label = stringResource(filters.archiveScope.labelRes()),
                     selected = filters.archiveScope != ArchiveNpcScope.All,
-                    options = ArchiveNpcScope.entries.map { it to it.label },
+                    options = ArchiveNpcScope.entries.map { it to stringResource(it.labelRes()) },
                     current = filters.archiveScope,
                     onSelect = onArchiveScopeChange,
                 )
                 if (platforms.isNotEmpty()) {
+                    val allPlatforms = stringResource(R.string.islanders_npc_filter_all_platforms)
                     AcnhDropdownFilterChip(
-                        label = filters.platform ?: "全部主机",
+                        label = filters.platform ?: allPlatforms,
                         selected = filters.platform != null,
-                        options = listOf<Pair<String?, String>>(null to "全部主机") + platforms.map { it to it },
+                        options = listOf<Pair<String?, String>>(null to allPlatforms) + platforms.map { it to it },
                         current = filters.platform,
                         onSelect = onPlatformChange,
                     )
@@ -1123,17 +1168,17 @@ private fun NpcFilterControls(
             }
 
             ProgressFilterMenuChip(
-                prefix = "相遇",
+                prefix = stringResource(R.string.islanders_filter_met_prefix),
                 selected = filters.metFilter,
-                collectedLabel = "已相遇",
-                missingLabel = "未相遇",
+                collectedLabel = stringResource(R.string.islanders_filter_met_collected),
+                missingLabel = stringResource(R.string.islanders_filter_met_missing),
                 onSelect = onMetFilterChange,
             )
             ProgressFilterMenuChip(
-                prefix = "照片",
+                prefix = stringResource(R.string.islanders_filter_photo_prefix),
                 selected = filters.photoFilter,
-                collectedLabel = "有照片",
-                missingLabel = "无照片",
+                collectedLabel = stringResource(R.string.islanders_filter_photo_collected),
+                missingLabel = stringResource(R.string.islanders_filter_photo_missing),
                 onSelect = onPhotoFilterChange,
             )
 
@@ -1205,7 +1250,7 @@ private fun NpcGridCard(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = AcnhIcons.Check,
-                                    contentDescription = "已相遇",
+                                    contentDescription = stringResource(R.string.islanders_filter_met_collected),
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(14.dp),
                                 )
@@ -1224,7 +1269,13 @@ private fun NpcGridCard(
                     ) {
                         if (npc.isArchive) {
                             AcnhStatusTag(
-                                text = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) "amiibo 客串" else "本作完全缺席",
+                                text = stringResource(
+                                    if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) {
+                                        R.string.islanders_tag_amiibo_cameo
+                                    } else {
+                                        R.string.islanders_tag_absent_acnh
+                                    },
+                                ),
                                 tone = if (npc.archiveStatus == Npc.ARCHIVE_CAMEO) AcnhTagTone.Positive else AcnhTagTone.Caution,
                             )
                         } else {
@@ -1283,7 +1334,9 @@ private fun NpcGridCard(
                 ) {
                     ProgressTogglePill(
                         checked = met,
-                        label = if (met) "已相遇" else "相遇",
+                        label = stringResource(
+                            if (met) R.string.islanders_pill_action_met else R.string.islanders_pill_action_meet,
+                        ),
                         icon = if (met) AcnhIcons.Check else AcnhIcons.Islanders,
                         onClick = onToggleMet,
                         modifier = Modifier.weight(1f),
@@ -1291,16 +1344,18 @@ private fun NpcGridCard(
                     if (canTrackPhoto) {
                         ProgressTogglePill(
                             checked = hasPhoto,
-                            label = if (hasPhoto) "已有照片" else "照片",
+                            label = stringResource(
+                                if (hasPhoto) R.string.islanders_pill_action_has_photo else R.string.islanders_pill_action_photo,
+                            ),
                             icon = if (hasPhoto) AcnhIcons.Check else AcnhIcons.PhotoCamera,
                             onClick = onTogglePhoto,
                             modifier = Modifier.weight(1f),
                         )
                     }
                 }
-            } else {
+            } else if (!canTrack) {
                 AcnhStatusTag(
-                    text = "早期主机作品登场 · 查看旧档详情",
+                    text = stringResource(R.string.islanders_tag_legacy_card_note),
                     tone = AcnhTagTone.Neutral,
                 )
             }
@@ -1325,7 +1380,7 @@ private fun ProgressFilterMenuChip(
         label = label,
         selected = selected != ProgressFilter.All,
         options = listOf(
-            ProgressFilter.All to "全部${prefix}",
+            ProgressFilter.All to stringResource(R.string.islanders_filter_all_prefix, prefix),
             ProgressFilter.Collected to collectedLabel,
             ProgressFilter.Missing to missingLabel,
         ),
@@ -1380,6 +1435,7 @@ private fun ProgressTogglePill(
             fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Medium,
             color = contentColor,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

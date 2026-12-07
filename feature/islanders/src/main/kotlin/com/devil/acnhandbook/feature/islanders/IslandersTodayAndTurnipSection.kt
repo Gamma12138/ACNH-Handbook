@@ -45,6 +45,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,6 +66,7 @@ import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.AcnhTextField
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
+import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.ResidentGiftGuide
 import com.devil.acnhandbook.domain.islanders.TodayBirthdayHighlight
 import com.devil.acnhandbook.domain.islanders.UrgentCritterItem
@@ -90,7 +93,7 @@ internal fun TodayTabContent(
     Column(modifier = Modifier.fillMaxSize()) {
         if (!compactHeight) {
             AcnhSecondaryTabs(
-                options = TodaySubMode.entries.map { it.label },
+                options = TodaySubMode.entries.map { stringResource(it.labelRes) },
                 selectedIndex = state.options.todayMode.ordinal,
                 onSelect = { index ->
                     TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
@@ -131,7 +134,11 @@ private fun TodayDashboardSubTab(
     onOpenTurnipCalculator: () -> Unit,
 ) {
     val dashboard = state.todayDashboard
-    val hemiLabel = if (state.hemisphere == Hemisphere.North) "北半球" else "南半球"
+    val locale = currentUiLocale()
+    val hemiLabel = stringResource(
+        if (state.hemisphere == Hemisphere.North) R.string.islanders_hemi_north else R.string.islanders_hemi_south,
+    )
+    val todayFormatted = BirthdayCalculator.formatMonthDay(state.today.monthValue, state.today.dayOfMonth, locale)
 
     LazyColumn(
         modifier = Modifier
@@ -143,7 +150,7 @@ private fun TodayDashboardSubTab(
         if (showInlineSubTabs) {
             item(key = "today_inline_tabs") {
                 AcnhSecondaryTabs(
-                    options = TodaySubMode.entries.map { it.label },
+                    options = TodaySubMode.entries.map { stringResource(it.labelRes) },
                     selectedIndex = state.options.todayMode.ordinal,
                     onSelect = { index ->
                         TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
@@ -161,23 +168,28 @@ private fun TodayDashboardSubTab(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AcnhHeroEyebrowPill(
-                            text = "DAILY ISLAND BRIEF",
+                            text = stringResource(R.string.islanders_today_hero_eyebrow),
                             palette = palette,
                             showAccentDot = true,
                         )
                         AcnhHeroEyebrowPill(
-                            text = "$hemiLabel · ${state.today.monthValue}月${state.today.dayOfMonth}日 ${state.currentHour}时",
+                            text = stringResource(
+                                R.string.islanders_today_hero_time,
+                                hemiLabel,
+                                todayFormatted,
+                                state.currentHour,
+                            ),
                             palette = palette,
                         )
                     }
                     Text(
-                        text = "今日岛务看板",
+                        text = stringResource(R.string.islanders_today_hero_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = palette.content,
                     )
                     Text(
-                        text = "现居邻居送礼速查、即将到来生日、此刻未捐紧迫生物与进行中活动",
+                        text = stringResource(R.string.islanders_today_hero_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.content.copy(alpha = 0.88f),
                     )
@@ -186,15 +198,25 @@ private fun TodayDashboardSubTab(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         AcnhHeroEyebrowPill(
-                            text = "现居 ${dashboard.residentVillagers.size} / ${IslandersSave.MAX_RESIDENTS}",
+                            text = stringResource(
+                                R.string.islanders_pill_residents,
+                                dashboard.residentVillagers.size,
+                                IslandersSave.MAX_RESIDENTS,
+                            ),
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
-                            text = "下月离开未捐 ${dashboard.urgentLeavingSoonCount} 种",
+                            text = stringResource(
+                                R.string.islanders_today_pill_leaving,
+                                dashboard.urgentLeavingSoonCount,
+                            ),
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
-                            text = "活动 ${dashboard.liveFestivals.size + dashboard.liveShoppingEvents.size} 项",
+                            text = stringResource(
+                                R.string.islanders_today_pill_events,
+                                dashboard.liveFestivals.size + dashboard.liveShoppingEvents.size,
+                            ),
                             palette = palette,
                         )
                     }
@@ -219,17 +241,20 @@ private fun TodayDashboardSubTab(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            text = "本周大头菜行情预测",
+                            text = stringResource(R.string.islanders_turnip_entry_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = state.turnipForecast.headline,
+                            text = formatTurnipHeadline(state.turnipForecast.headline),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    AcnhStatusTag(text = "前往试算 →", tone = AcnhTagTone.Accent)
+                    AcnhStatusTag(
+                        text = stringResource(R.string.islanders_turnip_entry_cta),
+                        tone = AcnhTagTone.Accent,
+                    )
                 }
             }
         }
@@ -241,12 +266,24 @@ private fun TodayDashboardSubTab(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "现居邻居送礼速查 (${dashboard.residentVillagers.size}/${IslandersSave.MAX_RESIDENTS})",
+                    text = stringResource(
+                        R.string.islanders_residents_gift_header,
+                        dashboard.residentVillagers.size,
+                        IslandersSave.MAX_RESIDENTS,
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 AcnhTextButton(onClick = onOpenVillagersTabForResidents) {
-                    Text(if (dashboard.residentVillagers.isEmpty()) "去标记现居" else "管理现居")
+                    Text(
+                        stringResource(
+                            if (dashboard.residentVillagers.isEmpty()) {
+                                R.string.islanders_residents_mark_cta
+                            } else {
+                                R.string.islanders_residents_manage_cta
+                            },
+                        ),
+                    )
                 }
             }
         }
@@ -254,10 +291,10 @@ private fun TodayDashboardSubTab(
         if (dashboard.residentGiftGuides.isEmpty()) {
             item(key = "residents_gift_empty") {
                 AcnhEmptyState(
-                    title = "尚未标记现居小动物",
-                    subtitle = "在「岛民」页任意小动物详情中开启「现居岛上」（最多 10 位），即可在此直接对照偏好颜色与安全礼物",
+                    title = stringResource(R.string.islanders_residents_empty_title),
+                    subtitle = stringResource(R.string.islanders_residents_empty_subtitle),
                     icon = AcnhIcons.Islanders,
-                    actionLabel = "前往岛民名单",
+                    actionLabel = stringResource(R.string.islanders_residents_empty_cta),
                     onAction = onOpenVillagersTabForResidents,
                 )
             }
@@ -278,7 +315,7 @@ private fun TodayDashboardSubTab(
 
         item(key = "birthdays_header") {
             Text(
-                text = "今日与近期生日",
+                text = stringResource(R.string.islanders_birthdays_header),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -288,7 +325,7 @@ private fun TodayDashboardSubTab(
             item(key = "birthdays_empty") {
                 AcnhCard(cornerRadius = 16.dp) {
                     Text(
-                        text = "未来两周内暂未匹配到现居邻居或近期生日",
+                        text = stringResource(R.string.islanders_birthdays_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -313,13 +350,13 @@ private fun TodayDashboardSubTab(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "此刻未捐生物提醒 (${dashboard.urgentCatchableNowCount})",
+                    text = stringResource(R.string.islanders_urgent_header, dashboard.urgentCatchableNowCount),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 if (dashboard.urgentLeavingSoonCount > 0) {
                     AcnhStatusTag(
-                        text = "下月离开 ${dashboard.urgentLeavingSoonCount}",
+                        text = stringResource(R.string.islanders_urgent_leaving_tag, dashboard.urgentLeavingSoonCount),
                         tone = AcnhTagTone.Caution,
                     )
                 }
@@ -330,7 +367,7 @@ private fun TodayDashboardSubTab(
             item(key = "urgent_critters_empty") {
                 AcnhCard(cornerRadius = 16.dp) {
                     Text(
-                        text = "当前时段可出现的生物均已捐赠完成",
+                        text = stringResource(R.string.islanders_urgent_empty),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -348,7 +385,7 @@ private fun TodayDashboardSubTab(
         if (dashboard.liveFestivals.isNotEmpty() || dashboard.liveShoppingEvents.isNotEmpty()) {
             item(key = "live_events_header") {
                 Text(
-                    text = "当季进行中活动",
+                    text = stringResource(R.string.islanders_live_events_header),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -374,7 +411,10 @@ private fun TodayDashboardSubTab(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                             )
-                            AcnhStatusTag(text = "节日进行中", tone = AcnhTagTone.Positive)
+                            AcnhStatusTag(
+                                text = stringResource(R.string.islanders_tag_festival_live),
+                                tone = AcnhTagTone.Positive,
+                            )
                         }
                         festival.summary?.let {
                             Text(
@@ -401,7 +441,10 @@ private fun TodayDashboardSubTab(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
                         )
-                        AcnhStatusTag(text = "Nook 购物限定", tone = AcnhTagTone.Accent)
+                        AcnhStatusTag(
+                            text = stringResource(R.string.islanders_tag_nook_shopping),
+                            tone = AcnhTagTone.Accent,
+                        )
                     }
                 }
             }
@@ -451,26 +494,33 @@ private fun ResidentGiftCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = guide.villager.personality ?: "居民",
+                        text = guide.villager.personality ?: stringResource(R.string.islanders_villager_fallback_role),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
+            val anyLabel = stringResource(R.string.islanders_gift_any)
+            val colorsSummary = guide.colors.distinct().joinToString(" / ").ifBlank { anyLabel }
+            val stylesSummary = guide.styles.distinct().joinToString(" / ").ifBlank { anyLabel }
             Text(
-                text = "偏好颜色：${guide.colorsSummary}",
+                text = stringResource(R.string.islanders_gift_colors_prefix, colorsSummary),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "偏好风格：${guide.stylesSummary}",
+                text = stringResource(R.string.islanders_gift_styles_prefix, stylesSummary),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = guide.safeGiftHint,
+                text = stringResource(
+                    R.string.islanders_gift_safe_hint,
+                    guide.colors.firstOrNull() ?: anyLabel,
+                    guide.styles.firstOrNull() ?: anyLabel,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 3,
@@ -485,10 +535,16 @@ private fun BirthdayHighlightRowCard(
     item: TodayBirthdayHighlight,
     onClick: () -> Unit,
 ) {
+    val locale = currentUiLocale()
+    val displayTitle = if (item.isPlayer && item.title.isBlank()) {
+        stringResource(R.string.islanders_player_birthday_title)
+    } else {
+        item.title
+    }
     val countdownLabel = when (item.daysUntil) {
-        0 -> "就是今天"
-        1 -> "明天"
-        else -> "${item.daysUntil} 天后"
+        0 -> stringResource(R.string.islanders_countdown_today)
+        1 -> stringResource(R.string.islanders_countdown_tomorrow)
+        else -> stringResource(R.string.islanders_countdown_days, item.daysUntil)
     }
     AcnhCard(
         onClick = if (item.villager != null) onClick else null,
@@ -514,7 +570,7 @@ private fun BirthdayHighlightRowCard(
                 ) {
                     AcnhAssetImage(
                         assetPath = iconAsset,
-                        contentDescription = item.title,
+                        contentDescription = displayTitle,
                         modifier = Modifier.padding(4.dp),
                     )
                 }
@@ -525,19 +581,19 @@ private fun BirthdayHighlightRowCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = item.title,
+                        text = displayTitle,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
                     if (item.isResident) {
-                        AcnhStatusTag(text = "现居", tone = AcnhTagTone.Positive)
+                        AcnhStatusTag(text = stringResource(R.string.islanders_tag_resident), tone = AcnhTagTone.Positive)
                     }
                     if (item.isPlayer) {
-                        AcnhStatusTag(text = "主角", tone = AcnhTagTone.Accent)
+                        AcnhStatusTag(text = stringResource(R.string.islanders_tag_player), tone = AcnhTagTone.Accent)
                     }
                 }
                 Text(
-                    text = "${item.month}月${item.day}日",
+                    text = BirthdayCalculator.formatMonthDay(item.month, item.day, locale),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -587,15 +643,25 @@ private fun UrgentCritterCard(item: UrgentCritterItem) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    AcnhStatusTag(text = item.kindLabel)
+                    val kindLabel = when (item.kind) {
+                        "fish" -> stringResource(R.string.islanders_critter_kind_fish)
+                        "bug" -> stringResource(R.string.islanders_critter_kind_bug)
+                        "sea" -> stringResource(R.string.islanders_critter_kind_sea)
+                        else -> item.kind
+                    }
+                    AcnhStatusTag(text = kindLabel)
                     if (item.leavingSoon) {
-                        AcnhStatusTag(text = "下月离开", tone = AcnhTagTone.Caution)
+                        AcnhStatusTag(
+                            text = stringResource(R.string.islanders_critter_leaving_tag),
+                            tone = AcnhTagTone.Caution,
+                        )
                     }
                 }
+                val scheduleText = item.monthSchedule.takeIf { it.isNotBlank() }?.let { formatScheduleSpec(it) }
                 val meta = listOfNotNull(
                     critter.place,
-                    item.monthSchedule.takeIf { it.isNotBlank() },
-                    "${critter.sell} 铃钱",
+                    scheduleText,
+                    stringResource(R.string.islanders_bells_format, formatIslanderBells(critter.sell)),
                 ).joinToString(" · ")
                 Text(
                     text = meta,
@@ -644,7 +710,7 @@ private fun TurnipForecastSubTab(
         if (showInlineSubTabs) {
             item(key = "turnip_inline_tabs") {
                 AcnhSecondaryTabs(
-                    options = TodaySubMode.entries.map { it.label },
+                    options = TodaySubMode.entries.map { stringResource(it.labelRes) },
                     selectedIndex = state.options.todayMode.ordinal,
                     onSelect = { index ->
                         TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
@@ -672,7 +738,7 @@ private fun TurnipForecastSubTab(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "本周基础设置",
+                        text = stringResource(R.string.islanders_turnip_setup_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                     )
@@ -683,7 +749,7 @@ private fun TurnipForecastSubTab(
                             sundayDraft = digits
                             onSetTurnipSundayPrice(digits.toIntOrNull())
                         },
-                        label = "周日曹卖买入价 (90–110)",
+                        label = stringResource(R.string.islanders_turnip_sunday_label),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier
@@ -692,7 +758,7 @@ private fun TurnipForecastSubTab(
                             .onFocusChanged { sundayFocused = it.isFocused },
                     )
                     Text(
-                        text = "上周价格走势",
+                        text = stringResource(R.string.islanders_turnip_prev_pattern_label),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -706,14 +772,14 @@ private fun TurnipForecastSubTab(
                             selected = week.previousPattern == null,
                             onClick = { onSetTurnipPreviousPattern(null) },
                             unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            label = { Text("未知") },
+                            label = { Text(stringResource(R.string.islanders_turnip_pattern_unknown)) },
                         )
                         TurnipPattern.entries.forEach { pattern ->
                             AcnhFilterChip(
                                 selected = week.previousPattern == pattern,
                                 onClick = { onSetTurnipPreviousPattern(pattern) },
                                 unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                label = { Text(pattern.label) },
+                                label = { Text(stringResource(pattern.labelRes())) },
                             )
                         }
                     }
@@ -729,7 +795,7 @@ private fun TurnipForecastSubTab(
 
         item(key = "turnip_grid_header") {
             Text(
-                text = "周一至周六 AM/PM 报价录入",
+                text = stringResource(R.string.islanders_turnip_grid_header),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -775,7 +841,7 @@ private fun TurnipSummaryCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AcnhHeroEyebrowPill(
-                    text = "STALK MARKET FORECAST",
+                    text = stringResource(R.string.islanders_turnip_eyebrow),
                     palette = palette,
                     showAccentDot = true,
                 )
@@ -783,28 +849,28 @@ private fun TurnipSummaryCard(
                     onClick = onClearWeek,
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                 ) {
-                    Text("清空本周", color = palette.content)
+                    Text(stringResource(R.string.islanders_turnip_clear_week), color = palette.content)
                 }
             }
             Text(
-                text = forecast.headline,
+                text = formatTurnipHeadline(forecast.headline),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = palette.content,
             )
             Text(
-                text = forecast.advice,
+                text = formatTurnipAdvice(forecast.advice),
                 style = MaterialTheme.typography.bodySmall,
                 color = palette.content.copy(alpha = 0.9f),
             )
             if (forecast.isConsistent) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AcnhHeroEyebrowPill(
-                        text = "保底 ≥ ${forecast.guaranteedMinPrice}",
+                        text = stringResource(R.string.islanders_turnip_guaranteed, forecast.guaranteedMinPrice),
                         palette = palette,
                     )
                     AcnhHeroEyebrowPill(
-                        text = "预期峰值 ${forecast.potentialMaxPrice}",
+                        text = stringResource(R.string.islanders_turnip_potential_max, forecast.potentialMaxPrice),
                         palette = palette,
                     )
                 }
@@ -817,10 +883,12 @@ private fun TurnipSummaryCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                text = entry.pattern.label,
+                                text = stringResource(entry.pattern.labelRes()),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.content,
-                                modifier = Modifier.width(72.dp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.width(84.dp),
                             )
                             AcnhProgressBar(
                                 progress = { entry.probability.toFloat().coerceIn(0f, 1f) },
@@ -861,14 +929,16 @@ private fun TurnipRangeChartCard(forecasts: List<TurnipSlotForecast>) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "半日预测区间图",
+                    text = stringResource(R.string.islanders_turnip_chart_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "阴影为预测区间 · 圆点为实际报价",
+                    text = stringResource(R.string.islanders_turnip_chart_legend),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             val maxY = ((forecasts.maxOfOrNull { it.maxPrice } ?: 200) * 1.12f).coerceAtLeast(160f)
@@ -943,7 +1013,7 @@ private fun TurnipRangeChartCard(forecasts: List<TurnipSlotForecast>) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                listOf("周一", "周二", "周三", "周四", "周五", "周六").forEach { day ->
+                stringArrayResource(R.array.islanders_turnip_days).forEach { day ->
                     Text(
                         text = day,
                         style = MaterialTheme.typography.labelSmall,
@@ -989,12 +1059,12 @@ private fun TurnipHalfDaySlotField(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = slotForecast.label,
+                    text = formatTurnipSlotLabel(slotForecast),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 val hint = if (observed != null) {
-                    "已填"
+                    stringResource(R.string.islanders_turnip_slot_entered)
                 } else if (slotForecast.maxPrice > 0) {
                     "${slotForecast.minPrice}~${slotForecast.maxPrice}"
                 } else {
@@ -1013,7 +1083,7 @@ private fun TurnipHalfDaySlotField(
                     draft = digits
                     onValueChange(digits.toIntOrNull())
                 },
-                placeholder = "报价",
+                placeholder = stringResource(R.string.islanders_turnip_slot_placeholder),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier

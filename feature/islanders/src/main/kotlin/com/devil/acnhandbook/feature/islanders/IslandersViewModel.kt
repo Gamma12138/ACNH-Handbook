@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.islanders
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -44,33 +45,33 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class IslandersTab(val label: String) {
-    Villagers("岛民"),
-    Today("今日"),
-    Npcs("NPC"),
-    Flows("流程"),
-    Events("活动"),
+enum class IslandersTab(@get:StringRes val labelRes: Int) {
+    Villagers(R.string.islanders_tab_villagers),
+    Today(R.string.islanders_tab_today),
+    Npcs(R.string.islanders_tab_npcs),
+    Flows(R.string.islanders_tab_flows),
+    Events(R.string.islanders_tab_events),
 }
 
-enum class TodaySubMode(val label: String) {
-    Dashboard("今日待办"),
-    Turnips("大头菜预测"),
+enum class TodaySubMode(@get:StringRes val labelRes: Int) {
+    Dashboard(R.string.islanders_today_mode_dashboard),
+    Turnips(R.string.islanders_today_mode_turnips),
 }
 
-enum class NpcDirectoryMode(val label: String) {
-    Active("NPC 图鉴"),
-    Archive("非常驻档案"),
+enum class NpcDirectoryMode(@get:StringRes val labelRes: Int) {
+    Active(R.string.islanders_npc_mode_active),
+    Archive(R.string.islanders_npc_mode_archive),
 }
 
-enum class FlowGuideMode(val label: String) {
-    Villagers("岛民相处"),
-    Npcs("NPC 解锁"),
+enum class FlowGuideMode(@get:StringRes val labelRes: Int) {
+    Villagers(R.string.islanders_flow_mode_villagers),
+    Npcs(R.string.islanders_flow_mode_npcs),
 }
 
-enum class EventsGuideMode(val label: String) {
-    Festivals("节日活动"),
-    Requests("NPC 委托"),
-    Birthdays("生日日历"),
+enum class EventsGuideMode(@get:StringRes val labelRes: Int) {
+    Festivals(R.string.islanders_events_mode_festivals),
+    Requests(R.string.islanders_events_mode_requests),
+    Birthdays(R.string.islanders_events_mode_birthdays),
 }
 
 data class NamedFilterOption(
@@ -111,7 +112,7 @@ data class IslandersViewOptions(
 
 sealed interface IslandersUiState {
     data object Loading : IslandersUiState
-    data class Error(val message: String) : IslandersUiState
+    data class Error(val message: String?) : IslandersUiState
     data class Ready(
         val options: IslandersViewOptions,
         val progress: IslandersProgressSummary,
@@ -170,7 +171,7 @@ class IslandersViewModel @Inject constructor(
             val activeNpcCategories: List<String>,
             val archivePlatforms: List<String>,
         ) : LoadState
-        data class Failed(val message: String) : LoadState
+        data class Failed(val message: String?) : LoadState
     }
 
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
@@ -262,27 +263,35 @@ class IslandersViewModel @Inject constructor(
         loadState.value = LoadState.Loading
         loadJob = viewModelScope.launch {
             try {
-                val catalog = contentRepository.loadCatalog()
-                val meta = catalog.villagerMeta
-                val speciesLabels = meta.fieldLabels["speciesEn"].orEmpty()
-                val personalityLabels = meta.fieldLabels["personalityEn"].orEmpty()
-                val genderLabels = meta.fieldLabels["genderEn"].orEmpty()
-                val hobbyLabels = meta.fieldLabels["hobbyEn"].orEmpty()
-                val activeNpcs = catalog.activeNpcs
-                val archiveNpcs = catalog.archiveNpcs
-                loadState.value = LoadState.Loaded(
-                    catalog = catalog,
-                    speciesOptions = distinctOptions(catalog.villagers.mapNotNull { it.speciesEn }, speciesLabels),
-                    personalityOptions = distinctOptions(catalog.villagers.mapNotNull { it.personalityEn }, personalityLabels),
-                    genderOptions = distinctOptions(catalog.villagers.mapNotNull { it.genderEn }, genderLabels),
-                    hobbyOptions = distinctOptions(catalog.villagers.mapNotNull { it.hobbyEn }, hobbyLabels),
-                    activeNpcCategories = activeNpcs.mapNotNull { it.category }.distinct(),
-                    archivePlatforms = archiveNpcs.flatMap { npc -> npc.functionalHistory.map { it.platform } }.distinct(),
-                )
+                contentRepository.observeCatalog().collect { catalog ->
+                    val meta = catalog.villagerMeta
+                    val speciesLabels = meta.fieldLabels["speciesEn"].orEmpty()
+                    val personalityLabels = meta.fieldLabels["personalityEn"].orEmpty()
+                    val genderLabels = meta.fieldLabels["genderEn"].orEmpty()
+                    val hobbyLabels = meta.fieldLabels["hobbyEn"].orEmpty()
+                    val activeNpcs = catalog.activeNpcs
+                    val archiveNpcs = catalog.archiveNpcs
+                    val activeCategories = activeNpcs.mapNotNull { it.category }.distinct()
+                    val selectedCategory = options.value.activeNpcFilters.category
+                    if (selectedCategory != null && selectedCategory !in activeCategories) {
+                        options.value = options.value.copy(
+                            activeNpcFilters = options.value.activeNpcFilters.copy(category = null),
+                        )
+                    }
+                    loadState.value = LoadState.Loaded(
+                        catalog = catalog,
+                        speciesOptions = distinctOptions(catalog.villagers.mapNotNull { it.speciesEn }, speciesLabels),
+                        personalityOptions = distinctOptions(catalog.villagers.mapNotNull { it.personalityEn }, personalityLabels),
+                        genderOptions = distinctOptions(catalog.villagers.mapNotNull { it.genderEn }, genderLabels),
+                        hobbyOptions = distinctOptions(catalog.villagers.mapNotNull { it.hobbyEn }, hobbyLabels),
+                        activeNpcCategories = activeCategories,
+                        archivePlatforms = archiveNpcs.flatMap { npc -> npc.functionalHistory.map { it.platform } }.distinct(),
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
-                loadState.value = LoadState.Failed(error.message ?: "无法读取岛民与活动数据")
+                loadState.value = LoadState.Failed(error.message)
             }
         }
     }

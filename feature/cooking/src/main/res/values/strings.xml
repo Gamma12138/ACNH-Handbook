@@ -1,0 +1,84 @@
+<resources>
+    <string name="cooking_loading">Preparing island kitchen recipes…</string>
+    <string name="cooking_load_error">Unable to load cooking guide data</string>
+
+    <string name="cooking_tab_recipes">Recipes</string>
+    <string name="cooking_tab_ingredients">Ingredients</string>
+    <string name="cooking_tab_pantry">Pantry</string>
+
+    <string name="cooking_category_all">All</string>
+    <string name="cooking_category_savory">Savory</string>
+    <string name="cooking_category_sweet">Sweet</string>
+    <string name="cooking_category_fallback">Dish</string>
+
+    <string name="cooking_status_all">All</string>
+    <string name="cooking_status_learned">Learned</string>
+    <string name="cooking_status_unlearned">Unlearned</string>
+    <string name="cooking_status_chip_default">Status</string>
+
+    <string name="cooking_sort_name">Name</string>
+    <string name="cooking_sort_ingredients_asc">Ingredients</string>
+    <string name="cooking_sort_sell_desc">Sell Price (High–Low)</string>
+    <string name="cooking_sort_name_en">English Name</string>
+
+    <string name="cooking_search_placeholder">Search dish or ingredient</string>
+    <string name="cooking_title_all">All Recipes</string>
+    <string name="cooking_title_savory">Savory Recipes</string>
+    <string name="cooking_title_sweet">Sweet Recipes</string>
+    <string name="cooking_count_summary">%1$d / %2$d recipes</string>
+
+    <string name="cooking_empty_title">No matching recipes found</string>
+    <string name="cooking_empty_subtitle">Try clearing the selected ingredient or search keyword.</string>
+    <string name="cooking_reset_filters">Reset filters</string>
+
+    <string name="cooking_batch_mark_learned">Mark learned</string>
+    <string name="cooking_batch_mark_unlearned">Mark unlearned</string>
+    <string name="cooking_card_selected">Selected</string>
+    <string name="cooking_card_tap_select">Tap to select</string>
+
+    <string name="cooking_hero_eyebrow">ISLAND KITCHEN &amp; PANTRY</string>
+    <string name="cooking_hero_progress">Learned %1$d / %2$d</string>
+    <string name="cooking_hero_title">Cooking Guide</string>
+    <string name="cooking_hero_subtitle">Follow seasonal island ingredients and bring every 2.0 recipe to the table.</string>
+    <string name="cooking_tab_count_format">%1$s %2$d</string>
+
+    <string name="cooking_ingredient_chip_default">Ingredient</string>
+    <string name="cooking_ingredient_any">Any ingredient</string>
+    <string name="cooking_ingredient_option_format">%1$s (%2$d)</string>
+    <string name="cooking_bells_format">%1$s Bells</string>
+
+    <string name="cooking_atlas_eyebrow">COOKING INGREDIENTS ATLAS</string>
+    <string name="cooking_atlas_title">Ingredients</string>
+    <string name="cooking_atlas_subtitle">Browse crops, seafood, and staples. Tap any ingredient to view recipes that use it.</string>
+    <string name="cooking_atlas_total_pill">%1$d ingredients</string>
+    <string name="cooking_atlas_plant_pill">%1$d plant ingredients</string>
+    <string name="cooking_atlas_group_count">%1$d items</string>
+    <string name="cooking_atlas_recipe_count">%1$d recipes</string>
+
+    <string name="cooking_pantry_eyebrow">SMART PANTRY MATCH</string>
+    <string name="cooking_pantry_title">Pantry Match</string>
+    <string name="cooking_pantry_subtitle">Check the ingredients in your pockets or storage to find recipes ready to cook or missing just one item.</string>
+    <string name="cooking_pantry_selected_pill">%1$d selected</string>
+    <string name="cooking_pantry_ready_pill">%1$d ready</string>
+    <string name="cooking_pantry_picker_title">Select available ingredients</string>
+    <string name="cooking_pantry_clear_count">Clear (%1$d)</string>
+    <string name="cooking_pantry_empty_title">Select ingredients you have</string>
+    <string name="cooking_pantry_empty_subtitle">Tap flour, sugar, tomatoes, or seafood above to match recipes you can cook.</string>
+    <string name="cooking_pantry_no_match_title">No matching recipes yet</string>
+    <string name="cooking_pantry_no_match_subtitle">Try selecting a few more common ingredients to see ready or 1-missing recipes.</string>
+    <string name="cooking_pantry_clear_selected">Clear selection</string>
+    <string name="cooking_pantry_ready_header">Ready to cook (%1$d)</string>
+    <string name="cooking_pantry_ready_tag">Ready</string>
+    <string name="cooking_pantry_almost_header">Missing 1 ingredient (%1$d)</string>
+    <string name="cooking_pantry_missing_tag">Need %1$s</string>
+
+    <string name="cooking_detail_unit_price">1× %1$s Bells</string>
+    <string name="cooking_detail_batch_title">Batch Portions</string>
+    <string name="cooking_detail_total_price">Total %1$s Bells</string>
+    <string name="cooking_detail_dec_portions">Decrease portions</string>
+    <string name="cooking_detail_inc_portions">Increase portions</string>
+    <string name="cooking_detail_portions_format">×%1$d</string>
+    <string name="cooking_detail_ingredients_header">Ingredients (tap to filter recipes)</string>
+    <string name="cooking_detail_qty_format">× %1$d</string>
+    <string name="cooking_detail_done">Done</string>
+</resources>

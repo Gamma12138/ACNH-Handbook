@@ -2,6 +2,7 @@ package com.devil.acnhandbook.feature.museum
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.devil.acnhandbook.designsystem.AcnhContentContainer
@@ -16,9 +17,9 @@ fun MuseumRoute(
 
     AcnhContentContainer {
         when (val current = state) {
-            is MuseumUiState.Loading -> AcnhLoadingState("正在加载博物馆图鉴…")
+            is MuseumUiState.Loading -> AcnhLoadingState(stringResource(R.string.museum_loading))
             is MuseumUiState.Error -> AcnhErrorState(
-                message = current.message,
+                message = current.message ?: stringResource(R.string.museum_load_error),
                 onRetry = viewModel::retryLoad,
             )
             is MuseumUiState.Ready -> MuseumScreen(

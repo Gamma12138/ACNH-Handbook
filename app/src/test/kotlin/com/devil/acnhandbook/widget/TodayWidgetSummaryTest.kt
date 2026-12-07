@@ -61,12 +61,12 @@ class TodayWidgetSummaryTest {
             cookingTotal = 141,
         )
 
-        assertEquals("12月24日 · 北半球", summary.dateLine)
-        assertEquals("现居 8/10", summary.residentBadge)
-        assertEquals("今天是你的生日", summary.birthdayLine)
+        assertEquals("Dec 24 · Northern", summary.dateLine)
+        assertEquals("Residents 8/10", summary.residentBadge)
+        assertEquals("Happy Birthday to you today!", summary.birthdayLine)
         assertTrue(summary.hasLeavingUrgent)
         assertTrue(summary.crittersLine.contains("12") && summary.crittersLine.contains("3"))
-        assertEquals("今日活动：平安夜", summary.bottomLine)
+        assertEquals("Today: 平安夜", summary.bottomLine)
     }
 
     @Test
@@ -99,11 +99,11 @@ class TodayWidgetSummaryTest {
             cookingTotal = 141,
         )
 
-        assertEquals("12月6日 · 南半球", summary.dateLine)
-        assertEquals("4 天后 阿邦 生日", summary.birthdayLine)
+        assertEquals("Dec 6 · Southern", summary.dateLine)
+        assertEquals("阿邦's birthday in 4 days", summary.birthdayLine)
         assertFalse(summary.hasLeavingUrgent)
-        assertEquals("此刻可抓 5 种未捐生物", summary.crittersLine)
-        assertEquals("博物馆 40/316 · 料理 12/141", summary.bottomLine)
+        assertEquals("5 un-donated critters catchable now", summary.crittersLine)
+        assertEquals("Museum 40/316 · Recipes 12/141", summary.bottomLine)
     }
 
     @Test
@@ -119,7 +119,7 @@ class TodayWidgetSummaryTest {
             cookingTotal = 141,
         )
 
-        assertEquals("近期无邻居生日", summary.birthdayLine)
+        assertEquals("No upcoming villager birthdays", summary.birthdayLine)
         assertFalse(summary.hasLeavingUrgent)
     }
 }

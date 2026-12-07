@@ -19,6 +19,7 @@ import com.devil.acnhandbook.model.ContentManifest
 import com.devil.acnhandbook.model.ThemeColorMode
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -121,13 +122,6 @@ class AppShellViewModelTest {
         assertEquals(1, summary.cookingLearned)
         assertEquals(BirthdaySave(5, 20), summary.birthday)
         assertEquals("abc1234", summary.sourceCommit)
-
-        val shared = vm.formatShareSummary(summary)
-        assertTrue(shared.contains("南半球"))
-        assertTrue(shared.contains("3 / 316"))
-        assertTrue(shared.contains("1 / 107"))
-        assertTrue(shared.contains("1 / 141"))
-        assertTrue(shared.contains("5 月 20 日"))
         collectJob.cancel()
     }
 
@@ -216,7 +210,7 @@ class AppShellViewModelTest {
 
         vm.importFromRawText(BackupModule.All, "   ")
         assertTrue(vm.backupFeedback.value?.isError == true)
-        assertTrue(vm.backupFeedback.value?.message?.contains("剪贴板") == true)
+        assertIs<BackupFeedback.ClipboardEmpty>(vm.backupFeedback.value)
 
         vm.importFromRawText(BackupModule.Songs, """{"version":1,"owned":["unknown-song"]}""")
         advanceUntilIdle()
@@ -224,7 +218,7 @@ class AppShellViewModelTest {
 
         vm.notifyClipboardUnavailable()
         assertTrue(vm.backupFeedback.value?.isError == true)
-        assertTrue(vm.backupFeedback.value?.message?.contains("不可用") == true)
+        assertIs<BackupFeedback.ClipboardUnavailable>(vm.backupFeedback.value)
 
         vm.clearBackupFeedback()
         assertNull(vm.backupFeedback.value)

@@ -31,6 +31,7 @@ import com.devil.acnhandbook.data.store.ProgressKeys
 import com.devil.acnhandbook.data.store.progressDataStore
 import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.navigation.AcnhDestination
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
@@ -40,6 +41,7 @@ import org.junit.rules.ExternalResource
  * each test finishes, eliminating inter-test state contamination and `@Before` launch races.
  */
 class AcnhStateResetRule(
+    private val initialLanguage: AppLanguage = AppLanguage.ZhHans,
     private val seedPreferences: (MutablePreferences.() -> Unit)? = null,
 ) : ExternalResource() {
 
@@ -50,8 +52,12 @@ class AcnhStateResetRule(
         runBlocking {
             targetContext.progressDataStore.edit { prefs ->
                 prefs.clear()
+                prefs[ProgressKeys.appLanguage] = initialLanguage.wire
                 seedPreferences?.invoke(prefs)
             }
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            AppLocaleManager.applyLanguage(targetContext, initialLanguage)
         }
         clearClipboard()
     }
@@ -59,6 +65,9 @@ class AcnhStateResetRule(
     override fun after() {
         runBlocking {
             targetContext.progressDataStore.edit { it.clear() }
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            AppLocaleManager.applyLanguage(targetContext, AppLanguage.System)
         }
         clearClipboard()
     }

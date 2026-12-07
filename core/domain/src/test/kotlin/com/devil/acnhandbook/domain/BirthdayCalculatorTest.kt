@@ -1,6 +1,7 @@
 package com.devil.acnhandbook.domain
 
 import java.time.LocalDate
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,16 +52,17 @@ class BirthdayCalculatorTest {
     }
 
     @Test
-    fun `formats slash dates and maps zodiac signs accurately`() {
-        assertEquals("10月15日", BirthdayCalculator.formatMonthDayZh("10/15"))
-        assertEquals("3月7日", BirthdayCalculator.formatMonthDayZh("3/7"))
+    fun `formats slash dates across locales and maps zodiac signs accurately`() {
+        assertEquals("10月15日", BirthdayCalculator.formatMonthDay("10/15", Locale.SIMPLIFIED_CHINESE))
+        assertEquals("3月7日", BirthdayCalculator.formatMonthDay("3/7", Locale.JAPANESE))
+        assertEquals("Oct 15", BirthdayCalculator.formatMonthDay("10/15", Locale.US))
         assertEquals(ZodiacSign.Libra, BirthdayCalculator.zodiacSign("10/15"))
         assertEquals(ZodiacSign.Scorpio, BirthdayCalculator.zodiacSign("10/24"))
         assertEquals(ZodiacSign.Capricorn, BirthdayCalculator.zodiacSign("12/25"))
         assertEquals(ZodiacSign.Capricorn, BirthdayCalculator.zodiacSign("1/19"))
         assertEquals(ZodiacSign.Aquarius, BirthdayCalculator.zodiacSign("1/20"))
         assertEquals(ZodiacSign.Pisces, BirthdayCalculator.zodiacSign("3/7"))
-        assertNull(BirthdayCalculator.formatMonthDayZh("invalid"))
+        assertNull(BirthdayCalculator.formatMonthDay("invalid", Locale.US))
         assertNull(BirthdayCalculator.zodiacSign(2, 30))
     }
 }

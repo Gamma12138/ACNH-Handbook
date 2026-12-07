@@ -68,11 +68,11 @@ class TodayDashboardCalculatorTest {
         )
 
         assertEquals(listOf(resident), data.residentVillagers)
-        assertEquals("你的生日", data.birthdayHighlights.first().title)
+        assertTrue(data.birthdayHighlights.first().isPlayer)
         assertEquals(0, data.birthdayHighlights.first().daysUntil)
         assertTrue(data.birthdayHighlights.any { it.isResident && it.title == "阿邦" && it.daysUntil == 4 })
         assertEquals(1, data.residentGiftGuides.size)
-        assertEquals("黑色 / 灰色", data.residentGiftGuides.first().colorsSummary)
+        assertEquals(listOf("黑色", "灰色"), data.residentGiftGuides.first().colors)
         assertEquals(2, data.urgentCatchableNowCount)
         assertEquals(1, data.urgentLeavingSoonCount)
         assertEquals("fish-leaving", data.urgentCritters.first().critter.id)

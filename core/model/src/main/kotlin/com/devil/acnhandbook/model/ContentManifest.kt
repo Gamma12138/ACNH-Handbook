@@ -32,4 +32,9 @@ object ContentFiles {
     const val COOKING_GROUPS = "cooking-groups.json"
     const val VILLAGER_META = "villager-meta.json"
     const val MANIFEST = "content-manifest.json"
+    const val I18N_DIRECTORY = "i18n"
+
+    val SUPPORTED_LOCALES = listOf("zh-Hans", "zh-Hant", "ja", "en")
+
+    fun overlayPath(localeKey: String): String = "$I18N_DIRECTORY/$localeKey.json"
 }

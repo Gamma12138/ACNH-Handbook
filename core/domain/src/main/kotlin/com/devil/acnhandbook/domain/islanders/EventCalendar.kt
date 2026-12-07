@@ -6,8 +6,11 @@ import com.devil.acnhandbook.model.Festival
 import com.devil.acnhandbook.model.ShoppingEvent
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.Month
 import java.time.YearMonth
+import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
 data class DateRange(
     val start: LocalDate,
@@ -23,10 +26,10 @@ data class DateRange(
     }
 }
 
-enum class EventStatus(val label: String) {
-    Live("进行中"),
-    Upcoming("即将开始"),
-    Ended("今年已结束"),
+enum class EventStatus {
+    Live,
+    Upcoming,
+    Ended,
 }
 
 data class ResolvedEventDates(
@@ -98,19 +101,27 @@ object EventCalendar {
             else -> EventStatus.Ended
         }
 
-    fun formatRanges(ranges: List<DateRange>, referenceYear: Int): String =
-        ranges.joinToString(" · ") { formatRange(it, referenceYear) }
+    fun formatRanges(ranges: List<DateRange>, referenceYear: Int, locale: Locale = Locale.getDefault()): String =
+        ranges.joinToString(" · ") { formatRange(it, referenceYear, locale) }
 
-    fun formatRange(range: DateRange, referenceYear: Int = range.start.year): String {
-        val startText = formatMonthDay(range.start, includeYear = range.start.year != referenceYear)
+    fun formatRange(range: DateRange, referenceYear: Int = range.start.year, locale: Locale = Locale.getDefault()): String {
+        val startText = formatMonthDay(range.start, includeYear = range.start.year != referenceYear, locale = locale)
         if (range.start == range.end) return startText
-        val endText = formatMonthDay(range.end, includeYear = range.end.year != range.start.year)
+        val endText = formatMonthDay(range.end, includeYear = range.end.year != range.start.year, locale = locale)
         return "$startText–$endText"
     }
 
-    private fun formatMonthDay(date: LocalDate, includeYear: Boolean): String =
-        if (includeYear) "${date.year}年${date.monthValue}月${date.dayOfMonth}日"
-        else "${date.monthValue}月${date.dayOfMonth}日"
+    private fun formatMonthDay(date: LocalDate, includeYear: Boolean, locale: Locale): String {
+        val lang = locale.language.lowercase(Locale.ROOT)
+        return if (lang == "zh" || lang == "ja") {
+            if (includeYear) "${date.year}年${date.monthValue}月${date.dayOfMonth}日"
+            else "${date.monthValue}月${date.dayOfMonth}日"
+        } else {
+            val monthName = Month.of(date.monthValue).getDisplayName(TextStyle.SHORT, locale)
+            if (includeYear) "$monthName ${date.dayOfMonth}, ${date.year}"
+            else "$monthName ${date.dayOfMonth}"
+        }
+    }
 
     private fun resolveSingleRule(
         rule: DateRule,

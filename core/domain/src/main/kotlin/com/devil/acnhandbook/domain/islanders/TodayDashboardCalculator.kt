@@ -27,14 +27,13 @@ data class TodayBirthdayHighlight(
 
 data class ResidentGiftGuide(
     val villager: Villager,
-    val colorsSummary: String,
-    val stylesSummary: String,
-    val safeGiftHint: String,
+    val colors: List<String>,
+    val styles: List<String>,
 )
 
 data class UrgentCritterItem(
     val critter: Critter,
-    val kindLabel: String,
+    val kind: String,
     val scientificName: String?,
     val monthSchedule: String,
     val leavingSoon: Boolean,
@@ -81,7 +80,7 @@ object TodayDashboardCalculator {
             if (daysUntil in 0..UPCOMING_BIRTHDAY_WINDOW_DAYS) {
                 birthdays += TodayBirthdayHighlight(
                     id = "player-birthday",
-                    title = "你的生日",
+                    title = "",
                     iconAsset = null,
                     month = bday.month,
                     day = bday.day,
@@ -118,13 +117,10 @@ object TodayDashboardCalculator {
         )
 
         val giftGuides = residentVillagers.map { villager ->
-            val colors = villager.colors.ifEmpty { villager.colorsEn }.joinToString(" / ").ifEmpty { "不限颜色" }
-            val styles = villager.styles.ifEmpty { villager.stylesEn }.joinToString(" / ").ifEmpty { "不限风格" }
             ResidentGiftGuide(
                 villager = villager,
-                colorsSummary = colors,
-                stylesSummary = styles,
-                safeGiftHint = "非特产水果、大化石或铁壁挂灯，稳涨好感不改家中陈设",
+                colors = villager.colors.ifEmpty { villager.colorsEn },
+                styles = villager.styles.ifEmpty { villager.stylesEn },
             )
         }
 
@@ -135,16 +131,10 @@ object TodayDashboardCalculator {
         }
         val leavingSoonItems = missingActiveNow.mapNotNull { critter ->
             val leaving = CritterSchedule.isLeavingNextMonth(critter, hemisphere, currentMonth)
-            val kindLabel = when (critter.kind) {
-                "fish" -> "鱼类"
-                "bug" -> "昆虫"
-                "sea" -> "海洋"
-                else -> critter.kind
-            }
             val spec = CritterSchedule.scheduleFor(critter, hemisphere).getOrNull(currentMonth - 1).orEmpty()
             UrgentCritterItem(
                 critter = critter,
-                kindLabel = kindLabel,
+                kind = critter.kind,
                 scientificName = scientificNames.forCritter(critter.kind, critter.num),
                 monthSchedule = spec,
                 leavingSoon = leaving,

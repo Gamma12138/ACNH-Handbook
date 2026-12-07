@@ -49,7 +49,8 @@ class TurnipCalculatorTest {
             ),
         )
         assertFalse(result.isConsistent)
-        assertTrue(result.headline.contains("超出"))
+        assertEquals(TurnipHeadline.Inconsistent, result.headline)
+        assertEquals(TurnipAdvice.Inconsistent, result.advice)
     }
 
     @Test

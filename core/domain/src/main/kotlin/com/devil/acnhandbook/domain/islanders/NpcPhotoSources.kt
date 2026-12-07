@@ -1,15 +1,23 @@
 package com.devil.acnhandbook.domain.islanders
 
+enum class NpcPhotoSource {
+    HappyHomeParadise,
+    BlathersRoost,
+    NookLinkApp,
+    ToyDayStockings,
+    MayDay,
+}
+
 /**
- * In-game obtainable photo sources for every NPC (using official Chinese game labels).
+ * In-game obtainable photo sources for every NPC.
  * An empty list indicates no obtainable framed photo exists for that NPC in ACNH.
  */
 object NpcPhotoSources {
-    private val hhp = listOf("快乐家乐园")
+    private val hhp = listOf(NpcPhotoSource.HappyHomeParadise)
 
-    val all: Map<String, List<String>> = mapOf(
+    val all: Map<String, List<NpcPhotoSource>> = mapOf(
         "npc-owl" to hhp,
-        "npc-pge" to listOf("傅达（解锁鸽巢）", "快乐家乐园"),
+        "npc-pge" to listOf(NpcPhotoSource.BlathersRoost, NpcPhotoSource.HappyHomeParadise),
         "npc-bey" to hhp,
         "npc-ows" to hhp,
         "npc-dnk" to emptyList(),
@@ -25,9 +33,9 @@ object NpcPhotoSources {
         "npc-gul" to hhp,
         "npc-poo" to hhp,
         "npc-spn" to hhp,
-        "npc-sza" to listOf("手机应用联动", "快乐家乐园"),
+        "npc-sza" to listOf(NpcPhotoSource.NookLinkApp, NpcPhotoSource.HappyHomeParadise),
         "npc-pkn" to hhp,
-        "npc-rei" to listOf("圣诞壁挂式袜子", "快乐家乐园"),
+        "npc-rei" to listOf(NpcPhotoSource.ToyDayStockings, NpcPhotoSource.HappyHomeParadise),
         "npc-boa" to hhp,
         "npc-kpp" to hhp,
         "npc-bpt" to hhp,
@@ -48,12 +56,12 @@ object NpcPhotoSources {
         "npc-pck" to hhp,
         "npc-fox" to hhp,
         "npc-alw" to hhp,
-        "npc-xct" to listOf("五月天", "快乐家乐园"),
+        "npc-xct" to listOf(NpcPhotoSource.MayDay, NpcPhotoSource.HappyHomeParadise),
         "npc-hgs" to hhp,
         "npc-cml" to hhp,
         "npc-snw" to emptyList(),
         "npc-rcm" to emptyList(),
-        "npc-rco" to listOf("手机应用联动", "快乐家乐园"),
+        "npc-rco" to listOf(NpcPhotoSource.NookLinkApp, NpcPhotoSource.HappyHomeParadise),
         "npc-rct" to emptyList(),
         "npc-ttla" to hhp,
         "npc-man" to hhp,
@@ -83,7 +91,7 @@ object NpcPhotoSources {
         "npc-gds" to emptyList(),
     )
 
-    fun sourcesFor(id: String): List<String> = all[id].orEmpty()
+    fun sourcesFor(id: String): List<NpcPhotoSource> = all[id].orEmpty()
 
     fun hasPhoto(id: String): Boolean = sourcesFor(id).isNotEmpty()
 }

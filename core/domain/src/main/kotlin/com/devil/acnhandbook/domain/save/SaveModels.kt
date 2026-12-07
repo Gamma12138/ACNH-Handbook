@@ -1,7 +1,53 @@
 package com.devil.acnhandbook.domain.save
 
-/** Raised when a backup file cannot be accepted. The message is user facing and in Chinese. */
-class SaveFormatException(message: String, cause: Throwable? = null) : IllegalArgumentException(message, cause)
+enum class SaveErrorCode {
+    InvalidMuseum,
+    UnsupportedMuseumVersion,
+    InvalidMusic,
+    UnsupportedMusicVersion,
+    InvalidIslanders,
+    UnsupportedIslandersVersion,
+    TooManyResidents,
+    MissingTrack,
+    InvalidCooking,
+    UnsupportedCookingVersion,
+    InvalidFlowers,
+    UnsupportedFlowersVersion,
+    InvalidTurnips,
+    UnsupportedTurnipsVersion,
+    InvalidBirthday,
+    UnsupportedBirthdayVersion,
+    InvalidFullBackup,
+    UnsupportedFullBackupVersion,
+    InvalidRecordList,
+    InvalidIds,
+}
+
+enum class SaveField {
+    Critters,
+    Artworks,
+    Fossils,
+    Songs,
+    Residents,
+    VillagersMet,
+    VillagersPhotos,
+    NpcsMet,
+    NpcsPhotos,
+    ArchiveMet,
+    ArchivePhotos,
+    Recipes,
+    MetTrack,
+    PhotosTrack,
+}
+
+/** Raised when a backup file cannot be accepted. UI maps [code], [version], and [field] to localized text. */
+class SaveFormatException(
+    val code: SaveErrorCode,
+    val version: Int? = null,
+    val field: SaveField? = null,
+    message: String = code.name,
+    cause: Throwable? = null,
+) : IllegalArgumentException(message, cause)
 
 enum class Hemisphere(val wire: String) {
     North("north"),
@@ -109,11 +155,11 @@ data class FlowerProgressSave(
     }
 }
 
-enum class TurnipPattern(val wire: String, val label: String) {
-    Fluctuating("fluctuating", "波动型"),
-    LargeSpike("large_spike", "大涨三期型"),
-    Decreasing("decreasing", "递减型"),
-    SmallSpike("small_spike", "小涨四期型"),
+enum class TurnipPattern(val wire: String) {
+    Fluctuating("fluctuating"),
+    LargeSpike("large_spike"),
+    Decreasing("decreasing"),
+    SmallSpike("small_spike"),
     ;
 
     companion object {

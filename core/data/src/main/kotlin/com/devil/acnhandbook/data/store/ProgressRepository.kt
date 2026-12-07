@@ -22,6 +22,7 @@ import com.devil.acnhandbook.domain.save.MusicSaveCodec
 import com.devil.acnhandbook.domain.save.TurnipWeekSave
 import com.devil.acnhandbook.domain.save.TurnipWeekSaveCodec
 import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.model.ThemeColorMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -95,6 +96,10 @@ class ProgressRepository(
 
     val dynamicColor: Flow<Boolean> = preferences
         .map { it[ProgressKeys.dynamicColor] ?: false }
+        .distinctUntilChanged()
+
+    val appLanguage: Flow<AppLanguage> = preferences
+        .map { AppLanguage.fromWire(it[ProgressKeys.appLanguage]) }
         .distinctUntilChanged()
 
     suspend fun updateMuseum(transform: (MuseumSave) -> MuseumSave) {
@@ -244,6 +249,10 @@ class ProgressRepository(
 
     suspend fun saveDynamicColor(enabled: Boolean) {
         dataStore.edit { it[ProgressKeys.dynamicColor] = enabled }
+    }
+
+    suspend fun saveAppLanguage(language: AppLanguage) {
+        dataStore.edit { it[ProgressKeys.appLanguage] = language.wire }
     }
 
     /** Clears all island & collection progress ("Start Over") while keeping theme preferences. */

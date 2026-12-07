@@ -53,7 +53,7 @@ class GeneticsEngineTest {
         val steps = GeneticsEngine.breedingRoute("rose", "blue", catalog, phenotypes)
         assertEquals(4, steps.size)
         assertEquals("purple", steps[0].targetNodeId)
-        assertEquals("商店白玫瑰", steps[0].parentALabel)
+        assertEquals("seed:white", steps[0].parentARef)
         assertEquals(0.25, steps[0].probability, 1e-12)
         assertEquals("specialPink", steps[1].targetNodeId)
         assertEquals(0.5, steps[1].probability, 1e-12)
@@ -144,17 +144,21 @@ class GeneticsEngineTest {
     }
 
     @Test
-    fun `pansy orange uses official red-yellow naming instead of orange`() {
-        assertEquals("红黄", GeneticsEngine.displayColorLabel("pansy", "orange", catalog))
-        assertEquals("橙", GeneticsEngine.displayColorLabel("rose", "orange", catalog))
-        val pansyVariants = GeneticsEngine.variants("pansy", "orange", catalog, phenotypes)
-        assertTrue(pansyVariants.any { it.label.contains("红黄三色堇") })
-        val orangeSteps = GeneticsEngine.breedingRoute("pansy", "orange", catalog, phenotypes)
-        assertEquals("红黄", orangeSteps.last().targetColorLabel)
-        val seedRed = GeneticsEngine.variants("pansy", "red", catalog, phenotypes).first { it.source is ParentSource.Seed }
-        val seedYellow = GeneticsEngine.variants("pansy", "yellow", catalog, phenotypes).first { it.source is ParentSource.Seed }
-        val calcResult = GeneticsEngine.calculate("pansy", seedRed, seedYellow, catalog, phenotypes)
-        assertEquals("红黄", calcResult.outcomes.first { it.color == "orange" }.colorLabel)
+    fun `pansy orange honors custom formatter species color override`() {
+        val redYellowFormatter = object : FlowerLabelFormatter by DefaultFlowerLabelFormatter {
+            override fun speciesColorOverride(speciesId: String, color: String): String? =
+                if (speciesId == "pansy" && color == "orange") "Red-Yellow" else null
+        }
+        assertEquals("Red-Yellow", GeneticsEngine.displayColorLabel("pansy", "orange", catalog, redYellowFormatter))
+        assertEquals("橙", GeneticsEngine.displayColorLabel("rose", "orange", catalog, redYellowFormatter))
+        val pansyVariants = GeneticsEngine.variants("pansy", "orange", catalog, phenotypes, redYellowFormatter)
+        assertTrue(pansyVariants.any { it.label.contains("Red-Yellow") })
+        val orangeSteps = GeneticsEngine.breedingRoute("pansy", "orange", catalog, phenotypes, redYellowFormatter)
+        assertEquals("Red-Yellow", orangeSteps.last().targetColorLabel)
+        val seedRed = GeneticsEngine.variants("pansy", "red", catalog, phenotypes, redYellowFormatter).first { it.source is ParentSource.Seed }
+        val seedYellow = GeneticsEngine.variants("pansy", "yellow", catalog, phenotypes, redYellowFormatter).first { it.source is ParentSource.Seed }
+        val calcResult = GeneticsEngine.calculate("pansy", seedRed, seedYellow, catalog, phenotypes, redYellowFormatter)
+        assertEquals("Red-Yellow", calcResult.outcomes.first { it.color == "orange" }.colorLabel)
     }
 
     private fun readContentAsset(fileName: String): String {

@@ -17,10 +17,6 @@ class NpcPhotoSourcesTest {
         assertEquals(71, npcs.size)
         for (npc in npcs) {
             assertTrue(npc.id in NpcPhotoSources.all, "missing photo source for ${npc.id}")
-            assertFalse(
-                NpcPhotoSources.sourcesFor(npc.id).joinToString("").any { it in 'A'..'Z' || it in 'a'..'z' },
-                "non-Chinese label found for ${npc.id}",
-            )
         }
 
         val active = npcs.filter { it.isActive }
@@ -32,7 +28,10 @@ class NpcPhotoSourcesTest {
         assertEquals(15, archive.count { NpcPhotoSources.hasPhoto(it.id) })
         assertEquals(0, absent.count { NpcPhotoSources.hasPhoto(it.id) })
 
-        assertEquals(listOf("傅达（解锁鸽巢）", "快乐家乐园"), NpcPhotoSources.sourcesFor("npc-pge"))
+        assertEquals(
+            listOf(NpcPhotoSource.BlathersRoost, NpcPhotoSource.HappyHomeParadise),
+            NpcPhotoSources.sourcesFor("npc-pge"),
+        )
         assertEquals(emptyList(), NpcPhotoSources.sourcesFor("npc-dnk"))
     }
 

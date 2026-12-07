@@ -6,10 +6,10 @@ import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.Villager
 import java.util.Locale
 
-enum class ProgressFilter(val label: String) {
-    All("全部"),
-    Collected("已拥有"),
-    Missing("未收集"),
+enum class ProgressFilter {
+    All,
+    Collected,
+    Missing,
 }
 
 data class VillagerFilterState(
@@ -38,10 +38,10 @@ data class VillagerFilterState(
     val hasAnyFilter: Boolean get() = query.isNotBlank() || activeDimensionCount > 0
 }
 
-enum class ArchiveNpcScope(val label: String) {
-    All("全部"),
-    Cameo("可邀请"),
-    Absent("本作缺席"),
+enum class ArchiveNpcScope {
+    All,
+    Cameo,
+    Absent,
 }
 
 data class NpcFilterState(

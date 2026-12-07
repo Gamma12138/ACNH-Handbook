@@ -1,20 +1,23 @@
 package com.devil.acnhandbook.domain
 
 import java.time.LocalDate
+import java.time.Month
+import java.time.format.TextStyle
+import java.util.Locale
 
-enum class ZodiacSign(val zhName: String) {
-    Aries("白羊座"),
-    Taurus("金牛座"),
-    Gemini("双子座"),
-    Cancer("巨蟹座"),
-    Leo("狮子座"),
-    Virgo("处女座"),
-    Libra("天秤座"),
-    Scorpio("天蝎座"),
-    Sagittarius("射手座"),
-    Capricorn("摩羯座"),
-    Aquarius("水瓶座"),
-    Pisces("双鱼座"),
+enum class ZodiacSign {
+    Aries,
+    Taurus,
+    Gemini,
+    Cancer,
+    Leo,
+    Virgo,
+    Libra,
+    Scorpio,
+    Sagittarius,
+    Capricorn,
+    Aquarius,
+    Pisces,
 }
 
 /**
@@ -56,10 +59,18 @@ object BirthdayCalculator {
         return null
     }
 
-    fun formatMonthDayZh(month: Int, day: Int): String = "${month}月${day}日"
+    fun formatMonthDay(month: Int, day: Int, locale: Locale = Locale.getDefault()): String {
+        val lang = locale.language.lowercase(Locale.ROOT)
+        return if (lang == "zh" || lang == "ja") {
+            "${month}月${day}日"
+        } else {
+            val monthName = Month.of(month).getDisplayName(TextStyle.SHORT, locale)
+            "$monthName $day"
+        }
+    }
 
-    fun formatMonthDayZh(raw: String?): String? =
-        parseMonthDay(raw)?.let { (m, d) -> formatMonthDayZh(m, d) }
+    fun formatMonthDay(raw: String?, locale: Locale = Locale.getDefault()): String? =
+        parseMonthDay(raw)?.let { (m, d) -> formatMonthDay(m, d, locale) }
 
     fun zodiacSign(month: Int, day: Int): ZodiacSign? {
         if (!isValid(month, day)) return null

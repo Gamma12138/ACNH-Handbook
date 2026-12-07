@@ -81,6 +81,50 @@ data class BreedingStep(
     val isSpecialGoldStep: Boolean = false,
 )
 
+interface FlowerLabelFormatter {
+    fun speciesColorOverride(speciesId: String, color: String): String? = null
+    fun shopSeedLabel(colorLabel: String, speciesName: String): String
+    fun shopSeedDetail(seedGene: String): String
+    fun specialNodeLabel(colorLabel: String, speciesName: String): String
+    fun hybridNodeLabel(colorLabel: String, speciesName: String): String
+    fun unknownSourceLabel(colorLabel: String, speciesName: String): String
+    fun unknownSingleDetail(gene: String): String
+    fun unknownMultiDetail(count: Int, colorLabel: String): String
+    fun unknownFormulaSummary(firstFormula: String, count: Int): String
+    fun goldRoseParentALabel(): String
+    fun goldRoseParentBLabel(): String
+}
+
+object DefaultFlowerLabelFormatter : FlowerLabelFormatter {
+    override fun shopSeedLabel(colorLabel: String, speciesName: String): String =
+        "Seed $colorLabel $speciesName"
+
+    override fun shopSeedDetail(seedGene: String): String =
+        "Source: Shop seed bag ($seedGene)"
+
+    override fun specialNodeLabel(colorLabel: String, speciesName: String): String =
+        "Special $colorLabel $speciesName"
+
+    override fun hybridNodeLabel(colorLabel: String, speciesName: String): String =
+        "Hybrid $colorLabel $speciesName"
+
+    override fun unknownSourceLabel(colorLabel: String, speciesName: String): String =
+        "Unknown · $colorLabel $speciesName"
+
+    override fun unknownSingleDetail(gene: String): String =
+        "Only possible genotype ($gene)"
+
+    override fun unknownMultiDetail(count: Int, colorLabel: String): String =
+        "Covers $count $colorLabel genotypes"
+
+    override fun unknownFormulaSummary(firstFormula: String, count: Int): String =
+        "$firstFormula and $count total"
+
+    override fun goldRoseParentALabel(): String = "Black Rose (Gold Watering Can)"
+
+    override fun goldRoseParentBLabel(): String = "Black Rose (or solo clone)"
+}
+
 /**
  * Pure Mendelian flower genetics engine for Animal Crossing: New Horizons.
  *
@@ -91,15 +135,13 @@ object GeneticsEngine {
     private val FOUR_LOCI = charArrayOf('R', 'Y', 'W', 'S')
     private val THREE_LOCI = charArrayOf('R', 'Y', 'W')
     private val STANDARD_DENOMINATORS = intArrayOf(1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 32, 36, 48, 64, 128, 256)
-    private val OFFICIAL_SPECIES_COLOR_LABELS = mapOf(
-        "pansy" to mapOf("orange" to "红黄"),
-    )
 
     fun displayColorLabel(
         speciesId: String,
         color: String,
         catalog: FlowerCatalog,
-    ): String = OFFICIAL_SPECIES_COLOR_LABELS[speciesId]?.get(color)
+        formatter: FlowerLabelFormatter = DefaultFlowerLabelFormatter,
+    ): String = formatter.speciesColorOverride(speciesId, color)
         ?: catalog.color(color)?.label
         ?: color
 
@@ -107,7 +149,7 @@ object GeneticsEngine {
         val loci = when (gene.length) {
             4 -> FOUR_LOCI
             3 -> THREE_LOCI
-            else -> throw IllegalArgumentException("不支持的花卉基因长度: ${gene.length} ($gene)")
+            else -> throw IllegalArgumentException("Unsupported flower gene length: ${gene.length} ($gene)")
         }
         return gene.indices.joinToString("-") { idx ->
             val upper = loci[idx]
@@ -116,14 +158,14 @@ object GeneticsEngine {
                 '0' -> "$lower$lower"
                 '1' -> "$upper$lower"
                 '2' -> "$upper$upper"
-                else -> throw IllegalArgumentException("非法基因位 '${gene[idx]}' in $gene")
+                else -> throw IllegalArgumentException("Invalid allele '${gene[idx]}' in $gene")
             }
         }
     }
 
     fun crossGenes(geneA: String, geneB: String): Map<String, Double> {
         require(geneA.length == geneB.length && geneA.length in 3..4) {
-            "亲本基因长度不匹配: $geneA vs $geneB"
+            "Parent gene length mismatch: $geneA vs $geneB"
         }
         var current = linkedMapOf("" to 1.0)
         for (locus in geneA.indices) {
@@ -144,7 +186,7 @@ object GeneticsEngine {
         poolA: Map<String, Double>,
         poolB: Map<String, Double>,
     ): Map<String, Double> {
-        require(poolA.isNotEmpty() && poolB.isNotEmpty()) { "亲本基因池不能为空" }
+        require(poolA.isNotEmpty() && poolB.isNotEmpty()) { "Parent gene pools must not be empty" }
         val result = LinkedHashMap<String, Double>()
         for ((geneA, probA) in poolA) {
             if (probA <= 0.0) continue
@@ -166,12 +208,12 @@ object GeneticsEngine {
         phenotypes: PhenotypeTable,
     ): Map<String, List<GenotypeOutcome>> {
         val table = phenotypes[speciesId]
-            ?: throw IllegalArgumentException("未知花种表现型表: $speciesId")
+            ?: throw IllegalArgumentException("Unknown species phenotype table: $speciesId")
         val grouped = LinkedHashMap<String, MutableList<GenotypeOutcome>>()
         for ((gene, prob) in pool) {
             if (prob <= 0.0) continue
             val color = table[gene]
-                ?: throw IllegalArgumentException("花种 $speciesId 缺少基因 $gene 的表现型定义")
+                ?: throw IllegalArgumentException("Missing phenotype for species=$speciesId gene=$gene")
             val outcome = GenotypeOutcome(
                 gene = gene,
                 formula = alleleFormula(gene),
@@ -200,18 +242,19 @@ object GeneticsEngine {
         color: String,
         catalog: FlowerCatalog,
         phenotypes: PhenotypeTable,
+        formatter: FlowerLabelFormatter = DefaultFlowerLabelFormatter,
     ): List<ParentVariant> {
         val species = catalog.species[speciesId] ?: return emptyList()
         val table = phenotypes[speciesId].orEmpty()
-        val colorLabel = displayColorLabel(speciesId, color, catalog)
+        val colorLabel = displayColorLabel(speciesId, color, catalog, formatter)
         val result = mutableListOf<ParentVariant>()
 
         val seedGene = species.seeds[color]
         if (seedGene != null) {
             result += ParentVariant(
                 source = ParentSource.Seed(color = color, gene = seedGene),
-                label = "商店${colorLabel}${species.name}",
-                detail = "来源：商店袋装种子 ($seedGene)",
+                label = formatter.shopSeedLabel(colorLabel, species.name),
+                detail = formatter.shopSeedDetail(seedGene),
                 formulaSummary = alleleFormula(seedGene),
                 genotypes = mapOf(seedGene to 1.0),
                 isExact = true,
@@ -221,9 +264,9 @@ object GeneticsEngine {
         species.nodes.forEach { (nodeId, node) ->
             if (node.color == color && node.parents.size == 2) {
                 val pool = resolveSource(speciesId, nodeId, species, phenotypes)
-                val parentALabel = sourceDisplayLabel(speciesId, node.parents[0], species, catalog)
-                val parentBLabel = sourceDisplayLabel(speciesId, node.parents[1], species, catalog)
-                val nodeLabel = nodeDisplayLabel(nodeId, colorLabel, species.name)
+                val parentALabel = sourceDisplayLabel(speciesId, node.parents[0], species, catalog, formatter)
+                val parentBLabel = sourceDisplayLabel(speciesId, node.parents[1], species, catalog, formatter)
+                val nodeLabel = nodeDisplayLabel(nodeId, colorLabel, species.name, formatter)
                 result += ParentVariant(
                     source = ParentSource.BredNode(
                         nodeId = nodeId,
@@ -248,17 +291,16 @@ object GeneticsEngine {
             val uniformPool = allColorGenes.associateWith { uniformWeight }
             result += ParentVariant(
                 source = ParentSource.Unknown(color = color),
-                label = "未知来源 · ${colorLabel}${species.name}",
+                label = formatter.unknownSourceLabel(colorLabel, species.name),
                 detail = if (allColorGenes.size == 1) {
-                    "唯一可能基因型 (${allColorGenes.first()})"
+                    formatter.unknownSingleDetail(allColorGenes.first())
                 } else {
-                    val readableColor = if (colorLabel.endsWith("色") || colorLabel.length > 1) colorLabel else "${colorLabel}色"
-                    "覆盖 ${allColorGenes.size} 种${readableColor}基因型"
+                    formatter.unknownMultiDetail(allColorGenes.size, colorLabel)
                 },
                 formulaSummary = if (allColorGenes.size <= 3) {
                     allColorGenes.joinToString(" / ") { alleleFormula(it) }
                 } else {
-                    "${alleleFormula(allColorGenes.first())} 等 ${allColorGenes.size} 种"
+                    formatter.unknownFormulaSummary(alleleFormula(allColorGenes.first()), allColorGenes.size)
                 },
                 genotypes = uniformPool,
                 isExact = allColorGenes.size == 1,
@@ -288,6 +330,7 @@ object GeneticsEngine {
         parentB: ParentVariant,
         catalog: FlowerCatalog,
         phenotypes: PhenotypeTable,
+        formatter: FlowerLabelFormatter = DefaultFlowerLabelFormatter,
     ): CrossCalculationResult {
         val poolsA = candidatePools(parentA)
         val poolsB = candidatePools(parentB)
@@ -300,7 +343,7 @@ object GeneticsEngine {
                 val flowerColor = catalog.color(color)
                 ColorOutcome(
                     color = color,
-                    colorLabel = displayColorLabel(speciesId, color, catalog),
+                    colorLabel = displayColorLabel(speciesId, color, catalog, formatter),
                     colorHex = flowerColor?.hex ?: "#888888",
                     minProbability = prob,
                     maxProbability = prob,
@@ -374,7 +417,7 @@ object GeneticsEngine {
 
             ColorOutcome(
                 color = color,
-                colorLabel = displayColorLabel(speciesId, color, catalog),
+                colorLabel = displayColorLabel(speciesId, color, catalog, formatter),
                 colorHex = flowerColor?.hex ?: "#888888",
                 minProbability = minP,
                 maxProbability = maxP,
@@ -401,24 +444,24 @@ object GeneticsEngine {
         targetColor: String,
         catalog: FlowerCatalog,
         phenotypes: PhenotypeTable,
+        formatter: FlowerLabelFormatter = DefaultFlowerLabelFormatter,
     ): List<BreedingStep> {
         val species = catalog.species[speciesId] ?: return emptyList()
         if (speciesId == "rose" && targetColor == "gold") {
-            val baseSteps = breedingRoute(speciesId, "black", catalog, phenotypes)
-            val blackColor = catalog.color("black")
+            val baseSteps = breedingRoute(speciesId, "black", catalog, phenotypes, formatter)
             val goldColor = catalog.color("gold")
             val blackPool = resolveSource(speciesId, "black", species, phenotypes)
             return baseSteps + BreedingStep(
                 stepNumber = baseSteps.size + 1,
                 targetNodeId = "gold",
                 targetColor = "gold",
-                targetColorLabel = goldColor?.label ?: "金",
+                targetColorLabel = goldColor?.label ?: "Gold",
                 targetColorHex = goldColor?.hex ?: "#c4a34b",
                 parentARef = "black",
-                parentALabel = "黑玫瑰（金水壶浇灌）",
+                parentALabel = formatter.goldRoseParentALabel(),
                 parentAColor = "black",
                 parentBRef = "black",
-                parentBLabel = "黑玫瑰（或单独克隆）",
+                parentBLabel = formatter.goldRoseParentBLabel(),
                 parentBColor = "black",
                 probability = 0.5,
                 targetGenotypes = blackPool,
@@ -458,13 +501,13 @@ object GeneticsEngine {
                 stepNumber = index + 1,
                 targetNodeId = nodeId,
                 targetColor = node.color,
-                targetColorLabel = displayColorLabel(speciesId, node.color, catalog),
+                targetColorLabel = displayColorLabel(speciesId, node.color, catalog, formatter),
                 targetColorHex = flowerColor?.hex ?: "#888888",
                 parentARef = parentARef,
-                parentALabel = sourceDisplayLabel(speciesId, parentARef, species, catalog),
+                parentALabel = sourceDisplayLabel(speciesId, parentARef, species, catalog, formatter),
                 parentAColor = sourceColor(parentARef, species),
                 parentBRef = parentBRef,
-                parentBLabel = sourceDisplayLabel(speciesId, parentBRef, species, catalog),
+                parentBLabel = sourceDisplayLabel(speciesId, parentBRef, species, catalog, formatter),
                 parentBColor = sourceColor(parentBRef, species),
                 probability = stepProb,
                 targetGenotypes = targetPool,
@@ -512,15 +555,16 @@ object GeneticsEngine {
         sourceRef: String,
         species: FlowerSpecies,
         catalog: FlowerCatalog,
+        formatter: FlowerLabelFormatter = DefaultFlowerLabelFormatter,
     ): String {
         if (sourceRef.startsWith("seed:")) {
             val color = sourceRef.removePrefix("seed:")
-            val label = displayColorLabel(speciesId, color, catalog)
-            return "商店${label}${species.name}"
+            val label = displayColorLabel(speciesId, color, catalog, formatter)
+            return formatter.shopSeedLabel(label, species.name)
         }
         val node = species.nodes[sourceRef]
-        val colorLabel = node?.let { displayColorLabel(speciesId, it.color, catalog) } ?: sourceRef
-        return nodeDisplayLabel(sourceRef, colorLabel, species.name)
+        val colorLabel = node?.let { displayColorLabel(speciesId, it.color, catalog, formatter) } ?: sourceRef
+        return nodeDisplayLabel(sourceRef, colorLabel, species.name, formatter)
     }
 
     fun sourceColor(sourceRef: String, species: FlowerSpecies): String {
@@ -532,10 +576,11 @@ object GeneticsEngine {
         nodeId: String,
         colorLabel: String,
         speciesName: String,
+        formatter: FlowerLabelFormatter,
     ): String = if (nodeId.startsWith("special")) {
-        "特殊${colorLabel}${speciesName}"
+        formatter.specialNodeLabel(colorLabel, speciesName)
     } else {
-        "杂交${colorLabel}${speciesName}"
+        formatter.hybridNodeLabel(colorLabel, speciesName)
     }
 
     private fun formatPoolFormulaSummary(pool: Map<String, Double>): String {
@@ -563,23 +608,23 @@ object GeneticsEngine {
         if (sourceRef.startsWith("seed:")) {
             val color = sourceRef.removePrefix("seed:")
             val gene = species.seeds[color]
-                ?: throw IllegalArgumentException("花种 $speciesId 缺少种子来源: $sourceRef")
+                ?: throw IllegalArgumentException("Missing seed source for $speciesId: $sourceRef")
             return mapOf(gene to 1.0).also { memo[sourceRef] = it }
         }
-        require(visiting.add(sourceRef)) { "花卉培育图存在循环引用: $sourceRef" }
+        require(visiting.add(sourceRef)) { "Cyclic reference in breeding graph: $sourceRef" }
         val node = species.nodes[sourceRef]
-            ?: throw IllegalArgumentException("花种 $speciesId 缺少节点: $sourceRef")
-        require(node.parents.size == 2) { "节点 $sourceRef 需要 2 个亲本" }
+            ?: throw IllegalArgumentException("Missing breeding node for $speciesId: $sourceRef")
+        require(node.parents.size == 2) { "Node $sourceRef must have 2 parents" }
         val poolA = resolveSourceInternal(speciesId, node.parents[0], species, phenotypes, memo, visiting)
         val poolB = resolveSourceInternal(speciesId, node.parents[1], species, phenotypes, memo, visiting)
         visiting.remove(sourceRef)
 
         val offspring = crossPools(poolA, poolB)
         val table = phenotypes[speciesId]
-            ?: throw IllegalArgumentException("未知花种表现型表: $speciesId")
+            ?: throw IllegalArgumentException("Unknown species phenotype table: $speciesId")
         val matching = offspring.filterKeys { gene -> table[gene] == node.color }
         val total = matching.values.sum()
-        require(total > 0.0) { "节点 $sourceRef 无法产生目标花色 ${node.color}" }
+        require(total > 0.0) { "Node $sourceRef cannot produce color ${node.color}" }
         val normalized = matching.mapValues { (_, p) -> p / total }
         memo[sourceRef] = normalized
         return normalized
@@ -592,7 +637,7 @@ object GeneticsEngine {
         a == '1' && b == '1' -> mapOf('0' to 0.25, '1' to 0.5, '2' to 0.25)
         (a == '1' && b == '2') || (a == '2' && b == '1') -> mapOf('1' to 0.5, '2' to 0.5)
         a == '2' && b == '2' -> mapOf('2' to 1.0)
-        else -> throw IllegalArgumentException("非法等位基因值: $a × $b")
+        else -> throw IllegalArgumentException("Invalid allele pair: $a × $b")
     }
 
     private fun gcd(a: Int, b: Int): Int {

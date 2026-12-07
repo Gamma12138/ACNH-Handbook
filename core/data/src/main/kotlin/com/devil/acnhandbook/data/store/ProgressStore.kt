@@ -28,4 +28,5 @@ object ProgressKeys {
     val themeColorMode = stringPreferencesKey("theme_color_mode")
     val appDesignStyle = stringPreferencesKey("app_design_style")
     val dynamicColor = booleanPreferencesKey("dynamic_color")
+    val appLanguage = stringPreferencesKey("app_language")
 }

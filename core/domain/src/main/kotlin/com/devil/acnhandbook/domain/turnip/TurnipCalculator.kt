@@ -9,7 +9,8 @@ import kotlin.math.roundToInt
 
 data class TurnipSlotForecast(
     val slotIndex: Int,
-    val label: String,
+    val dayIndex: Int,
+    val isAm: Boolean,
     val observedPrice: Int?,
     val minPrice: Int,
     val maxPrice: Int,
@@ -22,6 +23,21 @@ data class TurnipPatternForecast(
     val maxPrice: Int,
 )
 
+sealed interface TurnipHeadline {
+    data object Inconsistent : TurnipHeadline
+    data class HighConfidence(val pattern: TurnipPattern, val percent: Int) : TurnipHeadline
+    data class MostLikely(val pattern: TurnipPattern, val percent: Int) : TurnipHeadline
+}
+
+sealed interface TurnipAdvice {
+    data object Inconsistent : TurnipAdvice
+    data object NoData : TurnipAdvice
+    data object Decreasing : TurnipAdvice
+    data class LargeSpikePeak(val peakSlotIndex: Int, val potentialMax: Int) : TurnipAdvice
+    data class GuaranteedAndPeak(val guaranteedMin: Int, val peakSlotIndex: Int, val potentialMax: Int) : TurnipAdvice
+    data class Summary(val potentialMax: Int, val guaranteedMin: Int) : TurnipAdvice
+}
+
 data class TurnipForecastResult(
     val isConsistent: Boolean,
     val sundayBuyRange: IntRange,
@@ -30,8 +46,8 @@ data class TurnipForecastResult(
     val guaranteedMinPrice: Int,
     val potentialMaxPrice: Int,
     val peakSlots: List<Int>,
-    val headline: String,
-    val advice: String,
+    val headline: TurnipHeadline,
+    val advice: TurnipAdvice,
 )
 
 /**
@@ -40,15 +56,6 @@ data class TurnipForecastResult(
  * bounds, pattern posteriors, guaranteed minimum sell price, and peak timing.
  */
 object TurnipCalculator {
-    val SLOT_LABELS = listOf(
-        "周一 AM", "周一 PM",
-        "周二 AM", "周二 PM",
-        "周三 AM", "周三 PM",
-        "周四 AM", "周四 PM",
-        "周五 AM", "周五 PM",
-        "周六 AM", "周六 PM",
-    )
-
     private const val MIN_BUY_PRICE = 90
     private const val MAX_BUY_PRICE = 110
 
@@ -84,10 +91,11 @@ object TurnipCalculator {
         }
 
         if (matching.isEmpty()) {
-            val fallbackSlots = SLOT_LABELS.mapIndexed { idx, label ->
+            val fallbackSlots = List(TurnipWeekSave.SLOT_COUNT) { idx ->
                 TurnipSlotForecast(
                     slotIndex = idx,
-                    label = label,
+                    dayIndex = idx / 2,
+                    isAm = idx % 2 == 0,
                     observedPrice = observed[idx],
                     minPrice = observed[idx] ?: 0,
                     maxPrice = observed[idx] ?: 0,
@@ -103,8 +111,8 @@ object TurnipCalculator {
                 guaranteedMinPrice = 0,
                 potentialMaxPrice = 0,
                 peakSlots = emptyList(),
-                headline = "当前输入组合超出标准走势范围",
-                advice = "请核对周日买入价（90–110 铃钱）与上周走势或各半日报价是否有误",
+                headline = TurnipHeadline.Inconsistent,
+                advice = TurnipAdvice.Inconsistent,
             )
         }
 
@@ -125,10 +133,11 @@ object TurnipCalculator {
             }
         }
 
-        val slotForecasts = SLOT_LABELS.mapIndexed { idx, label ->
+        val slotForecasts = List(TurnipWeekSave.SLOT_COUNT) { idx ->
             TurnipSlotForecast(
                 slotIndex = idx,
-                label = label,
+                dayIndex = idx / 2,
+                isAm = idx % 2 == 0,
                 observedPrice = observed[idx],
                 minPrice = slotMins[idx],
                 maxPrice = slotMaxs[idx],
@@ -168,9 +177,9 @@ object TurnipCalculator {
         val topPattern = patternForecasts.first()
         val topPercent = (topPattern.probability * 100).roundToInt()
         val headline = if (topPattern.probability >= 0.85) {
-            "大概率为 ${topPattern.pattern.label} (${topPercent}%)"
+            TurnipHeadline.HighConfidence(topPattern.pattern, topPercent)
         } else {
-            "最可能走势：${topPattern.pattern.label} (${topPercent}%)"
+            TurnipHeadline.MostLikely(topPattern.pattern, topPercent)
         }
         val advice = buildAdvice(
             top = topPattern,
@@ -199,20 +208,18 @@ object TurnipCalculator {
         potentialMax: Int,
         futurePeakSlots: List<Int>,
         observedCount: Int,
-    ): String {
-        if (observedCount == 0) {
-            return "录入周一至周六 AM/PM 报价后，将持续收敛本周高点时段与保底区间"
-        }
-        val peakHint = futurePeakSlots.firstOrNull()?.let { SLOT_LABELS[it] }
+    ): TurnipAdvice {
+        if (observedCount == 0) return TurnipAdvice.NoData
+        val peakSlot = futurePeakSlots.firstOrNull()
         return when {
             top.pattern == TurnipPattern.Decreasing && top.probability >= 0.85 ->
-                "本周大概率持续下跌，建议尽快在合适价格或前往好友小岛卖出止损"
-            top.pattern == TurnipPattern.LargeSpike && peakHint != null ->
-                "重点关注 $peakHint 前后冲高（预期峰值可达 $potentialMax 铃钱）"
-            peakHint != null ->
-                "本周保底至少 $guaranteedMin 铃钱，后续潜在最高窗口在 $peakHint（$potentialMax 铃钱）"
+                TurnipAdvice.Decreasing
+            top.pattern == TurnipPattern.LargeSpike && peakSlot != null ->
+                TurnipAdvice.LargeSpikePeak(peakSlot, potentialMax)
+            peakSlot != null ->
+                TurnipAdvice.GuaranteedAndPeak(guaranteedMin, peakSlot, potentialMax)
             else ->
-                "本周理论最高可达 $potentialMax 铃钱，保底最低卖价约 $guaranteedMin 铃钱"
+                TurnipAdvice.Summary(potentialMax, guaranteedMin)
         }
     }
 

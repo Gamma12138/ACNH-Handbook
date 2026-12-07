@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.domain.save
 
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -7,8 +8,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.Serializable
 
 /**
  * Museum backup protocol. Version 3 is current; version 1 (critters only, flat list) and version 2
@@ -16,14 +15,18 @@ import kotlinx.serialization.Serializable
  */
 object MuseumSaveCodec {
     fun parse(text: String, known: KnownIds): MuseumSave {
-        val root = parseObject(text, MUSEUM_MESSAGE)
+        val root = parseObject(text, SaveErrorCode.InvalidMuseum)
         val hemisphere = hemisphereOf(root)
         return when (val version = root.int("version")) {
             1 -> migrateV1(root, hemisphere, known)
             2 -> migrateV2(root, hemisphere, known)
             3 -> current(root, hemisphere, known)
-            null -> throw SaveFormatException(MUSEUM_MESSAGE)
-            else -> throw SaveFormatException("不支持的博物馆存档版本：$version")
+            null -> throw SaveFormatException(SaveErrorCode.InvalidMuseum)
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedMuseumVersion,
+                version = version,
+                message = "Unsupported museum save version: $version",
+            )
         }
     }
 
@@ -43,29 +46,29 @@ object MuseumSaveCodec {
     fun empty(): String = encode(MuseumSave.empty())
 
     private fun migrateV1(root: JsonObject, hemisphere: Hemisphere, known: KnownIds): MuseumSave {
-        val donated = root["donated"] ?: throw SaveFormatException(MUSEUM_MESSAGE)
+        val donated = root["donated"] ?: throw SaveFormatException(SaveErrorCode.InvalidMuseum)
         return MuseumSave(
             hemisphere = hemisphere,
-            critters = validate(asStringList(donated), known.critters, "生物"),
+            critters = validate(asStringList(donated), known.critters, SaveField.Critters),
         )
     }
 
     private fun migrateV2(root: JsonObject, hemisphere: Hemisphere, known: KnownIds): MuseumSave {
-        val donated = root["donated"] as? JsonObject ?: throw SaveFormatException(MUSEUM_MESSAGE)
+        val donated = root["donated"] as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidMuseum)
         return MuseumSave(
             hemisphere = hemisphere,
-            critters = validate(asStringList(donated.required("critters")), known.critters, "生物"),
-            artworks = validate(asStringList(donated.required("artworks")), known.artworks, "艺术品"),
+            critters = validate(asStringList(donated.required("critters")), known.critters, SaveField.Critters),
+            artworks = validate(asStringList(donated.required("artworks")), known.artworks, SaveField.Artworks),
         )
     }
 
     private fun current(root: JsonObject, hemisphere: Hemisphere, known: KnownIds): MuseumSave {
-        val donated = root["donated"] as? JsonObject ?: throw SaveFormatException(MUSEUM_MESSAGE)
+        val donated = root["donated"] as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidMuseum)
         return MuseumSave(
             hemisphere = hemisphere,
-            critters = validate(asStringList(donated.required("critters")), known.critters, "生物"),
-            artworks = validate(asStringList(donated.required("artworks")), known.artworks, "艺术品"),
-            fossils = validate(asStringList(donated.required("fossils")), known.fossils, "化石"),
+            critters = validate(asStringList(donated.required("critters")), known.critters, SaveField.Critters),
+            artworks = validate(asStringList(donated.required("artworks")), known.artworks, SaveField.Artworks),
+            fossils = validate(asStringList(donated.required("fossils")), known.fossils, SaveField.Fossils),
         )
     }
 }
@@ -73,14 +76,18 @@ object MuseumSaveCodec {
 /** K.K. records backup, version 1. */
 object MusicSaveCodec {
     fun parse(text: String, known: KnownIds): MusicSave {
-        val root = parseObject(text, "无法识别这份 K.K. 唱片存档")
+        val root = parseObject(text, SaveErrorCode.InvalidMusic)
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别这份 K.K. 唱片存档")
+            null -> throw SaveFormatException(SaveErrorCode.InvalidMusic)
             MusicSave.VERSION -> Unit
-            else -> throw SaveFormatException("不支持的唱片存档版本：$version")
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedMusicVersion,
+                version = version,
+                message = "Unsupported music save version: $version",
+            )
         }
-        val owned = root["owned"] ?: throw SaveFormatException("无法识别这份 K.K. 唱片存档")
-        return MusicSave(owned = validate(asStringList(owned), known.songs, "唱片"))
+        val owned = root["owned"] ?: throw SaveFormatException(SaveErrorCode.InvalidMusic)
+        return MusicSave(owned = validate(asStringList(owned), known.songs, SaveField.Songs))
     }
 
     fun encode(save: MusicSave): String = SOURCE_JSON.encodeToString(
@@ -94,21 +101,28 @@ object MusicSaveCodec {
 /** Islanders backup, version 1: met and photo progress for villagers, NPCs and archive entries. */
 object IslandersSaveCodec {
     fun parse(text: String, known: KnownIds): IslandersSave {
-        val root = parseObject(text, "无法识别这份岛民存档的版本")
+        val root = parseObject(text, SaveErrorCode.InvalidIslanders)
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别这份岛民存档的版本")
+            null -> throw SaveFormatException(SaveErrorCode.InvalidIslanders)
             IslandersSave.VERSION -> Unit
-            else -> throw SaveFormatException("不支持的岛民存档版本：$version")
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedIslandersVersion,
+                version = version,
+                message = "Unsupported islanders save version: $version",
+            )
         }
         val residents = root["residents"]?.let {
-            validate(asStringList(it), known.villagers, "现居岛民")
+            validate(asStringList(it), known.villagers, SaveField.Residents)
         }.orEmpty()
         if (residents.size > IslandersSave.MAX_RESIDENTS) {
-            throw SaveFormatException("现居岛民最多记录 ${IslandersSave.MAX_RESIDENTS} 位")
+            throw SaveFormatException(
+                code = SaveErrorCode.TooManyResidents,
+                message = "At most ${IslandersSave.MAX_RESIDENTS} current residents are allowed",
+            )
         }
         return IslandersSave(
-            met = parseTrack(root["met"], "相遇", known),
-            photos = parseTrack(root["photos"], "照片", known),
+            met = parseTrack(root["met"], isPhotos = false, known = known),
+            photos = parseTrack(root["photos"], isPhotos = true, known = known),
             residents = residents,
         )
     }
@@ -127,34 +141,45 @@ object IslandersSaveCodec {
 
     private fun parseTrack(
         element: JsonElement?,
-        label: String,
+        isPhotos: Boolean,
         known: KnownIds,
     ): Map<IslandersGroup, List<String>> {
-        val track = element as? JsonObject ?: throw SaveFormatException("备份缺少${label}记录")
+        val trackField = if (isPhotos) SaveField.PhotosTrack else SaveField.MetTrack
+        val track = element as? JsonObject ?: throw SaveFormatException(
+            code = SaveErrorCode.MissingTrack,
+            field = trackField,
+        )
         return IslandersGroup.entries.associateWith { group ->
-            val ids = track[group.wire] ?: throw SaveFormatException("备份缺少${label}记录")
-            validate(asStringList(ids), known.forGroup(group), groupLabel(group) + label)
+            val ids = track[group.wire] ?: throw SaveFormatException(
+                code = SaveErrorCode.MissingTrack,
+                field = trackField,
+            )
+            validate(asStringList(ids), known.forGroup(group), groupField(group, isPhotos))
         }
     }
 
-    private fun groupLabel(group: IslandersGroup): String = when (group) {
-        IslandersGroup.Villagers -> "岛民"
-        IslandersGroup.Npcs -> "固定 NPC "
-        IslandersGroup.Archive -> "历代 NPC "
+    private fun groupField(group: IslandersGroup, isPhotos: Boolean): SaveField = when (group) {
+        IslandersGroup.Villagers -> if (isPhotos) SaveField.VillagersPhotos else SaveField.VillagersMet
+        IslandersGroup.Npcs -> if (isPhotos) SaveField.NpcsPhotos else SaveField.NpcsMet
+        IslandersGroup.Archive -> if (isPhotos) SaveField.ArchivePhotos else SaveField.ArchiveMet
     }
 }
 
 /** Cooking learned recipes backup, version 1. */
 object CookingSaveCodec {
     fun parse(text: String, known: KnownIds): CookingSave {
-        val root = parseObject(text, "无法识别这份料理食谱存档")
+        val root = parseObject(text, SaveErrorCode.InvalidCooking)
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别这份料理食谱存档")
+            null -> throw SaveFormatException(SaveErrorCode.InvalidCooking)
             CookingSave.VERSION -> Unit
-            else -> throw SaveFormatException("不支持的料理食谱存档版本：$version")
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedCookingVersion,
+                version = version,
+                message = "Unsupported cooking save version: $version",
+            )
         }
-        val learned = root["learned"] ?: throw SaveFormatException("无法识别这份料理食谱存档")
-        return CookingSave(learned = validate(asStringList(learned), known.recipes, "料理食谱"))
+        val learned = root["learned"] ?: throw SaveFormatException(SaveErrorCode.InvalidCooking)
+        return CookingSave(learned = validate(asStringList(learned), known.recipes, SaveField.Recipes))
     }
 
     fun encode(save: CookingSave): String = SOURCE_JSON.encodeToString(
@@ -168,14 +193,18 @@ object CookingSaveCodec {
 /** Local flower breeding route step completion & notes codec, version 1. */
 object FlowerProgressSaveCodec {
     fun parse(text: String): FlowerProgressSave {
-        val root = parseObject(text, "无法识别花卉培育进度数据")
+        val root = parseObject(text, SaveErrorCode.InvalidFlowers)
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别花卉培育进度数据")
+            null -> throw SaveFormatException(SaveErrorCode.InvalidFlowers)
             FlowerProgressSave.VERSION -> Unit
-            else -> throw SaveFormatException("不支持的花卉培育进度版本：$version")
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedFlowersVersion,
+                version = version,
+                message = "Unsupported flower progress version: $version",
+            )
         }
         val dto = runCatching { JSON.decodeFromJsonElement(FlowerProgressDto.serializer(), root) }
-            .getOrElse { throw SaveFormatException("无法识别花卉培育进度数据", it) }
+            .getOrElse { throw SaveFormatException(SaveErrorCode.InvalidFlowers, cause = it) }
         val normalizedSteps = dto.completedRouteSteps.mapValues { (_, list) ->
             list.filter { it >= 1 }.distinct().sorted()
         }.filterValues { it.isNotEmpty() }
@@ -203,14 +232,18 @@ object FlowerProgressSaveCodec {
 /** Weekly turnip market input codec, version 1. */
 object TurnipWeekSaveCodec {
     fun parse(text: String): TurnipWeekSave {
-        val root = parseObject(text, "无法识别大头菜报价数据")
+        val root = parseObject(text, SaveErrorCode.InvalidTurnips)
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别大头菜报价数据")
+            null -> throw SaveFormatException(SaveErrorCode.InvalidTurnips)
             TurnipWeekSave.VERSION -> Unit
-            else -> throw SaveFormatException("不支持的大头菜报价版本：$version")
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedTurnipsVersion,
+                version = version,
+                message = "Unsupported turnip save version: $version",
+            )
         }
         val dto = runCatching { JSON.decodeFromJsonElement(TurnipWeekDto.serializer(), root) }
-            .getOrElse { throw SaveFormatException("无法识别大头菜报价数据", it) }
+            .getOrElse { throw SaveFormatException(SaveErrorCode.InvalidTurnips, cause = it) }
         val normalizedPrices = List(TurnipWeekSave.SLOT_COUNT) { idx ->
             dto.prices.getOrNull(idx)?.takeIf { it in 1..999 }
         }
@@ -235,16 +268,20 @@ object TurnipWeekSaveCodec {
 /** Player birthday backup, version 1. */
 object BirthdaySaveCodec {
     fun parse(text: String): BirthdaySave {
-        val root = parseObject(text, "无法识别玩家生日存档")
+        val root = parseObject(text, SaveErrorCode.InvalidBirthday)
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException("无法识别玩家生日存档")
+            null -> throw SaveFormatException(SaveErrorCode.InvalidBirthday)
             BirthdaySave.VERSION -> Unit
-            else -> throw SaveFormatException("不支持的玩家生日存档版本：$version")
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedBirthdayVersion,
+                version = version,
+                message = "Unsupported birthday save version: $version",
+            )
         }
         val month = root.int("month")
         val day = root.int("day")
         if (month == null || day == null || !isValidBirthday(month, day)) {
-            throw SaveFormatException("无法识别玩家生日存档")
+            throw SaveFormatException(SaveErrorCode.InvalidBirthday)
         }
         return BirthdaySave(month = month, day = day)
     }
@@ -268,41 +305,45 @@ object BirthdaySaveCodec {
 /** Combined full-island backup codec wrapping all four web-compatible module saves. */
 object FullBackupCodec {
     fun parse(text: String, known: KnownIds): FullBackupBundle {
-        val root = parseObject(text, FULL_BACKUP_MESSAGE)
+        val root = parseObject(text, SaveErrorCode.InvalidFullBackup)
         when (val version = root.int("version")) {
-            null -> throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            null -> throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
             FullBackupBundle.VERSION -> Unit
-            else -> throw SaveFormatException("不支持的完整备份版本：$version")
+            else -> throw SaveFormatException(
+                code = SaveErrorCode.UnsupportedFullBackupVersion,
+                version = version,
+                message = "Unsupported full backup version: $version",
+            )
         }
-        val museumObj = root["museum"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
-        val songsObj = root["songs"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
-        val islandersObj = root["islanders"] as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+        val museumObj = root["museum"] as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
+        val songsObj = root["songs"] as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
+        val islandersObj = root["islanders"] as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
         val cookingElement = root["cooking"]
         val cooking = if (cookingElement == null || cookingElement.toString() == "null") {
             CookingSave.empty()
         } else {
-            val obj = cookingElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            val obj = cookingElement as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
             CookingSaveCodec.parse(obj.toString(), known)
         }
         val flowersElement = root["flowers"]
         val flowers = if (flowersElement == null || flowersElement.toString() == "null") {
             null
         } else {
-            val obj = flowersElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            val obj = flowersElement as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
             FlowerProgressSaveCodec.parse(obj.toString())
         }
         val turnipsElement = root["turnips"]
         val turnips = if (turnipsElement == null || turnipsElement.toString() == "null") {
             null
         } else {
-            val obj = turnipsElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            val obj = turnipsElement as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
             TurnipWeekSaveCodec.parse(obj.toString())
         }
         val birthdayElement = root["birthday"]
         val birthday = if (birthdayElement == null || birthdayElement.toString() == "null") {
             null
         } else {
-            val obj = birthdayElement as? JsonObject ?: throw SaveFormatException(FULL_BACKUP_MESSAGE)
+            val obj = birthdayElement as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
             BirthdaySaveCodec.parse(obj.toString())
         }
         return FullBackupBundle(
@@ -370,34 +411,35 @@ object FullBackupCodec {
     )
 }
 
-private const val MUSEUM_MESSAGE = "无法识别这份博物馆存档的版本、半球或收藏记录"
-private const val FULL_BACKUP_MESSAGE = "无法识别这份完整进度备份文件的格式或版本"
-
 private val JSON = Json { ignoreUnknownKeys = true; explicitNulls = false }
 private val SOURCE_JSON = Json { encodeDefaults = true; explicitNulls = false }
 
-private fun parseObject(text: String, message: String): JsonObject =
+private fun parseObject(text: String, code: SaveErrorCode): JsonObject =
     runCatching { JSON.parseToJsonElement(text.removePrefix("\uFEFF")) as? JsonObject }.getOrNull()
-        ?: throw SaveFormatException(message)
+        ?: throw SaveFormatException(code)
 
 private fun JsonObject.int(name: String): Int? =
     (this[name] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
 
 private fun JsonObject.required(name: String): JsonElement =
-    this[name] ?: throw SaveFormatException(MUSEUM_MESSAGE)
+    this[name] ?: throw SaveFormatException(SaveErrorCode.InvalidMuseum)
 
 private fun hemisphereOf(root: JsonObject): Hemisphere =
     Hemisphere.fromWire((root["hemisphere"] as? JsonPrimitive)?.contentOrNull)
-        ?: throw SaveFormatException(MUSEUM_MESSAGE)
+        ?: throw SaveFormatException(SaveErrorCode.InvalidMuseum)
 
 private fun asStringList(element: JsonElement): List<String> =
     runCatching {
         JSON.decodeFromJsonElement(ListSerializer(String.serializer()), element)
-    }.getOrElse { throw SaveFormatException("备份中的记录格式无法识别") }
+    }.getOrElse { throw SaveFormatException(SaveErrorCode.InvalidRecordList, cause = it) }
 
-private fun validate(ids: List<String>, valid: Set<String>, label: String): List<String> {
+private fun validate(ids: List<String>, valid: Set<String>, field: SaveField): List<String> {
     if (ids.any { it !in valid } || ids.distinct().size != ids.size) {
-        throw SaveFormatException("无法识别备份中的${label}记录")
+        throw SaveFormatException(
+            code = SaveErrorCode.InvalidIds,
+            field = field,
+            message = "Invalid ids in ${field.name}",
+        )
     }
     return ids
 }

@@ -39,4 +39,6 @@ object ContentCodec {
     )
 
     fun decodeManifest(text: String): ContentManifest = decode(text)
+
+    fun decodeOverlay(text: String): LocalizedCatalogOverlay = decode(text)
 }

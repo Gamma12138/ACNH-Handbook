@@ -7,35 +7,35 @@ import com.devil.acnhandbook.model.Fossil
 import com.devil.acnhandbook.model.ScientificNameTable
 import java.util.Locale
 
-enum class DonationFilter(val label: String) {
-    All("全部"),
-    Missing("未捐赠"),
-    Donated("已捐赠"),
+enum class DonationFilter {
+    All,
+    Missing,
+    Donated,
 }
 
-enum class ArtworkKindFilter(val label: String, val wire: String?) {
-    All("全部", null),
-    Painting("名画", "painting"),
-    Statue("雕塑", "statue"),
+enum class ArtworkKindFilter(val wire: String?) {
+    All(null),
+    Painting("painting"),
+    Statue("statue"),
 }
 
-enum class ArtworkForgeryFilter(val label: String) {
-    All("全部"),
-    HasFake("存在赝品"),
-    AlwaysGenuine("绝无赝品"),
+enum class ArtworkForgeryFilter {
+    All,
+    HasFake,
+    AlwaysGenuine,
 }
 
-enum class CritterKindFilter(val label: String, val wire: String?) {
-    All("全部", null),
-    Fish("鱼类", "fish"),
-    Bug("昆虫", "bug"),
-    Sea("海洋生物", "sea"),
+enum class CritterKindFilter(val wire: String?) {
+    All(null),
+    Fish("fish"),
+    Bug("bug"),
+    Sea("sea"),
 }
 
-enum class FossilSort(val label: String) {
-    Number("图鉴顺序"),
-    SellDesc("售价从高到低"),
-    SellAsc("售价从低到高"),
+enum class FossilSort {
+    Number,
+    SellDesc,
+    SellAsc,
 }
 
 object ArtworkFilter {
@@ -91,10 +91,15 @@ object CritterSchedule {
         return scheduleFor(critter, hemisphere).getOrNull(month1to12 - 1)?.isNotBlank() == true
     }
 
+    fun isAllDay(timeSpec: String): Boolean {
+        val trimmed = timeSpec.trim()
+        return trimmed == "全天" || trimmed.equals("ALL_DAY", ignoreCase = true) || trimmed.equals("All day", ignoreCase = true)
+    }
+
     fun isActiveAtHour(timeSpec: String, hour0to23: Int): Boolean {
         val trimmed = timeSpec.trim()
         if (trimmed.isEmpty()) return false
-        if (trimmed == "全天") return true
+        if (isAllDay(trimmed)) return true
         return parseHourRanges(trimmed).any { range -> hour0to23 in range }
     }
 
@@ -137,9 +142,9 @@ object CritterSchedule {
     fun parseHourRanges(timeSpec: String): List<IntRange> {
         val trimmed = timeSpec.trim()
         if (trimmed.isEmpty()) return emptyList()
-        if (trimmed == "全天") return listOf(0..23)
+        if (isAllDay(trimmed)) return listOf(0..23)
         val ranges = mutableListOf<IntRange>()
-        for (segment in trimmed.split("、")) {
+        for (segment in trimmed.split("、", ",")) {
             val match = RANGE_REGEX.find(segment.trim()) ?: continue
             val start = match.groupValues[1].toInt()
             val end = match.groupValues[2].toInt()
@@ -189,6 +194,7 @@ object CritterFilter {
                 val scientific = scientificNames.forCritter(critter.kind, critter.num)
                 val haystacks = listOfNotNull(
                     critter.name,
+                    critter.nameEn,
                     critter.place,
                     critter.shadow,
                     scientific,

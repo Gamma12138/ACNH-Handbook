@@ -13,6 +13,7 @@ private val KNOWN = KnownIds(
     artworks = setOf("art-2"),
     fossils = setOf("fossil-4664"),
     songs = setOf("song-2405"),
+    recipes = setOf("recipe-1", "recipe-2"),
 )
 
 class MuseumSaveCodecTest {
@@ -87,6 +88,32 @@ class MuseumSaveCodecTest {
             MuseumSaveCodec.parse("""{"version":9,"hemisphere":"north","donated":{}}""", KNOWN)
         }
         assertFailsWith<SaveFormatException> { MuseumSaveCodec.parse("not json", KNOWN) }
+    }
+
+    @Test
+    fun `encodes and parses residents up to 10 villagers`() {
+        val save = IslandersSave(
+            met = mapOf(
+                IslandersGroup.Villagers to listOf("villager-cat15"),
+                IslandersGroup.Npcs to emptyList(),
+                IslandersGroup.Archive to emptyList(),
+            ),
+            photos = IslandersSave.emptyTrack(),
+            residents = listOf("villager-cat15", "villager-pig17"),
+        )
+        val encoded = IslandersSaveCodec.encode(save)
+        assertTrue(encoded.contains(""""residents":["villager-cat15","villager-pig17"]"""))
+        assertEquals(save, IslandersSaveCodec.parse(encoded, KNOWN))
+    }
+
+    @Test
+    fun `rejects residents referencing unknown villagers`() {
+        assertFailsWith<SaveFormatException> {
+            IslandersSaveCodec.parse(
+                """{"version":1,"met":{"villagers":[],"npcs":[],"archive":[]},"photos":{"villagers":[],"npcs":[],"archive":[]},"residents":["unknown-villager"]}""",
+                KNOWN,
+            )
+        }
     }
 
     @Test
@@ -175,6 +202,32 @@ class IslandersSaveCodecTest {
     }
 
     @Test
+    fun `encodes and parses residents up to 10 villagers`() {
+        val save = IslandersSave(
+            met = mapOf(
+                IslandersGroup.Villagers to listOf("villager-cat15"),
+                IslandersGroup.Npcs to emptyList(),
+                IslandersGroup.Archive to emptyList(),
+            ),
+            photos = IslandersSave.emptyTrack(),
+            residents = listOf("villager-cat15", "villager-pig17"),
+        )
+        val encoded = IslandersSaveCodec.encode(save)
+        assertTrue(encoded.contains(""""residents":["villager-cat15","villager-pig17"]"""))
+        assertEquals(save, IslandersSaveCodec.parse(encoded, KNOWN))
+    }
+
+    @Test
+    fun `rejects residents referencing unknown villagers`() {
+        assertFailsWith<SaveFormatException> {
+            IslandersSaveCodec.parse(
+                """{"version":1,"met":{"villagers":[],"npcs":[],"archive":[]},"photos":{"villagers":[],"npcs":[],"archive":[]},"residents":["unknown-villager"]}""",
+                KNOWN,
+            )
+        }
+    }
+
+    @Test
     fun `encodes the exact web format`() {
         assertEquals(
             """{"version":1,"met":{"villagers":[],"npcs":[],"archive":[]},"photos":{"villagers":[],"npcs":[],"archive":[]}}""",
@@ -208,6 +261,45 @@ class BirthdaySaveCodecTest {
     }
 }
 
+class CookingAndProgressCodecsTest {
+    @Test
+    fun `parses and encodes cooking learned save`() {
+        val save = CookingSave(learned = listOf("recipe-1"))
+        val encoded = CookingSaveCodec.encode(save)
+        assertEquals("""{"version":1,"learned":["recipe-1"]}""", encoded)
+        assertEquals(save, CookingSaveCodec.parse(encoded, KNOWN))
+    }
+
+    @Test
+    fun `rejects unknown cooking recipes`() {
+        assertFailsWith<SaveFormatException> {
+            CookingSaveCodec.parse("""{"version":1,"learned":["recipe-999"]}""", KNOWN)
+        }
+    }
+
+    @Test
+    fun `normalizes flower progress steps and notes`() {
+        val save = FlowerProgressSave(
+            completedRouteSteps = mapOf("rose:blue" to listOf(3, 1, 1)),
+            routeNotes = mapOf("rose:blue" to "  后山斜坡花圃  "),
+        )
+        val decoded = FlowerProgressSaveCodec.parse(FlowerProgressSaveCodec.encode(save))
+        assertEquals(listOf(1, 3), decoded.completedRouteSteps["rose:blue"])
+        assertEquals("后山斜坡花圃", decoded.routeNotes["rose:blue"])
+    }
+
+    @Test
+    fun `round trips turnip week prices and pattern`() {
+        val week = TurnipWeekSave(
+            sundayBuyPrice = 102,
+            prices = listOf(92, 87, 145, null, null, null, null, null, null, null, null, null),
+            previousPattern = TurnipPattern.Decreasing,
+        )
+        val decoded = TurnipWeekSaveCodec.parse(TurnipWeekSaveCodec.encode(week))
+        assertEquals(week, decoded)
+    }
+}
+
 class FullBackupCodecTest {
     @Test
     fun `encodes and parses full backup bundle`() {
@@ -226,6 +318,17 @@ class FullBackupCodecTest {
                     IslandersGroup.Archive to listOf("npc-mka"),
                 ),
                 photos = IslandersSave.emptyTrack(),
+                residents = listOf("villager-cat15"),
+            ),
+            cooking = CookingSave(learned = listOf("recipe-1")),
+            flowers = FlowerProgressSave(
+                completedRouteSteps = mapOf("rose:blue" to listOf(1, 2)),
+                routeNotes = mapOf("rose:blue" to "东侧高台"),
+            ),
+            turnips = TurnipWeekSave(
+                sundayBuyPrice = 98,
+                prices = listOf(88, 84, null, null, null, null, null, null, null, null, null, null),
+                previousPattern = TurnipPattern.Fluctuating,
             ),
             birthday = BirthdaySave(month = 5, day = 20),
         )

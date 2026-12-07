@@ -3,6 +3,7 @@ package com.devil.acnhandbook.data.store
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -19,8 +20,12 @@ object ProgressKeys {
     val museum = stringPreferencesKey("museum")
     val songs = stringPreferencesKey("songs")
     val islanders = stringPreferencesKey("islanders")
+    val cooking = stringPreferencesKey("cooking")
+    val flowers = stringPreferencesKey("flowers")
+    val turnips = stringPreferencesKey("turnips")
     val birthday = stringPreferencesKey("birthday")
     val friendshipMeter = intPreferencesKey("friendship_meter")
     val themeColorMode = stringPreferencesKey("theme_color_mode")
     val appDesignStyle = stringPreferencesKey("app_design_style")
+    val dynamicColor = booleanPreferencesKey("dynamic_color")
 }

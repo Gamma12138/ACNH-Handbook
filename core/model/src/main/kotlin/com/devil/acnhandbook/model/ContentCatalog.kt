@@ -45,6 +45,7 @@ data class ContentCatalog(
     val artworkIds: Set<String> get() = artworks.mapTo(LinkedHashSet()) { it.id }
     val fossilIds: Set<String> get() = fossils.mapTo(LinkedHashSet()) { it.id }
     val songIds: Set<String> get() = songs.mapTo(LinkedHashSet()) { it.id }
+    val recipeIds: Set<String> get() = cooking.recipes.mapTo(LinkedHashSet()) { it.id }
 
     companion object {
         /** Used by tests and previews; a real instance always comes from assets. */

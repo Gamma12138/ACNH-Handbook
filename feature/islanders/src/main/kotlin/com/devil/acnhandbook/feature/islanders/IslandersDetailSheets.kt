@@ -24,7 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -69,6 +71,7 @@ import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
+import com.devil.acnhandbook.domain.save.IslandersSave
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.NpcAccessEntry
 import com.devil.acnhandbook.model.Villager
@@ -80,15 +83,22 @@ import java.time.temporal.ChronoUnit
 internal fun VillagerDetailSheet(
     villager: Villager,
     today: LocalDate,
+    resident: Boolean,
+    residentCount: Int,
+    residentsOrdered: List<String>,
+    allVillagers: List<Villager>,
     met: Boolean,
     hasPhoto: Boolean,
+    onToggleResident: (String?) -> Unit,
     onToggleMet: () -> Unit,
     onTogglePhoto: () -> Unit,
+    onOpenFavoriteSong: ((String) -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
     var showHouse by remember(villager.id) { mutableStateOf(false) }
+    var showReplaceDialog by remember(villager.id) { mutableStateOf(false) }
 
     val daysUntilBirthday = remember(villager.id, today) {
         if (BirthdayCalculator.isValid(villager.birthdayMonth, villager.birthdayDay)) {
@@ -280,7 +290,55 @@ internal fun VillagerDetailSheet(
                     }
                     val songText = listOfNotNull(villager.favoriteSong, villager.favoriteSongEn).joinToString(" · ")
                     if (songText.isNotEmpty()) {
-                        DetailKeyValueRow("喜欢的歌", songText)
+                        val jumpSongQuery = villager.favoriteSong ?: villager.favoriteSongEn
+                        if (jumpSongQuery != null && onOpenFavoriteSong != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "喜欢的歌",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.width(68.dp),
+                                )
+                                Surface(
+                                    onClick = { onOpenFavoriteSong(jumpSongQuery) },
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Icon(
+                                            imageVector = AcnhIcons.Songs,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Text(
+                                            text = songText,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            fontWeight = FontWeight.Medium,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(
+                                            text = "查看唱片 ›",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            DetailKeyValueRow("喜欢的歌", songText)
+                        }
                     }
                     if (villager.styles.isNotEmpty()) {
                         DetailKeyValueRow("风格", villager.styles.joinToString("  "))
@@ -326,6 +384,41 @@ internal fun VillagerDetailSheet(
                             )
                         }
                     }
+                }
+            }
+
+            if (resident) {
+                Button(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onToggleResident(null)
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Icon(AcnhIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("现居岛上 ($residentCount / ${IslandersSave.MAX_RESIDENTS}) · 点击移出")
+                }
+            } else if (residentCount < IslandersSave.MAX_RESIDENTS) {
+                OutlinedButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onToggleResident(null)
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Icon(AcnhIcons.Islanders, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("设为现居邻居 ($residentCount / ${IslandersSave.MAX_RESIDENTS})")
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { showReplaceDialog = true },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Icon(AcnhIcons.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("替换现居邻居 (已满 ${IslandersSave.MAX_RESIDENTS} / ${IslandersSave.MAX_RESIDENTS})")
                 }
             }
 
@@ -388,6 +481,80 @@ internal fun VillagerDetailSheet(
                 }
             }
         }
+    }
+
+    if (showReplaceDialog) {
+        val villagerById = remember(allVillagers) { allVillagers.associateBy { it.id } }
+        val currentResidents = remember(residentsOrdered, villagerById) {
+            residentsOrdered.mapNotNull { villagerById[it] }
+        }
+        AlertDialog(
+            onDismissRequest = { showReplaceDialog = false },
+            title = { Text("小岛已住满 10 位邻居") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = "选择一位要搬走的现居岛民，为 ${villager.name} 腾出空位",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    currentResidents.forEach { current ->
+                        Surface(
+                            onClick = {
+                                showReplaceDialog = false
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onToggleResident(current.id)
+                            },
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                AcnhAssetImage(
+                                    assetPath = current.icon,
+                                    contentDescription = current.name,
+                                    modifier = Modifier.size(32.dp),
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = current.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = listOfNotNull(current.species, current.personality).joinToString(" · "),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    text = "替换",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showReplaceDialog = false }) {
+                    Text("取消")
+                }
+            },
+        )
     }
 }
 

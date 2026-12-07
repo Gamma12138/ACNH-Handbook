@@ -5,6 +5,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -111,6 +113,45 @@ class AppUiEndToEndTest {
             timeoutMillis = 5_000,
         )
         composeRule.onNodeWithText("剪贴板导入").assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription("返回").performClick()
+        composeRule.waitUntilDoesNotExist(hasText("外观与风格"), timeoutMillis = 5_000)
+    }
+
+    @Test
+    fun islandersTodayTabAndTurnipForecasterRenderAndSwitchCleanly() {
+        navigateToTab("岛民")
+        composeRule.waitUntilAtLeastOneExists(hasText("今日"), timeoutMillis = 10_000)
+
+        composeRule.onNode(hasText("今日") and hasClickAction()).performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 5_000)
+        composeRule.onNodeWithText("今日岛务看板").assertIsDisplayed()
+
+        composeRule.onNode(hasText("大头菜预测") and hasClickAction()).performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("本周基础设置"), timeoutMillis = 5_000)
+        composeRule.onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasText("周日曹卖买入价", substring = true))
+        composeRule.onNode(hasText("周日曹卖买入价", substring = true)).assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsSwitchesBetweenMiuixAndMaterial3AndRestoresDefault() {
+        composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手册"), timeoutMillis = 10_000)
+
+        composeRule.onNodeWithContentDescription("设置").performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("外观与风格"), timeoutMillis = 5_000)
+
+        composeRule.onNode(hasText("Miuix") and isSelectable()).performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasText("Miuix") and isSelected())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNode(hasText("Material Design 3") and isSelectable()).performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasText("Material Design 3") and isSelected())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNodeWithContentDescription("返回").performClick()
         composeRule.waitUntilDoesNotExist(hasText("外观与风格"), timeoutMillis = 5_000)

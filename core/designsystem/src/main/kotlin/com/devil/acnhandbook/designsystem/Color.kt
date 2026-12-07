@@ -9,9 +9,9 @@ import androidx.compose.ui.graphics.Color
  *
  * Dynamic color is intentionally not used so the brand palette stays identical on every device.
  */
-private val BrandGreen = Color(0xFF37664D)
+internal val BrandGreen = Color(0xFF37664D)
 
-internal val LightColors = lightColorScheme(
+val LightColors = lightColorScheme(
     primary = BrandGreen,
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFB9F0CE),
@@ -47,7 +47,7 @@ internal val LightColors = lightColorScheme(
     scrim = Color(0xFF000000),
 )
 
-internal val DarkColors = darkColorScheme(
+val DarkColors = darkColorScheme(
     primary = Color(0xFF9DD5AE),
     onPrimary = Color(0xFF00391F),
     primaryContainer = Color(0xFF1D4E37),

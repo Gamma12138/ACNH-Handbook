@@ -214,6 +214,7 @@ class MuseumViewModelTest {
                     artworks = catalog.artworkIds,
                     fossils = catalog.fossilIds,
                     songs = emptySet(),
+                    recipes = emptySet(),
                 )
             },
         )

@@ -32,6 +32,7 @@ enum class BackupModule(
     Museum("博物馆", "acnh-museum-save.json"),
     Songs("K.K. 唱片", "acnh-songs-save.json"),
     Islanders("岛民与 NPC", "acnh-islanders-save.json"),
+    Cooking("料理食谱", "acnh-cooking-save.json"),
     Birthday("玩家生日", "acnh-birthday-save.json"),
 }
 
@@ -55,6 +56,7 @@ data class ArchiveSummaryUiState(
     val villagersMet: Int = 0,
     val villagersTotal: Int = 417,
     val villagerPhotos: Int = 0,
+    val cookingLearned: Int = 0,
     val recipesTotal: Int = 141,
     val birthday: BirthdaySave? = null,
     val sourceCommit: String = "b4710f5",
@@ -81,6 +83,12 @@ class AppShellViewModel @Inject constructor(
         initialValue = AppDesignStyle.Material3,
     )
 
+    val dynamicColor: StateFlow<Boolean> = progressRepository.dynamicColor.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = false,
+    )
+
     init {
         viewModelScope.launch {
             try {
@@ -103,32 +111,40 @@ class AppShellViewModel @Inject constructor(
         }
     }
 
-    val archiveSummary: StateFlow<ArchiveSummaryUiState> = combine(
+    private val progressCombined = combine(
         progressRepository.museum,
         progressRepository.songs,
         progressRepository.islanders,
+        progressRepository.cooking,
         progressRepository.birthday,
+    ) { museum, songs, islanders, cooking, birthday ->
+        ArchiveProgressTuple(museum, songs, islanders, cooking, birthday)
+    }
+
+    val archiveSummary: StateFlow<ArchiveSummaryUiState> = combine(
+        progressCombined,
         totals,
-    ) { museum, songs, islanders, birthday, counts ->
+    ) { progress, counts ->
         val museumTotal = counts.critters + counts.artworks + counts.fossils
-        val museumDonated = museum.critters.size + museum.artworks.size + museum.fossils.size
+        val museumDonated = progress.museum.critters.size + progress.museum.artworks.size + progress.museum.fossils.size
         ArchiveSummaryUiState(
-            hemisphere = museum.hemisphere,
+            hemisphere = progress.museum.hemisphere,
             museumDonatedCount = museumDonated,
             museumTotalCount = museumTotal,
-            crittersDonated = museum.critters.size,
+            crittersDonated = progress.museum.critters.size,
             crittersTotal = counts.critters,
-            artworksDonated = museum.artworks.size,
+            artworksDonated = progress.museum.artworks.size,
             artworksTotal = counts.artworks,
-            fossilsDonated = museum.fossils.size,
+            fossilsDonated = progress.museum.fossils.size,
             fossilsTotal = counts.fossils,
-            songsOwned = songs.owned.size,
+            songsOwned = progress.songs.owned.size,
             songsTotal = counts.songs,
-            villagersMet = islanders.metIds(IslandersGroup.Villagers).size,
+            villagersMet = progress.islanders.metIds(IslandersGroup.Villagers).size,
             villagersTotal = counts.villagers,
-            villagerPhotos = islanders.photoIds(IslandersGroup.Villagers).size,
+            villagerPhotos = progress.islanders.photoIds(IslandersGroup.Villagers).size,
+            cookingLearned = progress.cooking.learned.size,
             recipesTotal = counts.recipes,
-            birthday = birthday,
+            birthday = progress.birthday,
             sourceCommit = counts.sourceCommit,
         )
     }.stateIn(
@@ -154,6 +170,12 @@ class AppShellViewModel @Inject constructor(
     fun setAppDesignStyle(style: AppDesignStyle) {
         viewModelScope.launch {
             progressRepository.saveAppDesignStyle(style)
+        }
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        viewModelScope.launch {
+            progressRepository.saveDynamicColor(enabled)
         }
     }
 
@@ -285,6 +307,7 @@ class AppShellViewModel @Inject constructor(
             BackupModule.Museum -> progressRepository.importMuseum(rawText)
             BackupModule.Songs -> progressRepository.importSongs(rawText)
             BackupModule.Islanders -> progressRepository.importIslanders(rawText)
+            BackupModule.Cooking -> progressRepository.importCooking(rawText)
             BackupModule.Birthday -> progressRepository.importBirthday(rawText)
         }
         _backupFeedback.value = BackupFeedback(
@@ -299,6 +322,7 @@ class AppShellViewModel @Inject constructor(
             BackupModule.Museum -> progressRepository.exportMuseum()
             BackupModule.Songs -> progressRepository.exportSongs()
             BackupModule.Islanders -> progressRepository.exportIslanders()
+            BackupModule.Cooking -> progressRepository.exportCooking()
             BackupModule.Birthday -> {
                 val raw = progressRepository.exportBirthday()
                 if (raw == null) {
@@ -319,8 +343,17 @@ class AppShellViewModel @Inject constructor(
         appendLine("博物馆：${summary.museumDonatedCount} / ${summary.museumTotalCount}（生物 ${summary.crittersDonated}/${summary.crittersTotal} · 艺术品 ${summary.artworksDonated}/${summary.artworksTotal} · 化石 ${summary.fossilsDonated}/${summary.fossilsTotal}）")
         appendLine("K.K. 唱片：${summary.songsOwned} / ${summary.songsTotal}")
         appendLine("岛民档案：已相遇 ${summary.villagersMet}/${summary.villagersTotal} · 已获照片 ${summary.villagerPhotos}/${summary.villagersTotal}")
+        appendLine("料理食谱：已学会 ${summary.cookingLearned} / ${summary.recipesTotal}")
         summary.birthday?.let { append("玩家生日：${it.month} 月 ${it.day} 日") }
     }.trim()
+
+    private data class ArchiveProgressTuple(
+        val museum: com.devil.acnhandbook.domain.save.MuseumSave,
+        val songs: com.devil.acnhandbook.domain.save.MusicSave,
+        val islanders: com.devil.acnhandbook.domain.save.IslandersSave,
+        val cooking: com.devil.acnhandbook.domain.save.CookingSave,
+        val birthday: BirthdaySave?,
+    )
 
     private data class ContentTotals(
         val critters: Int = 200,

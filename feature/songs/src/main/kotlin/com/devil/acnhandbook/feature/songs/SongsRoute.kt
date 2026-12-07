@@ -10,6 +10,9 @@ import com.devil.acnhandbook.designsystem.AcnhLoadingState
 
 @Composable
 fun SongsRoute(
+    pendingSongQuery: String? = null,
+    onConsumePendingSongQuery: () -> Unit = {},
+    onNavigateToVillager: (String) -> Unit = {},
     viewModel: SongsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -33,6 +36,9 @@ fun SongsRoute(
                 onResetFilters = viewModel::resetFilters,
                 onToggleOwned = viewModel::toggleOwned,
                 onBatchSetOwned = viewModel::batchSetOwned,
+                pendingSongQuery = pendingSongQuery,
+                onConsumePendingSongQuery = onConsumePendingSongQuery,
+                onNavigateToVillager = onNavigateToVillager,
             )
         }
     }

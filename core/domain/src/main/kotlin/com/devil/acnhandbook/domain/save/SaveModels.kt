@@ -22,6 +22,7 @@ data class KnownIds(
     val artworks: Set<String>,
     val fossils: Set<String>,
     val songs: Set<String>,
+    val recipes: Set<String> = emptySet(),
 ) {
     companion object {
         val EMPTY = KnownIds(
@@ -32,6 +33,7 @@ data class KnownIds(
             artworks = emptySet(),
             fossils = emptySet(),
             songs = emptySet(),
+            recipes = emptySet(),
         )
     }
 }
@@ -66,16 +68,68 @@ data class MusicSave(
 data class IslandersSave(
     val met: Map<IslandersGroup, List<String>> = emptyTrack(),
     val photos: Map<IslandersGroup, List<String>> = emptyTrack(),
+    val residents: List<String> = emptyList(),
 ) {
     fun metIds(group: IslandersGroup): List<String> = met[group].orEmpty()
     fun photoIds(group: IslandersGroup): List<String> = photos[group].orEmpty()
 
     companion object {
         const val VERSION = 1
+        const val MAX_RESIDENTS = 10
         fun emptyTrack(): Map<IslandersGroup, List<String>> =
             IslandersGroup.entries.associateWith { emptyList() }
 
         fun empty() = IslandersSave()
+    }
+}
+
+data class CookingSave(
+    val learned: List<String> = emptyList(),
+) {
+    companion object {
+        const val VERSION = 1
+        fun empty() = CookingSave()
+    }
+}
+
+data class FlowerProgressSave(
+    val completedRouteSteps: Map<String, List<Int>> = emptyMap(),
+    val routeNotes: Map<String, String> = emptyMap(),
+) {
+    fun completedStepsFor(speciesId: String, targetColor: String): Set<Int> =
+        completedRouteSteps[routeKey(speciesId, targetColor)].orEmpty().toHashSet()
+
+    fun noteFor(speciesId: String, targetColor: String): String =
+        routeNotes[routeKey(speciesId, targetColor)].orEmpty()
+
+    companion object {
+        const val VERSION = 1
+        fun routeKey(speciesId: String, targetColor: String): String = "$speciesId:$targetColor"
+        fun empty() = FlowerProgressSave()
+    }
+}
+
+enum class TurnipPattern(val wire: String, val label: String) {
+    Fluctuating("fluctuating", "波动型"),
+    LargeSpike("large_spike", "大涨三期型"),
+    Decreasing("decreasing", "递减型"),
+    SmallSpike("small_spike", "小涨四期型"),
+    ;
+
+    companion object {
+        fun fromWire(value: String?): TurnipPattern? = entries.firstOrNull { it.wire == value }
+    }
+}
+
+data class TurnipWeekSave(
+    val sundayBuyPrice: Int? = null,
+    val prices: List<Int?> = List(SLOT_COUNT) { null },
+    val previousPattern: TurnipPattern? = null,
+) {
+    companion object {
+        const val VERSION = 1
+        const val SLOT_COUNT = 12
+        fun empty() = TurnipWeekSave()
     }
 }
 
@@ -88,11 +142,14 @@ data class BirthdaySave(
     }
 }
 
-/** Combined backup bundle holding all four handbook save modules. */
+/** Combined backup bundle holding all handbook save modules. */
 data class FullBackupBundle(
     val museum: MuseumSave = MuseumSave.empty(),
     val songs: MusicSave = MusicSave.empty(),
     val islanders: IslandersSave = IslandersSave.empty(),
+    val cooking: CookingSave = CookingSave.empty(),
+    val flowers: FlowerProgressSave? = null,
+    val turnips: TurnipWeekSave? = null,
     val birthday: BirthdaySave? = null,
 ) {
     companion object {

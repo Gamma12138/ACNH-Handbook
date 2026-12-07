@@ -65,6 +65,7 @@ object DataModule {
                 artworks = catalog.artworkIds,
                 fossils = catalog.fossilIds,
                 songs = catalog.songIds,
+                recipes = catalog.recipeIds,
             )
         },
     )

@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.devil.acnhandbook.data.ContentDataSource
+import com.devil.acnhandbook.data.store.ProgressRepository
+import com.devil.acnhandbook.domain.save.CookingSave
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.CookingCatalog
 import com.devil.acnhandbook.model.CookingGroups
@@ -33,6 +35,12 @@ enum class CookingCategoryFilter(val wire: String?, val label: String) {
     Sweet("sweet", "甜味"),
 }
 
+enum class CookingStatusFilter(val label: String) {
+    All("全部"),
+    Learned("已学会"),
+    Unlearned("未学会"),
+}
+
 enum class CookingSortOrder(val label: String) {
     NameZh("中文名"),
     IngredientsAsc("食材数量"),
@@ -55,6 +63,7 @@ data class CookingFilterState(
     val selectedTab: CookingTab = CookingTab.Recipes,
     val query: String = "",
     val category: CookingCategoryFilter = CookingCategoryFilter.All,
+    val status: CookingStatusFilter = CookingStatusFilter.All,
     val selectedIngredientEn: String? = null,
     val sort: CookingSortOrder = CookingSortOrder.NameZh,
     val pantryIngredientNames: Set<String> = emptySet(),
@@ -62,6 +71,7 @@ data class CookingFilterState(
     val hasRecipeFilter: Boolean
         get() = query.isNotBlank() ||
             category != CookingCategoryFilter.All ||
+            status != CookingStatusFilter.All ||
             selectedIngredientEn != null ||
             sort != CookingSortOrder.NameZh
 }
@@ -74,6 +84,9 @@ sealed interface CookingUiState {
         val catalog: CookingCatalog,
         val groups: CookingGroups,
         val recipes: List<Recipe>,
+        val learnedIds: Set<String>,
+        val learnedCount: Int,
+        val totalCount: Int,
         val atlasGroups: List<IngredientAtlasGroupUi>,
         val ingredientsByNameEn: Map<String, Ingredient>,
         val readyToCook: List<FridgeMatchResult>,
@@ -84,6 +97,7 @@ sealed interface CookingUiState {
 @HiltViewModel
 class CookingViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
+    private val progressRepository: ProgressRepository,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -108,6 +122,9 @@ class CookingViewModel @Inject constructor(
             category = savedStateHandle.get<String>(KEY_CATEGORY)
                 ?.let { name -> CookingCategoryFilter.entries.firstOrNull { it.name == name } }
                 ?: CookingCategoryFilter.All,
+            status = savedStateHandle.get<String>(KEY_STATUS)
+                ?.let { name -> CookingStatusFilter.entries.firstOrNull { it.name == name } }
+                ?: CookingStatusFilter.All,
             selectedIngredientEn = savedStateHandle.get<String>(KEY_INGREDIENT),
             sort = savedStateHandle.get<String>(KEY_SORT)
                 ?.let { name -> CookingSortOrder.entries.firstOrNull { it.name == name } }
@@ -118,12 +135,13 @@ class CookingViewModel @Inject constructor(
 
     val uiState: StateFlow<CookingUiState> = combine(
         loadState,
+        progressRepository.cooking,
         filters,
-    ) { state, currentFilters ->
+    ) { state, cookingSave, currentFilters ->
         when (state) {
             is LoadState.Loading -> CookingUiState.Loading
             is LoadState.Failed -> CookingUiState.Error(state.message)
-            is LoadState.Loaded -> buildReadyState(state, currentFilters)
+            is LoadState.Loaded -> buildReadyState(state, cookingSave, currentFilters)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -179,6 +197,11 @@ class CookingViewModel @Inject constructor(
         filters.value = filters.value.copy(category = category)
     }
 
+    fun setStatusFilter(status: CookingStatusFilter) {
+        savedStateHandle[KEY_STATUS] = status.name
+        filters.value = filters.value.copy(status = status)
+    }
+
     fun setSelectedIngredient(nameEn: String?) {
         savedStateHandle[KEY_INGREDIENT] = nameEn
         filters.value = filters.value.copy(selectedIngredientEn = nameEn)
@@ -192,14 +215,43 @@ class CookingViewModel @Inject constructor(
     fun resetRecipeFilters() {
         savedStateHandle[KEY_QUERY] = ""
         savedStateHandle[KEY_CATEGORY] = CookingCategoryFilter.All.name
+        savedStateHandle[KEY_STATUS] = CookingStatusFilter.All.name
         savedStateHandle[KEY_INGREDIENT] = null
         savedStateHandle[KEY_SORT] = CookingSortOrder.NameZh.name
         filters.value = filters.value.copy(
             query = "",
             category = CookingCategoryFilter.All,
+            status = CookingStatusFilter.All,
             selectedIngredientEn = null,
             sort = CookingSortOrder.NameZh,
         )
+    }
+
+    fun toggleLearned(recipeId: String) {
+        viewModelScope.launch {
+            progressRepository.updateCooking { current ->
+                val updated = if (recipeId in current.learned) {
+                    current.learned - recipeId
+                } else {
+                    current.learned + recipeId
+                }
+                CookingSave(learned = updated)
+            }
+        }
+    }
+
+    fun batchSetLearned(recipeIds: Set<String>, learned: Boolean) {
+        if (recipeIds.isEmpty()) return
+        viewModelScope.launch {
+            progressRepository.updateCooking { current ->
+                val updated = if (learned) {
+                    current.learned + recipeIds.filterNot { it in current.learned }
+                } else {
+                    current.learned.filterNot { it in recipeIds }
+                }
+                CookingSave(learned = updated)
+            }
+        }
     }
 
     fun togglePantryIngredient(nameEn: String) {
@@ -229,16 +281,23 @@ class CookingViewModel @Inject constructor(
 
     private fun buildReadyState(
         loaded: LoadState.Loaded,
+        cookingSave: CookingSave,
         filters: CookingFilterState,
     ): CookingUiState.Ready {
         val catalog = loaded.catalog
         val cooking = catalog.cooking
         val groups = catalog.cookingGroups
         val ingredientMap = loaded.ingredientsByNameEn
+        val learnedSet = cookingSave.learned.toHashSet()
 
         val query = filters.query.trim().lowercase(Locale.ROOT)
         val filteredRecipes = cooking.recipes.filter { recipe ->
             val matchesCategory = filters.category.wire == null || recipe.category == filters.category.wire
+            val matchesStatus = when (filters.status) {
+                CookingStatusFilter.All -> true
+                CookingStatusFilter.Learned -> recipe.id in learnedSet
+                CookingStatusFilter.Unlearned -> recipe.id !in learnedSet
+            }
             val matchesIng = filters.selectedIngredientEn == null ||
                 recipe.ingredients.any { it.nameEn == filters.selectedIngredientEn }
             val matchesQuery = query.isEmpty() ||
@@ -249,7 +308,7 @@ class CookingViewModel @Inject constructor(
                     (ing.nameZh?.lowercase(Locale.ROOT)?.contains(query) == true) ||
                         (ing.nameEn?.lowercase(Locale.ROOT)?.contains(query) == true)
                 }
-            matchesCategory && matchesIng && matchesQuery
+            matchesCategory && matchesStatus && matchesIng && matchesQuery
         }
 
         val sortedRecipes = when (filters.sort) {
@@ -286,6 +345,9 @@ class CookingViewModel @Inject constructor(
             catalog = cooking,
             groups = groups,
             recipes = sortedRecipes,
+            learnedIds = learnedSet,
+            learnedCount = learnedSet.size,
+            totalCount = cooking.recipes.size,
             atlasGroups = atlasGroups,
             ingredientsByNameEn = ingredientMap,
             readyToCook = readyToCook.sortedByDescending { it.recipe.sell },
@@ -297,6 +359,7 @@ class CookingViewModel @Inject constructor(
         const val KEY_TAB = "cooking_tab"
         const val KEY_QUERY = "cooking_query"
         const val KEY_CATEGORY = "cooking_category"
+        const val KEY_STATUS = "cooking_status"
         const val KEY_INGREDIENT = "cooking_ingredient"
         const val KEY_SORT = "cooking_sort"
         const val KEY_PANTRY = "cooking_pantry"

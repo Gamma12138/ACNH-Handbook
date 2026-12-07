@@ -11,6 +11,11 @@ import com.devil.acnhandbook.designsystem.AcnhLoadingState
 @Composable
 fun IslandersRoute(
     onOpenSettings: () -> Unit = {},
+    pendingVillagerId: String? = null,
+    onConsumePendingVillager: () -> Unit = {},
+    pendingOpenToday: Boolean = false,
+    onConsumePendingOpenToday: () -> Unit = {},
+    onOpenFavoriteSong: (String) -> Unit = {},
     viewModel: IslandersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -25,6 +30,7 @@ fun IslandersRoute(
             is IslandersUiState.Ready -> IslandersScreen(
                 state = current,
                 onSelectTab = viewModel::selectTab,
+                onSelectTodayMode = viewModel::selectTodayMode,
                 onSelectNpcMode = viewModel::selectNpcMode,
                 onSelectFlowMode = viewModel::selectFlowMode,
                 onSelectEventsMode = viewModel::selectEventsMode,
@@ -34,6 +40,7 @@ fun IslandersRoute(
                 onVillagerGenderChange = viewModel::setVillagerGender,
                 onVillagerHobbyChange = viewModel::setVillagerHobby,
                 onVillagerBirthdayMonthChange = viewModel::setVillagerBirthdayMonth,
+                onVillagerResidentFilterChange = viewModel::setVillagerResidentFilter,
                 onVillagerMetFilterChange = viewModel::setVillagerMetFilter,
                 onVillagerPhotoFilterChange = viewModel::setVillagerPhotoFilter,
                 onResetVillagerFilters = viewModel::resetVillagerFilters,
@@ -44,6 +51,7 @@ fun IslandersRoute(
                 onNpcMetFilterChange = viewModel::setNpcMetFilter,
                 onNpcPhotoFilterChange = viewModel::setNpcPhotoFilter,
                 onResetNpcFilters = viewModel::resetNpcFilters,
+                onToggleResident = viewModel::toggleResident,
                 onToggleMet = viewModel::toggleMet,
                 onTogglePhoto = viewModel::togglePhoto,
                 onBatchSetMet = viewModel::batchSetMet,
@@ -52,8 +60,17 @@ fun IslandersRoute(
                 onSetShoppingMonth = viewModel::setShoppingMonth,
                 onSetShoppingType = viewModel::setShoppingType,
                 onSetBirthdayBrowseMonth = viewModel::setBirthdayBrowseMonth,
+                onSetTurnipSundayPrice = viewModel::setTurnipSundayPrice,
+                onSetTurnipHalfDayPrice = viewModel::setTurnipHalfDayPrice,
+                onSetTurnipPreviousPattern = viewModel::setTurnipPreviousPattern,
+                onClearTurnipWeek = viewModel::clearTurnipWeek,
                 onOpenSettings = onOpenSettings,
                 onSetFriendshipMeterScore = viewModel::setFriendshipMeterScore,
+                pendingVillagerId = pendingVillagerId,
+                onConsumePendingVillager = onConsumePendingVillager,
+                pendingOpenToday = pendingOpenToday,
+                onConsumePendingOpenToday = onConsumePendingOpenToday,
+                onOpenFavoriteSong = onOpenFavoriteSong,
             )
         }
     }

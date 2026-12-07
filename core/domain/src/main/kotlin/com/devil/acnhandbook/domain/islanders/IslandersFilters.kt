@@ -21,6 +21,7 @@ data class VillagerFilterState(
     val birthdayMonth: Int? = null,
     val metFilter: ProgressFilter = ProgressFilter.All,
     val photoFilter: ProgressFilter = ProgressFilter.All,
+    val residentFilter: ProgressFilter = ProgressFilter.All,
 ) {
     val activeDimensionCount: Int
         get() = listOfNotNull(
@@ -31,6 +32,7 @@ data class VillagerFilterState(
             birthdayMonth,
             metFilter.takeIf { it != ProgressFilter.All },
             photoFilter.takeIf { it != ProgressFilter.All },
+            residentFilter.takeIf { it != ProgressFilter.All },
         ).size
 
     val hasAnyFilter: Boolean get() = query.isNotBlank() || activeDimensionCount > 0
@@ -68,6 +70,7 @@ object IslandersFilters {
     ): List<Villager> {
         val met = save.metIds(IslandersGroup.Villagers).toHashSet()
         val photos = save.photoIds(IslandersGroup.Villagers).toHashSet()
+        val residents = save.residents.toHashSet()
         val query = filters.query.trim().lowercase(Locale.ROOT)
         return villagers.filter { row ->
             matchesVillagerQuery(row, query) &&
@@ -77,7 +80,8 @@ object IslandersFilters {
                 (filters.hobbyEn == null || row.hobbyEn == filters.hobbyEn) &&
                 (filters.birthdayMonth == null || row.birthdayMonth == filters.birthdayMonth) &&
                 matchesProgress(row.id, met, filters.metFilter) &&
-                matchesProgress(row.id, photos, filters.photoFilter)
+                matchesProgress(row.id, photos, filters.photoFilter) &&
+                matchesProgress(row.id, residents, filters.residentFilter)
         }
     }
 

@@ -10,6 +10,7 @@ import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
 import com.devil.acnhandbook.domain.save.IslandersGroup
 import com.devil.acnhandbook.domain.save.KnownIds
+import com.devil.acnhandbook.domain.save.TurnipPattern
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.ContentCodec
 import com.devil.acnhandbook.model.ContentManifest
@@ -194,6 +195,62 @@ class IslandersViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun `manages 10-resident cap with replacement, today gifts, and turnip forecasts`() = runTest {
+        val catalog = loadIslandersCatalog()
+        val progressRepo = createProgressRepository(catalog)
+        val viewModel = IslandersViewModel(
+            contentRepository = FakeContentSource(catalog),
+            progressRepository = progressRepo,
+            timeSource = FakeAcnhTimeSource(),
+            savedStateHandle = SavedStateHandle(),
+        )
+        val collector = backgroundScope.launch { viewModel.uiState.collect {} }
+        advanceUntilIdle()
+
+        val firstTen = catalog.villagers.take(10).map { it.id }
+        val eleventhId = catalog.villagers[10].id
+        firstTen.forEach { viewModel.toggleResident(it) }
+        advanceUntilIdle()
+
+        val fullState = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(10, fullState.residentsOrdered.size)
+        assertEquals(10, fullState.progress.villagersResidents)
+        assertEquals(10, fullState.todayDashboard.residentGiftGuides.size)
+
+        // Adding an 11th without replacement target is ignored; replacing resident[0] swaps it cleanly.
+        viewModel.toggleResident(eleventhId)
+        advanceUntilIdle()
+        val stillFull = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertTrue(eleventhId !in stillFull.residentVillagers)
+
+        viewModel.toggleResident(eleventhId, replaceVillagerId = firstTen.first())
+        advanceUntilIdle()
+        val replaced = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(10, replaced.residentsOrdered.size)
+        assertTrue(eleventhId in replaced.residentVillagers)
+        assertTrue(firstTen.first() !in replaced.residentVillagers)
+
+        viewModel.setVillagerResidentFilter(ProgressFilter.Collected)
+        advanceUntilIdle()
+        val filteredResidents = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(10, filteredResidents.villagers.size)
+
+        viewModel.setTurnipSundayPrice(100)
+        viewModel.setTurnipPreviousPattern(TurnipPattern.Decreasing)
+        viewModel.setTurnipHalfDayPrice(0, 88)
+        viewModel.setTurnipHalfDayPrice(1, 84)
+        viewModel.setTurnipHalfDayPrice(2, 130)
+        advanceUntilIdle()
+
+        val withTurnips = assertIs<IslandersUiState.Ready>(viewModel.uiState.value)
+        assertEquals(100, withTurnips.turnipWeek.sundayBuyPrice)
+        assertEquals(130, withTurnips.turnipWeek.prices[2])
+        assertTrue(withTurnips.turnipForecast.isConsistent)
+        assertTrue(withTurnips.turnipForecast.potentialMaxPrice >= 140)
+        collector.cancel()
+    }
+
     private fun createProgressRepository(catalog: ContentCatalog): ProgressRepository {
         val store = InMemoryPreferencesDataStore()
         return ProgressRepository(
@@ -207,6 +264,7 @@ class IslandersViewModelTest {
                     artworks = emptySet(),
                     fossils = emptySet(),
                     songs = emptySet(),
+                    recipes = emptySet(),
                 )
             },
         )

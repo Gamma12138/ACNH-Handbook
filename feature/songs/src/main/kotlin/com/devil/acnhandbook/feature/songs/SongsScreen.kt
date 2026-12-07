@@ -124,6 +124,9 @@ internal fun SongsScreen(
     onResetFilters: () -> Unit,
     onToggleOwned: (String) -> Unit,
     onBatchSetOwned: (Set<String>, Boolean) -> Unit,
+    pendingSongQuery: String? = null,
+    onConsumePendingSongQuery: () -> Unit = {},
+    onNavigateToVillager: (String) -> Unit = {},
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
@@ -142,6 +145,26 @@ internal fun SongsScreen(
 
     LaunchedEffect(selectedSongId) {
         onInspectSong(selectedSongId)
+    }
+    LaunchedEffect(pendingSongQuery, state.allSongs) {
+        val targetQuery = pendingSongQuery?.trim()
+        if (!targetQuery.isNullOrEmpty()) {
+            val normalized = targetQuery.lowercase()
+            val matched = state.allSongs.firstOrNull { song ->
+                song.name.equals(targetQuery, ignoreCase = true) ||
+                    song.nameEn?.equals(targetQuery, ignoreCase = true) == true ||
+                    song.id.equals(targetQuery, ignoreCase = true)
+            } ?: state.allSongs.firstOrNull { song ->
+                song.name.lowercase().contains(normalized) ||
+                    song.nameEn?.lowercase()?.contains(normalized) == true
+            }
+            if (matched != null) {
+                selectedSongId = matched.id
+            } else {
+                onQueryChange(targetQuery)
+            }
+            onConsumePendingSongQuery()
+        }
     }
 
     val selectedSong = remember(selectedSongId, state.allSongs) {
@@ -351,6 +374,10 @@ internal fun SongsScreen(
             owned = song.id in state.ownedIds,
             fans = state.fansBySongId[song.id].orEmpty(),
             onToggleOwned = { onToggleOwned(song.id) },
+            onOpenVillager = { villagerId ->
+                selectedSongId = null
+                onNavigateToVillager(villagerId)
+            },
             onDismiss = { selectedSongId = null },
         )
     }
@@ -741,6 +768,7 @@ private fun SongVinylDetailSheet(
     owned: Boolean,
     fans: List<Villager>,
     onToggleOwned: () -> Unit,
+    onOpenVillager: (String) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberAcnhModalSheetState()
@@ -956,6 +984,7 @@ private fun SongVinylDetailSheet(
                         ) {
                             fans.forEach { villager ->
                                 Surface(
+                                    onClick = { onOpenVillager(villager.id) },
                                     shape = MaterialTheme.shapes.small,
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 ) {

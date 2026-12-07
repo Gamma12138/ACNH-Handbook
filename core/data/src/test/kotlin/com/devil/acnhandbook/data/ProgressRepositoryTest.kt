@@ -7,11 +7,15 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.devil.acnhandbook.data.store.ProgressKeys
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.save.BirthdaySave
+import com.devil.acnhandbook.domain.save.CookingSave
+import com.devil.acnhandbook.domain.save.FlowerProgressSave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.KnownIds
 import com.devil.acnhandbook.domain.save.MuseumSave
 import com.devil.acnhandbook.domain.save.MusicSave
 import com.devil.acnhandbook.domain.save.SaveFormatException
+import com.devil.acnhandbook.domain.save.TurnipPattern
+import com.devil.acnhandbook.domain.save.TurnipWeekSave
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ThemeColorMode
 import kotlin.test.assertEquals
@@ -34,6 +38,7 @@ class ProgressRepositoryTest {
         artworks = setOf("art-1"),
         fossils = setOf("fossil-1"),
         songs = setOf("song-1"),
+        recipes = setOf("recipe-1"),
     )
 
     @Test
@@ -104,8 +109,23 @@ class ProgressRepositoryTest {
 
         repository.saveThemeColorMode(ThemeColorMode.Dark)
         repository.saveAppDesignStyle(AppDesignStyle.Miuix)
+        repository.saveDynamicColor(true)
         repository.saveMuseum(MuseumSave(hemisphere = Hemisphere.South, critters = listOf("fish-1")))
         repository.saveSongs(MusicSave(owned = listOf("song-1")))
+        repository.saveCooking(CookingSave(learned = listOf("recipe-1")))
+        repository.updateFlowerProgress {
+            FlowerProgressSave(
+                completedRouteSteps = mapOf("rose:blue" to listOf(1)),
+                routeNotes = mapOf("rose:blue" to "门口花坛"),
+            )
+        }
+        repository.updateTurnipWeek {
+            TurnipWeekSave(
+                sundayBuyPrice = 100,
+                prices = List(12) { if (it == 0) 90 else null },
+                previousPattern = TurnipPattern.Fluctuating,
+            )
+        }
         repository.saveBirthday(BirthdaySave(month = 8, day = 15))
         repository.saveFriendshipMeterScore(200)
 
@@ -114,15 +134,22 @@ class ProgressRepositoryTest {
 
         assertEquals(MuseumSave.empty(), repository.museum.first())
         assertEquals(MusicSave.empty(), repository.songs.first())
+        assertEquals(CookingSave.empty(), repository.cooking.first())
+        assertEquals(FlowerProgressSave.empty(), repository.flowerProgress.first())
+        assertEquals(TurnipWeekSave.empty(), repository.turnipWeek.first())
         assertNull(repository.birthday.first())
         assertEquals(ProgressRepository.DEFAULT_FRIENDSHIP_METER_SCORE, repository.friendshipMeterScore.first())
         assertEquals(ThemeColorMode.Dark, repository.themeColorMode.first())
         assertEquals(AppDesignStyle.Miuix, repository.appDesignStyle.first())
+        assertEquals(true, repository.dynamicColor.first())
 
         repository.importFullBundle(bundleJson)
         assertEquals(Hemisphere.South, repository.museum.first().hemisphere)
         assertEquals(listOf("fish-1"), repository.museum.first().critters)
         assertEquals(listOf("song-1"), repository.songs.first().owned)
+        assertEquals(listOf("recipe-1"), repository.cooking.first().learned)
+        assertEquals(listOf(1), repository.flowerProgress.first().completedRouteSteps["rose:blue"])
+        assertEquals(100, repository.turnipWeek.first().sundayBuyPrice)
         assertEquals(BirthdaySave(month = 8, day = 15), repository.birthday.first())
     }
 

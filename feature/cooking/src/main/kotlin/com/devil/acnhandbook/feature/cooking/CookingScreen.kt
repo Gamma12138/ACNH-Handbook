@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
@@ -38,6 +39,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SegmentedButton
@@ -63,6 +65,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhBatchAction
+import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
+import com.devil.acnhandbook.designsystem.AcnhBatchToggleChip
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
@@ -72,6 +77,7 @@ import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
+import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.designsystem.rememberAcnhModalSheetState
@@ -84,9 +90,12 @@ internal fun CookingScreen(
     onSelectTab: (CookingTab) -> Unit,
     onQueryChange: (String) -> Unit,
     onCategoryChange: (CookingCategoryFilter) -> Unit,
+    onStatusFilterChange: (CookingStatusFilter) -> Unit,
     onSelectedIngredientChange: (String?) -> Unit,
     onSortOrderChange: (CookingSortOrder) -> Unit,
     onResetFilters: () -> Unit,
+    onToggleLearned: (String) -> Unit,
+    onBatchSetLearned: (Set<String>, Boolean) -> Unit,
     onTogglePantryIngredient: (String) -> Unit,
     onClearPantryIngredients: () -> Unit,
     onInspectRecipesUsingIngredient: (String) -> Unit,
@@ -143,9 +152,12 @@ internal fun CookingScreen(
                     compactHeight = compactHeight,
                     onQueryChange = onQueryChange,
                     onCategoryChange = onCategoryChange,
+                    onStatusFilterChange = onStatusFilterChange,
                     onSelectedIngredientChange = onSelectedIngredientChange,
                     onSortOrderChange = onSortOrderChange,
                     onResetFilters = onResetFilters,
+                    onToggleLearned = onToggleLearned,
+                    onBatchSetLearned = onBatchSetLearned,
                     onOpenRecipe = { selectedRecipeId = it.id },
                 )
 
@@ -161,6 +173,7 @@ internal fun CookingScreen(
                     state = state,
                     compactHeight = compactHeight,
                     onToggleIngredient = onTogglePantryIngredient,
+                    onToggleLearned = onToggleLearned,
                     onClear = onClearPantryIngredients,
                     onOpenRecipe = { selectedRecipeId = it.id },
                 )
@@ -173,6 +186,8 @@ internal fun CookingScreen(
             recipe = recipe,
             ingredientsByNameEn = state.ingredientsByNameEn,
             categoryLabel = state.groups.categoryLabels[recipe.category] ?: "料理",
+            learned = recipe.id in state.learnedIds,
+            onToggleLearned = { onToggleLearned(recipe.id) },
             onFilterByIngredient = { nameEn ->
                 selectedRecipeId = null
                 onInspectRecipesUsingIngredient(nameEn)
@@ -207,15 +222,29 @@ private fun RecipesTabContent(
     compactHeight: Boolean,
     onQueryChange: (String) -> Unit,
     onCategoryChange: (CookingCategoryFilter) -> Unit,
+    onStatusFilterChange: (CookingStatusFilter) -> Unit,
     onSelectedIngredientChange: (String?) -> Unit,
     onSortOrderChange: (CookingSortOrder) -> Unit,
     onResetFilters: () -> Unit,
+    onToggleLearned: (String) -> Unit,
+    onBatchSetLearned: (Set<String>, Boolean) -> Unit,
     onOpenRecipe: (Recipe) -> Unit,
 ) {
     val heroDishes = remember(state.catalog.recipes) {
         listOf("apple pie", "mushroom potage", "tomato curry", "fruit pizza").mapNotNull { en ->
             state.catalog.recipes.firstOrNull { it.nameEn == en }
         }
+    }
+    var batchMode by rememberSaveable { mutableStateOf(false) }
+    var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
+        mutableStateOf(emptySet())
+    }
+    val toggleBatchId: (String) -> Unit = { id ->
+        selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
+    }
+    val onToggleBatchMode: () -> Unit = {
+        batchMode = !batchMode
+        if (!batchMode) selectedBatchIds = emptySet()
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -241,7 +270,9 @@ private fun RecipesTabContent(
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 156.dp),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -263,14 +294,19 @@ private fun RecipesTabContent(
             item(span = { GridItemSpan(maxLineSpan) }, key = "recipes_secondary_chips") {
                 RecipesFilterStrip(
                     state = state,
+                    batchMode = batchMode,
+                    onStatusFilterChange = onStatusFilterChange,
                     onSelectedIngredientChange = onSelectedIngredientChange,
                     onSortOrderChange = onSortOrderChange,
+                    onToggleBatchMode = onToggleBatchMode,
                     onReset = onResetFilters,
                 )
             }
 
             item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_hero") {
                 CookingHeroHeader(
+                    learnedCount = state.learnedCount,
+                    totalCount = state.totalCount,
                     heroDishes = heroDishes,
                     onDishClick = onOpenRecipe,
                 )
@@ -318,27 +354,85 @@ private fun RecipesTabContent(
                     RecipeCardItem(
                         recipe = recipe,
                         categoryLabel = state.groups.categoryLabels[recipe.category] ?: "料理",
-                        onClick = { onOpenRecipe(recipe) },
+                        learned = recipe.id in state.learnedIds,
+                        batchMode = batchMode,
+                        selected = recipe.id in selectedBatchIds,
+                        onToggleLearned = {
+                            if (batchMode) toggleBatchId(recipe.id) else onToggleLearned(recipe.id)
+                        },
+                        onClick = {
+                            if (batchMode) toggleBatchId(recipe.id) else onOpenRecipe(recipe)
+                        },
                     )
                 }
             }
         }
+
+        val visibleIds = state.recipes.map { it.id }
+        val allVisibleSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedBatchIds }
+        AcnhBatchSelectionBar(
+            visible = batchMode,
+            selectedCount = selectedBatchIds.size,
+            totalVisibleCount = visibleIds.size,
+            allVisibleSelected = allVisibleSelected,
+            onToggleSelectAllVisible = {
+                selectedBatchIds = if (allVisibleSelected) {
+                    selectedBatchIds - visibleIds.toSet()
+                } else {
+                    selectedBatchIds + visibleIds
+                }
+            },
+            onClearSelection = { selectedBatchIds = emptySet() },
+            onExitBatchMode = {
+                batchMode = false
+                selectedBatchIds = emptySet()
+            },
+            actions = listOf(
+                AcnhBatchAction(
+                    label = "标为已学会",
+                    emphasized = true,
+                    onClick = {
+                        onBatchSetLearned(selectedBatchIds, true)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+                AcnhBatchAction(
+                    label = "取消学会",
+                    onClick = {
+                        onBatchSetLearned(selectedBatchIds, false)
+                        selectedBatchIds = emptySet()
+                    },
+                ),
+            ),
+        )
     }
 }
 
 @Composable
 private fun CookingHeroHeader(
+    learnedCount: Int,
+    totalCount: Int,
     heroDishes: List<Recipe>,
     onDishClick: (Recipe) -> Unit,
 ) {
     AcnhHeroSurface { palette ->
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AcnhHeroEyebrowPill(
-                    text = "ISLAND KITCHEN & PANTRY",
-                    palette = palette,
-                    showAccentDot = true,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AcnhHeroEyebrowPill(
+                        text = "ISLAND KITCHEN & PANTRY",
+                        palette = palette,
+                        showAccentDot = true,
+                    )
+                    AcnhHeroEyebrowPill(
+                        text = "已学会 $learnedCount / $totalCount",
+                        palette = palette,
+                    )
+                }
                 Text(
                     text = "料理图鉴",
                     style = MaterialTheme.typography.headlineSmall,
@@ -438,8 +532,11 @@ private fun HeroDishMiniCard(
 @Composable
 private fun RecipesFilterStrip(
     state: CookingUiState.Ready,
+    batchMode: Boolean,
+    onStatusFilterChange: (CookingStatusFilter) -> Unit,
     onSelectedIngredientChange: (String?) -> Unit,
     onSortOrderChange: (CookingSortOrder) -> Unit,
+    onToggleBatchMode: () -> Unit,
     onReset: () -> Unit,
 ) {
     Row(
@@ -449,6 +546,19 @@ private fun RecipesFilterStrip(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val statusLabel = when (state.filters.status) {
+            CookingStatusFilter.All -> "学成状态"
+            CookingStatusFilter.Learned -> "已学会"
+            CookingStatusFilter.Unlearned -> "未学会"
+        }
+        AcnhDropdownFilterChip(
+            label = statusLabel,
+            selected = state.filters.status != CookingStatusFilter.All,
+            options = CookingStatusFilter.entries.map { it to it.label },
+            current = state.filters.status,
+            onSelect = onStatusFilterChange,
+        )
+
         val activeIngLabel = state.filters.selectedIngredientEn
             ?.let { state.ingredientsByNameEn[it]?.nameZh ?: it }
             ?: "指定食材"
@@ -475,6 +585,11 @@ private fun RecipesFilterStrip(
             onSelect = onSortOrderChange,
         )
 
+        AcnhBatchToggleChip(
+            active = batchMode,
+            onToggle = onToggleBatchMode,
+        )
+
         AnimatedVisibility(visible = state.filters.hasRecipeFilter) {
             AcnhResetFiltersChip(onClick = onReset)
         }
@@ -486,38 +601,99 @@ private fun RecipesFilterStrip(
 private fun RecipeCardItem(
     recipe: Recipe,
     categoryLabel: String,
-    tagTone: AcnhTagTone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
+    learned: Boolean,
+    batchMode: Boolean,
+    selected: Boolean,
+    onToggleLearned: () -> Unit,
     onClick: () -> Unit,
+    tagTone: AcnhTagTone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
 ) {
+    val isBatchSelected = batchMode && selected
     OutlinedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            width = if (isBatchSelected) 2.dp else 1.dp,
+            color = if (isBatchSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            },
         ),
         colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = if (isBatchSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
         ),
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Surface(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(104.dp),
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    recipe.image?.let { img ->
-                        AcnhAssetImage(
-                            assetPath = img,
-                            contentDescription = recipe.nameZh,
-                            modifier = Modifier.size(84.dp),
-                        )
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        recipe.image?.let { img ->
+                            AcnhAssetImage(
+                                assetPath = img,
+                                contentDescription = recipe.nameZh,
+                                modifier = Modifier.size(84.dp),
+                            )
+                        }
+                    }
+                }
+                if (batchMode) {
+                    Checkbox(
+                        checked = selected,
+                        onCheckedChange = { onToggleLearned() },
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    )
+                } else {
+                    Surface(
+                        onClick = onToggleLearned,
+                        shape = MaterialTheme.shapes.extraSmall,
+                        color = if (learned) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.9f)
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = AcnhIcons.Check,
+                                contentDescription = if (learned) "已学会" else "标为已学会",
+                                tint = if (learned) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(13.dp),
+                            )
+                            if (learned) {
+                                Text(
+                                    text = "已学",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -690,6 +866,7 @@ private fun PantryMatchTabContent(
     state: CookingUiState.Ready,
     compactHeight: Boolean,
     onToggleIngredient: (String) -> Unit,
+    onToggleLearned: (String) -> Unit,
     onClear: () -> Unit,
     onOpenRecipe: (Recipe) -> Unit,
 ) {
@@ -816,6 +993,10 @@ private fun PantryMatchTabContent(
                     RecipeCardItem(
                         recipe = match.recipe,
                         categoryLabel = "材料齐备",
+                        learned = match.recipe.id in state.learnedIds,
+                        batchMode = false,
+                        selected = false,
+                        onToggleLearned = { onToggleLearned(match.recipe.id) },
                         tagTone = AcnhTagTone.Positive,
                         onClick = { onOpenRecipe(match.recipe) },
                     )
@@ -838,6 +1019,10 @@ private fun PantryMatchTabContent(
                     RecipeCardItem(
                         recipe = match.recipe,
                         categoryLabel = "缺 ${match.missingIngredientNames.firstOrNull().orEmpty()}",
+                        learned = match.recipe.id in state.learnedIds,
+                        batchMode = false,
+                        selected = false,
+                        onToggleLearned = { onToggleLearned(match.recipe.id) },
                         tagTone = AcnhTagTone.Caution,
                         onClick = { onOpenRecipe(match.recipe) },
                     )
@@ -915,6 +1100,8 @@ private fun RecipeDetailSheet(
     recipe: Recipe,
     ingredientsByNameEn: Map<String, Ingredient>,
     categoryLabel: String,
+    learned: Boolean,
+    onToggleLearned: () -> Unit,
     onFilterByIngredient: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -1103,11 +1290,31 @@ private fun RecipeDetailSheet(
             }
 
             HorizontalDivider()
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("完成查看")
+                OutlinedButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Text("完成查看")
+                }
+                Button(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onToggleLearned()
+                    },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                ) {
+                    Icon(
+                        imageVector = if (learned) AcnhIcons.Check else AcnhIcons.Cooking,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (learned) "已学会" else "标为已学会")
+                }
             }
         }
     }

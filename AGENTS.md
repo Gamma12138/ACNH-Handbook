@@ -33,5 +33,46 @@
    - 英文段落、代码注释、提交信息、命令与路径保持原样
 
 8. **Android 工程与提交约定**
-   - 验证命令：`./gradlew test lint assembleDebug :tools:content-sync:verifyContent "-Pksp.incremental=false"`
+   - 阶段验收命令：`./gradlew test lint assembleDebug :tools:content-sync:verifyContent "-Pksp.incremental=false"`，只在完成一个里程碑或即将发布时执行
    - 修改按模块和职责自主分批提交，保持工作区干净
+
+## 编译性能（未发布阶段优先）
+
+本项目在 Windows 上有三个固定成本：冷 Gradle daemon、配置缓存未命中、资源打包与杀软扫描。增量编译本身是生效的，慢通常来自每次构建都退化成冷启动。日常迭代按下面执行，把完整验证留到阶段验收
+
+1. **日常只跑单模块或单任务**
+   - 只改 UI：`./gradlew :app:assembleDebug --offline`
+   - 只改纯逻辑：`./gradlew :core:domain:test --offline` 或 `:core:model:test --offline`
+   - 只改内容工具：`./gradlew :tools:content-sync:compileKotlin --offline`
+   - 日常不要带 `lint`、`test`、`verifyContent`，这些留给阶段验收与 CI
+
+2. **固定任务集，保护配置缓存**
+   - 同一阶段反复用同一条命令，不要每次更换任务组合，配置缓存按任务集与参数做键
+   - 判断命中：输出出现 `Configuration cache entry reused` 与大量 `UP-TO-DATE` 即正常；出现 `Calculating task graph` 说明这次是冷启动
+
+3. **让 Gradle daemon 活着**
+   - 在同一个常驻终端或 Android Studio 里连续构建，不要每次新开 shell，也不要在构建后立刻收掉进程树
+   - 实测同一 shell 连续两次 `gradlew help`：冷启动 41 s，复用 2.9 s，固定成本全在冷启动
+
+4. **改动以下文件等于全量重编，动手前先想清楚**
+   - `gradle/libs.versions.toml`、`gradle.properties`、`build-logic/**` 会让配置缓存与所有模块失效
+   - 改 `:core:model` 或 `:core:domain` 会级联重编 `:app` 与 5 个 feature 模块，尽量一次性改完再构建
+
+5. **KSP 与 Hilt**
+   - 日常不加 `-Pksp.incremental=false`，只在发布验收时加
+   - Hilt 的 `hiltAggregateDeps`、`hiltJavaCompile` 与 `transformDebugClassesWithAsm` 每个变体都要跑，频繁改带 Hilt 注解的页面时接受这段成本，不要反复 clean
+
+6. **资源与 APK**
+   - 2,463 个 asset、42.76 MB 图片、57 MB APK，任何 assets 变动都会触发 `mergeDebugAssets`、`compressDebugAssets`、`packageDebug`
+   - 只改 Kotlin/Compose 文案时不要碰 `core/data/src/main/assets`
+
+7. **不要 clean**
+   - Gradle 用 up-to-date 与构建缓存自行处理过期产物，`clean` 只会让下一次构建从零开始
+
+8. **杀软排除（机器级一次性配置）**
+   - 给 Windows Defender 与火绒加排除：项目根目录、`%USERPROFILE%\.gradle`、`%USERPROFILE%\.android`、`%LOCALAPPDATA%\Android\Sdk`
+   - 没有排除时实时扫描会反复读 1.7 GB 构建产物与 9,000+ 个构建缓存文件
+
+9. **阶段验收才跑完整命令**
+   - `./gradlew test lint assembleDebug :tools:content-sync:verifyContent "-Pksp.incremental=false"`
+   - 这是唯一需要关掉 KSP 增量的场景，用来确认全量下也干净通过

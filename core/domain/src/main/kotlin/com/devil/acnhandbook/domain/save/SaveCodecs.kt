@@ -377,7 +377,7 @@ private val JSON = Json { ignoreUnknownKeys = true; explicitNulls = false }
 private val SOURCE_JSON = Json { encodeDefaults = true; explicitNulls = false }
 
 private fun parseObject(text: String, message: String): JsonObject =
-    runCatching { JSON.parseToJsonElement(text) as? JsonObject }.getOrNull()
+    runCatching { JSON.parseToJsonElement(text.removePrefix("\uFEFF")) as? JsonObject }.getOrNull()
         ?: throw SaveFormatException(message)
 
 private fun JsonObject.int(name: String): Int? =

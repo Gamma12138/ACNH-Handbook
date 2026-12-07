@@ -1,9 +1,11 @@
 package com.devil.acnhandbook.data
 
+import java.io.Closeable
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,12 +28,13 @@ interface AcnhTimeSource {
 class SystemAcnhTimeSource(
     private val clockProvider: () -> LocalDateTime = { LocalDateTime.now() },
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-) : AcnhTimeSource {
+) : AcnhTimeSource, Closeable {
     private val _hourTick = MutableStateFlow(truncatedToHour(clockProvider()))
     override val hourTick: StateFlow<LocalDateTime> = _hourTick.asStateFlow()
+    private val tickJob: Job
 
     init {
-        scope.launch {
+        tickJob = scope.launch {
             while (isActive) {
                 val current = clockProvider()
                 val nextHour = current.truncatedTo(ChronoUnit.HOURS).plusHours(1)
@@ -49,6 +52,10 @@ class SystemAcnhTimeSource(
         if (_hourTick.value != currentHour) {
             _hourTick.value = currentHour
         }
+    }
+
+    override fun close() {
+        tickJob.cancel()
     }
 
     private companion object {

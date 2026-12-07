@@ -79,13 +79,47 @@ class ProgressRepositoryTest {
     }
 
     @Test
-    fun `falls back to empty save when stored json is corrupted`() = runTest {
+    fun `falls back to empty save when stored json is corrupted and exports clean json`() = runTest {
         val store = InMemoryPreferencesDataStore(
-            mutablePreferencesOf(ProgressKeys.museum to "{broken json"),
+            mutablePreferencesOf(
+                ProgressKeys.museum to "{broken json",
+                ProgressKeys.songs to "not-json",
+                ProgressKeys.islanders to "[]",
+                ProgressKeys.cooking to "{bad",
+                ProgressKeys.flowers to "{bad",
+                ProgressKeys.turnips to "{bad",
+                ProgressKeys.birthday to "{bad",
+            ),
         )
         val repository = ProgressRepository(dataStore = store, knownIds = { known })
 
         assertEquals(MuseumSave.empty(), repository.museum.first())
+        assertEquals(MusicSave.empty(), repository.songs.first())
+        assertEquals(CookingSave.empty(), repository.cooking.first())
+        assertEquals(FlowerProgressSave.empty(), repository.flowerProgress.first())
+        assertEquals(TurnipWeekSave.empty(), repository.turnipWeek.first())
+        assertNull(repository.birthday.first())
+        assertEquals(
+            """{"version":3,"hemisphere":"north","donated":{"critters":[],"artworks":[],"fossils":[]}}""",
+            repository.exportMuseum(),
+        )
+        assertEquals("""{"version":1,"owned":[]}""", repository.exportSongs())
+        assertEquals("""{"version":1,"learned":[]}""", repository.exportCooking())
+        assertNull(repository.exportBirthday())
+    }
+
+    @Test
+    fun `clears birthday independently without affecting other saves`() = runTest {
+        val store = InMemoryPreferencesDataStore()
+        val repository = ProgressRepository(dataStore = store, knownIds = { known })
+
+        repository.saveSongs(MusicSave(owned = listOf("song-1")))
+        repository.saveBirthday(BirthdaySave(month = 3, day = 20))
+        assertEquals(BirthdaySave(3, 20), repository.birthday.first())
+
+        repository.clearBirthday()
+        assertNull(repository.birthday.first())
+        assertEquals(listOf("song-1"), repository.songs.first().owned)
     }
 
     @Test

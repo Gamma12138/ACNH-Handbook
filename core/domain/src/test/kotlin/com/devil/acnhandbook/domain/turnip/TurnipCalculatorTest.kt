@@ -51,4 +51,40 @@ class TurnipCalculatorTest {
         assertFalse(result.isConsistent)
         assertTrue(result.headline.contains("超出"))
     }
+
+    @Test
+    fun `rejects out of range sunday buy prices`() {
+        val tooLow = TurnipCalculator.forecast(TurnipWeekSave(sundayBuyPrice = 89))
+        val tooHigh = TurnipCalculator.forecast(TurnipWeekSave(sundayBuyPrice = 111))
+        assertFalse(tooLow.isConsistent)
+        assertFalse(tooHigh.isConsistent)
+    }
+
+    @Test
+    fun `accepts small spike minus-one edge price at peakStart plus 2 and plus 4`() {
+        // For buyPrice = 100, small spike peakStart=2 -> slots 2,3 ramp; slot 4 is peakStart+2 (min ceil(1.4*100)-1 = 139);
+        // slot 5 is peak (140..200); slot 6 is peakStart+4 (min 139).
+        val result = TurnipCalculator.forecast(
+            TurnipWeekSave(
+                sundayBuyPrice = 100,
+                prices = listOf(88, 84, 110, 125, 139, 170, 139, null, null, null, null, null),
+                previousPattern = null,
+            ),
+        )
+        assertTrue(result.isConsistent)
+        assertTrue(result.patternForecasts.any { it.pattern == TurnipPattern.SmallSpike && it.probability > 0.0 })
+    }
+
+    @Test
+    fun `supports unknown sunday buy price and detects fluctuating pattern`() {
+        // High -> 2-slot decreasing phase -> High can only belong to Fluctuating.
+        val unknownBuy = TurnipCalculator.forecast(
+            TurnipWeekSave(
+                sundayBuyPrice = null,
+                prices = listOf(125, 70, 65, 130, 128, null, null, null, null, null, null, null),
+            ),
+        )
+        assertTrue(unknownBuy.isConsistent)
+        assertEquals(TurnipPattern.Fluctuating, unknownBuy.patternForecasts.first().pattern)
+    }
 }

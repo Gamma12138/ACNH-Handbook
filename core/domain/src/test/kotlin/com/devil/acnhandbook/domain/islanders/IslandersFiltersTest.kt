@@ -107,4 +107,55 @@ class IslandersFiltersTest {
         )
         assertEquals(listOf("npc-blk"), only3ds.map { it.id })
     }
+
+    @Test
+    fun `villager filter covers resident, species, gender, hobby, birthday month, and photo filters`() {
+        val save = IslandersSave(
+            met = mapOf(IslandersGroup.Villagers to listOf("villager-cat15", "villager-goa09")),
+            photos = mapOf(IslandersGroup.Villagers to listOf("villager-cat15")),
+            residents = listOf("villager-cat15"),
+        )
+        val matched = IslandersFilters.filterVillagers(
+            villagers = villagers,
+            filters = VillagerFilterState(
+                speciesEn = "Cat",
+                genderEn = "Male",
+                hobbyEn = "Education",
+                birthdayMonth = 12,
+                photoFilter = ProgressFilter.Collected,
+                residentFilter = ProgressFilter.Collected,
+            ),
+            save = save,
+        )
+        assertEquals(listOf("villager-cat15"), matched.map { it.id })
+
+        val nonResidents = IslandersFilters.filterVillagers(
+            villagers = villagers,
+            filters = VillagerFilterState(
+                photoFilter = ProgressFilter.Missing,
+                residentFilter = ProgressFilter.Missing,
+            ),
+            save = save,
+        )
+        assertEquals(listOf("villager-goa09"), nonResidents.map { it.id })
+    }
+
+    @Test
+    fun `archive npc filter distinguishes cameo and absent scopes`() {
+        val save = IslandersSave.empty()
+        val cameo = IslandersFilters.filterNpcs(
+            npcs = archiveNpcs,
+            filters = NpcFilterState(archiveScope = ArchiveNpcScope.Cameo),
+            save = save,
+            group = IslandersGroup.Archive,
+        )
+        val absent = IslandersFilters.filterNpcs(
+            npcs = archiveNpcs,
+            filters = NpcFilterState(archiveScope = ArchiveNpcScope.Absent),
+            save = save,
+            group = IslandersGroup.Archive,
+        )
+        assertEquals(listOf("npc-blk"), cameo.map { it.id })
+        assertEquals(listOf("npc-frl"), absent.map { it.id })
+    }
 }

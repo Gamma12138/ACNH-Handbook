@@ -118,6 +118,48 @@ class MuseumFiltersTest {
         assertEquals(72, FossilFilter.filter(fossils, donated, status = DonationFilter.Missing).size)
     }
 
+    @Test
+    fun `critter leavingSoonOnly wraps December to January cleanly across hemispheres`() {
+        val decOnly = Critter(
+            id = "fish-dec-only",
+            kind = "fish",
+            num = 901,
+            name = "十二月限定鱼",
+            sell = 1000,
+            north = List(12) { idx -> if (idx == 11) "全天" else "" },
+            south = List(12) { idx -> if (idx == 5) "全天" else "" },
+        )
+        val decAndJan = Critter(
+            id = "fish-dec-jan",
+            kind = "fish",
+            num = 902,
+            name = "跨年鱼",
+            sell = 1000,
+            north = List(12) { idx -> if (idx == 11 || idx == 0) "全天" else "" },
+            south = List(12) { idx -> if (idx == 5 || idx == 6) "全天" else "" },
+        )
+
+        val northDec = CritterFilter.filter(
+            critters = listOf(decOnly, decAndJan),
+            donatedIds = emptySet(),
+            hemisphere = Hemisphere.North,
+            leavingSoonOnly = true,
+            month1to12 = 12,
+            hour0to23 = 10,
+        )
+        assertEquals(listOf("fish-dec-only"), northDec.map { it.id })
+
+        val southJun = CritterFilter.filter(
+            critters = listOf(decOnly, decAndJan),
+            donatedIds = emptySet(),
+            hemisphere = Hemisphere.South,
+            leavingSoonOnly = true,
+            month1to12 = 6,
+            hour0to23 = 10,
+        )
+        assertEquals(listOf("fish-dec-only"), southJun.map { it.id })
+    }
+
     private fun readContentAsset(fileName: String): String {
         val candidates = listOf(
             Path.of("core/data/src/main/assets/content/$fileName"),

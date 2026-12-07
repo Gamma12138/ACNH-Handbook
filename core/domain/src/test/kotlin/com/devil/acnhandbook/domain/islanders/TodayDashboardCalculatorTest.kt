@@ -3,7 +3,10 @@ package com.devil.acnhandbook.domain.islanders
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Critter
+import com.devil.acnhandbook.model.DateRule
 import com.devil.acnhandbook.model.EventGuide
+import com.devil.acnhandbook.model.Festival
+import com.devil.acnhandbook.model.ShoppingEvent
 import com.devil.acnhandbook.model.Villager
 import java.time.LocalDate
 import kotlin.test.Test
@@ -73,5 +76,78 @@ class TodayDashboardCalculatorTest {
         assertEquals(2, data.urgentCatchableNowCount)
         assertEquals(1, data.urgentLeavingSoonCount)
         assertEquals("fish-leaving", data.urgentCritters.first().critter.id)
+    }
+
+    @Test
+    fun `handles year-end birthday wrap and hemisphere-specific live events`() {
+        val janVillager = Villager(
+            id = "villager-jan",
+            name = "元旦邻居",
+            birthday = "1月3日",
+            birthdayMonth = 1,
+            birthdayDay = 3,
+            icon = "villagers/jan.webp",
+        )
+        val guide = EventGuide(
+            festivals = listOf(
+                Festival(
+                    id = "fest-hemisphere",
+                    name = "南北半球限定祭",
+                    dateRule = DateRule(
+                        type = "moved",
+                        northern = DateRule(type = "fixed", start = listOf(12, 28), end = listOf(12, 28)),
+                        southern = DateRule(type = "fixed", start = listOf(6, 28), end = listOf(6, 28)),
+                    ),
+                ),
+                Festival(
+                    id = "fest-south",
+                    name = "南半球夏日祭",
+                    dateRule = DateRule(
+                        type = "moved",
+                        northern = DateRule(type = "fixed", start = listOf(6, 28), end = listOf(6, 28)),
+                        southern = DateRule(type = "fixed", start = listOf(12, 28), end = listOf(12, 28)),
+                    ),
+                ),
+            ),
+            shoppingEvents = listOf(
+                ShoppingEvent(
+                    id = "shop-newyear",
+                    name = "跨年限定商店",
+                    dateRule = DateRule(
+                        type = "fixed",
+                        start = listOf(12, 26),
+                        end = listOf(12, 31),
+                    ),
+                ),
+            ),
+        )
+
+        val north = TodayDashboardCalculator.compute(
+            today = LocalDate.of(2026, 12, 28),
+            currentHour = 10,
+            hemisphere = Hemisphere.North,
+            residentIds = listOf(janVillager.id),
+            playerBirthday = null,
+            donatedCritterIds = emptySet(),
+            villagers = listOf(janVillager),
+            critters = emptyList(),
+            eventGuide = guide,
+        )
+        assertEquals(listOf("南北半球限定祭"), north.liveFestivals.map { it.name })
+        assertEquals(listOf("跨年限定商店"), north.liveShoppingEvents.map { it.name })
+        assertEquals(6, north.birthdayHighlights.first().daysUntil)
+
+        val south = TodayDashboardCalculator.compute(
+            today = LocalDate.of(2026, 12, 28),
+            currentHour = 10,
+            hemisphere = Hemisphere.South,
+            residentIds = emptyList(),
+            playerBirthday = null,
+            donatedCritterIds = emptySet(),
+            villagers = listOf(janVillager),
+            critters = emptyList(),
+            eventGuide = guide,
+        )
+        assertEquals(listOf("南半球夏日祭"), south.liveFestivals.map { it.name })
     }
 }

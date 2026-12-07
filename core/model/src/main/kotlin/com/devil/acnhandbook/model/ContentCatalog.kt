@@ -34,18 +34,18 @@ data class ContentCatalog(
     val cookingGroups: CookingGroups,
     val villagerMeta: VillagerMeta,
 ) {
-    val activeNpcs: List<Npc> get() = npcs.filter { it.isActive }
-    val archiveNpcs: List<Npc> get() = npcs.filter { it.isArchive }
-    val archiveCameoNpcs: List<Npc> get() = archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO }
+    val activeNpcs: List<Npc> by lazy { npcs.filter { it.isActive } }
+    val archiveNpcs: List<Npc> by lazy { npcs.filter { it.isArchive } }
+    val archiveCameoNpcs: List<Npc> by lazy { archiveNpcs.filter { it.archiveStatus == Npc.ARCHIVE_CAMEO } }
 
-    val villagerIds: Set<String> get() = villagers.mapTo(LinkedHashSet()) { it.id }
-    val npcIds: Set<String> get() = activeNpcs.mapTo(LinkedHashSet()) { it.id }
-    val archiveIds: Set<String> get() = archiveCameoNpcs.mapTo(LinkedHashSet()) { it.id }
-    val critterIds: Set<String> get() = critters.mapTo(LinkedHashSet()) { it.id }
-    val artworkIds: Set<String> get() = artworks.mapTo(LinkedHashSet()) { it.id }
-    val fossilIds: Set<String> get() = fossils.mapTo(LinkedHashSet()) { it.id }
-    val songIds: Set<String> get() = songs.mapTo(LinkedHashSet()) { it.id }
-    val recipeIds: Set<String> get() = cooking.recipes.mapTo(LinkedHashSet()) { it.id }
+    val villagerIds: Set<String> by lazy { villagers.mapTo(LinkedHashSet()) { it.id } }
+    val npcIds: Set<String> by lazy { activeNpcs.mapTo(LinkedHashSet()) { it.id } }
+    val archiveIds: Set<String> by lazy { archiveCameoNpcs.mapTo(LinkedHashSet()) { it.id } }
+    val critterIds: Set<String> by lazy { critters.mapTo(LinkedHashSet()) { it.id } }
+    val artworkIds: Set<String> by lazy { artworks.mapTo(LinkedHashSet()) { it.id } }
+    val fossilIds: Set<String> by lazy { fossils.mapTo(LinkedHashSet()) { it.id } }
+    val songIds: Set<String> by lazy { songs.mapTo(LinkedHashSet()) { it.id } }
+    val recipeIds: Set<String> by lazy { cooking.recipes.mapTo(LinkedHashSet()) { it.id } }
 
     companion object {
         /** Used by tests and previews; a real instance always comes from assets. */

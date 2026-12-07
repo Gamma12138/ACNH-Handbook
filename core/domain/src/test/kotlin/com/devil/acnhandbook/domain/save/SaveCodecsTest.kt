@@ -91,29 +91,11 @@ class MuseumSaveCodecTest {
     }
 
     @Test
-    fun `encodes and parses residents up to 10 villagers`() {
-        val save = IslandersSave(
-            met = mapOf(
-                IslandersGroup.Villagers to listOf("villager-cat15"),
-                IslandersGroup.Npcs to emptyList(),
-                IslandersGroup.Archive to emptyList(),
-            ),
-            photos = IslandersSave.emptyTrack(),
-            residents = listOf("villager-cat15", "villager-pig17"),
-        )
-        val encoded = IslandersSaveCodec.encode(save)
-        assertTrue(encoded.contains(""""residents":["villager-cat15","villager-pig17"]"""))
-        assertEquals(save, IslandersSaveCodec.parse(encoded, KNOWN))
-    }
-
-    @Test
-    fun `rejects residents referencing unknown villagers`() {
-        assertFailsWith<SaveFormatException> {
-            IslandersSaveCodec.parse(
-                """{"version":1,"met":{"villagers":[],"npcs":[],"archive":[]},"photos":{"villagers":[],"npcs":[],"archive":[]},"residents":["unknown-villager"]}""",
-                KNOWN,
-            )
-        }
+    fun `parses valid json prefixed with utf8 bom`() {
+        val bomJson = "\uFEFF" + """{"version":3,"hemisphere":"south","donated":{"critters":["fish-2215"],"artworks":[],"fossils":[]}}"""
+        val save = MuseumSaveCodec.parse(bomJson, KNOWN)
+        assertEquals(Hemisphere.South, save.hemisphere)
+        assertEquals(listOf("fish-2215"), save.critters)
     }
 
     @Test

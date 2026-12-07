@@ -26,6 +26,7 @@ import com.devil.acnhandbook.model.ThemeColorMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -65,33 +66,36 @@ class ProgressRepository(
     }
 
     /** Null when the player never set a birthday. */
-    val birthday: Flow<BirthdaySave?> = preferences.map { stored ->
-        val raw = stored[ProgressKeys.birthday] ?: return@map null
-        try {
-            BirthdaySaveCodec.parse(raw)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Throwable) {
-            null
+    val birthday: Flow<BirthdaySave?> = preferences
+        .map { it[ProgressKeys.birthday] }
+        .distinctUntilChanged()
+        .map { raw ->
+            if (raw == null) return@map null
+            try {
+                BirthdaySaveCodec.parse(raw)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                null
+            }
         }
-    }
 
     /** Last simulated villager friendship score (0..255), defaulting to the photo threshold 150. */
-    val friendshipMeterScore: Flow<Int> = preferences.map { stored ->
-        (stored[ProgressKeys.friendshipMeter] ?: DEFAULT_FRIENDSHIP_METER_SCORE).coerceIn(0, 255)
-    }
+    val friendshipMeterScore: Flow<Int> = preferences
+        .map { (it[ProgressKeys.friendshipMeter] ?: DEFAULT_FRIENDSHIP_METER_SCORE).coerceIn(0, 255) }
+        .distinctUntilChanged()
 
-    val themeColorMode: Flow<ThemeColorMode> = preferences.map { stored ->
-        ThemeColorMode.fromWire(stored[ProgressKeys.themeColorMode])
-    }
+    val themeColorMode: Flow<ThemeColorMode> = preferences
+        .map { ThemeColorMode.fromWire(it[ProgressKeys.themeColorMode]) }
+        .distinctUntilChanged()
 
-    val appDesignStyle: Flow<AppDesignStyle> = preferences.map { stored ->
-        AppDesignStyle.fromWire(stored[ProgressKeys.appDesignStyle])
-    }
+    val appDesignStyle: Flow<AppDesignStyle> = preferences
+        .map { AppDesignStyle.fromWire(it[ProgressKeys.appDesignStyle]) }
+        .distinctUntilChanged()
 
-    val dynamicColor: Flow<Boolean> = preferences.map { stored ->
-        stored[ProgressKeys.dynamicColor] ?: false
-    }
+    val dynamicColor: Flow<Boolean> = preferences
+        .map { it[ProgressKeys.dynamicColor] ?: false }
+        .distinctUntilChanged()
 
     suspend fun updateMuseum(transform: (MuseumSave) -> MuseumSave) {
         val known = knownIds()
@@ -283,14 +287,30 @@ class ProgressRepository(
     }
 
     suspend fun exportFullBundle(): String {
+        val snapshot = preferences.first()
+        val known = knownIds()
         val bundle = FullBackupBundle(
-            museum = museum.first(),
-            songs = songs.first(),
-            islanders = islanders.first(),
-            cooking = cooking.first(),
-            flowers = flowerProgress.first(),
-            turnips = turnipWeek.first(),
-            birthday = birthday.first(),
+            museum = decodeOrDefault(snapshot[ProgressKeys.museum], MuseumSave.empty()) {
+                MuseumSaveCodec.parse(it, known)
+            },
+            songs = decodeOrDefault(snapshot[ProgressKeys.songs], MusicSave.empty()) {
+                MusicSaveCodec.parse(it, known)
+            },
+            islanders = decodeOrDefault(snapshot[ProgressKeys.islanders], IslandersSave.empty()) {
+                IslandersSaveCodec.parse(it, known)
+            },
+            cooking = decodeOrDefault(snapshot[ProgressKeys.cooking], CookingSave.empty()) {
+                CookingSaveCodec.parse(it, known)
+            },
+            flowers = decodeOrDefault(snapshot[ProgressKeys.flowers], FlowerProgressSave.empty()) {
+                FlowerProgressSaveCodec.parse(it)
+            },
+            turnips = decodeOrDefault(snapshot[ProgressKeys.turnips], TurnipWeekSave.empty()) {
+                TurnipWeekSaveCodec.parse(it)
+            },
+            birthday = decodeOrDefault(snapshot[ProgressKeys.birthday], null) {
+                BirthdaySaveCodec.parse(it)
+            },
         )
         return FullBackupCodec.encode(bundle)
     }
@@ -327,30 +347,36 @@ class ProgressRepository(
         }
     }
 
-    /** Exports the stored JSON verbatim, or the empty save when nothing was stored yet. */
-    suspend fun exportMuseum(): String = storedOrEmpty(ProgressKeys.museum, MuseumSaveCodec.empty())
-    suspend fun exportSongs(): String = storedOrEmpty(ProgressKeys.songs, MusicSaveCodec.empty())
-    suspend fun exportIslanders(): String = storedOrEmpty(ProgressKeys.islanders, IslandersSaveCodec.empty())
-    suspend fun exportCooking(): String = storedOrEmpty(ProgressKeys.cooking, CookingSaveCodec.empty())
-    suspend fun exportBirthday(): String? = preferences.first()[ProgressKeys.birthday]
+    /** Exports validated module JSON, falling back to an empty save when stored data is absent or corrupt. */
+    suspend fun exportMuseum(): String = MuseumSaveCodec.encode(museum.first())
+    suspend fun exportSongs(): String = MusicSaveCodec.encode(songs.first())
+    suspend fun exportIslanders(): String = IslandersSaveCodec.encode(islanders.first())
+    suspend fun exportCooking(): String = CookingSaveCodec.encode(cooking.first())
+    suspend fun exportBirthday(): String? = birthday.first()?.let { BirthdaySaveCodec.encode(it) }
 
     private fun <T> decoded(
         key: Preferences.Key<String>,
         empty: T,
         transform: suspend (String) -> T,
-    ): Flow<T> = preferences.map { stored ->
-        val raw = stored[key] ?: return@map empty
-        try {
+    ): Flow<T> = preferences
+        .map { it[key] }
+        .distinctUntilChanged()
+        .map { raw -> decodeOrDefault(raw, empty, transform) }
+
+    private suspend fun <T> decodeOrDefault(
+        raw: String?,
+        fallback: T,
+        transform: suspend (String) -> T,
+    ): T {
+        if (raw == null) return fallback
+        return try {
             transform(raw)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Throwable) {
-            empty
+            fallback
         }
     }
-
-    private suspend fun storedOrEmpty(key: Preferences.Key<String>, empty: String): String =
-        preferences.first()[key] ?: empty
 
     companion object {
         const val DEFAULT_FRIENDSHIP_METER_SCORE = 150

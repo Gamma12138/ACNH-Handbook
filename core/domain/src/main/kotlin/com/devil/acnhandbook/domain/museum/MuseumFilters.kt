@@ -5,6 +5,7 @@ import com.devil.acnhandbook.model.Artwork
 import com.devil.acnhandbook.model.Critter
 import com.devil.acnhandbook.model.Fossil
 import com.devil.acnhandbook.model.ScientificNameTable
+import java.util.Locale
 
 enum class DonationFilter(val label: String) {
     All("全部"),
@@ -46,7 +47,7 @@ object ArtworkFilter {
         status: DonationFilter = DonationFilter.All,
         query: String = "",
     ): List<Artwork> {
-        val needle = query.trim().lowercase()
+        val needle = query.trim().lowercase(Locale.ROOT)
         return artworks.filter { artwork ->
             if (kind.wire != null && artwork.kind != kind.wire) return@filter false
             when (forgery) {
@@ -69,7 +70,7 @@ object ArtworkFilter {
                     artwork.artist,
                     artwork.forgeryClue,
                 )
-                if (haystacks.none { it.lowercase().contains(needle) }) return@filter false
+                if (haystacks.none { it.lowercase(Locale.ROOT).contains(needle) }) return@filter false
             }
             true
         }
@@ -169,7 +170,7 @@ object CritterFilter {
         leavingSoonOnly: Boolean = false,
         referenceMonth1to12: Int = month1to12 ?: 1,
     ): List<Critter> {
-        val needle = query.trim().lowercase()
+        val needle = query.trim().lowercase(Locale.ROOT)
         return critters.filter { critter ->
             if (kind.wire != null && critter.kind != kind.wire) return@filter false
             if (!CritterSchedule.isActive(critter, hemisphere, month1to12, hour0to23)) {
@@ -192,7 +193,7 @@ object CritterFilter {
                     critter.shadow,
                     scientific,
                 )
-                if (haystacks.none { it.lowercase().contains(needle) }) return@filter false
+                if (haystacks.none { it.lowercase(Locale.ROOT).contains(needle) }) return@filter false
             }
             true
         }
@@ -207,7 +208,7 @@ object FossilFilter {
         sort: FossilSort = FossilSort.Number,
         query: String = "",
     ): List<Fossil> {
-        val needle = query.trim().lowercase()
+        val needle = query.trim().lowercase(Locale.ROOT)
         val filtered = fossils.filter { fossil ->
             val isDonated = fossil.id in donatedIds
             when (status) {
@@ -217,7 +218,7 @@ object FossilFilter {
             }
             if (needle.isNotEmpty()) {
                 val haystacks = listOfNotNull(fossil.name, fossil.nameEn, fossil.group)
-                if (haystacks.none { it.lowercase().contains(needle) }) return@filter false
+                if (haystacks.none { it.lowercase(Locale.ROOT).contains(needle) }) return@filter false
             }
             true
         }

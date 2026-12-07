@@ -63,6 +63,8 @@ object TurnipCalculator {
         val observed = List(TurnipWeekSave.SLOT_COUNT) { idx ->
             save.prices.getOrNull(idx)?.takeIf { it in 1..999 }
         }
+        val invalidSundayPrice = save.sundayBuyPrice != null &&
+            save.sundayBuyPrice !in MIN_BUY_PRICE..MAX_BUY_PRICE
         val buyRange = save.sundayBuyPrice?.takeIf { it in MIN_BUY_PRICE..MAX_BUY_PRICE }
             ?.let { it..it }
             ?: (MIN_BUY_PRICE..MAX_BUY_PRICE)
@@ -70,11 +72,13 @@ object TurnipCalculator {
         val priors = patternPriors(save.previousPattern)
         val matching = mutableListOf<CandidateHypothesis>()
 
-        for (buy in buyRange) {
-            val buyWeight = 1.0 / (buyRange.last - buyRange.first + 1)
-            for (hyp in enumerateHypothesesForBuy(buy, priors, buyWeight)) {
-                if (matchesObserved(hyp, observed)) {
-                    matching += hyp
+        if (!invalidSundayPrice) {
+            for (buy in buyRange) {
+                val buyWeight = 1.0 / (buyRange.last - buyRange.first + 1)
+                for (hyp in enumerateHypothesesForBuy(buy, priors, buyWeight)) {
+                    if (matchesObserved(hyp, observed)) {
+                        matching += hyp
+                    }
                 }
             }
         }
@@ -377,9 +381,11 @@ object TurnipCalculator {
         }
         mins[peakStart] = priceMin(0.90, buy); maxs[peakStart] = priceMax(1.40, buy)
         mins[peakStart + 1] = priceMin(0.90, buy); maxs[peakStart + 1] = priceMax(1.40, buy)
-        mins[peakStart + 2] = priceMin(1.40, buy); maxs[peakStart + 2] = priceMax(2.00, buy)
+        mins[peakStart + 2] = (priceMin(1.40, buy) - 1).coerceAtLeast(1)
+        maxs[peakStart + 2] = (priceMax(2.00, buy) - 1).coerceAtLeast(1)
         mins[peakStart + 3] = priceMin(1.40, buy); maxs[peakStart + 3] = priceMax(2.00, buy)
-        mins[peakStart + 4] = priceMin(1.40, buy); maxs[peakStart + 4] = priceMax(2.00, buy)
+        mins[peakStart + 4] = (priceMin(1.40, buy) - 1).coerceAtLeast(1)
+        maxs[peakStart + 4] = (priceMax(2.00, buy) - 1).coerceAtLeast(1)
 
         rateMin = 0.40
         rateMax = 0.90

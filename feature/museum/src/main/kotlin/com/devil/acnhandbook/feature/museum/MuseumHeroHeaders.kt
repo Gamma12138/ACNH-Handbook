@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,9 +15,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,8 +33,12 @@ import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkRibbon
+import com.devil.acnhandbook.domain.museum.CritterKindFilter
 import com.devil.acnhandbook.domain.save.Hemisphere
+import com.devil.acnhandbook.model.Critter
 import com.devil.acnhandbook.model.IslandOrdinance
+import java.time.LocalDate
+import kotlin.random.Random
 
 @Composable
 internal fun ArtHeroHeader(
@@ -87,10 +99,28 @@ internal fun ArtHeroHeader(
 @Composable
 internal fun CritterHeroHeader(
     progress: MuseumProgressSummary,
+    selectedKind: CritterKindFilter = CritterKindFilter.All,
+    allCritters: List<Critter> = emptyList(),
+    onSelectKind: ((CritterKindFilter) -> Unit)? = null,
     bellBoomActive: Boolean = false,
     onOpenOrdinancePicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    var rerollTick by remember(selectedKind) { mutableIntStateOf(0) }
+    val epochDay = remember { LocalDate.now().toEpochDay() }
+    val dailyFish = remember(allCritters, epochDay, selectedKind, rerollTick) {
+        val tick = if (selectedKind == CritterKindFilter.Fish) rerollTick else 0
+        pickDailyCritter(allCritters, CritterKindFilter.Fish, epochDay, tick)
+    }
+    val dailyBug = remember(allCritters, epochDay, selectedKind, rerollTick) {
+        val tick = if (selectedKind == CritterKindFilter.Bug) rerollTick else 0
+        pickDailyCritter(allCritters, CritterKindFilter.Bug, epochDay, tick)
+    }
+    val dailySea = remember(allCritters, epochDay, selectedKind, rerollTick) {
+        val tick = if (selectedKind == CritterKindFilter.Sea) rerollTick else 0
+        pickDailyCritter(allCritters, CritterKindFilter.Sea, epochDay, tick)
+    }
+
     AcnhHeroSurface(
         modifier = modifier,
         topEndBookmark = if (bellBoomActive) {
@@ -104,76 +134,206 @@ internal fun CritterHeroHeader(
             null
         },
     ) { palette ->
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            AcnhHeroEyebrowPill(
-                text = stringResource(R.string.museum_hero_critter_eyebrow),
-                palette = palette,
-                showAccentDot = true,
+        AnimatedContent(
+            targetState = selectedKind,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "critter_hero_kind",
+        ) { kind ->
+            val hemiText = stringResource(
+                if (progress.hemisphere == Hemisphere.North) {
+                    R.string.museum_hero_hemi_north
+                } else {
+                    R.string.museum_hero_hemi_south
+                },
             )
+            when (kind) {
+                CritterKindFilter.All -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AcnhHeroEyebrowPill(
+                            text = stringResource(R.string.museum_hero_critter_eyebrow),
+                            palette = palette,
+                            showAccentDot = true,
+                        )
 
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.museum_hero_critter_title),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = palette.content,
+                            )
+                            Text(
+                                text = stringResource(R.string.museum_hero_critter_subtitle, hemiText),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.content.copy(alpha = 0.88f),
+                            )
+                        }
+
+                        AcnhHeroEyebrowPill(
+                            text = stringResource(
+                                R.string.museum_hero_donated_progress,
+                                progress.crittersDonated,
+                                progress.crittersTotal,
+                            ),
+                            palette = palette,
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            CritterSpecimenBadge(
+                                assetPath = dailyFish?.let { MuseumViewModel.critterIconAsset(it.id) }
+                                    ?: "images/critters/fish-2257.webp",
+                                label = stringResource(R.string.museum_hero_badge_fish, progress.fishTotal),
+                                palette = palette,
+                                onClick = onSelectKind?.let { cb -> { cb(CritterKindFilter.Fish) } },
+                                modifier = Modifier.weight(1f),
+                            )
+                            CritterSpecimenBadge(
+                                assetPath = dailyBug?.let { MuseumViewModel.critterIconAsset(it.id) }
+                                    ?: "images/critters/bug-627.webp",
+                                label = stringResource(R.string.museum_hero_badge_bug, progress.bugTotal),
+                                palette = palette,
+                                onClick = onSelectKind?.let { cb -> { cb(CritterKindFilter.Bug) } },
+                                modifier = Modifier.weight(1f),
+                            )
+                            CritterSpecimenBadge(
+                                assetPath = dailySea?.let { MuseumViewModel.critterIconAsset(it.id) }
+                                    ?: "images/critters/sea-2854.webp",
+                                label = stringResource(R.string.museum_hero_badge_sea, progress.seaTotal),
+                                palette = palette,
+                                onClick = onSelectKind?.let { cb -> { cb(CritterKindFilter.Sea) } },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+                CritterKindFilter.Fish -> CritterCategoryHeroBody(
+                    eyebrow = stringResource(R.string.museum_hero_fish_eyebrow),
+                    title = stringResource(R.string.museum_hero_fish_title),
+                    subtitle = stringResource(R.string.museum_hero_fish_subtitle, hemiText),
+                    donated = progress.fishDonated,
+                    total = progress.fishTotal,
+                    artworkPath = dailyFish?.let { MuseumViewModel.critterPortraitAsset(it.id) }
+                        ?: "images/critters/portraits/fish-2257.webp",
+                    artworkCd = dailyFish?.name ?: stringResource(R.string.museum_hero_fish_title),
+                    onArtworkClick = { rerollTick++ },
+                    palette = palette,
+                )
+                CritterKindFilter.Bug -> CritterCategoryHeroBody(
+                    eyebrow = stringResource(R.string.museum_hero_bug_eyebrow),
+                    title = stringResource(R.string.museum_hero_bug_title),
+                    subtitle = stringResource(R.string.museum_hero_bug_subtitle, hemiText),
+                    donated = progress.bugDonated,
+                    total = progress.bugTotal,
+                    artworkPath = dailyBug?.let { MuseumViewModel.critterPortraitAsset(it.id) }
+                        ?: "images/critters/portraits/bug-627.webp",
+                    artworkCd = dailyBug?.name ?: stringResource(R.string.museum_hero_bug_title),
+                    onArtworkClick = { rerollTick++ },
+                    palette = palette,
+                )
+                CritterKindFilter.Sea -> CritterCategoryHeroBody(
+                    eyebrow = stringResource(R.string.museum_hero_sea_eyebrow),
+                    title = stringResource(R.string.museum_hero_sea_title),
+                    subtitle = stringResource(R.string.museum_hero_sea_subtitle, hemiText),
+                    donated = progress.seaDonated,
+                    total = progress.seaTotal,
+                    artworkPath = dailySea?.let { MuseumViewModel.critterPortraitAsset(it.id) }
+                        ?: "images/critters/portraits/sea-2854.webp",
+                    artworkCd = dailySea?.name ?: stringResource(R.string.museum_hero_sea_title),
+                    onArtworkClick = { rerollTick++ },
+                    palette = palette,
+                )
+            }
+        }
+    }
+}
+
+private fun pickDailyCritter(
+    allCritters: List<Critter>,
+    kind: CritterKindFilter,
+    epochDay: Long,
+    rerollTick: Int,
+): Critter? {
+    val wire = kind.wire ?: return null
+    val pool = allCritters.filter { it.kind == wire }
+    if (pool.isEmpty()) return null
+    val seed = epochDay * 31L + kind.ordinal * 997L + rerollTick * 7919L
+    return pool[Random(seed).nextInt(pool.size)]
+}
+
+@Composable
+private fun CritterCategoryHeroBody(
+    eyebrow: String,
+    title: String,
+    subtitle: String,
+    donated: Int,
+    total: Int,
+    artworkPath: String,
+    artworkCd: String,
+    onArtworkClick: () -> Unit,
+    palette: AcnhHeroPalette,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        AcnhHeroEyebrowPill(
+            text = eyebrow,
+            palette = palette,
+            showAccentDot = true,
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.museum_hero_critter_title),
+                    text = title,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = palette.content,
                 )
-                AnimatedContent(
-                    targetState = progress.hemisphere,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    label = "critter_hemisphere_subtitle",
-                ) { hemisphere ->
-                    val hemiText = stringResource(
-                        if (hemisphere == Hemisphere.North) {
-                            R.string.museum_hero_hemi_north
-                        } else {
-                            R.string.museum_hero_hemi_south
-                        },
-                    )
-                    Text(
-                        text = stringResource(R.string.museum_hero_critter_subtitle, hemiText),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.content.copy(alpha = 0.88f),
-                    )
-                }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.content.copy(alpha = 0.88f),
+                )
+                AcnhHeroEyebrowPill(
+                    text = stringResource(
+                        R.string.museum_hero_donated_progress,
+                        donated,
+                        total,
+                    ),
+                    palette = palette,
+                )
             }
 
-            AcnhHeroEyebrowPill(
-                text = stringResource(
-                    R.string.museum_hero_donated_progress,
-                    progress.crittersDonated,
-                    progress.crittersTotal,
-                ),
-                palette = palette,
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CritterSpecimenBadge(
-                    assetPath = "images/critters/fish-2257.webp",
-                    label = stringResource(R.string.museum_hero_badge_fish, progress.fishTotal),
-                    palette = palette,
-                    modifier = Modifier.weight(1f),
-                )
-                CritterSpecimenBadge(
-                    assetPath = "images/critters/bug-627.webp",
-                    label = stringResource(R.string.museum_hero_badge_bug, progress.bugTotal),
-                    palette = palette,
-                    modifier = Modifier.weight(1f),
-                )
-                CritterSpecimenBadge(
-                    assetPath = "images/critters/sea-2854.webp",
-                    label = stringResource(R.string.museum_hero_badge_sea, progress.seaTotal),
-                    palette = palette,
-                    modifier = Modifier.weight(1f),
+            AnimatedContent(
+                targetState = artworkPath,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "critter_hero_specimen",
+            ) { path ->
+                AcnhAssetImage(
+                    assetPath = path,
+                    contentDescription = artworkCd,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(96.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable(role = Role.Button, onClick = onArtworkClick),
                 )
             }
         }
@@ -255,10 +415,19 @@ private fun CritterSpecimenBadge(
     assetPath: String,
     label: String,
     palette: AcnhHeroPalette,
+    onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.then(
+            if (onClick != null) {
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClick = onClick)
+            } else {
+                Modifier
+            },
+        ),
         shape = MaterialTheme.shapes.small,
         color = palette.pill,
     ) {

@@ -13,6 +13,8 @@ import com.devil.acnhandbook.domain.museum.ArtworkKindFilter
 import com.devil.acnhandbook.domain.museum.CritterFilter
 import com.devil.acnhandbook.domain.museum.CritterKindFilter
 import com.devil.acnhandbook.domain.museum.CritterSchedule
+import com.devil.acnhandbook.domain.museum.CritterWindowPlanSet
+import com.devil.acnhandbook.domain.museum.CritterWindowPlanner
 import com.devil.acnhandbook.domain.museum.DonationFilter
 import com.devil.acnhandbook.domain.museum.FossilFilter
 import com.devil.acnhandbook.domain.museum.FossilSort
@@ -48,6 +50,9 @@ data class MuseumProgressSummary(
     val artworksTotal: Int,
     val crittersDonated: Int,
     val crittersTotal: Int,
+    val fishDonated: Int = 0,
+    val bugDonated: Int = 0,
+    val seaDonated: Int = 0,
     val fishTotal: Int = 80,
     val bugTotal: Int = 80,
     val seaTotal: Int = 40,
@@ -95,6 +100,7 @@ sealed interface MuseumUiState {
         val currentMonth: Int,
         val currentHour: Int,
         val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
+        val critterWindowPlans: CritterWindowPlanSet? = null,
     ) : MuseumUiState
 }
 
@@ -235,6 +241,24 @@ class MuseumViewModel @Inject constructor(
     fun setCritterNowPreset(now: LocalDateTime = timeSource.now()) {
         updateFilters {
             copy(critterMonth = now.monthValue, critterHour = now.hour)
+        }
+    }
+
+    /** Jumps directly to a planned missing-critter hunting window. */
+    fun applyCritterWindow(
+        kind: CritterKindFilter,
+        month: Int,
+        hour: Int?,
+    ) {
+        updateFilters {
+            copy(
+                critterKind = kind,
+                critterMonth = month,
+                critterHour = hour,
+                critterStatus = DonationFilter.Missing,
+                critterLeavingSoonOnly = false,
+                critterQuery = "",
+            )
         }
     }
 
@@ -387,6 +411,16 @@ class MuseumViewModel @Inject constructor(
             query = filters.fossilQuery,
         )
 
+        val fishDonated = catalog.critters.count { it.kind == "fish" && it.id in donatedCritters }
+        val bugDonated = catalog.critters.count { it.kind == "bug" && it.id in donatedCritters }
+        val seaDonated = catalog.critters.count { it.kind == "sea" && it.id in donatedCritters }
+        val critterWindowPlans = CritterWindowPlanner.planAll(
+            allCritters = catalog.critters,
+            donatedIds = donatedCritters,
+            hemisphere = save.hemisphere,
+            currentMonth = now.monthValue,
+        )
+
         return MuseumUiState.Ready(
             filters = filters,
             progress = MuseumProgressSummary(
@@ -395,6 +429,9 @@ class MuseumViewModel @Inject constructor(
                 artworksTotal = catalog.artworks.size,
                 crittersDonated = donatedCritters.size,
                 crittersTotal = catalog.critters.size,
+                fishDonated = fishDonated,
+                bugDonated = bugDonated,
+                seaDonated = seaDonated,
                 fishTotal = loaded.fishTotal,
                 bugTotal = loaded.bugTotal,
                 seaTotal = loaded.seaTotal,
@@ -415,6 +452,7 @@ class MuseumViewModel @Inject constructor(
             currentMonth = now.monthValue,
             currentHour = now.hour,
             islandOrdinance = islandOrdinance,
+            critterWindowPlans = critterWindowPlans,
         )
     }
 

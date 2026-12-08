@@ -90,6 +90,7 @@ fun MuseumScreen(
     onCritterHourChange: (Int?) -> Unit,
     onApplyCritterNowPreset: () -> Unit,
     onSetCritterNowPreset: () -> Unit = onApplyCritterNowPreset,
+    onApplyCritterWindow: (CritterKindFilter, Int, Int?) -> Unit = { _, _, _ -> },
     onCritterLeavingSoonChange: (Boolean) -> Unit,
     onCritterStatusChange: (DonationFilter) -> Unit,
     onResetCritterFilters: () -> Unit,
@@ -108,6 +109,7 @@ fun MuseumScreen(
     var selectedCritterId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedFossilId by rememberSaveable { mutableStateOf<String?>(null) }
     var showCritterScheduleSheet by rememberSaveable { mutableStateOf(false) }
+    var showCritterWindowSheet by rememberSaveable { mutableStateOf(false) }
     var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
     var batchMode by rememberSaveable { mutableStateOf(false) }
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
@@ -305,6 +307,9 @@ fun MuseumScreen(
                         MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
                         MuseumTab.Critters -> CritterHeroHeader(
                             progress = state.progress,
+                            selectedKind = state.filters.critterKind,
+                            allCritters = state.allCritters,
+                            onSelectKind = onCritterKindChange,
                             bellBoomActive = bellBoomActive,
                             onOpenOrdinancePicker = { showOrdinancePicker = true },
                         )
@@ -312,6 +317,18 @@ fun MuseumScreen(
                             progress = state.progress,
                             bellBoomActive = bellBoomActive,
                             onOpenOrdinancePicker = { showOrdinancePicker = true },
+                        )
+                    }
+                }
+                if (state.filters.selectedTab == MuseumTab.Critters && state.critterWindowPlans != null) {
+                    item(
+                        key = "critter_window_planner_entry",
+                        span = { GridItemSpan(maxLineSpan) },
+                    ) {
+                        CritterWindowPlannerEntryBar(
+                            plans = state.critterWindowPlans,
+                            selectedKind = state.filters.critterKind,
+                            onClick = { showCritterWindowSheet = true },
                         )
                     }
                 }
@@ -540,6 +557,17 @@ fun MuseumScreen(
             onSelectHour = onCritterHourChange,
             onSelectNow = onSetCritterNowPreset,
             onDismiss = { showCritterScheduleSheet = false },
+        )
+    }
+
+    if (showCritterWindowSheet && state.critterWindowPlans != null) {
+        CritterWindowPlannerSheet(
+            plans = state.critterWindowPlans,
+            allCritters = state.allCritters,
+            initialKind = state.filters.critterKind,
+            hemisphere = state.progress.hemisphere,
+            onApplyWindow = onApplyCritterWindow,
+            onDismiss = { showCritterWindowSheet = false },
         )
     }
 }

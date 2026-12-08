@@ -90,11 +90,12 @@ class IslandersResidentLimitE2eTest {
         composeRule.navigateToTab(AcnhDestination.Islanders)
         composeRule.waitUntilAtLeastOneExists(hasText("岛民图鉴"), timeoutMillis = 10_000)
 
-        // Search "雷姆" (not in the 10 pre-seeded residents) and attempt to add as 11th resident.
+        // Search "雷姆" (not in the 10 pre-seeded residents) and verify schedule + 11th resident replace dialog.
         composeRule.performSearch("雷姆")
         composeRule.openSearchResultCard(AcnhTestTags.ISLANDERS_LIST, "雷姆")
+        composeRule.waitUntilAtLeastOneExists(hasText("08:00 – 23:00", substring = true), timeoutMillis = 5_000)
         composeRule.waitUntilAtLeastOneExists(hasText("替换现居邻居", substring = true), timeoutMillis = 5_000)
-        composeRule.clickClickableText("替换现居邻居", substring = true)
+        composeRule.onNodeWithText("替换现居邻居", substring = true).performScrollTo().performClick()
 
         composeRule.waitUntilAtLeastOneExists(hasText("选择一位要搬走的现居岛民", substring = true), timeoutMillis = 5_000)
         composeRule.clickClickableText("取消")

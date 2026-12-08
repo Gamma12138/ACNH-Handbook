@@ -297,6 +297,12 @@
     <string name="islanders_detail_label_birthday">生日</string>
     <string name="islanders_detail_label_gender">性别</string>
     <string name="islanders_detail_label_hobby">爱好</string>
+    <string name="islanders_detail_label_schedule">作息</string>
+    <string name="islanders_detail_schedule_same_day">%1$s – %2$s</string>
+    <string name="islanders_detail_schedule_next_day">%1$s – 次日 %2$s</string>
+    <string name="islanders_detail_schedule_awake">此刻清醒</string>
+    <string name="islanders_detail_schedule_asleep">此刻休息</string>
+    <string name="islanders_detail_schedule_ordinance_note">早起条例提前 1 小时 · 夜猫子条例推迟 1 小时</string>
     <string name="islanders_detail_label_catchphrase">口头禅</string>
     <string name="islanders_detail_label_song">喜欢的歌</string>
     <string name="islanders_detail_open_song">查看唱片 ›</string>

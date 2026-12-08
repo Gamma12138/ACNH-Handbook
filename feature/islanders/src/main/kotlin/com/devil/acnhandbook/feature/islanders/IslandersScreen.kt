@@ -243,6 +243,7 @@ internal fun IslandersScreen(
         VillagerDetailSheet(
             villager = villager,
             today = state.today,
+            currentTime = state.currentTime,
             resident = villager.id in state.residentVillagers,
             residentCount = state.residentsOrdered.size,
             residentsOrdered = state.residentsOrdered,

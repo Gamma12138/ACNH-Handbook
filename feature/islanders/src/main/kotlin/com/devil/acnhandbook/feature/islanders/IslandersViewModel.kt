@@ -35,6 +35,7 @@ import com.devil.acnhandbook.model.VillagerMeta
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -120,6 +121,7 @@ sealed interface IslandersUiState {
         val playerBirthday: BirthdaySave?,
         val today: LocalDate,
         val currentHour: Int,
+        val currentTime: LocalTime,
         val villagers: List<Villager>,
         val allVillagers: List<Villager>,
         val activeNpcs: List<Npc>,
@@ -607,6 +609,7 @@ class IslandersViewModel @Inject constructor(
             playerBirthday = birthday,
             today = today,
             currentHour = clock.hour,
+            currentTime = clock.toLocalTime(),
             villagers = filteredVillagers,
             allVillagers = catalog.villagers,
             activeNpcs = filteredActiveNpcs,

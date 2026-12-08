@@ -297,6 +297,12 @@
     <string name="islanders_detail_label_birthday">誕生日</string>
     <string name="islanders_detail_label_gender">性別</string>
     <string name="islanders_detail_label_hobby">趣味</string>
+    <string name="islanders_detail_label_schedule">生活リズム</string>
+    <string name="islanders_detail_schedule_same_day">%1$s – %2$s</string>
+    <string name="islanders_detail_schedule_next_day">%1$s – 翌 %2$s</string>
+    <string name="islanders_detail_schedule_awake">いま活動中</string>
+    <string name="islanders_detail_schedule_asleep">いま就寝中</string>
+    <string name="islanders_detail_schedule_ordinance_note">早起き条例で1時間前倒し · 眠らない島条例で1時間延長</string>
     <string name="islanders_detail_label_catchphrase">口ぐせ</string>
     <string name="islanders_detail_label_song">好きな曲</string>
     <string name="islanders_detail_open_song">曲を見る ›</string>

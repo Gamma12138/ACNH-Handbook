@@ -297,6 +297,12 @@
     <string name="islanders_detail_label_birthday">Birthday</string>
     <string name="islanders_detail_label_gender">Gender</string>
     <string name="islanders_detail_label_hobby">Hobby</string>
+    <string name="islanders_detail_label_schedule">Schedule</string>
+    <string name="islanders_detail_schedule_same_day">%1$s – %2$s</string>
+    <string name="islanders_detail_schedule_next_day">%1$s – %2$s (next day)</string>
+    <string name="islanders_detail_schedule_awake">Awake now</string>
+    <string name="islanders_detail_schedule_asleep">Sleeping now</string>
+    <string name="islanders_detail_schedule_ordinance_note">Early Bird: -1 hr · Night Owl: +1 hr</string>
     <string name="islanders_detail_label_catchphrase">Phrase</string>
     <string name="islanders_detail_label_song">Song</string>
     <string name="islanders_detail_open_song">View Track ›</string>

@@ -66,12 +66,15 @@ import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
+import com.devil.acnhandbook.domain.islanders.VillagerDailySchedule
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
+import com.devil.acnhandbook.domain.islanders.VillagerSchedule
 import com.devil.acnhandbook.domain.save.IslandersSave
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.NpcAccessEntry
 import com.devil.acnhandbook.model.Villager
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -79,6 +82,7 @@ import java.time.temporal.ChronoUnit
 internal fun VillagerDetailSheet(
     villager: Villager,
     today: LocalDate,
+    currentTime: LocalTime,
     resident: Boolean,
     residentCount: Int,
     residentsOrdered: List<String>,
@@ -280,6 +284,16 @@ internal fun VillagerDetailSheet(
                         stringResource(R.string.islanders_detail_label_hobby),
                         villager.hobby ?: stringResource(R.string.islanders_detail_unknown),
                     )
+                    val villagerSchedule = remember(villager.personalityEn) {
+                        VillagerSchedule.forPersonality(villager.personalityEn)
+                    }
+                    if (villagerSchedule != null) {
+                        VillagerScheduleDetailRow(
+                            label = stringResource(R.string.islanders_detail_label_schedule),
+                            schedule = villagerSchedule,
+                            currentTime = currentTime,
+                        )
+                    }
                     val localizedPhrase = villager.catchphraseZh?.takeIf { it.isNotBlank() }
                     val rawPhrase = villager.catchphrase?.takeIf {
                         it.isNotBlank() && !it.equals(localizedPhrase, ignoreCase = true)
@@ -360,7 +374,12 @@ internal fun VillagerDetailSheet(
                 }
             }
 
-            val sayingZh = villager.favoriteSayingZh?.takeIf { it.isNotBlank() }
+            val isChineseLocale = currentUiLocale().language.equals("zh", ignoreCase = true)
+            val sayingZh = if (isChineseLocale) {
+                villager.favoriteSayingZh?.takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
             val sayingEn = villager.favoriteSaying?.takeIf {
                 it.isNotBlank() && !it.equals(sayingZh, ignoreCase = true)
             }
@@ -1149,6 +1168,82 @@ private fun BirthdayDetailRow(
             if (zodiacSign != null) {
                 ZodiacBadge(sign = zodiacSign)
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VillagerScheduleDetailRow(
+    label: String,
+    schedule: VillagerDailySchedule,
+    currentTime: LocalTime,
+) {
+    val isAwake = schedule.isAwakeAt(currentTime)
+    val rangeText = stringResource(
+        if (schedule.crossesMidnight) {
+            R.string.islanders_detail_schedule_next_day
+        } else {
+            R.string.islanders_detail_schedule_same_day
+        },
+        schedule.formatWake24h(),
+        schedule.formatSleep24h(),
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .width(68.dp)
+                .padding(top = 2.dp),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = rangeText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (isAwake) {
+                    AcnhStatusTag(
+                        text = stringResource(R.string.islanders_detail_schedule_awake),
+                        tone = AcnhTagTone.Positive,
+                    )
+                } else {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        border = BorderStroke(
+                            width = 0.75.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                        ),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.islanders_detail_schedule_asleep),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.islanders_detail_schedule_ordinance_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

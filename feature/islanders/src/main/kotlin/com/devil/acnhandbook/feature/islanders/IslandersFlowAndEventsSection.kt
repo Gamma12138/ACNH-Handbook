@@ -817,7 +817,10 @@ private fun FestivalsContent(
         }
 
         item(key = "fest_hero") {
-            val heroNpc = remember(activeNpcsById) { activeNpcsById["npc-pyn"] }
+            val heroNpc = remember(state.allActiveNpcs, state.today) {
+                VillagerFlowCasePicker.pickDailyEventNpcHero(state.allActiveNpcs, state.today)
+                    ?: activeNpcsById["npc-pyn"]
+            }
             val hemiName = stringResource(
                 if (state.hemisphere == Hemisphere.North) R.string.islanders_hemi_north else R.string.islanders_hemi_south,
             )

@@ -24,6 +24,26 @@ internal object VillagerFlowCasePicker {
         "villager-der10", // Chelsea
     )
 
+    // Canonical IDs of ACNH festival, seasonal, tournament, and special event NPC hosts.
+    private val EVENT_NPC_IDS: Set<String> = setOf(
+        "npc-pyn", // Zipper (Bunny Day)
+        "npc-pkn", // Jack (Halloween)
+        "npc-tuk", // Franklin (Turkey Day)
+        "npc-rei", // Jingle (Toy Day)
+        "npc-pck", // Pavé (Festivale)
+        "npc-dnk", // Cornimer (Acorn season)
+        "npc-snw", // Snowboy (Winter)
+        "npc-bey", // C.J. (Fishing Tourney)
+        "npc-chy", // Flick (Bug-Off)
+        "npc-xct", // Rover (May Day)
+    )
+
+    private const val SALT_FLOW_CASE = 0x11L
+    private const val SALT_VILLAGERS_HERO = 0x22L
+    private const val SALT_ACTIVE_NPC_HERO = 0x33L
+    private const val SALT_ARCHIVE_NPC_HERO = 0x44L
+    private const val SALT_EVENT_NPC_HERO = 0x55L
+
     /**
      * Picks the deterministic daily featured villager for the Friendship Flow guide.
      * Prioritizes the player's current residents when marked; otherwise picks across the full catalog.
@@ -36,12 +56,48 @@ internal object VillagerFlowCasePicker {
     ): Villager? {
         if (allVillagers.isEmpty()) return null
         val residents = allVillagers.filter { it.id in residentIds }
-        val pool = (if (residents.isNotEmpty()) residents else allVillagers).sortedBy { it.id }
-        val seed = mixEpochDay(today.toEpochDay())
-        val index = Math.floorMod(seed, pool.size.toLong()).toInt()
-        return pool.getOrNull(index)
+        val pool = if (residents.isNotEmpty()) residents else allVillagers
+        return pickDailyById(pool, today, SALT_FLOW_CASE) { it.id }
             ?: allVillagers.firstOrNull { it.id == fallbackId }
             ?: allVillagers.first()
+    }
+
+    /** Daily rotation for the Villagers directory hero spotlight across all 417 villagers. */
+    fun pickDailyVillagerHero(allVillagers: List<Villager>, today: LocalDate): Villager? =
+        pickDailyById(allVillagers, today, SALT_VILLAGERS_HERO) { it.id }
+
+    /** Daily rotation for the NPC directory hero spotlight across active (or archive) NPCs. */
+    fun pickDailyNpcHero(
+        npcs: List<com.devil.acnhandbook.model.Npc>,
+        today: LocalDate,
+        isArchive: Boolean,
+    ): com.devil.acnhandbook.model.Npc? = pickDailyById(
+        items = npcs,
+        today = today,
+        salt = if (isArchive) SALT_ARCHIVE_NPC_HERO else SALT_ACTIVE_NPC_HERO,
+    ) { it.id }
+
+    /** Daily rotation for the Events hero spotlight across festival and special-event NPCs. */
+    fun pickDailyEventNpcHero(
+        activeNpcs: List<com.devil.acnhandbook.model.Npc>,
+        today: LocalDate,
+    ): com.devil.acnhandbook.model.Npc? {
+        val eventPool = activeNpcs.filter { it.id in EVENT_NPC_IDS }
+        val pool = eventPool.ifEmpty { activeNpcs }
+        return pickDailyById(pool, today, SALT_EVENT_NPC_HERO) { it.id }
+    }
+
+    private fun <T> pickDailyById(
+        items: List<T>,
+        today: LocalDate,
+        salt: Long,
+        idOf: (T) -> String,
+    ): T? {
+        if (items.isEmpty()) return null
+        val sorted = items.sortedBy(idOf)
+        val seed = mixEpochDay(today.toEpochDay() xor salt)
+        val index = Math.floorMod(seed, sorted.size.toLong()).toInt()
+        return sorted.getOrNull(index) ?: sorted.first()
     }
 
     /**

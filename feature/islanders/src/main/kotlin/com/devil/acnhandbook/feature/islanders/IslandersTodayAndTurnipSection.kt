@@ -21,8 +21,10 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,9 +72,12 @@ import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.ResidentGiftGuide
 import com.devil.acnhandbook.domain.islanders.TodayBirthdayHighlight
 import com.devil.acnhandbook.domain.islanders.UrgentCritterItem
+import com.devil.acnhandbook.domain.islanders.VillagerSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.IslandersSave
 import com.devil.acnhandbook.domain.save.TurnipPattern
+import com.devil.acnhandbook.model.IslandOrdinance
+import java.time.LocalTime
 import com.devil.acnhandbook.domain.turnip.TurnipForecastResult
 import com.devil.acnhandbook.domain.turnip.TurnipSlotForecast
 import com.devil.acnhandbook.model.Villager
@@ -84,6 +89,7 @@ internal fun TodayTabContent(
     compactHeight: Boolean = false,
     onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
+    onOpenIslandGuide: () -> Unit = {},
     onOpenVillagerDetail: (Villager) -> Unit,
     onSetTurnipSundayPrice: (Int?) -> Unit,
     onSetTurnipHalfDayPrice: (Int, Int?) -> Unit,
@@ -107,6 +113,7 @@ internal fun TodayTabContent(
                 showInlineSubTabs = compactHeight,
                 onSelectTodayMode = onSelectTodayMode,
                 onOpenVillagersTabForResidents = onOpenVillagersTabForResidents,
+                onOpenIslandGuide = onOpenIslandGuide,
                 onOpenVillagerDetail = onOpenVillagerDetail,
                 onOpenTurnipCalculator = { onSelectTodayMode(TodaySubMode.Turnips) },
             )
@@ -130,6 +137,7 @@ private fun TodayDashboardSubTab(
     showInlineSubTabs: Boolean,
     onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
+    onOpenIslandGuide: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenTurnipCalculator: () -> Unit,
 ) {
@@ -224,7 +232,17 @@ private fun TodayDashboardSubTab(
             }
         }
 
+        item(key = "today_shops_status") {
+            LiveShopsStatusStrip(
+                currentHour = state.currentHour,
+                islandOrdinance = state.islandOrdinance,
+                onClick = onOpenIslandGuide,
+            )
+        }
+
         item(key = "turnip_quick_entry") {
+            val hasTurnipInput = state.turnipWeek.sundayBuyPrice != null ||
+                state.turnipWeek.prices.any { it != null }
             AcnhCard(
                 onClick = onOpenTurnipCalculator,
                 cornerRadius = 16.dp,
@@ -237,7 +255,9 @@ private fun TodayDashboardSubTab(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
@@ -246,9 +266,17 @@ private fun TodayDashboardSubTab(
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = formatTurnipHeadline(state.turnipForecast.headline),
+                            text = if (hasTurnipInput) {
+                                formatTurnipHeadline(state.turnipForecast.headline)
+                            } else {
+                                stringResource(R.string.islanders_turnip_entry_empty)
+                            },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (hasTurnipInput) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                         )
                     }
                     AcnhStatusTag(
@@ -290,13 +318,57 @@ private fun TodayDashboardSubTab(
 
         if (dashboard.residentGiftGuides.isEmpty()) {
             item(key = "residents_gift_empty") {
-                AcnhEmptyState(
-                    title = stringResource(R.string.islanders_residents_empty_title),
-                    subtitle = stringResource(R.string.islanders_residents_empty_subtitle),
-                    icon = AcnhIcons.Islanders,
-                    actionLabel = stringResource(R.string.islanders_residents_empty_cta),
-                    onAction = onOpenVillagersTabForResidents,
-                )
+                AcnhCard(
+                    onClick = onOpenVillagersTabForResidents,
+                    cornerRadius = 16.dp,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                            modifier = Modifier.size(42.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = AcnhIcons.Islanders,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.islanders_residents_empty_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.islanders_residents_empty_compact_sub),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Icon(
+                            imageVector = AcnhIcons.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
         } else {
             item(key = "residents_gift_row") {
@@ -306,6 +378,8 @@ private fun TodayDashboardSubTab(
                     items(dashboard.residentGiftGuides, key = { it.villager.id }) { guide ->
                         ResidentGiftCard(
                             guide = guide,
+                            currentTime = state.currentTime,
+                            islandOrdinance = state.islandOrdinance,
                             onClick = { onOpenVillagerDetail(guide.villager) },
                         )
                     }
@@ -457,13 +531,96 @@ private fun TodayDashboardSubTab(
 }
 
 @Composable
-private fun ResidentGiftCard(
-    guide: ResidentGiftGuide,
+private fun LiveShopsStatusStrip(
+    currentHour: Int,
+    islandOrdinance: IslandOrdinance,
     onClick: () -> Unit,
 ) {
+    val nooksOpenHour = if (islandOrdinance == IslandOrdinance.EarlyBird) 7 else 8
+    val nooksCloseHour = if (islandOrdinance == IslandOrdinance.NightOwl) 23 else 22
+    val ablesOpenHour = if (islandOrdinance == IslandOrdinance.EarlyBird) 8 else 9
+    val ablesCloseHour = if (islandOrdinance == IslandOrdinance.NightOwl) 22 else 21
+    val nooksOpen = currentHour in nooksOpenHour until nooksCloseHour
+    val ablesOpen = currentHour in ablesOpenHour until ablesCloseHour
+
+    val nooksText = if (nooksOpen) {
+        stringResource(R.string.islanders_today_shop_nooks_open, nooksCloseHour)
+    } else {
+        stringResource(R.string.islanders_today_shop_nooks_closed, nooksOpenHour)
+    }
+    val ablesText = if (ablesOpen) {
+        stringResource(R.string.islanders_today_shop_ables_open, ablesCloseHour)
+    } else {
+        stringResource(R.string.islanders_today_shop_ables_closed, ablesOpenHour)
+    }
+    val ordinanceBadge = when (islandOrdinance) {
+        IslandOrdinance.EarlyBird -> stringResource(R.string.islanders_guide_ordinance_early_name)
+        IslandOrdinance.NightOwl -> stringResource(R.string.islanders_guide_ordinance_night_name)
+        IslandOrdinance.BeautifulIsland -> stringResource(R.string.islanders_guide_ordinance_beautiful_name)
+        IslandOrdinance.BellBoom -> stringResource(R.string.islanders_guide_ordinance_bell_name)
+        IslandOrdinance.None -> stringResource(R.string.islanders_flow_mode_guide)
+    }
+
     AcnhCard(
         onClick = onClick,
-        modifier = Modifier.width(210.dp),
+        cornerRadius = 16.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = nooksText,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (nooksOpen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = ablesText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            AcnhStatusTag(
+                text = ordinanceBadge,
+                tone = if (islandOrdinance != IslandOrdinance.None) AcnhTagTone.Positive else AcnhTagTone.Accent,
+            )
+            Icon(
+                imageVector = AcnhIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ResidentGiftCard(
+    guide: ResidentGiftGuide,
+    currentTime: LocalTime,
+    islandOrdinance: IslandOrdinance,
+    onClick: () -> Unit,
+) {
+    val schedule = remember(guide.villager.personalityEn, islandOrdinance) {
+        VillagerSchedule.forPersonality(guide.villager.personalityEn)
+            ?.withHourOffset(islandOrdinance.scheduleOffsetHours)
+    }
+    val isAwake = schedule?.isAwakeAt(currentTime)
+    AcnhCard(
+        onClick = onClick,
+        modifier = Modifier.width(216.dp),
         cornerRadius = 16.dp,
     ) {
         Column(
@@ -485,7 +642,10 @@ private fun ResidentGiftCard(
                         modifier = Modifier.padding(4.dp),
                     )
                 }
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     Text(
                         text = guide.villager.name,
                         style = MaterialTheme.typography.titleSmall,
@@ -493,11 +653,42 @@ private fun ResidentGiftCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = guide.villager.personality ?: stringResource(R.string.islanders_villager_fallback_role),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = guide.villager.personality ?: stringResource(R.string.islanders_villager_fallback_role),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (isAwake != null) {
+                            if (isAwake) {
+                                AcnhStatusTag(
+                                    text = stringResource(R.string.islanders_detail_schedule_awake),
+                                    tone = AcnhTagTone.Positive,
+                                )
+                            } else {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    border = BorderStroke(
+                                        width = 0.75.dp,
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                                    ),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.islanders_detail_schedule_asleep),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
             val anyLabel = stringResource(R.string.islanders_gift_any)

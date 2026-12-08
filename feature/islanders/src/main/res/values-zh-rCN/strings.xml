@@ -104,7 +104,13 @@
     <string name="islanders_today_pill_leaving">下月离开未捐 %1$d 种</string>
     <string name="islanders_today_pill_events">活动 %1$d 项</string>
     <string name="islanders_turnip_entry_title">本周大头菜行情预测</string>
+    <string name="islanders_turnip_entry_empty">本周尚未录入报价 · 录入周日价与半日报价即可预测</string>
     <string name="islanders_turnip_entry_cta">前往试算 →</string>
+    <string name="islanders_today_shop_nooks_open">Nook 商店营业中 · %1$02d:00 打烊</string>
+    <string name="islanders_today_shop_nooks_closed">Nook 商店已打烊 · %1$02d:00 开门</string>
+    <string name="islanders_today_shop_ables_open">裁缝店营业中 · %1$02d:00 打烊</string>
+    <string name="islanders_today_shop_ables_closed">裁缝店已打烊 · %1$02d:00 开门</string>
+    <string name="islanders_residents_empty_compact_sub">在「岛民」页标记最多 10 位现居邻居，此处即可查看送礼偏好与实时作息</string>
     <string name="islanders_residents_gift_header">现居邻居送礼速查 (%1$d/%2$d)</string>
     <string name="islanders_residents_mark_cta">去标记现居</string>
     <string name="islanders_residents_manage_cta">管理现居</string>
@@ -410,8 +416,8 @@
     <string name="islanders_guide_hours_24h_time">24 小时</string>
     <string name="islanders_guide_hours_24h_note">全年无休随时可进；每日换日刷新时刻为 05:00</string>
     <string name="islanders_guide_hours_harv_name">巴猎岛广场摊位（2.0）</string>
-    <string name="islanders_guide_hours_harv_time">全天开放</string>
-    <string name="islanders_guide_hours_harv_note">货品每周一刷新，狐利买走 1 件次日补 1 件；当天来访你本岛的流动 NPC 会暂离广场</string>
+    <string name="islanders_guide_hours_harv_time">05:00 起营业</string>
+    <string name="islanders_guide_hours_harv_note">可 24 小时乘机登岛，但广场摊位按时段打烊（不受本岛条例影响）：然然/寿伯 05:00–23:00 · 骆岚/薛革/莉咏与健兆 05:00–00:00 · 狐利/星薇 05:00–次日 01:00；货品周一刷新，当日来访本岛的流动 NPC 会暂离</string>
 
     <string name="islanders_guide_katrina_title">星薇占卜效果表（巴猎岛）</string>
     <string name="islanders_guide_katrina_intro">每名玩家每天 1 次、费用 1,000 铃钱。抽到凶运可当场支付 10,000 铃钱化解，次日会邮寄专属开运家具</string>

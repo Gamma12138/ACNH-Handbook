@@ -98,8 +98,8 @@ internal fun VillagersTabContent(
     onOpenVillagerDetail: (Villager) -> Unit,
 ) {
     val filters = state.options.villagerFilters
-    val heroVillager = remember(state.allVillagers) {
-        state.allVillagers.firstOrNull { it.nameEn == "Sherb" }
+    val heroVillager = remember(state.allVillagers, state.today) {
+        VillagerFlowCasePicker.pickDailyVillagerHero(state.allVillagers, state.today)
             ?: state.allVillagers.firstOrNull()
     }
     var batchMode by rememberSaveable { mutableStateOf(false) }
@@ -757,14 +757,10 @@ internal fun NpcsTabContent(
                 }
 
                 item(span = { GridItemSpan(maxLineSpan) }, key = "npc_hero_${isArchive}") {
-                    val heroNpc = remember(isArchive, state.allActiveNpcs, state.allArchiveNpcs) {
-                        if (isArchive) {
-                            state.allArchiveNpcs.firstOrNull { it.nameEn == "Blanca" }
-                                ?: state.allArchiveNpcs.firstOrNull()
-                        } else {
-                            state.allActiveNpcs.firstOrNull { it.nameEn == "Tom Nook" }
-                                ?: state.allActiveNpcs.firstOrNull()
-                        }
+                    val heroNpc = remember(isArchive, state.allActiveNpcs, state.allArchiveNpcs, state.today) {
+                        val pool = if (isArchive) state.allArchiveNpcs else state.allActiveNpcs
+                        VillagerFlowCasePicker.pickDailyNpcHero(pool, state.today, isArchive)
+                            ?: pool.firstOrNull()
                     }
                     NpcHeroHeader(
                         isArchive = isArchive,

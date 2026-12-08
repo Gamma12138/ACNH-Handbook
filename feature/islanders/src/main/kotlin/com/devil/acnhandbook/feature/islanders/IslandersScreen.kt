@@ -188,6 +188,10 @@ internal fun IslandersScreen(
                     compactHeight = compactHeight,
                     onSelectTodayMode = onSelectTodayMode,
                     onOpenVillagersTabForResidents = { onSelectTab(IslandersTab.Villagers) },
+                    onOpenIslandGuide = {
+                        onSelectTab(IslandersTab.Flows)
+                        onSelectFlowMode(FlowGuideMode.Guide)
+                    },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onSetTurnipSundayPrice = onSetTurnipSundayPrice,
                     onSetTurnipHalfDayPrice = onSetTurnipHalfDayPrice,

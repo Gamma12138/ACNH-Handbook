@@ -104,7 +104,13 @@
     <string name="islanders_today_pill_leaving">来月まで未寄贈 %1$d 種</string>
     <string name="islanders_today_pill_events">開催中イベント %1$d 件</string>
     <string name="islanders_turnip_entry_title">今週のカブ価予測</string>
+    <string name="islanders_turnip_entry_empty">今週のカブ価は未入力 · 買値と午前・午後の価格を入力して予測</string>
     <string name="islanders_turnip_entry_cta">予測へ →</string>
+    <string name="islanders_today_shop_nooks_open">タヌキ商店 営業中 · %1$02d:00 閉店</string>
+    <string name="islanders_today_shop_nooks_closed">タヌキ商店 閉店中 · %1$02d:00 開店</string>
+    <string name="islanders_today_shop_ables_open">エイブルシスターズ 営業中 · %1$02d:00 閉店</string>
+    <string name="islanders_today_shop_ables_closed">エイブルシスターズ 閉店中 · %1$02d:00 開店</string>
+    <string name="islanders_residents_empty_compact_sub">「住民」タブで最大10人を登録すると、好みと現在の活動状況を表示します</string>
     <string name="islanders_residents_gift_header">住民プレゼント早見表 (%1$d/%2$d)</string>
     <string name="islanders_residents_mark_cta">住民を登録</string>
     <string name="islanders_residents_manage_cta">住民管理</string>
@@ -410,8 +416,8 @@
     <string name="islanders_guide_hours_24h_time">24時間営業</string>
     <string name="islanders_guide_hours_24h_note">年中無休でいつでも利用可能。島の日付更新は毎朝5:00</string>
     <string name="islanders_guide_hours_harv_name">パニーの島 広場（Ver.2.0）</string>
-    <string name="islanders_guide_hours_harv_time">終日開放</string>
-    <string name="islanders_guide_hours_harv_note">毎週月曜日に品揃え更新（つねきちは購入枠が翌日補充）。当日自分の島に来ている行商人はお休みになります</string>
+    <string name="islanders_guide_hours_harv_time">05:00 開店</string>
+    <string name="islanders_guide_hours_harv_note">島へは24時間行けますが広場のお店は閉店時間あり（条例非適用）：レイジ・コトブキ 5:00–23:00 · ローラン・シャンク・リサとカイゾー 5:00–24:00 · つねきち・ハッケミィ 5:00–翌1:00。月曜更新、本島来訪中の行商人はお休み</string>
 
     <string name="islanders_guide_katrina_title">ハッケミィの占い効果（パニーの島）</string>
     <string name="islanders_guide_katrina_intro">1日1回1,000ベル。悪い運勢が出た場合はその場で10,000ベルでお祓いでき、翌日限定の開運アイテムが手紙で届きます</string>

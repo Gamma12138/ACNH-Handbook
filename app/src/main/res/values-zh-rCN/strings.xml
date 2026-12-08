@@ -103,10 +103,10 @@
     <string name="backup_module_birthday">玩家生日</string>
 
     <string name="settings_reset_title">从头开始</string>
-    <string name="settings_reset_summary">清空博物馆、唱片、岛民、料理食谱、花卉进度、大头菜报价、好感度与生日，并重置为北半球</string>
+    <string name="settings_reset_summary">清空博物馆、唱片、岛民、料理食谱、花卉进度、大头菜报价、好感度、生日与岛屿条例，并重置为北半球</string>
     <string name="settings_reset_button">清空数据</string>
     <string name="settings_reset_dialog_title">确定要从头开始吗</string>
-    <string name="settings_reset_dialog_summary">此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、料理食谱已学会记录、花卉培育进度、大头菜报价、玩家生日与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份</string>
+    <string name="settings_reset_dialog_summary">此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、料理食谱已学会记录、花卉培育进度、大头菜报价、玩家生日、岛屿条例与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份</string>
     <string name="settings_reset_dialog_confirm">确认从头开始</string>
     <string name="settings_dialog_cancel">取消</string>
 

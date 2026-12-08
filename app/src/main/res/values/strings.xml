@@ -103,10 +103,10 @@
     <string name="backup_module_birthday">Birthday</string>
 
     <string name="settings_reset_title">Start Over</string>
-    <string name="settings_reset_summary">Clears Museum, Songs, Islanders, Cooking, Flower progress, Turnip prices, Friendship, and Birthday, resetting to Northern Hemisphere</string>
+    <string name="settings_reset_summary">Clears Museum, Songs, Islanders, Cooking, Flower progress, Turnip prices, Friendship, Birthday, and Ordinance, resetting to Northern Hemisphere</string>
     <string name="settings_reset_button">Clear Data</string>
     <string name="settings_reset_dialog_title">Start over from scratch?</string>
-    <string name="settings_reset_dialog_summary">This clears all Museum donations, K.K. Songs, Islander &amp; NPC records, Cooking recipes, Flower routes, Turnip prices, Birthday, and Friendship simulator data, and resets to Northern Hemisphere. This cannot be undone—export a JSON backup first.</string>
+    <string name="settings_reset_dialog_summary">This clears all Museum donations, K.K. Songs, Islander &amp; NPC records, Cooking recipes, Flower routes, Turnip prices, Birthday, Island Ordinance, and Friendship simulator data, and resets to Northern Hemisphere. This cannot be undone—export a JSON backup first.</string>
     <string name="settings_reset_dialog_confirm">Clear All Data</string>
     <string name="settings_dialog_cancel">Cancel</string>
 

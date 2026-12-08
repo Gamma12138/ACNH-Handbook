@@ -103,10 +103,10 @@
     <string name="backup_module_birthday">誕生日</string>
 
     <string name="settings_reset_title">最初からやり直す</string>
-    <string name="settings_reset_summary">博物館・曲・住民・料理・花交配・カブ価・親密度・誕生日をすべて初期化し北半球へ戻します</string>
+    <string name="settings_reset_summary">博物館・曲・住民・料理・花交配・カブ価・親密度・誕生日・島の条例をすべて初期化し北半球へ戻します</string>
     <string name="settings_reset_button">全データ削除</string>
     <string name="settings_reset_dialog_title">本当に初期化しますか？</string>
-    <string name="settings_reset_dialog_summary">博物館の寄贈、とたけけ曲、住民・NPCの記録、料理レシピ、花交配メモ、カブ価、誕生日と親密度シミュレーターがすべて消去され北半球に戻ります。元に戻せないため、事前にJSONバックアップをおすすめします。</string>
+    <string name="settings_reset_dialog_summary">博物館の寄贈、とたけけ曲、住民・NPCの記録、料理レシピ、花交配メモ、カブ価、誕生日、島の条例と親密度シミュレーターがすべて消去され北半球に戻ります。元に戻せないため、事前にJSONバックアップをおすすめします。</string>
     <string name="settings_reset_dialog_confirm">初期化する</string>
     <string name="settings_dialog_cancel">キャンセル</string>
 

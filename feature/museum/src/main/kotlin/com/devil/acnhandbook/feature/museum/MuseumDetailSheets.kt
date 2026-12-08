@@ -49,6 +49,7 @@ import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Artwork
 import com.devil.acnhandbook.model.Critter
 import com.devil.acnhandbook.model.Fossil
+import com.devil.acnhandbook.model.IslandOrdinance
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -270,6 +271,7 @@ internal fun CritterDetailSheet(
     hemisphere: Hemisphere,
     currentMonth: Int,
     currentHour: Int,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     isDonated: Boolean,
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
@@ -363,18 +365,25 @@ internal fun CritterDetailSheet(
                         critter.place ?: stringResource(R.string.museum_unknown),
                     )
                     if (critter.sell > 0) {
+                        val baseSell = islandOrdinance.applyBellPrice(critter.sell)
+                        val specialSell = islandOrdinance.applyBellPrice((critter.sell * 1.5).toInt())
+                        val bellBoomSuffix = if (islandOrdinance == IslandOrdinance.BellBoom) {
+                            " · ${stringResource(R.string.museum_bell_boom_tag)}"
+                        } else {
+                            ""
+                        }
                         MetadataLine(
                             stringResource(R.string.museum_critter_meta_sell),
-                            stringResource(R.string.museum_bells_format, formatBells(critter.sell)),
+                            stringResource(R.string.museum_bells_format, formatBells(baseSell)) + bellBoomSuffix,
                         )
                         when (critter.kind) {
                             "fish" -> MetadataLine(
                                 stringResource(R.string.museum_critter_meta_cj),
-                                stringResource(R.string.museum_bells_format, formatBells((critter.sell * 1.5).toInt())),
+                                stringResource(R.string.museum_bells_format, formatBells(specialSell)) + bellBoomSuffix,
                             )
                             "bug" -> MetadataLine(
                                 stringResource(R.string.museum_critter_meta_flick),
-                                stringResource(R.string.museum_bells_format, formatBells((critter.sell * 1.5).toInt())),
+                                stringResource(R.string.museum_bells_format, formatBells(specialSell)) + bellBoomSuffix,
                             )
                         }
                     }
@@ -488,6 +497,7 @@ internal fun FossilDetailSheet(
     fossil: Fossil,
     groupParts: List<Fossil>,
     donatedFossilIds: Set<String>,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     onToggleFossilDonated: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -583,8 +593,15 @@ internal fun FossilDetailSheet(
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
+                                    val partSell = islandOrdinance.applyBellPrice(part.sell)
+                                    val sellLabel = stringResource(R.string.museum_bells_format, formatBells(partSell)) +
+                                        if (islandOrdinance == IslandOrdinance.BellBoom) {
+                                            " · ${stringResource(R.string.museum_bell_boom_tag)}"
+                                        } else {
+                                            ""
+                                        }
                                     Text(
-                                        text = stringResource(R.string.museum_bells_format, formatBells(part.sell)),
+                                        text = sellLabel,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

@@ -141,4 +141,5 @@
 
     <string name="museum_action_donated_undo">已捐赠到博物馆（点击取消）</string>
     <string name="museum_action_mark_donated">标记为已捐赠</string>
+    <string name="museum_bell_boom_tag" formatted="false">景气 +20%</string>
 </resources>

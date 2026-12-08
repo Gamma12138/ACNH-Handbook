@@ -82,6 +82,7 @@ import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.model.Ingredient
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Recipe
 import java.util.Locale
 
@@ -190,6 +191,7 @@ internal fun CookingScreen(
             categoryLabel = state.groups.categoryLabels[recipe.category]
                 ?: stringResource(R.string.cooking_category_fallback),
             learned = recipe.id in state.learnedIds,
+            islandOrdinance = state.islandOrdinance,
             onToggleLearned = { onToggleLearned(recipe.id) },
             onFilterByIngredient = { nameEn ->
                 selectedRecipeId = null
@@ -375,6 +377,7 @@ private fun RecipesTabContent(
                             categoryLabel = state.groups.categoryLabels[recipe.category]
                                 ?: stringResource(R.string.cooking_category_fallback),
                             learned = recipe.id in state.learnedIds,
+                            islandOrdinance = state.islandOrdinance,
                             batchMode = batchMode,
                             selected = recipe.id in selectedBatchIds,
                             onToggleLearned = {
@@ -620,6 +623,7 @@ private fun RecipeCardItem(
     recipe: Recipe,
     categoryLabel: String,
     learned: Boolean,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     batchMode: Boolean,
     selected: Boolean,
     onToggleLearned: () -> Unit,
@@ -749,7 +753,10 @@ private fun RecipeCardItem(
                     )
                 }
                 Text(
-                    text = stringResource(R.string.cooking_bells_format, formatBells(recipe.sell)),
+                    text = stringResource(
+                        R.string.cooking_bells_format,
+                        formatBells(islandOrdinance.applyBellPrice(recipe.sell)),
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -1072,6 +1079,7 @@ private fun PantryMatchTabContent(
                         recipe = match.recipe,
                         categoryLabel = stringResource(R.string.cooking_pantry_ready_tag),
                         learned = match.recipe.id in state.learnedIds,
+                        islandOrdinance = state.islandOrdinance,
                         batchMode = false,
                         selected = false,
                         onToggleLearned = { onToggleLearned(match.recipe.id) },
@@ -1101,6 +1109,7 @@ private fun PantryMatchTabContent(
                             match.missingIngredientNames.firstOrNull().orEmpty(),
                         ),
                         learned = match.recipe.id in state.learnedIds,
+                        islandOrdinance = state.islandOrdinance,
                         batchMode = false,
                         selected = false,
                         onToggleLearned = { onToggleLearned(match.recipe.id) },
@@ -1176,12 +1185,14 @@ private fun PantryIngredientChip(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecipeDetailSheet(
     recipe: Recipe,
     ingredientsByNameEn: Map<String, Ingredient>,
     categoryLabel: String,
     learned: Boolean,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     onToggleLearned: () -> Unit,
     onFilterByIngredient: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -1221,14 +1232,24 @@ private fun RecipeDetailSheet(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val unitSell = islandOrdinance.applyBellPrice(recipe.sell)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
                         AcnhStatusTag(
                             text = categoryLabel,
                             tone = if (recipe.category == "sweet") AcnhTagTone.Accent else AcnhTagTone.Positive,
                         )
                         AcnhStatusTag(
-                            text = stringResource(R.string.cooking_detail_unit_price, formatBells(recipe.sell)),
+                            text = stringResource(R.string.cooking_detail_unit_price, formatBells(unitSell)),
                         )
+                        if (islandOrdinance == IslandOrdinance.BellBoom) {
+                            AcnhStatusTag(
+                                text = stringResource(R.string.cooking_bell_boom_tag),
+                                tone = AcnhTagTone.Positive,
+                            )
+                        }
                     }
                     Text(
                         text = recipe.nameZh,
@@ -1262,7 +1283,7 @@ private fun RecipeDetailSheet(
                             fontWeight = FontWeight.Bold,
                         )
                         AnimatedContent(
-                            targetState = recipe.sell * portions,
+                            targetState = islandOrdinance.applyBellPrice(recipe.sell) * portions,
                             label = "total_bells_roll",
                         ) { bells ->
                             Text(

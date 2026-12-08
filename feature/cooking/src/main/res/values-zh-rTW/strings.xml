@@ -81,4 +81,5 @@
     <string name="cooking_detail_ingredients_header">所需食材清單 (點按食材篩選同款料理)</string>
     <string name="cooking_detail_qty_format">× %1$d</string>
     <string name="cooking_detail_done">完成檢視</string>
+    <string name="cooking_bell_boom_tag" formatted="false">景氣 +20%</string>
 </resources>

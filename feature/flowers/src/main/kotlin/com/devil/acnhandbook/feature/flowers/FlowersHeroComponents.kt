@@ -69,7 +69,10 @@ private val heroSeedPacks = listOf(
 )
 
 @Composable
-internal fun FlowersHeroHeader(modifier: Modifier = Modifier) {
+internal fun FlowersHeroHeader(
+    beautifulIslandActive: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     AcnhHeroSurface(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -84,6 +87,7 @@ internal fun FlowersHeroHeader(modifier: Modifier = Modifier) {
                 ) {
                     FlowersHeroCopy(
                         palette = palette,
+                        beautifulIslandActive = beautifulIslandActive,
                         modifier = Modifier.weight(1f),
                     )
                     HeroSeedPackRow(
@@ -96,7 +100,10 @@ internal fun FlowersHeroHeader(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FlowersHeroCopy(palette = palette)
+                    FlowersHeroCopy(
+                        palette = palette,
+                        beautifulIslandActive = beautifulIslandActive,
+                    )
                     HeroSeedPackRow(
                         palette = palette,
                         packWidth = 0.dp,
@@ -110,6 +117,7 @@ internal fun FlowersHeroHeader(modifier: Modifier = Modifier) {
 @Composable
 private fun FlowersHeroCopy(
     palette: AcnhHeroPalette,
+    beautifulIslandActive: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -121,6 +129,12 @@ private fun FlowersHeroCopy(
             palette = palette,
             showAccentDot = true,
         )
+        if (beautifulIslandActive) {
+            AcnhHeroEyebrowPill(
+                text = stringResource(R.string.flowers_beautiful_ordinance_pill),
+                palette = palette,
+            )
+        }
         Text(
             text = stringResource(R.string.flowers_hero_title),
             style = MaterialTheme.typography.headlineSmall,

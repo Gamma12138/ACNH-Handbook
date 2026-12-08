@@ -22,6 +22,7 @@ import com.devil.acnhandbook.model.Artwork
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.Critter
 import com.devil.acnhandbook.model.Fossil
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.ScientificNameTable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDateTime
@@ -93,6 +94,7 @@ sealed interface MuseumUiState {
         val scientificNames: ScientificNameTable,
         val currentMonth: Int,
         val currentHour: Int,
+        val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     ) : MuseumUiState
 }
 
@@ -125,11 +127,12 @@ class MuseumViewModel @Inject constructor(
         progressRepository.museum,
         filterState,
         timeSource.hourTick,
-    ) { load, save, filters, clock ->
+        progressRepository.islandOrdinance,
+    ) { load, save, filters, clock, ordinance ->
         when (load) {
             is CatalogLoadState.Loading -> MuseumUiState.Loading
             is CatalogLoadState.Error -> MuseumUiState.Error(load.message)
-            is CatalogLoadState.Loaded -> buildReadyState(load, save, filters, clock)
+            is CatalogLoadState.Loaded -> buildReadyState(load, save, filters, clock, ordinance)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -342,6 +345,7 @@ class MuseumViewModel @Inject constructor(
         save: MuseumSave,
         filters: MuseumFilterState,
         now: LocalDateTime,
+        islandOrdinance: IslandOrdinance,
     ): MuseumUiState.Ready {
         val catalog = loaded.catalog
         val donatedArtworks = save.artworks.toSet()
@@ -404,6 +408,7 @@ class MuseumViewModel @Inject constructor(
             scientificNames = catalog.scientificNames,
             currentMonth = now.monthValue,
             currentHour = now.hour,
+            islandOrdinance = islandOrdinance,
         )
     }
 

@@ -86,7 +86,9 @@ internal fun RoutesTabContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "flowers_hero") {
-            FlowersHeroHeader()
+            FlowersHeroHeader(
+                beautifulIslandActive = state.islandOrdinance == com.devil.acnhandbook.model.IslandOrdinance.BeautifulIsland,
+            )
         }
 
         item(key = "target_header") {

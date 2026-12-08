@@ -15,6 +15,7 @@ import com.devil.acnhandbook.domain.flowers.ParentVariant
 import com.devil.acnhandbook.domain.save.FlowerProgressSave
 import com.devil.acnhandbook.model.FlowerCatalog
 import com.devil.acnhandbook.model.FlowerSpecies
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.PhenotypeTable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -73,6 +74,7 @@ sealed interface FlowersUiState {
         val calculationResult: CrossCalculationResult,
         val expandedOutcomeColors: Set<String>,
         val pickerVariantsByColor: Map<String, List<ParentVariant>>,
+        val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     ) : FlowersUiState
 }
 
@@ -114,12 +116,13 @@ class FlowersViewModel @Inject constructor(
     val uiState: StateFlow<FlowersUiState> = combine(
         loadState,
         progressRepository.flowerProgress,
+        progressRepository.islandOrdinance,
         viewVersion,
-    ) { load, flowerProgress, _ ->
+    ) { load, flowerProgress, ordinance, _ ->
         when (load) {
             is LoadState.Loading -> FlowersUiState.Loading
             is LoadState.Error -> FlowersUiState.Error(load.message)
-            is LoadState.Loaded -> buildReadyState(load, flowerProgress)
+            is LoadState.Loaded -> buildReadyState(load, flowerProgress, ordinance)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -291,6 +294,7 @@ class FlowersViewModel @Inject constructor(
     private fun buildReadyState(
         loaded: LoadState.Loaded,
         flowerProgress: FlowerProgressSave,
+        islandOrdinance: IslandOrdinance,
     ): FlowersUiState {
         val cat = loaded.catalog
         val table = loaded.phenotypes
@@ -377,6 +381,7 @@ class FlowersViewModel @Inject constructor(
             calculationResult = calculation,
             expandedOutcomeColors = expanded,
             pickerVariantsByColor = variantsByColor,
+            islandOrdinance = islandOrdinance,
         )
     }
 

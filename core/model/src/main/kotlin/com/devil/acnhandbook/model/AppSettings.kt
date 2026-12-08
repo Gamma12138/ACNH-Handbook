@@ -93,6 +93,10 @@ enum class IslandOrdinance(
     BellBoom("bell_boom", 0),
     ;
 
+    /** Applies the +20% Bell Boom sell/buy multiplier when active; otherwise returns [baseBells]. */
+    fun applyBellPrice(baseBells: Int): Int =
+        if (this == BellBoom) kotlin.math.round(baseBells * 1.2).toInt() else baseBells
+
     companion object {
         fun fromWire(value: String?): IslandOrdinance =
             entries.firstOrNull { it.wire == value } ?: None

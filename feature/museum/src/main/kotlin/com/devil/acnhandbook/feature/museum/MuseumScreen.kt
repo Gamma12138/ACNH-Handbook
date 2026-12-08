@@ -70,6 +70,7 @@ import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Artwork
 import com.devil.acnhandbook.model.Critter
 import com.devil.acnhandbook.model.Fossil
+import com.devil.acnhandbook.model.IslandOrdinance
 
 @Composable
 fun MuseumScreen(
@@ -405,6 +406,7 @@ fun MuseumScreen(
                     ) { fossil ->
                         FossilCard(
                             fossil = fossil,
+                            islandOrdinance = state.islandOrdinance,
                             isDonated = fossil.id in state.donatedFossilIds,
                             batchMode = batchMode,
                             selected = fossil.id in selectedBatchIds,
@@ -486,6 +488,7 @@ fun MuseumScreen(
                 hemisphere = state.progress.hemisphere,
                 currentMonth = state.currentMonth,
                 currentHour = state.currentHour,
+                islandOrdinance = state.islandOrdinance,
                 isDonated = critter.id in state.donatedCritterIds,
                 onToggleDonated = { onToggleCritterDonated(critter.id) },
                 onDismiss = { selectedCritterId = null },
@@ -500,6 +503,7 @@ fun MuseumScreen(
                 fossil = fossil,
                 groupParts = groupParts,
                 donatedFossilIds = state.donatedFossilIds,
+                islandOrdinance = state.islandOrdinance,
                 onToggleFossilDonated = onToggleFossilDonated,
                 onDismiss = { selectedFossilId = null },
             )
@@ -950,6 +954,7 @@ private fun CritterCard(
 @Composable
 private fun FossilCard(
     fossil: Fossil,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     isDonated: Boolean,
     batchMode: Boolean,
     selected: Boolean,
@@ -993,9 +998,15 @@ private fun FossilCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val sellBells = islandOrdinance.applyBellPrice(fossil.sell)
                 val meta = listOfNotNull(
                     fossil.group?.takeIf { it.isNotBlank() },
-                    stringResource(R.string.museum_bells_format, formatBells(fossil.sell)),
+                    stringResource(R.string.museum_bells_format, formatBells(sellBells)),
+                    if (islandOrdinance == IslandOrdinance.BellBoom) {
+                        stringResource(R.string.museum_bell_boom_tag)
+                    } else {
+                        null
+                    },
                 ).joinToString(" · ")
                 Text(
                     text = meta,

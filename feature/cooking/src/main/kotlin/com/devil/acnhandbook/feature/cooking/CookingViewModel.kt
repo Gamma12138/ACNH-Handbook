@@ -11,6 +11,7 @@ import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.CookingCatalog
 import com.devil.acnhandbook.model.CookingGroups
 import com.devil.acnhandbook.model.Ingredient
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Recipe
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
@@ -92,6 +93,7 @@ sealed interface CookingUiState {
         val ingredientsByNameEn: Map<String, Ingredient>,
         val readyToCook: List<FridgeMatchResult>,
         val oneMissingRecipes: List<FridgeMatchResult>,
+        val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     ) : CookingUiState
 }
 
@@ -138,11 +140,12 @@ class CookingViewModel @Inject constructor(
         loadState,
         progressRepository.cooking,
         filters,
-    ) { state, cookingSave, currentFilters ->
+        progressRepository.islandOrdinance,
+    ) { state, cookingSave, currentFilters, ordinance ->
         when (state) {
             is LoadState.Loading -> CookingUiState.Loading
             is LoadState.Failed -> CookingUiState.Error(state.message)
-            is LoadState.Loaded -> buildReadyState(state, cookingSave, currentFilters)
+            is LoadState.Loaded -> buildReadyState(state, cookingSave, currentFilters, ordinance)
         }
     }.stateIn(
         scope = viewModelScope,
@@ -287,6 +290,7 @@ class CookingViewModel @Inject constructor(
         loaded: LoadState.Loaded,
         cookingSave: CookingSave,
         filters: CookingFilterState,
+        islandOrdinance: IslandOrdinance,
     ): CookingUiState.Ready {
         val catalog = loaded.catalog
         val cooking = catalog.cooking
@@ -356,6 +360,7 @@ class CookingViewModel @Inject constructor(
             ingredientsByNameEn = ingredientMap,
             readyToCook = readyToCook.sortedByDescending { it.recipe.sell },
             oneMissingRecipes = oneMissing.sortedBy { it.recipe.nameZh },
+            islandOrdinance = islandOrdinance,
         )
     }
 

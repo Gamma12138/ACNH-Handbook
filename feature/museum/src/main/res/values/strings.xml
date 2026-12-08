@@ -141,4 +141,5 @@
 
     <string name="museum_action_donated_undo">Donated to Museum (Tap to undo)</string>
     <string name="museum_action_mark_donated">Mark as Donated</string>
+    <string name="museum_bell_boom_tag" formatted="false">Bell Boom +20%</string>
 </resources>

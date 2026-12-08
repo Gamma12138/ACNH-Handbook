@@ -106,10 +106,12 @@
     <string name="islanders_turnip_entry_title">今週のカブ価予測</string>
     <string name="islanders_turnip_entry_empty">今週のカブ価は未入力 · 買値と午前・午後の価格を入力して予測</string>
     <string name="islanders_turnip_entry_cta">予測へ →</string>
-    <string name="islanders_today_shop_nooks_open">タヌキ商店 営業中 · %1$02d:00 閉店</string>
-    <string name="islanders_today_shop_nooks_closed">タヌキ商店 閉店中 · %1$02d:00 開店</string>
-    <string name="islanders_today_shop_ables_open">エイブルシスターズ 営業中 · %1$02d:00 閉店</string>
-    <string name="islanders_today_shop_ables_closed">エイブルシスターズ 閉店中 · %1$02d:00 開店</string>
+    <string name="islanders_today_shops_title">お店の営業状況</string>
+    <string name="islanders_today_shops_cta">営業時間</string>
+    <string name="islanders_today_shop_nooks_name">タヌキ商店</string>
+    <string name="islanders_today_shop_ables_name">エイブルシスターズ</string>
+    <string name="islanders_today_shop_status_open">営業中 · %1$02d:00 まで</string>
+    <string name="islanders_today_shop_status_closed">閉店中 · %1$02d:00 開店</string>
     <string name="islanders_residents_empty_compact_sub">「住民」タブで最大10人を登録すると、好みと現在の活動状況を表示します</string>
     <string name="islanders_residents_gift_header">住民プレゼント早見表 (%1$d/%2$d)</string>
     <string name="islanders_residents_mark_cta">住民を登録</string>

@@ -543,64 +543,149 @@ private fun LiveShopsStatusStrip(
     val nooksOpen = currentHour in nooksOpenHour until nooksCloseHour
     val ablesOpen = currentHour in ablesOpenHour until ablesCloseHour
 
-    val nooksText = if (nooksOpen) {
-        stringResource(R.string.islanders_today_shop_nooks_open, nooksCloseHour)
+    val nooksStatus = if (nooksOpen) {
+        stringResource(R.string.islanders_today_shop_status_open, nooksCloseHour)
     } else {
-        stringResource(R.string.islanders_today_shop_nooks_closed, nooksOpenHour)
+        stringResource(R.string.islanders_today_shop_status_closed, nooksOpenHour)
     }
-    val ablesText = if (ablesOpen) {
-        stringResource(R.string.islanders_today_shop_ables_open, ablesCloseHour)
+    val ablesStatus = if (ablesOpen) {
+        stringResource(R.string.islanders_today_shop_status_open, ablesCloseHour)
     } else {
-        stringResource(R.string.islanders_today_shop_ables_closed, ablesOpenHour)
+        stringResource(R.string.islanders_today_shop_status_closed, ablesOpenHour)
     }
-    val ordinanceBadge = when (islandOrdinance) {
+    val activeOrdinanceLabel = when (islandOrdinance) {
         IslandOrdinance.EarlyBird -> stringResource(R.string.islanders_guide_ordinance_early_name)
         IslandOrdinance.NightOwl -> stringResource(R.string.islanders_guide_ordinance_night_name)
         IslandOrdinance.BeautifulIsland -> stringResource(R.string.islanders_guide_ordinance_beautiful_name)
         IslandOrdinance.BellBoom -> stringResource(R.string.islanders_guide_ordinance_bell_name)
-        IslandOrdinance.None -> stringResource(R.string.islanders_flow_mode_guide)
+        IslandOrdinance.None -> null
     }
 
     AcnhCard(
         onClick = onClick,
         cornerRadius = 16.dp,
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = nooksText,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (nooksOpen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.islanders_today_shops_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (activeOrdinanceLabel != null) {
+                        AcnhStatusTag(
+                            text = activeOrdinanceLabel,
+                            tone = AcnhTagTone.Positive,
+                        )
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.islanders_today_shops_cta),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Icon(
+                        imageVector = AcnhIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ShopStatusTile(
+                    name = stringResource(R.string.islanders_today_shop_nooks_name),
+                    status = nooksStatus,
+                    isOpen = nooksOpen,
+                    modifier = Modifier.weight(1f),
                 )
+                ShopStatusTile(
+                    name = stringResource(R.string.islanders_today_shop_ables_name),
+                    status = ablesStatus,
+                    isOpen = ablesOpen,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShopStatusTile(
+    name: String,
+    status: String,
+    isOpen: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = if (isOpen) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f)
+        },
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isOpen) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
+                    modifier = Modifier.size(7.dp),
+                ) {}
                 Text(
-                    text = ablesText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = name,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            AcnhStatusTag(
-                text = ordinanceBadge,
-                tone = if (islandOrdinance != IslandOrdinance.None) AcnhTagTone.Positive else AcnhTagTone.Accent,
-            )
-            Icon(
-                imageVector = AcnhIcons.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
+            Text(
+                text = status,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isOpen) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

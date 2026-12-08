@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -87,9 +88,12 @@ internal fun FlowsTabContent(
     onSelectFlowMode: (FlowGuideMode) -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
     onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
+    pendingFocusGuideTopic: String? = null,
+    onConsumePendingFocusGuideTopic: () -> Unit = {},
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
+    val listState = rememberLazyListState()
     val activeNpcsById = remember(state.allActiveNpcs) { state.allActiveNpcs.associateBy { it.id } }
     val isabelleNpc = remember(state.allActiveNpcs) {
         state.allActiveNpcs.firstOrNull { it.nameEn.equals("Isabelle", ignoreCase = true) }
@@ -101,6 +105,17 @@ internal fun FlowsTabContent(
                 IslandGuideTopic.Facilities.name,
             ),
         )
+    }
+    LaunchedEffect(pendingFocusGuideTopic, state.options.flowMode) {
+        val targetName = pendingFocusGuideTopic ?: return@LaunchedEffect
+        if (state.options.flowMode != FlowGuideMode.Guide) return@LaunchedEffect
+        val targetTopic = IslandGuideTopic.entries.firstOrNull { it.name == targetName }
+        if (targetTopic != null) {
+            expandedGuideTopics = expandedGuideTopics + targetTopic.name
+            val headerOffset = if (!showPinnedControls) 2 else 1
+            listState.animateScrollToItem(headerOffset + targetTopic.ordinal)
+        }
+        onConsumePendingFocusGuideTopic()
     }
     var manualCaseVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
     val dailyCaseVillager = remember(
@@ -131,6 +146,7 @@ internal fun FlowsTabContent(
         }
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .acnhVerticalScroll(),

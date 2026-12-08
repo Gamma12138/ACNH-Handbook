@@ -82,6 +82,7 @@ internal fun IslandersScreen(
     var selectedVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedNpcId by rememberSaveable { mutableStateOf<String?>(null) }
     var showVillagerFilterSheet by rememberSaveable { mutableStateOf(false) }
+    var pendingFocusGuideTopic by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(pendingVillagerId, state.allVillagers) {
         val targetId = pendingVillagerId ?: return@LaunchedEffect
@@ -189,6 +190,7 @@ internal fun IslandersScreen(
                     onSelectTodayMode = onSelectTodayMode,
                     onOpenVillagersTabForResidents = { onSelectTab(IslandersTab.Villagers) },
                     onOpenIslandGuide = {
+                        pendingFocusGuideTopic = IslandGuideTopic.Facilities.name
                         onSelectTab(IslandersTab.Flows)
                         onSelectFlowMode(FlowGuideMode.Guide)
                     },
@@ -225,6 +227,8 @@ internal fun IslandersScreen(
                     onSelectFlowMode = onSelectFlowMode,
                     onSetFriendshipMeterScore = onSetFriendshipMeterScore,
                     onSetIslandOrdinance = onSetIslandOrdinance,
+                    pendingFocusGuideTopic = pendingFocusGuideTopic,
+                    onConsumePendingFocusGuideTopic = { pendingFocusGuideTopic = null },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onOpenNpcDetail = { selectedNpcId = it.id },
                 )

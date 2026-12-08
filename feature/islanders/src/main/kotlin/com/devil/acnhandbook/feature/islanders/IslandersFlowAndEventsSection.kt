@@ -40,7 +40,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,10 +96,16 @@ internal fun FlowsTabContent(
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val activeNpcsById = remember(state.allActiveNpcs) { state.allActiveNpcs.associateBy { it.id } }
-    val isabelleNpc = remember(state.allActiveNpcs) {
-        state.allActiveNpcs.firstOrNull { it.nameEn.equals("Isabelle", ignoreCase = true) }
+    val activeNpcsByNameEn = remember(state.allActiveNpcs) {
+        buildMap {
+            state.allActiveNpcs.forEach { npc ->
+                npc.nameEn?.lowercase()?.let { key -> put(key, npc) }
+            }
+        }
     }
+    val isabelleNpc = activeNpcsByNameEn["isabelle"]
     var expandedGuideTopics by rememberSaveable {
         mutableStateOf(
             setOf(
@@ -523,7 +531,9 @@ internal fun FlowsTabContent(
                 FlowGuideMode.Guide -> {
                     islandGuideItems(
                         activeOrdinance = state.islandOrdinance,
+                        currentHour = state.currentHour,
                         isabelleNpc = isabelleNpc,
+                        activeNpcsByNameEn = activeNpcsByNameEn,
                         expandedTopics = expandedGuideTopics,
                         onToggleTopic = { topic ->
                             val key = topic.name
@@ -531,6 +541,13 @@ internal fun FlowsTabContent(
                                 expandedGuideTopics - key
                             } else {
                                 expandedGuideTopics + key
+                            }
+                        },
+                        onExpandTopic = { topic ->
+                            expandedGuideTopics = expandedGuideTopics + topic.name
+                            val headerOffset = if (!showPinnedControls) 2 else 1
+                            scope.launch {
+                                listState.animateScrollToItem(headerOffset + topic.ordinal)
                             }
                         },
                         onSelectOrdinance = onSetIslandOrdinance,

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -29,8 +32,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkTag
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.model.IslandOrdinance
@@ -39,6 +44,7 @@ import com.devil.acnhandbook.model.Npc
 internal enum class IslandGuideTopic {
     Ordinances,
     Facilities,
+    HarvsPlaza,
     Katrina,
     FiveStar,
     HouseLoans,
@@ -47,9 +53,12 @@ internal enum class IslandGuideTopic {
 
 internal fun LazyListScope.islandGuideItems(
     activeOrdinance: IslandOrdinance,
+    currentHour: Int,
     isabelleNpc: Npc?,
+    activeNpcsByNameEn: Map<String, Npc>,
     expandedTopics: Set<String>,
     onToggleTopic: (IslandGuideTopic) -> Unit,
+    onExpandTopic: (IslandGuideTopic) -> Unit,
     onSelectOrdinance: (IslandOrdinance) -> Unit,
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
@@ -110,7 +119,28 @@ internal fun LazyListScope.islandGuideItems(
             expanded = IslandGuideTopic.Facilities.name in expandedTopics,
             onToggle = { onToggleTopic(IslandGuideTopic.Facilities) },
         ) {
-            FacilitiesHoursContent(activeOrdinance = activeOrdinance)
+            FacilitiesHoursContent(
+                activeOrdinance = activeOrdinance,
+                currentHour = currentHour,
+                onOpenHarvsPlaza = { onExpandTopic(IslandGuideTopic.HarvsPlaza) },
+            )
+        }
+    }
+
+    item(key = "ig_topic_harvs_plaza") {
+        val harvLive = harvsPlazaLiveStatus(currentHour)
+        IslandGuideAccordionCard(
+            title = stringResource(R.string.islanders_guide_harv_title),
+            badge = stringResource(harvLive.statusBadgeRes),
+            badgeTone = if (harvLive.openCount > 0) AcnhTagTone.Positive else AcnhTagTone.Neutral,
+            expanded = IslandGuideTopic.HarvsPlaza.name in expandedTopics,
+            onToggle = { onToggleTopic(IslandGuideTopic.HarvsPlaza) },
+        ) {
+            HarvsPlazaContent(
+                currentHour = currentHour,
+                activeNpcsByNameEn = activeNpcsByNameEn,
+                onOpenNpcDetail = onOpenNpcDetail,
+            )
         }
     }
 
@@ -282,7 +312,11 @@ private fun OrdinancesTopicContent(
 }
 
 @Composable
-private fun FacilitiesHoursContent(activeOrdinance: IslandOrdinance) {
+private fun FacilitiesHoursContent(
+    activeOrdinance: IslandOrdinance,
+    currentHour: Int,
+    onOpenHarvsPlaza: () -> Unit,
+) {
     val nooksHours = when (activeOrdinance) {
         IslandOrdinance.EarlyBird -> "07:00 – 22:00"
         IslandOrdinance.NightOwl -> "08:00 – 23:00"
@@ -294,6 +328,7 @@ private fun FacilitiesHoursContent(activeOrdinance: IslandOrdinance) {
         else -> "09:00 – 21:00"
     }
     val shifted = activeOrdinance.scheduleOffsetHours != 0
+    val harvLive = harvsPlazaLiveStatus(currentHour)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FacilityHoursRow(
@@ -301,12 +336,14 @@ private fun FacilitiesHoursContent(activeOrdinance: IslandOrdinance) {
             hours = nooksHours,
             note = stringResource(R.string.islanders_guide_hours_nooks_note),
             highlight = shifted,
+            ordinanceBadge = activeOrdinance.takeIf { shifted },
         )
         FacilityHoursRow(
             name = stringResource(R.string.islanders_guide_hours_ables_name),
             hours = ablesHours,
             note = stringResource(R.string.islanders_guide_hours_ables_note),
             highlight = shifted,
+            ordinanceBadge = activeOrdinance.takeIf { shifted },
         )
         FacilityHoursRow(
             name = stringResource(R.string.islanders_guide_hours_24h_name),
@@ -316,9 +353,10 @@ private fun FacilitiesHoursContent(activeOrdinance: IslandOrdinance) {
         )
         FacilityHoursRow(
             name = stringResource(R.string.islanders_guide_hours_harv_name),
-            hours = stringResource(R.string.islanders_guide_hours_harv_time),
-            note = stringResource(R.string.islanders_guide_hours_harv_note),
-            highlight = false,
+            hours = stringResource(harvLive.statusBadgeRes),
+            note = stringResource(harvLive.summaryNoteRes),
+            highlight = harvLive.openCount > 0,
+            onClick = onOpenHarvsPlaza,
         )
     }
 }
@@ -329,11 +367,23 @@ private fun FacilityHoursRow(
     hours: String,
     note: String,
     highlight: Boolean,
+    ordinanceBadge: IslandOrdinance? = null,
+    onClick: (() -> Unit)? = null,
 ) {
     Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier
+                },
+            ),
     ) {
         Column(
             modifier = Modifier.padding(10.dp),
@@ -341,7 +391,7 @@ private fun FacilityHoursRow(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -350,7 +400,15 @@ private fun FacilityHoursRow(
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                if (ordinanceBadge != null) {
+                    AcnhOrdinanceBookmarkTag(
+                        ordinance = ordinanceBadge,
+                        shortLabel = true,
+                    )
+                }
                 AcnhStatusTag(
                     text = hours,
                     tone = if (highlight) AcnhTagTone.Positive else AcnhTagTone.Accent,
@@ -361,6 +419,338 @@ private fun FacilityHoursRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+private data class HarvsPlazaLiveStatus(
+    val openCount: Int,
+    @get:StringRes val statusBadgeRes: Int,
+    @get:StringRes val summaryNoteRes: Int,
+)
+
+private fun harvsPlazaLiveStatus(currentHour: Int): HarvsPlazaLiveStatus = when (currentHour) {
+    in 5..22 -> HarvsPlazaLiveStatus(
+        openCount = 7,
+        statusBadgeRes = R.string.islanders_guide_hours_harv_status_all_open,
+        summaryNoteRes = R.string.islanders_guide_hours_harv_note_all_open,
+    )
+    23 -> HarvsPlazaLiveStatus(
+        openCount = 5,
+        statusBadgeRes = R.string.islanders_guide_hours_harv_status_late_evening,
+        summaryNoteRes = R.string.islanders_guide_hours_harv_note_late_evening,
+    )
+    0 -> HarvsPlazaLiveStatus(
+        openCount = 2,
+        statusBadgeRes = R.string.islanders_guide_hours_harv_status_midnight,
+        summaryNoteRes = R.string.islanders_guide_hours_harv_note_midnight,
+    )
+    else -> HarvsPlazaLiveStatus(
+        openCount = 0,
+        statusBadgeRes = R.string.islanders_guide_hours_harv_status_closed,
+        summaryNoteRes = R.string.islanders_guide_hours_harv_note_closed,
+    )
+}
+
+private data class HarvVendorSpec(
+    val npcNameEn: String,
+    val secondaryNpcNameEn: String? = null,
+    @get:StringRes val nameRes: Int,
+    @get:StringRes val descRes: Int,
+    val priorityUnlock: Boolean = false,
+)
+
+@Composable
+private fun HarvsPlazaContent(
+    currentHour: Int,
+    activeNpcsByNameEn: Map<String, Npc>,
+    onOpenNpcDetail: (Npc) -> Unit,
+) {
+    val openUntil23 = currentHour in 5..22
+    val openUntil24 = currentHour in 5..23
+    val openUntil01 = currentHour in 5..23 || currentHour == 0
+
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            listOf(
+                R.string.islanders_guide_harv_rule_access,
+                R.string.islanders_guide_harv_rule_unlock,
+                R.string.islanders_guide_harv_rule_refresh,
+            ).forEach { ruleRes ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Text(
+                        text = "•",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = stringResource(ruleRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+
+    HarvVendorGroup(
+        headerRes = R.string.islanders_guide_harv_group_23,
+        isOpen = openUntil23,
+        vendors = listOf(
+            HarvVendorSpec(
+                npcNameEn = "Leif",
+                nameRes = R.string.islanders_guide_harv_leif_name,
+                descRes = R.string.islanders_guide_harv_leif_desc,
+            ),
+            HarvVendorSpec(
+                npcNameEn = "Tortimer",
+                nameRes = R.string.islanders_guide_harv_tortimer_name,
+                descRes = R.string.islanders_guide_harv_tortimer_desc,
+            ),
+        ),
+        activeNpcsByNameEn = activeNpcsByNameEn,
+        onOpenNpcDetail = onOpenNpcDetail,
+    )
+
+    HarvVendorGroup(
+        headerRes = R.string.islanders_guide_harv_group_24,
+        isOpen = openUntil24,
+        vendors = listOf(
+            HarvVendorSpec(
+                npcNameEn = "Cyrus",
+                secondaryNpcNameEn = "Reese",
+                nameRes = R.string.islanders_guide_harv_cyrus_name,
+                descRes = R.string.islanders_guide_harv_cyrus_desc,
+                priorityUnlock = true,
+            ),
+            HarvVendorSpec(
+                npcNameEn = "Saharah",
+                nameRes = R.string.islanders_guide_harv_saharah_name,
+                descRes = R.string.islanders_guide_harv_saharah_desc,
+            ),
+            HarvVendorSpec(
+                npcNameEn = "Kicks",
+                nameRes = R.string.islanders_guide_harv_kicks_name,
+                descRes = R.string.islanders_guide_harv_kicks_desc,
+            ),
+        ),
+        activeNpcsByNameEn = activeNpcsByNameEn,
+        onOpenNpcDetail = onOpenNpcDetail,
+    )
+
+    HarvVendorGroup(
+        headerRes = R.string.islanders_guide_harv_group_01,
+        isOpen = openUntil01,
+        vendors = listOf(
+            HarvVendorSpec(
+                npcNameEn = "Redd",
+                nameRes = R.string.islanders_guide_harv_redd_name,
+                descRes = R.string.islanders_guide_harv_redd_desc,
+            ),
+            HarvVendorSpec(
+                npcNameEn = "Katrina",
+                nameRes = R.string.islanders_guide_harv_katrina_name,
+                descRes = R.string.islanders_guide_harv_katrina_desc,
+            ),
+        ),
+        activeNpcsByNameEn = activeNpcsByNameEn,
+        onOpenNpcDetail = onOpenNpcDetail,
+    )
+
+    val harrietNpc = activeNpcsByNameEn["harriet"]
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (harrietNpc != null) {
+                    Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button) { onOpenNpcDetail(harrietNpc) }
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (harrietNpc != null) {
+                AcnhAssetImage(
+                    assetPath = harrietNpc.icon,
+                    contentDescription = harrietNpc.name,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(10.dp)),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.islanders_guide_harv_harriet_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    AcnhStatusTag(
+                        text = stringResource(R.string.islanders_guide_harv_harriet_badge),
+                        tone = AcnhTagTone.Positive,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.islanders_guide_harv_harriet_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HarvVendorGroup(
+    @StringRes headerRes: Int,
+    isOpen: Boolean,
+    vendors: List<HarvVendorSpec>,
+    activeNpcsByNameEn: Map<String, Npc>,
+    onOpenNpcDetail: (Npc) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isOpen) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
+                    modifier = Modifier.size(7.dp),
+                ) {}
+                Text(
+                    text = stringResource(headerRes),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            AcnhStatusTag(
+                text = stringResource(
+                    if (isOpen) {
+                        R.string.islanders_guide_harv_vendor_open
+                    } else {
+                        R.string.islanders_guide_harv_vendor_closed
+                    },
+                ),
+                tone = if (isOpen) AcnhTagTone.Positive else AcnhTagTone.Neutral,
+            )
+        }
+
+        vendors.forEach { spec ->
+            val primaryNpc = activeNpcsByNameEn[spec.npcNameEn.lowercase()]
+            val secondaryNpc = spec.secondaryNpcNameEn?.let { activeNpcsByNameEn[it.lowercase()] }
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (primaryNpc != null) {
+                            Modifier
+                                .clip(MaterialTheme.shapes.small)
+                                .clickable(role = Role.Button) { onOpenNpcDetail(primaryNpc) }
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (primaryNpc != null) {
+                        AcnhAssetImage(
+                            assetPath = primaryNpc.icon,
+                            contentDescription = primaryNpc.name,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp)),
+                        )
+                    }
+                    if (secondaryNpc != null) {
+                        AcnhAssetImage(
+                            assetPath = secondaryNpc.icon,
+                            contentDescription = secondaryNpc.name,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp)),
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(spec.nameRes),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (spec.priorityUnlock) {
+                                AcnhStatusTag(
+                                    text = stringResource(R.string.islanders_guide_harv_vendor_priority),
+                                    tone = AcnhTagTone.Accent,
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(spec.descRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         }
     }
 }

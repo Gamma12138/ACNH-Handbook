@@ -38,6 +38,8 @@ import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkTag
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.domain.islanders.IslandRatingInput
+import com.devil.acnhandbook.domain.islanders.IslandRatingResult
 import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Npc
 
@@ -57,6 +59,10 @@ internal fun LazyListScope.islandGuideItems(
     isabelleNpc: Npc?,
     activeNpcsByNameEn: Map<String, Npc>,
     expandedTopics: Set<String>,
+    ratingInput: IslandRatingInput,
+    ratingResult: IslandRatingResult,
+    markedResidentsCount: Int,
+    onRatingInputChange: (IslandRatingInput) -> Unit,
     onToggleTopic: (IslandGuideTopic) -> Unit,
     onExpandTopic: (IslandGuideTopic) -> Unit,
     onSelectOrdinance: (IslandOrdinance) -> Unit,
@@ -157,10 +163,21 @@ internal fun LazyListScope.islandGuideItems(
     item(key = "ig_topic_five_star") {
         IslandGuideAccordionCard(
             title = stringResource(R.string.islanders_guide_five_star_title),
+            badge = stringResource(R.string.islanders_rating_badge_stars, ratingResult.stars),
+            badgeTone = when {
+                ratingResult.stars == 5 -> AcnhTagTone.Positive
+                ratingResult.activeBlockers.isNotEmpty() || ratingResult.villagerCapStar != null -> AcnhTagTone.Caution
+                else -> AcnhTagTone.Accent
+            },
             expanded = IslandGuideTopic.FiveStar.name in expandedTopics,
             onToggle = { onToggleTopic(IslandGuideTopic.FiveStar) },
         ) {
-            FiveStarEvalContent()
+            IslandRatingCalculatorContent(
+                input = ratingInput,
+                result = ratingResult,
+                markedResidentsCount = markedResidentsCount,
+                onInputChange = onRatingInputChange,
+            )
         }
     }
 
@@ -834,75 +851,6 @@ private fun KatrinaFortunesContent() {
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FiveStarEvalContent() {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier.padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.islanders_guide_five_star_threshold_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.islanders_guide_five_star_threshold_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-    Text(
-        text = stringResource(R.string.islanders_guide_five_star_blockers_title),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
-    val blockers = listOf(
-        R.string.islanders_guide_five_star_blocker_1_tag to R.string.islanders_guide_five_star_blocker_1_body,
-        R.string.islanders_guide_five_star_blocker_2_tag to R.string.islanders_guide_five_star_blocker_2_body,
-        R.string.islanders_guide_five_star_blocker_3_tag to R.string.islanders_guide_five_star_blocker_3_body,
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        blockers.forEach { (tagRes, bodyRes) ->
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                AcnhStatusTag(
-                    text = stringResource(tagRes),
-                    tone = AcnhTagTone.Caution,
-                )
-                Text(
-                    text = stringResource(bodyRes),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = stringResource(R.string.islanders_guide_five_star_reward),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(10.dp),
-        )
     }
 }
 

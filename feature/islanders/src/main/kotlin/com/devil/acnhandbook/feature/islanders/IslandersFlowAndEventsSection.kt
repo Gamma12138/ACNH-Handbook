@@ -69,6 +69,8 @@ import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.EventCalendar
 import com.devil.acnhandbook.domain.islanders.EventStatus
+import com.devil.acnhandbook.domain.islanders.IslandRatingCalculator
+import com.devil.acnhandbook.domain.islanders.IslandRatingInput
 import com.devil.acnhandbook.domain.islanders.VillagerSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Festival
@@ -113,6 +115,16 @@ internal fun FlowsTabContent(
                 IslandGuideTopic.Facilities.name,
             ),
         )
+    }
+    var ratingInput by rememberSaveable(stateSaver = IslandRatingInputSaver) {
+        mutableStateOf(
+            IslandRatingCalculator.presetThreeStar(
+                villagers = state.residentVillagers.size.coerceAtLeast(8),
+            ),
+        )
+    }
+    val ratingResult = remember(ratingInput) {
+        IslandRatingCalculator.evaluate(ratingInput)
     }
     LaunchedEffect(pendingFocusGuideTopic, state.options.flowMode) {
         val targetName = pendingFocusGuideTopic ?: return@LaunchedEffect
@@ -535,6 +547,10 @@ internal fun FlowsTabContent(
                         isabelleNpc = isabelleNpc,
                         activeNpcsByNameEn = activeNpcsByNameEn,
                         expandedTopics = expandedGuideTopics,
+                        ratingInput = ratingInput,
+                        ratingResult = ratingResult,
+                        markedResidentsCount = state.residentVillagers.size,
+                        onRatingInputChange = { ratingInput = it },
                         onToggleTopic = { topic ->
                             val key = topic.name
                             expandedGuideTopics = if (key in expandedGuideTopics) {

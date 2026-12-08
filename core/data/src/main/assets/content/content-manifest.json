@@ -39,7 +39,7 @@
         "phenotypes.json": "sha256-93dc363e572d6670ccd8727094fef1d693a39c0afb00446f8547c793f2e249f0",
         "scientific-names.json": "sha256-4e305658a985778e03db65c2f4ebbb692fc6f8510734b7fbf07bafd08f7502ae",
         "songs.json": "sha256-df5aec55b65126194e7472b060929d50268a3493d5bed53bcd64b9e3b1fda153",
-        "villager-flow.json": "sha256-12f6b1f63959266d98e717750a58245f5c085a3aec163eb5b6428bce142817a7",
+        "villager-flow.json": "sha256-1b3292bf6b6ca6da82e2ce5597be7d5379d508274a1b077e2ac8147b853b8ef8",
         "villager-meta.json": "sha256-ab55f02b98f9ddea26be116d3a4b22356c285ded1a24d3dd65219290bd541a41",
         "villagers.json": "sha256-77a5b99c7fcdd67df84e0ad05c845984349e4e1630a4e95443db4c02251c41e0"
     }

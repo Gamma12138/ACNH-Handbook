@@ -56,6 +56,7 @@ import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
+import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
@@ -65,6 +66,7 @@ import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.EventCalendar
 import com.devil.acnhandbook.domain.islanders.EventStatus
+import com.devil.acnhandbook.domain.islanders.VillagerSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Festival
 import com.devil.acnhandbook.model.Npc
@@ -87,8 +89,23 @@ internal fun FlowsTabContent(
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
     val activeNpcsById = remember(state.allActiveNpcs) { state.allActiveNpcs.associateBy { it.id } }
-    val caseVillager = remember(state.allVillagers, state.villagerFlow.caseVillagerId) {
-        state.allVillagers.firstOrNull { it.id == state.villagerFlow.caseVillagerId }
+    var manualCaseVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
+    val dailyCaseVillager = remember(
+        state.allVillagers,
+        state.residentVillagers,
+        state.today,
+        state.villagerFlow.caseVillagerId,
+    ) {
+        VillagerFlowCasePicker.pickDaily(
+            allVillagers = state.allVillagers,
+            residentIds = state.residentVillagers,
+            today = state.today,
+            fallbackId = state.villagerFlow.caseVillagerId,
+        )
+    }
+    val caseVillager = remember(state.allVillagers, manualCaseVillagerId, dailyCaseVillager) {
+        manualCaseVillagerId?.let { id -> state.allVillagers.firstOrNull { it.id == id } }
+            ?: dailyCaseVillager
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -147,12 +164,19 @@ internal fun FlowsTabContent(
 
                 if (caseVillager != null) {
                     item(key = "vf_case_villager") {
+                        val isResident = caseVillager.id in state.residentVillagers
+                        val colorsLabel = remember(caseVillager.colors) {
+                            VillagerFlowCasePicker.formatDistinctList(caseVillager.colors)
+                        }
+                        val stylesLabel = remember(caseVillager.styles) {
+                            VillagerFlowCasePicker.formatDistinctList(caseVillager.styles)
+                        }
                         AcnhCard(
                             onClick = { onOpenVillagerDetail(caseVillager) },
                             cornerRadius = 16.dp,
                         ) {
                             Row(
-                                modifier = Modifier.padding(14.dp),
+                                modifier = Modifier.padding(start = 14.dp, top = 12.dp, bottom = 12.dp, end = 6.dp),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -175,8 +199,14 @@ internal fun FlowsTabContent(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     AcnhStatusTag(
-                                        text = stringResource(R.string.islanders_flow_case_tag),
-                                        tone = AcnhTagTone.Accent,
+                                        text = stringResource(
+                                            if (isResident) {
+                                                R.string.islanders_flow_case_tag_resident
+                                            } else {
+                                                R.string.islanders_flow_case_tag
+                                            },
+                                        ),
+                                        tone = if (isResident) AcnhTagTone.Positive else AcnhTagTone.Accent,
                                     )
                                     Text(
                                         text = caseVillager.nameEn
@@ -185,16 +215,37 @@ internal fun FlowsTabContent(
                                             ?: caseVillager.name,
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
                                         text = stringResource(
                                             R.string.islanders_flow_case_likes,
-                                            caseVillager.colors.joinToString("/"),
-                                            caseVillager.styles.joinToString("/"),
+                                            colorsLabel,
+                                            stylesLabel,
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                }
+                                if (state.allVillagers.size > 1) {
+                                    AcnhIconButton(
+                                        onClick = {
+                                            VillagerFlowCasePicker.pickNextRandom(
+                                                allVillagers = state.allVillagers,
+                                                currentId = caseVillager.id,
+                                            )?.let { next ->
+                                                manualCaseVillagerId = next.id
+                                            }
+                                        },
+                                    ) {
+                                        Icon(
+                                            imageVector = AcnhIcons.Shuffle,
+                                            contentDescription = stringResource(R.string.islanders_flow_case_shuffle),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -263,7 +314,12 @@ internal fun FlowsTabContent(
                                     }
                                 }
                             }
-                            phase.caseNote?.let { note ->
+                            val dynamicCaseNote = resolveDynamicCaseNote(
+                                phaseId = phase.id,
+                                fallbackNote = phase.caseNote,
+                                caseVillager = caseVillager,
+                            )
+                            dynamicCaseNote?.let { note ->
                                 Surface(
                                     shape = MaterialTheme.shapes.small,
                                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
@@ -1737,5 +1793,68 @@ private fun parseCautionRule(index: Int, raw: String): CautionRule = when (index
             labelRes = R.string.islanders_caution_generic_label,
             detail = raw,
         )
+    }
+}
+
+@Composable
+private fun resolveDynamicCaseNote(
+    phaseId: String,
+    fallbackNote: String?,
+    caseVillager: Villager?,
+): String? {
+    val villager = caseVillager ?: return fallbackNote
+    val name = villager.name
+    val personality = villager.personality?.takeIf { it.isNotBlank() }
+        ?: villager.personalityEn?.takeIf { it.isNotBlank() }
+    return when (phaseId) {
+        "arrival" -> {
+            if (personality == null) {
+                fallbackNote
+            } else {
+                val resId = when (VillagerFlowCasePicker.arrivalRoute(villager)) {
+                    VillagerArrivalRoute.SanrioAmiibo -> R.string.islanders_flow_case_arrival_sanrio
+                    VillagerArrivalRoute.Starter -> R.string.islanders_flow_case_arrival_starter
+                    VillagerArrivalRoute.EarlyPlots -> R.string.islanders_flow_case_arrival_early_plots
+                    VillagerArrivalRoute.FirstCampsite -> R.string.islanders_flow_case_arrival_campsite
+                    VillagerArrivalRoute.LaterInvite -> R.string.islanders_flow_case_arrival_later
+                }
+                stringResource(resId, name, personality)
+            }
+        }
+        "greeting" -> {
+            val schedule = VillagerSchedule.forPersonality(villager.personalityEn)
+            if (schedule != null) {
+                val range = stringResource(
+                    if (schedule.crossesMidnight) {
+                        R.string.islanders_detail_schedule_next_day
+                    } else {
+                        R.string.islanders_detail_schedule_same_day
+                    },
+                    schedule.formatWake24h(),
+                    schedule.formatSleep24h(),
+                )
+                stringResource(R.string.islanders_flow_case_greeting, name, range)
+            } else {
+                fallbackNote
+            }
+        }
+        "gifts" -> {
+            val separator = when (currentUiLocale().language.lowercase(Locale.ROOT)) {
+                "zh" -> "、"
+                "ja" -> "・"
+                else -> " & "
+            }
+            val colors = VillagerFlowCasePicker.formatDistinctList(villager.colors, separator)
+            val styles = VillagerFlowCasePicker.formatDistinctList(villager.styles, separator)
+            val song = villager.favoriteSong?.takeIf { it.isNotBlank() }
+            if (colors.isNotEmpty() && styles.isNotEmpty() && song != null) {
+                stringResource(R.string.islanders_flow_case_gifts, name, colors, styles, song)
+            } else {
+                fallbackNote
+            }
+        }
+        "favors" -> stringResource(R.string.islanders_flow_case_favors, name)
+        "photo" -> stringResource(R.string.islanders_flow_case_photo, name)
+        else -> fallbackNote
     }
 }

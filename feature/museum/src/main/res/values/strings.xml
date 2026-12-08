@@ -53,7 +53,7 @@
     <string name="museum_critter_leaving_soon">Leaving Soon</string>
     <string name="museum_critter_shadow_prefix">Shadow: %1$s</string>
     <string name="museum_critter_month_active">%1$s %2$s</string>
-    <string name="museum_critter_month_inactive">%1$s Inactive</string>
+    <string name="museum_critter_month_inactive">Not in %1$s</string>
     <string name="museum_schedule_all_day">All day</string>
     <string name="museum_schedule_month_hour">%1$s %2$s</string>
     <string name="museum_hour_format">%1$02d:00</string>
@@ -110,7 +110,7 @@
     <string name="museum_art_detail_crop_label">Close-up</string>
     <string name="museum_art_clue_title">How to Spot the Fake</string>
     <string name="museum_art_clue_always_real">This piece has no fake version in the game—safe to buy and donate anytime.</string>
-    <string name="museum_art_fake_variants_note">Note: This piece has %1$d fake visual variations.</string>
+    <string name="museum_art_fake_variants_note">Note: This piece has %1$d different fake versions.</string>
     <string name="museum_art_original_title">Real-World Artwork</string>
     <string name="museum_unknown">Unknown</string>
     <string name="museum_art_artist_unknown">Artist unknown</string>

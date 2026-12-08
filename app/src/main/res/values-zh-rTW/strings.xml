@@ -10,7 +10,7 @@
     <string name="action_back">返回</string>
 
     <string name="widget_today_label">今日島務</string>
-    <string name="widget_today_description">顯示今日生日、現居鄰居與此刻可抓未捐生物提醒</string>
+    <string name="widget_today_description">顯示今日生日、現居鄰居，以及目前可抓的未捐生物提醒</string>
     <string name="widget_today_title">動森今日島務</string>
     <string name="widget_resident_badge">現居 %1$d/10</string>
     <string name="widget_birthday_none">近期無鄰居生日</string>
@@ -18,12 +18,12 @@
     <string name="widget_birthday_villager_today">今天是 %1$s 生日</string>
     <string name="widget_birthday_player_in">%1$d 天後是你的生日</string>
     <string name="widget_birthday_villager_in">%1$d 天後 %2$s 生日</string>
-    <string name="widget_critters_leaving">可抓 %1$d 未捐 · 下月離開 %2$d</string>
+    <string name="widget_critters_leaving">可抓未捐 %1$d 種 · 下月離開 %2$d 種</string>
     <string name="widget_critters_now">此刻可抓 %1$d 種未捐生物</string>
     <string name="widget_event_today">今日活動：%1$s</string>
     <string name="widget_summary_bottom">博物館 %1$d/%2$d · 料理 %3$d/%4$d</string>
     <string name="widget_fallback_birthday">點按查看今日生日與送禮</string>
-    <string name="widget_fallback_critters">離線生物出沒與島嶼進度</string>
+    <string name="widget_fallback_critters">離線查看生物出沒與島嶼進度</string>
     <string name="widget_fallback_bottom">開啟應用程式查看完整圖鑑</string>
 
     <string name="hemisphere_north">北半球</string>
@@ -48,8 +48,8 @@
     <string name="settings_dynamic_color_md3_summary">擷取目前系統桌布色系，關閉後恢復預設動森綠主題</string>
     <string name="settings_design_style">介面風格</string>
     <string name="settings_style_active">目前使用</string>
-    <string name="settings_style_reserved">介面預留</string>
-    <string name="settings_style_fallback_notice">已選擇 %1$s 風格介面，目前暫以 Material Design 3 相容呈現</string>
+    <string name="settings_style_reserved">預留風格</string>
+    <string name="settings_style_fallback_notice">已選擇 %1$s 風格，目前暫以 Material Design 3 相容呈現</string>
 
     <string name="settings_section_island">小島與玩家偏好</string>
     <string name="settings_hemisphere">所在半球</string>
@@ -74,7 +74,7 @@
     <string name="settings_ordinance_early_bird_sub">島民作息與商店開門整體提前 1 小時</string>
     <string name="settings_ordinance_night_owl">夜貓子條例</string>
     <string name="settings_ordinance_night_owl_sub">島民作息與商店打烊整體延後 1 小時</string>
-    <string name="settings_ordinance_beautiful">美麗島嶼條例</string>
+    <string name="settings_ordinance_beautiful">美麗島條例</string>
     <string name="settings_ordinance_beautiful_sub">雜草減緩、無蟑螂與水體垃圾，島民更常澆花促繁殖</string>
     <string name="settings_ordinance_bell_boom">景氣條例</string>
     <string name="settings_ordinance_bell_boom_sub">商店買價與收購價上調 20%（大頭菜除外）</string>
@@ -106,7 +106,7 @@
     <string name="settings_reset_summary">清空博物館、唱片、島民、料理食譜、花卉進度、大頭菜報價、好感度、生日與島嶼條例，並重設為北半球</string>
     <string name="settings_reset_button">清空資料</string>
     <string name="settings_reset_dialog_title">確定要從頭開始嗎</string>
-    <string name="settings_reset_dialog_summary">此操作將清空博物館捐贈、K.K. 唱片收集、島民與 NPC 相遇及照片記錄、料理食譜已學會記錄、花卉培育進度、大頭菜報價、玩家生日、島嶼條例與好感度模擬記錄，並將半球重設為北半球；清空後無法復原，建議先於上方匯出 JSON 備份</string>
+    <string name="settings_reset_dialog_summary">此操作將清空博物館捐贈、K.K. 唱片收集、島民與 NPC 相遇及照片記錄、已學會的料理食譜、花卉培育進度、大頭菜報價、玩家生日、島嶼條例與好感度模擬記錄，並將半球重設為北半球；清空後無法復原，建議先於上方匯出 JSON 備份</string>
     <string name="settings_reset_dialog_confirm">確認從頭開始</string>
     <string name="settings_dialog_cancel">取消</string>
 
@@ -116,7 +116,7 @@
     <string name="settings_about_author_label">作者</string>
     <string name="settings_about_version_label">版本</string>
     <string name="settings_about_snapshot_label">資料快照</string>
-    <string name="settings_about_footer">內建 %1$d 種生物、%2$d 件藝術品、%3$d 件化石、%4$d 張唱片、%5$d 位島民與 %6$d 道料理食譜；全離線運作且零網路權限，進度僅儲存在本機 DataStore</string>
+    <string name="settings_about_footer">內建 %1$d 種生物、%2$d 件藝術品、%3$d 件化石、%4$d 張唱片、%5$d 位島民與 %6$d 道料理食譜；全離線運作且零網路權限，進度僅儲存在本機</string>
     <string name="settings_dismiss_feedback">關閉提示</string>
 
     <string name="feedback_birthday_saved">已儲存玩家生日：%1$s</string>
@@ -134,7 +134,7 @@
     <string name="feedback_copy_fail">複製%1$s備份失敗</string>
     <string name="feedback_clipboard_empty">剪貼簿中沒有可匯入的 JSON 內容</string>
     <string name="feedback_clipboard_import_fail">無法辨識剪貼簿中的%1$s JSON 內容</string>
-    <string name="feedback_import_ok">已成功還原%1$s收集進度</string>
+    <string name="feedback_import_ok">已成功還原%1$s記錄</string>
 
     <string name="share_header">動森小手冊進度概覽 (%1$s)</string>
     <string name="share_museum">博物館：%1$d / %2$d（生物 %3$d/%4$d · 藝術品 %5$d/%6$d · 化石 %7$d/%8$d）</string>
@@ -143,13 +143,13 @@
     <string name="share_cooking">料理食譜：已學會 %1$d / %2$d</string>
     <string name="share_birthday">玩家生日：%1$s</string>
 
-    <string name="help_footer">離線資料快照：%1$s · 全本地運作，無需網路權限</string>
+    <string name="help_footer">離線資料快照：%1$s · 完全離線運作，無需網路權限</string>
     <string name="help_flowers_title">花卉培育與配種說明</string>
     <string name="help_flowers_summary">涵蓋動森全部 8 種花卉的培育路線、商店種子基因與孟德爾雙親配種機率計算機</string>
     <string name="help_flowers_tip1_h">培育路線</string>
     <string name="help_flowers_tip1_b">選擇目標花色即可查看自商店種子出發的逐代雜交路徑與各步機率，點選「試算此步」即可帶入計算機</string>
     <string name="help_flowers_tip2_h">配種計算</string>
-    <string name="help_flowers_tip2_b">點按親本卡片可選擇商店種子、已培育的中間代數或「未知來源」，未知來源會自動計算最小到最大機率區間</string>
+    <string name="help_flowers_tip2_b">點按親本卡片可選擇商店種子、已培育的中間代花卉或「未知來源」，未知來源會自動計算最小到最大機率區間</string>
     <string name="help_flowers_tip3_h">培育指南</string>
     <string name="help_flowers_tip3_b">收錄種子袋基因、Aa × Aa 遺傳方格、成對隔離種植、複製繁殖與機率判讀說明</string>
 
@@ -165,7 +165,7 @@
     <string name="help_islanders_title">小島說明</string>
     <string name="help_islanders_summary">涵蓋 417 位島民、52 位 NPC、19 位非常駐 NPC 檔案、好感與解鎖流程、節日日曆與生日記錄</string>
     <string name="help_islanders_tip1_h">獨立進度</string>
-    <string name="help_islanders_tip1_b">島民、NPC（46 位含照片）與 15 位可透過 amiibo 邀請的歷代 NPC 分開記錄「相遇」與「照片」</string>
+    <string name="help_islanders_tip1_b">島民、NPC（46 位含照片）與 15 位可透過 amiibo 邀請的非常駐 NPC 分開記錄「相遇」與「照片」</string>
     <string name="help_islanders_tip2_h">好感與解鎖</string>
     <string name="help_islanders_tip2_b">流程頁內建 0–255 好感度與照片機率模擬器，以及本體、免費更新與 DLC 解鎖路線</string>
     <string name="help_islanders_tip3_h">日曆與生日</string>
@@ -174,14 +174,14 @@
     <string name="help_songs_title">K.K. 唱片說明</string>
     <string name="help_songs_summary">收錄 107 張 K.K. 唱片圖鑑、旋轉黑膠唱盤詳情與已擁有收集管理</string>
     <string name="help_songs_tip1_h">篩選與探索</string>
-    <string name="help_songs_tip1_b">支援搜尋歌名、篩選已擁有／未擁有與週六心情分類、依時長排序及「隨機金曲」抽歌</string>
+    <string name="help_songs_tip1_b">支援搜尋歌名、篩選已擁有／未擁有與週六心情分類、依長度排序及「隨機金曲」抽歌</string>
     <string name="help_songs_tip2_h">島民偏好</string>
     <string name="help_songs_tip2_b">點按任意唱片展開黑膠唱盤詳情，查看喜愛該曲的島民名單並一鍵標記擁有</string>
 
     <string name="help_cooking_title">料理與食材說明</string>
     <string name="help_cooking_summary">收錄 141 道料理食譜、42 種分類食材圖鑑與冰箱現有食材反查配對</string>
-    <string name="help_cooking_tip1_h">批量換算</string>
-    <string name="help_cooking_tip1_b">點按任意料理開啟食材清單，支援 1–20 份批量加減換算總售價與用料</string>
+    <string name="help_cooking_tip1_h">批次換算</string>
+    <string name="help_cooking_tip1_b">點按任意料理開啟食材清單，支援 1–20 份批次加減換算總售價與用料</string>
     <string name="help_cooking_tip2_h">冰箱反查</string>
     <string name="help_cooking_tip2_b">在「冰箱反查」勾選手邊食材，立刻篩選出「材料齊全可製作」與「僅缺 1 種材料」的料理</string>
 
@@ -213,8 +213,8 @@
     <string name="save_field_residents">現居島民</string>
     <string name="save_field_villagers_met">島民相遇</string>
     <string name="save_field_villagers_photos">島民照片</string>
-    <string name="save_field_npcs_met">固定 NPC 相遇</string>
-    <string name="save_field_npcs_photos">固定 NPC 照片</string>
+    <string name="save_field_npcs_met">NPC 相遇</string>
+    <string name="save_field_npcs_photos">NPC 照片</string>
     <string name="save_field_archive_met">歷代 NPC 相遇</string>
     <string name="save_field_archive_photos">歷代 NPC 照片</string>
     <string name="save_field_recipes">料理食譜</string>

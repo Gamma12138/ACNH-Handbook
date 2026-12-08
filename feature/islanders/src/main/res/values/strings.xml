@@ -136,7 +136,7 @@
     <string name="islanders_gift_colors_prefix">Colors: %1$s</string>
     <string name="islanders_gift_styles_prefix">Styles: %1$s</string>
     <string name="islanders_gift_any">Any</string>
-    <string name="islanders_gift_safe_hint">Safe gifts: wrapped non-native fruit (2+), large assessed fossils, or %1$s %2$s clothing.</string>
+    <string name="islanders_gift_safe_hint">Safe gifts: wrapped non-native fruit (2+), large assessed fossils, or %1$s / %2$s clothing.</string>
     <string name="islanders_critter_kind_fish">Fish</string>
     <string name="islanders_critter_kind_bug">Bug</string>
     <string name="islanders_critter_kind_sea">Sea</string>
@@ -201,7 +201,7 @@
     <string name="islanders_flow_case_arrival_campsite">%1$s is %2$s and can appear as your mandatory first Campsite visitor (#6)—or later via Mystery Islands, amiibo, or a friend\'s island.</string>
     <string name="islanders_flow_case_arrival_later">%1$s is %2$s and typically arrives from plot #7 onward via Mystery Islands, the Campsite, amiibo, or a friend\'s island.</string>
     <string name="islanders_flow_case_greeting">%1$s is usually awake %2$s. Stick to one daily chat for the first few days until gifting unlocks at 30 points.</string>
-    <string name="islanders_flow_case_gifts">%1$s loves %2$s colors, %3$s styles, and %4$s. Non-native fruit, large assessed fossils, or wall-mounted decor earn points without cluttering rooms.</string>
+    <string name="islanders_flow_case_gifts">%1$s loves %2$s colors, %3$s styles, and the song "%4$s". Non-native fruit, large assessed fossils, or wall-mounted decor earn points without cluttering rooms.</string>
     <string name="islanders_flow_case_favors">Chat first, then complete any favors %1$s asks for—they never conflict with daily gifting.</string>
     <string name="islanders_flow_case_photo">You can keep befriending %1$s after getting their photo—villagers can even gift duplicate photos later.</string>
     <string name="islanders_flow_gifts_title">Gift Point Bonuses</string>
@@ -481,7 +481,7 @@
     <string name="islanders_guide_five_star_blocker_2_tag">Trees &gt; 220</string>
     <string name="islanders_guide_five_star_blocker_2_body">Counts all fruit, hardwood, cedar, palm trees, and bamboo across the island.</string>
     <string name="islanders_guide_five_star_blocker_3_tag">Cluttered 8×8 grid</string>
-    <string name="islanders_guide_five_star_blocker_3_body">More than 45 tiles occupied within a single 8×8 block triggers a traffic penalty.</string>
+    <string name="islanders_guide_five_star_blocker_3_body">More than 45 tiles occupied within a single 8×8 block triggers a clutter penalty.</string>
     <string name="islanders_guide_five_star_reward">Reward: Unlocks the Golden Watering Can DIY from Isabelle and spawns rare Lily of the Valley flowers along south-facing cliffs.</string>
 
     <string name="islanders_guide_house_title">House Loans &amp; 2.0 Storage Upgrades</string>
@@ -509,7 +509,7 @@
     <string name="islanders_guide_tools_flimsy_title">Flimsy Tier</string>
     <string name="islanders_guide_tools_flimsy_body">Axe 40 · Shovel 40 · Watering Can 20 · Fishing Rod 10 · Net 10 uses.</string>
     <string name="islanders_guide_tools_regular_title">Standard / Nook\'s Cranny Tier</string>
-    <string name="islanders_guide_tools_regular_body">Stone &amp; Iron Axe 100 · Shovel 100 · Watering Can 60 · Fishing Rod 30 · Net 30 · Slingshot 20 uses.</string>
+    <string name="islanders_guide_tools_regular_body">Stone &amp; Regular Axe 100 · Shovel 100 · Watering Can 60 · Fishing Rod 30 · Net 30 · Slingshot 20 uses.</string>
     <string name="islanders_guide_tools_golden_title">Golden Tier</string>
     <string name="islanders_guide_tools_golden_body">Golden Axe / Shovel / Watering Can 200 · Golden Rod / Net 90 · Golden Slingshot 60 uses.</string>
     <string name="islanders_guide_tools_tip">Pro Tip: Recoloring a customizable standard tool with 1 Customization Kit completely resets its durability back to full (Flimsy and Golden tools cannot be customized).</string>

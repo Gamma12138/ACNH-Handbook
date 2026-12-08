@@ -16,10 +16,10 @@
     <string name="songs_heading_missing">待收集唱片</string>
     <string name="songs_count_summary">匹配 %1$d / %2$d 张</string>
     <string name="songs_empty_title">没有符合条件的唱片</string>
-    <string name="songs_empty_subtitle">试试清除搜索词或切换全部唱片浏览</string>
+    <string name="songs_empty_subtitle">试试清除搜索词，或切回全部唱片浏览</string>
     <string name="songs_empty_action">查看全部唱片</string>
     <string name="songs_batch_mark_owned">标为已拥有</string>
-    <string name="songs_batch_unmark_owned">取消拥有</string>
+    <string name="songs_batch_unmark_owned">标为未拥有</string>
     <string name="songs_random_pick">随机金曲</string>
     <string name="songs_mood_all">全部心情</string>
     <string name="songs_mood_all_count">全部心情 (%1$d)</string>
@@ -30,7 +30,7 @@
     <string name="songs_card_owned">已拥有</string>
     <string name="songs_card_missing">未拥有</string>
     <string name="songs_detail_duration">时长 %1$s</string>
-    <string name="songs_detail_shelved">已收录唱片架</string>
+    <string name="songs_detail_shelved">已收入唱片架</string>
     <string name="songs_detail_not_owned">尚未拥有</string>
     <string name="songs_detail_mood_title">周六点歌心情</string>
     <string name="songs_detail_obtain_title">获取方式</string>
@@ -38,7 +38,7 @@
     <string name="songs_vinyl_pause">暂停唱盘</string>
     <string name="songs_vinyl_spin">旋转唱盘</string>
     <string name="songs_detail_mark_owned">标为已拥有</string>
-    <string name="songs_spectrum_title">实况频谱 · %1$d 频段</string>
+    <string name="songs_spectrum_title">实时频谱 · %1$d 频段</string>
     <string name="songs_spectrum_loading">加载中</string>
     <string name="songs_spectrum_unavailable">暂无频谱数据</string>
     <string name="songs_spectrum_scrubbing">拖动预览</string>

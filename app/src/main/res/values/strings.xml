@@ -18,7 +18,7 @@
     <string name="widget_birthday_villager_today">Today is %1$s\'s birthday</string>
     <string name="widget_birthday_player_in">Your birthday in %1$d days</string>
     <string name="widget_birthday_villager_in">%2$s\'s birthday in %1$d days</string>
-    <string name="widget_critters_leaving">Catchable %1$d missing · Leaving %2$d</string>
+    <string name="widget_critters_leaving">%1$d uncollected now · %2$d leaving</string>
     <string name="widget_critters_now">%1$d un-donated critters catchable now</string>
     <string name="widget_event_today">Today: %1$s</string>
     <string name="widget_summary_bottom">Museum %1$d/%2$d · Recipes %3$d/%4$d</string>
@@ -49,7 +49,7 @@
     <string name="settings_design_style">Interface Style</string>
     <string name="settings_style_active">Active</string>
     <string name="settings_style_reserved">Reserved</string>
-    <string name="settings_style_fallback_notice">%1$s style hook selected; falling back to Material Design 3</string>
+    <string name="settings_style_fallback_notice">%1$s style is not yet available; using Material Design 3 for now</string>
 
     <string name="settings_section_island">Island &amp; Player</string>
     <string name="settings_hemisphere">Hemisphere</string>
@@ -116,7 +116,7 @@
     <string name="settings_about_author_label">Author</string>
     <string name="settings_about_version_label">Version</string>
     <string name="settings_about_snapshot_label">Data Snapshot</string>
-    <string name="settings_about_footer">Includes %1$d critters, %2$d artworks, %3$d fossils, %4$d K.K. songs, %5$d villagers, and %6$d cooking recipes. Runs 100%% offline with zero network permissions; progress stays in local DataStore.</string>
+    <string name="settings_about_footer">Includes %1$d critters, %2$d artworks, %3$d fossils, %4$d K.K. songs, %5$d villagers, and %6$d cooking recipes. Runs 100%% offline with zero network permissions; progress stays on your device.</string>
     <string name="settings_dismiss_feedback">Dismiss notice</string>
 
     <string name="feedback_birthday_saved">Saved player birthday: %1$s</string>
@@ -147,7 +147,7 @@
     <string name="help_flowers_title">Flower Breeding Help</string>
     <string name="help_flowers_summary">Covers breeding routes, shop seed genes, and a Mendelian cross calculator for all 8 ACNH flower species.</string>
     <string name="help_flowers_tip1_h">Breeding Routes</string>
-    <string name="help_flowers_tip1_b">Pick any target hybrid to view generation-by-generation steps and probabilities from shop seeds; tap Simulate Step to load it in the calculator.</string>
+    <string name="help_flowers_tip1_b">Pick any target hybrid to view generation-by-generation steps and probabilities from shop seeds; tap Test Step to load it in the calculator.</string>
     <string name="help_flowers_tip2_h">Cross Calculator</string>
     <string name="help_flowers_tip2_b">Tap either parent card to choose shop seeds, bred intermediates, or Unknown Source (which computes exact min–max probability ranges).</string>
     <string name="help_flowers_tip3_h">Breeding Guide</string>

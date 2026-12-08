@@ -84,7 +84,7 @@
 
     <string name="museum_hero_art_eyebrow">REDD\'S ART CATALOGUE</string>
     <string name="museum_hero_art_title">美術品コレクション</string>
-    <string name="museum_hero_art_subtitle">つねきちの本物を見極めて、美術館をコンプリート</string>
+    <string name="museum_hero_art_subtitle">本物の美術品を見極めて、美術館をコンプリート</string>
     <string name="museum_hero_redd_cd">つねきち</string>
     <string name="museum_hero_donated_progress">寄贈済み %1$d / %2$d</string>
 
@@ -141,5 +141,5 @@
 
     <string name="museum_action_donated_undo">博物館に寄贈済み（タップで解除）</string>
     <string name="museum_action_mark_donated">寄贈済みにする</string>
-    <string name="museum_bell_boom_tag" formatted="false">景気 +20%</string>
+    <string name="museum_bell_boom_tag" formatted="false">景気アップ +20%</string>
 </resources>

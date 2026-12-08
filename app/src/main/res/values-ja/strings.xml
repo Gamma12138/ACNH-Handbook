@@ -18,12 +18,12 @@
     <string name="widget_birthday_villager_today">今日は %1$s の誕生日</string>
     <string name="widget_birthday_player_in">あと %1$d 日であなたの誕生日</string>
     <string name="widget_birthday_villager_in">あと %1$d 日で %2$s の誕生日</string>
-    <string name="widget_critters_leaving">今捕獲可 %1$d 未寄贈 · 来月終了 %2$d</string>
+    <string name="widget_critters_leaving">今とれる未寄贈 %1$d種 · 今月終了 %2$d種</string>
     <string name="widget_critters_now">今捕まえられる未寄贈 %1$d 種</string>
     <string name="widget_event_today">開催中：%1$s</string>
     <string name="widget_summary_bottom">博物館 %1$d/%2$d · 料理 %3$d/%4$d</string>
     <string name="widget_fallback_birthday">タップして誕生日とギフトを確認</string>
-    <string name="widget_fallback_critters">オフライン生き物出現＆進行管理</string>
+    <string name="widget_fallback_critters">オフラインで生き物出現＆進行管理</string>
     <string name="widget_fallback_bottom">アプリを開いて図鑑を見る</string>
 
     <string name="hemisphere_north">北半球</string>
@@ -44,11 +44,11 @@
     <string name="settings_language_sub_ja">任天堂公式名称</string>
     <string name="settings_language_sub_en">英語（任天堂公式名称）</string>
     <string name="settings_dynamic_color">Material You ダイナミックカラー</string>
-    <string name="settings_dynamic_color_miuix_summary">Miuix スタイルでは HyperOS 固定配色を使用するため Material Design 3 時のみ有効です</string>
+    <string name="settings_dynamic_color_miuix_summary">Miuix スタイルでは HyperOS 固定配色を使用するため、Material Design 3 選択時のみ有効です</string>
     <string name="settings_dynamic_color_md3_summary">壁紙に合わせた配色を適用（オフで標準の島グリーンに戻ります）</string>
     <string name="settings_design_style">デザインスタイル</string>
     <string name="settings_style_active">適用中</string>
-    <string name="settings_style_reserved">予約枠</string>
+    <string name="settings_style_reserved">今後対応予定</string>
     <string name="settings_style_fallback_notice">%1$s スタイルが選択されています（Material Design 3 で互換表示中）</string>
 
     <string name="settings_section_island">島とプレイヤー設定</string>
@@ -67,12 +67,12 @@
     <string name="settings_birthday_day_header">日（全 %1$d 日）</string>
     <string name="settings_birthday_save_action">%1$s として保存</string>
     <string name="settings_ordinance">島の条例</string>
-    <string name="settings_ordinance_summary">早起き・眠らない島条例を住民の活動時間やお店の営業時間に自動反映します</string>
+    <string name="settings_ordinance_summary">朝活・夜活条例を住民の活動時間やお店の営業時間に自動反映します</string>
     <string name="settings_ordinance_none">なし（標準時間）</string>
     <string name="settings_ordinance_none_sub">通常の住民活動時間・営業時間・売買価格で表示</string>
-    <string name="settings_ordinance_early_bird">早起き条例</string>
+    <string name="settings_ordinance_early_bird">朝活条例</string>
     <string name="settings_ordinance_early_bird_sub">住民の起床・就寝とお店の開店が1時間早くなる</string>
-    <string name="settings_ordinance_night_owl">眠らない島条例</string>
+    <string name="settings_ordinance_night_owl">夜活条例</string>
     <string name="settings_ordinance_night_owl_sub">住民の起床・就寝とお店の閉店が1時間遅くなる</string>
     <string name="settings_ordinance_beautiful">美しい島条例</string>
     <string name="settings_ordinance_beautiful_sub">雑草・ゴキブリ・ゴミを抑制し、住民の水やりで花が増えやすくなる</string>
@@ -106,7 +106,7 @@
     <string name="settings_reset_summary">博物館・曲・住民・料理・花交配・カブ価・親密度・誕生日・島の条例をすべて初期化し北半球へ戻します</string>
     <string name="settings_reset_button">全データ削除</string>
     <string name="settings_reset_dialog_title">本当に初期化しますか？</string>
-    <string name="settings_reset_dialog_summary">博物館の寄贈、とたけけ曲、住民・NPCの記録、料理レシピ、花交配メモ、カブ価、誕生日、島の条例と親密度シミュレーターがすべて消去され北半球に戻ります。元に戻せないため、事前にJSONバックアップをおすすめします。</string>
+    <string name="settings_reset_dialog_summary">博物館の寄贈、とたけけ曲、住民・NPCの記録、料理レシピ、花交配メモ、カブ価、誕生日、島の条例、親密度シミュレーターの記録がすべて消去され北半球に戻ります。元に戻せないため、事前にJSONバックアップをおすすめします。</string>
     <string name="settings_reset_dialog_confirm">初期化する</string>
     <string name="settings_dialog_cancel">キャンセル</string>
 
@@ -147,7 +147,7 @@
     <string name="help_flowers_title">花の交配ガイドヘルプ</string>
     <string name="help_flowers_summary">全8種の花の交配ルート・店のタネ遺伝子・メンデル交配シミュレーターを収録</string>
     <string name="help_flowers_tip1_h">交配ルート</string>
-    <string name="help_flowers_tip1_b">目標の花色を選ぶと店のタネからの最短交配手順と確率を確認でき、「試算」でそのまま計算機へ連携します</string>
+    <string name="help_flowers_tip1_b">目標の花色を選ぶとお店のタネからの最短交配手順と確率を確認でき、「計算機で試す」でそのまま計算機へ連携します</string>
     <string name="help_flowers_tip2_h">交配計算</string>
     <string name="help_flowers_tip2_b">親カードをタップして店のタネ・中間世代・不明株を選択可能。不明株では最小〜最大確率レンジを算出します</string>
     <string name="help_flowers_tip3_h">基礎ガイド</string>
@@ -176,7 +176,7 @@
     <string name="help_songs_tip1_h">絞り込み＆ランダム選曲</string>
     <string name="help_songs_tip1_b">曲名検索・所持状態・土曜リクエスト気分・再生時間順の並べ替えや、未所持からのランダム選曲に対応</string>
     <string name="help_songs_tip2_h">好きな住民一覧</string>
-    <string name="help_songs_tip2_b">曲をタップするとレコード画面が開き、その曲が好きな住民を確認・タップ移動できます</string>
+    <string name="help_songs_tip2_b">曲をタップするとレコード画面が開き、その曲が好きな住民の確認や所持状態の切り替えができます</string>
 
     <string name="help_cooking_title">料理＆食材ヘルプ</string>
     <string name="help_cooking_summary">料理レシピ141種・食材図鑑42種・手持ち食材からの逆引き検索を収録</string>
@@ -204,7 +204,7 @@
     <string name="err_save_invalid_full">一括バックアップの形式またはバージョンを認識できません</string>
     <string name="err_save_unsupported_full_version">未対応の一括バックアップバージョン：%1$d</string>
     <string name="err_save_invalid_record_list">バックアップ内のリスト形式が不正です</string>
-    <string name="err_save_invalid_ids">バックアップ内の %1$s IDを認識できません</string>
+    <string name="err_save_invalid_ids">バックアップ内の「%1$s」の記録を認識できません</string>
 
     <string name="save_field_critters">生き物</string>
     <string name="save_field_artworks">美術品</string>

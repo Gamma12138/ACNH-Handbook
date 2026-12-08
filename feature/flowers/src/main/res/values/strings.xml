@@ -54,7 +54,7 @@
 
     <string name="flowers_step_badge">Step %1$d</string>
     <string name="flowers_step_done">Done</string>
-    <string name="flowers_step_check_in">Check</string>
+    <string name="flowers_step_check_in">Mark done</string>
     <string name="flowers_gold_can_label">Golden Can</string>
     <string name="flowers_gold_rose_note">Note: Watering a Black Rose with a Golden Watering Can adds a gold flag, allowing its next cross or clone to produce a Gold Rose (consumed once triggered; water again to reapply).</string>
     <string name="flowers_target_gene_prefix">Target genes: %1$s</string>
@@ -67,7 +67,7 @@
     <string name="flowers_change_parent">Change</string>
     <string name="flowers_collapse_genes">Collapse genotype details</string>
     <string name="flowers_expand_genes">Expand genotype details</string>
-    <string name="flowers_range_uniform_hint">Expected share per genotype assuming uniform prior:</string>
+    <string name="flowers_range_uniform_hint">Expected share per genotype if all possible genotypes are equally likely:</string>
     <string name="flowers_view_route_cta">View %1$s Route</string>
 
     <string name="flowers_picker_title">Select %1$s</string>

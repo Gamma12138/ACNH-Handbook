@@ -12,8 +12,8 @@
 
     <string name="flowers_full_name_format">%1$sの%2$s</string>
     <string name="flowers_pansy_orange_override">赤黄</string>
-    <string name="flowers_shop_seed_label">種・%1$sの%2$s</string>
-    <string name="flowers_shop_seed_detail">タヌキ商店の種袋 · 固定遺伝子型 (%1$s)</string>
+    <string name="flowers_shop_seed_label">タネ・%1$sの%2$s</string>
+    <string name="flowers_shop_seed_detail">タヌキ商店のタネ袋 · 固定遺伝子型 (%1$s)</string>
     <string name="flowers_special_node_label">特殊・%1$sの%2$s</string>
     <string name="flowers_hybrid_node_label">交配・%1$sの%2$s</string>
     <string name="flowers_unknown_source_label">不明・%1$sの%2$s</string>
@@ -40,7 +40,7 @@
     <string name="flowers_target_color_header">目標の色</string>
     <string name="flowers_final_step_prob">最終確率 %1$s</string>
     <string name="flowers_route_summary_format">全 %1$d ステップ · %2$s</string>
-    <string name="flowers_seed_list_prefix">お店の種袋：%1$s</string>
+    <string name="flowers_seed_list_prefix">お店のタネ袋：%1$s</string>
     <string name="flowers_seed_list_sep">・</string>
     <string name="flowers_nursery_progress">進捗 %1$d / %2$d</string>
     <string name="flowers_note_add">花壇メモを追加</string>
@@ -77,8 +77,8 @@
 
     <string name="flowers_guide_title">交配ガイド</string>
     <string name="flowers_guide_subtitle">あつ森の花の交配ルール、メンデル表記、確率の読み方を解説。各項目をタップして開閉できます</string>
-    <string name="flowers_guide_seed_title">お店の種袋から始める</string>
-    <string name="flowers_guide_seed_body">タヌキ商店やレイジから買う種袋は遺伝子型が固定です。同じ色でも遺伝子が異なる花があるため、ルートで指定された手順の株だけを残しましょう</string>
+    <string name="flowers_guide_seed_title">お店のタネ袋から始める</string>
+    <string name="flowers_guide_seed_body">タヌキ商店やレイジから買うタネ袋は遺伝子型が固定です。同じ色でも遺伝子が異なる花があるため、ルートで指定された手順の株だけを残しましょう</string>
     <string name="flowers_guide_alleles_title">AA・Aa・aa の読み方</string>
     <string name="flowers_guide_alleles_intro">各遺伝子座には2つの対立遺伝子があり、交配時は両親から1つずつランダムに受け継ぎます。Aa × Aa の場合、4通りの組み合わせが同じ確率で現れます：</string>
     <string name="flowers_guide_alleles_prob">そのため AA・Aa・aa の確率はそれぞれ ¼・½・¼ です。両親ともに Aa Bb から AA BB を得るには両方の座が同時に当たる必要があり、確率は ¼ × ¼ = 1/16 になります</string>
@@ -88,8 +88,8 @@
     <string name="flowers_guide_clone_title">交配と単独増殖の違い</string>
     <string name="flowers_guide_clone_body">1株だけでも同じ遺伝子のクローンが増えることがあります。同じ手順の親株2本を交配するルートの確率は、別々に咲かせた2株を前提としています。遺伝子型が確定している株なら、クローンどうしでも同じ確率になります</string>
     <string name="flowers_guide_prob_title">確率の読み方</string>
-    <string name="flowers_guide_prob_body">ルート上の確率は交配が成功した際の色分布を示します。毎日新芽が出るかどうかは水やり人数などにも左右されます。計算機は通常交配を前提とし、金のバラの条件は金のルートを参照してください</string>
-    <string name="flowers_guide_seed_lookup_title">全 %1$d 種類の種袋遺伝子早見表</string>
+    <string name="flowers_guide_prob_body">ルート上の確率は交配が成功した際の色分布を示します。毎日新芽が出るかどうかは水やり人数などにも左右されます。計算機は通常交配を前提とし、金のバラの条件は金のバラのルートを参照してください</string>
+    <string name="flowers_guide_seed_lookup_title">全 %1$d 種類のタネ袋遺伝子早見表</string>
     <string name="flowers_guide_references">参考資料</string>
     <string name="flowers_guide_ref_research">花の交配研究データ ↗</string>
     <string name="flowers_guide_ref_bluerose">青のバラ交配ルート出典 ↗</string>

@@ -14,7 +14,7 @@
     <string name="cooking_status_all">全部</string>
     <string name="cooking_status_learned">已学会</string>
     <string name="cooking_status_unlearned">未学会</string>
-    <string name="cooking_status_chip_default">学成状态</string>
+    <string name="cooking_status_chip_default">学习状态</string>
 
     <string name="cooking_sort_name">名称</string>
     <string name="cooking_sort_ingredients_asc">食材数量</string>
@@ -32,7 +32,7 @@
     <string name="cooking_reset_filters">重置筛选</string>
 
     <string name="cooking_batch_mark_learned">标为已学会</string>
-    <string name="cooking_batch_mark_unlearned">取消学会</string>
+    <string name="cooking_batch_mark_unlearned">标为未学会</string>
     <string name="cooking_card_selected">已选中</string>
     <string name="cooking_card_tap_select">点击选择</string>
 
@@ -63,7 +63,7 @@
     <string name="cooking_pantry_picker_title">点选已有食材</string>
     <string name="cooking_pantry_clear_count">清空 (%1$d)</string>
     <string name="cooking_pantry_empty_title">先勾选手头拥有的食材</string>
-    <string name="cooking_pantry_empty_subtitle">点击上方如面粉、砂糖、番茄或海鲜，系统会自动配对可制作的料理</string>
+    <string name="cooking_pantry_empty_subtitle">点选上方的面粉、砂糖、番茄或海鲜等食材，系统会自动匹配可制作的料理</string>
     <string name="cooking_pantry_no_match_title">暂未匹配到可制作的料理</string>
     <string name="cooking_pantry_no_match_subtitle">当前已选食材还不足以配出立即可做或仅差 1 种材料的食谱，试试再多勾选几种常见食材</string>
     <string name="cooking_pantry_clear_selected">清空已选食材</string>
@@ -73,13 +73,13 @@
     <string name="cooking_pantry_missing_tag">缺 %1$s</string>
 
     <string name="cooking_detail_unit_price">单份 %1$s 铃钱</string>
-    <string name="cooking_detail_batch_title">批量烹饪份数换算</string>
+    <string name="cooking_detail_batch_title">烹饪份数换算</string>
     <string name="cooking_detail_total_price">总售价 %1$s 铃钱</string>
     <string name="cooking_detail_dec_portions">减少份数</string>
     <string name="cooking_detail_inc_portions">增加份数</string>
     <string name="cooking_detail_portions_format">%1$d 份</string>
-    <string name="cooking_detail_ingredients_header">所需食材清单 (点击食材筛选同款料理)</string>
+    <string name="cooking_detail_ingredients_header">所需食材清单（点击食材筛选相关料理）</string>
     <string name="cooking_detail_qty_format">× %1$d</string>
-    <string name="cooking_detail_done">完成查看</string>
+    <string name="cooking_detail_done">完成</string>
     <string name="cooking_bell_boom_tag" formatted="false">景气 +20%</string>
 </resources>

@@ -39,7 +39,7 @@
     <string name="cooking_hero_eyebrow">ISLAND KITCHEN &amp; PANTRY</string>
     <string name="cooking_hero_progress">習得済み %1$d / %2$d</string>
     <string name="cooking_hero_title">料理図鑑</string>
-    <string name="cooking_hero_subtitle">島の四季の食材から、Ver.2.0 のすべての料理レシピをコンプリート</string>
+    <string name="cooking_hero_subtitle">島の四季の食材を使って、Ver.2.0 のすべての料理レシピをコンプリート</string>
     <string name="cooking_tab_count_format">%1$s %2$d</string>
 
     <string name="cooking_ingredient_chip_default">食材で絞り込む</string>
@@ -49,7 +49,7 @@
 
     <string name="cooking_atlas_eyebrow">COOKING INGREDIENTS ATLAS</string>
     <string name="cooking_atlas_title">食材図鑑</string>
-    <string name="cooking_atlas_subtitle">作物・海の幸・加工品ごとに一覧表示。食材をタップすると使う料理を確認できます</string>
+    <string name="cooking_atlas_subtitle">作物・魚介・加工品ごとに一覧表示。食材をタップすると、その食材を使う料理を確認できます</string>
     <string name="cooking_atlas_total_pill">全 %1$d 種類</string>
     <string name="cooking_atlas_plant_pill">作物・植物 %1$d 種</string>
     <string name="cooking_atlas_group_count">%1$d 種</string>
@@ -63,7 +63,7 @@
     <string name="cooking_pantry_picker_title">手持ちの食材を選択</string>
     <string name="cooking_pantry_clear_count">クリア (%1$d)</string>
     <string name="cooking_pantry_empty_title">まず手持ちの食材を選びましょう</string>
-    <string name="cooking_pantry_empty_subtitle">上のこむぎこ、さとう、トマト、海の幸などを選ぶと作れる料理が自動で表示されます</string>
+    <string name="cooking_pantry_empty_subtitle">上のこむぎこ、さとう、トマト、魚介などを選ぶと作れる料理が自動で表示されます</string>
     <string name="cooking_pantry_no_match_title">作れる料理が見つかりません</string>
     <string name="cooking_pantry_no_match_subtitle">もう少し食材を追加すると、今すぐ作れる料理やあと1種類で作れる料理が表示されます</string>
     <string name="cooking_pantry_clear_selected">選択をクリア</string>
@@ -81,5 +81,5 @@
     <string name="cooking_detail_ingredients_header">必要な食材 (タップで関連料理を表示)</string>
     <string name="cooking_detail_qty_format">× %1$d</string>
     <string name="cooking_detail_done">閉じる</string>
-    <string name="cooking_bell_boom_tag" formatted="false">景気 +20%</string>
+    <string name="cooking_bell_boom_tag" formatted="false">景気アップ +20%</string>
 </resources>

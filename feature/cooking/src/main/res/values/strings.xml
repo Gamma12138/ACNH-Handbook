@@ -17,7 +17,7 @@
     <string name="cooking_status_chip_default">Status</string>
 
     <string name="cooking_sort_name">Name</string>
-    <string name="cooking_sort_ingredients_asc">Ingredients</string>
+    <string name="cooking_sort_ingredients_asc">Fewest Ingredients</string>
     <string name="cooking_sort_sell_desc">Sell Price (High–Low)</string>
     <string name="cooking_sort_name_en">English Name</string>
 
@@ -39,7 +39,7 @@
     <string name="cooking_hero_eyebrow">ISLAND KITCHEN &amp; PANTRY</string>
     <string name="cooking_hero_progress">Learned %1$d / %2$d</string>
     <string name="cooking_hero_title">Cooking Guide</string>
-    <string name="cooking_hero_subtitle">Follow seasonal island ingredients and bring every 2.0 recipe to the table.</string>
+    <string name="cooking_hero_subtitle">Gather seasonal island ingredients and bring every 2.0 recipe to the table.</string>
     <string name="cooking_tab_count_format">%1$s %2$d</string>
 
     <string name="cooking_ingredient_chip_default">Ingredient</string>
@@ -65,7 +65,7 @@
     <string name="cooking_pantry_empty_title">Select ingredients you have</string>
     <string name="cooking_pantry_empty_subtitle">Tap flour, sugar, tomatoes, or seafood above to match recipes you can cook.</string>
     <string name="cooking_pantry_no_match_title">No matching recipes yet</string>
-    <string name="cooking_pantry_no_match_subtitle">Try selecting a few more common ingredients to see ready or 1-missing recipes.</string>
+    <string name="cooking_pantry_no_match_subtitle">Try selecting a few more common ingredients to see recipes ready to cook or missing just 1 item.</string>
     <string name="cooking_pantry_clear_selected">Clear selection</string>
     <string name="cooking_pantry_ready_header">Ready to cook (%1$d)</string>
     <string name="cooking_pantry_ready_tag">Ready</string>

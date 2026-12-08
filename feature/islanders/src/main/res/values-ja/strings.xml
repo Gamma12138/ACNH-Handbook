@@ -101,7 +101,7 @@
     <string name="islanders_today_hero_time">%1$s · %2$s %3$d時</string>
     <string name="islanders_today_hero_title">今日の島ボード</string>
     <string name="islanders_today_hero_subtitle">住民プレゼント早見表・もうすぐ誕生日・今つかまえられる未寄贈生き物・開催中イベント</string>
-    <string name="islanders_today_pill_leaving">来月まで未寄贈 %1$d 種</string>
+    <string name="islanders_today_pill_leaving">今月まで・未寄贈 %1$d 種</string>
     <string name="islanders_today_pill_events">開催中イベント %1$d 件</string>
     <string name="islanders_turnip_entry_title">今週のカブ価予測</string>
     <string name="islanders_turnip_entry_empty">今週のカブ価は未入力 · 買値と午前・午後の価格を入力して予測</string>
@@ -126,7 +126,7 @@
     <string name="islanders_countdown_tomorrow">明日</string>
     <string name="islanders_countdown_days">あと %1$d 日</string>
     <string name="islanders_urgent_header">今つかまえられる未寄贈 (%1$d)</string>
-    <string name="islanders_urgent_leaving_tag">来月終了 %1$d</string>
+    <string name="islanders_urgent_leaving_tag">今月終了 %1$d</string>
     <string name="islanders_urgent_empty">今の時間帯に出現する生き物はすべて寄贈済みです</string>
     <string name="islanders_live_events_header">開催中の季節イベント</string>
     <string name="islanders_tag_festival_live">開催中</string>
@@ -140,14 +140,14 @@
     <string name="islanders_critter_kind_fish">サカナ</string>
     <string name="islanders_critter_kind_bug">ムシ</string>
     <string name="islanders_critter_kind_sea">海の幸</string>
-    <string name="islanders_critter_leaving_tag">来月終了</string>
+    <string name="islanders_critter_leaving_tag">今月終了</string>
     <string name="islanders_schedule_all_day">終日</string>
     <string name="islanders_bells_format">%1$s ベル</string>
 
     <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
     <string name="islanders_turnip_clear_week">今週をクリア</string>
     <string name="islanders_turnip_setup_title">今週の基本設定</string>
-    <string name="islanders_turnip_sunday_label">日曜日のウリの売値 (90–110)</string>
+    <string name="islanders_turnip_sunday_label">日曜日の買値 (90〜110)</string>
     <string name="islanders_turnip_prev_pattern_label">先週のカブ価パターン</string>
     <string name="islanders_turnip_pattern_unknown">不明</string>
     <string name="islanders_turnip_pattern_fluctuating">波型</string>
@@ -177,7 +177,7 @@
     <string name="islanders_turnip_headline_high">%1$sの可能性が高い (%2$d%%)</string>
     <string name="islanders_turnip_headline_most_likely">最有力：%1$s (%2$d%%)</string>
     <string name="islanders_turnip_advice_inconsistent">日曜の買値 (90〜110) や入力した午前・午後のカブ価に誤りがないか確認してください</string>
-    <string name="islanders_turnip_advice_no_data">日曜のウリの売値と月〜土の午前・午後カブ価を入力すると、今週のパターンを絞り込めます</string>
+    <string name="islanders_turnip_advice_no_data">日曜の買値と月〜土の午前・午後カブ価を入力すると、今週のパターンを絞り込めます</string>
     <string name="islanders_turnip_advice_decreasing">減少型の可能性が高いため、早めの売却やフレンドの高値島での売却をおすすめします</string>
     <string name="islanders_turnip_advice_large_spike">%1$s に注目。跳ね大型ピーク（最大 %2$d ベル）のチャンスがあります</string>
     <string name="islanders_turnip_advice_guaranteed_peak">今週の最低保証は %1$d ベル以上。ピーク候補は %2$s（最大 %3$d ベル）です</string>
@@ -227,7 +227,7 @@
     <string name="islanders_meter_stage_150">写真抽選＆親友リアクション解放</string>
     <string name="islanders_meter_stage_200">大親友 (手持ちアイテムを買い取ってくれる)</string>
     <string name="islanders_meter_stage_255">親密度カンスト (写真確率最大 10.2%)</string>
-    <string name="islanders_meter_preset_30">30 贈呈</string>
+    <string name="islanders_meter_preset_30">30 プレゼント</string>
     <string name="islanders_meter_preset_150">150 写真</string>
     <string name="islanders_meter_preset_255">255 最大</string>
     <string name="islanders_meter_chance_label">お返し1回あたりの写真確率</string>
@@ -322,9 +322,9 @@
     <string name="islanders_detail_schedule_next_day">%1$s – 翌 %2$s</string>
     <string name="islanders_detail_schedule_awake">いま活動中</string>
     <string name="islanders_detail_schedule_asleep">いま就寝中</string>
-    <string name="islanders_detail_schedule_ordinance_note">早起き条例で1時間前倒し · 眠らない島条例で1時間延長</string>
-    <string name="islanders_detail_schedule_ordinance_early_bird">早起き条例を適用中（1時間前倒し）</string>
-    <string name="islanders_detail_schedule_ordinance_night_owl">眠らない島条例を適用中（1時間延長）</string>
+    <string name="islanders_detail_schedule_ordinance_note">朝活条例で1時間前倒し · 夜活条例で1時間後ろ倒し</string>
+    <string name="islanders_detail_schedule_ordinance_early_bird">朝活条例を適用中（1時間前倒し）</string>
+    <string name="islanders_detail_schedule_ordinance_night_owl">夜活条例を適用中（1時間後ろ倒し）</string>
     <string name="islanders_detail_label_catchphrase">口ぐせ</string>
     <string name="islanders_detail_label_song">好きな曲</string>
     <string name="islanders_detail_open_song">曲を見る ›</string>
@@ -399,9 +399,9 @@
     <string name="islanders_guide_ordinance_badge_apply">適用する</string>
     <string name="islanders_guide_ordinance_none_name">条例なし（標準）</string>
     <string name="islanders_guide_ordinance_none_desc">通常の住民の生活リズム・営業時間・売買価格で表示</string>
-    <string name="islanders_guide_ordinance_early_name">早起き条例</string>
+    <string name="islanders_guide_ordinance_early_name">朝活条例</string>
     <string name="islanders_guide_ordinance_early_desc">住民の起床・就寝が1時間早くなり、タヌキ商店は7:00開店、エイブルシスターズは8:00開店になります（閉店時間は変更なし）</string>
-    <string name="islanders_guide_ordinance_night_name">眠らない島条例</string>
+    <string name="islanders_guide_ordinance_night_name">夜活条例</string>
     <string name="islanders_guide_ordinance_night_desc">住民の起床・就寝が1時間遅くなり、タヌキ商店は23:00閉店、エイブルシスターズは22:00閉店になります（開店時間は変更なし）</string>
     <string name="islanders_guide_ordinance_beautiful_name">美しい島条例</string>
     <string name="islanders_guide_ordinance_beautiful_desc">雑草の繁殖が緩やかになり、部屋のゴキブリや釣りのゴミが出なくなります。住民の水やりも増えるため花の増えすぎに注意</string>
@@ -428,7 +428,7 @@
     <string name="islanders_guide_hours_harv_note_closed">撮影スタジオには入れますが、広場のお店は全店閉店中（翌朝05:00開店）</string>
 
     <string name="islanders_guide_harv_title">パニーの島 広場のお店（Ver.2.0）</string>
-    <string name="islanders_guide_harv_rule_access">24時間無料で渡航可能。ただしお店の閉店時間は固定で、本島の早起き・夜更かし条例は非適用</string>
+    <string name="islanders_guide_harv_rule_access">24時間無料で渡航可能。ただしお店の閉店時間は固定で、本島の朝活・夜活条例は非適用</string>
     <string name="islanders_guide_harv_rule_unlock">星3達成後のパニーの手紙で解放。全7店・各100,000ベルの募金が必要（1日最大1店まで開店）</string>
     <string name="islanders_guide_harv_rule_refresh">品揃えは毎週月曜05:00更新。本島に来訪中の行商人はその日広場をお休みします</string>
     <string name="islanders_guide_harv_group_23">05:00 – 23:00 · 早めに閉店</string>
@@ -509,7 +509,7 @@
     <string name="islanders_guide_tools_flimsy_title">しょぼいシリーズ</string>
     <string name="islanders_guide_tools_flimsy_body">オノ 40回 · スコップ 40回 · ジョウロ 20回 · つりざお 10回 · あみ 10回</string>
     <string name="islanders_guide_tools_regular_title">通常・商店シリーズ</string>
-    <string name="islanders_guide_tools_regular_body">いし・鉄のオノ 100回 · スコップ 100回 · ジョウロ 60回 · つりざお 30回 · あみ 30回 · パチンコ 20回</string>
+    <string name="islanders_guide_tools_regular_body">いしのオノ・オノ 100回 · スコップ 100回 · ジョウロ 60回 · つりざお 30回 · あみ 30回 · パチンコ 20回</string>
     <string name="islanders_guide_tools_golden_title">きんシリーズ</string>
     <string name="islanders_guide_tools_golden_body">きんのオノ / スコップ / ジョウロ 200回 · きんのつりざお / あみ 90回 · きんのパチンコ 60回</string>
     <string name="islanders_guide_tools_tip">節約テク：リメイク可能な通常道具はリメイクキット1個で色替えすると耐久値が新品同様にリセットされます（しょぼい・きんシリーズは不可）</string>

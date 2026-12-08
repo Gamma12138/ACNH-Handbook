@@ -83,7 +83,7 @@
     <string name="islanders_npc_hero_title_archive">非常駐 NPC 檔案</string>
     <string name="islanders_npc_hero_desc_active">整理服務處、商店、活動與度假區裡的熟悉面孔，記錄你遇見過誰</string>
     <string name="islanders_npc_hero_desc_archive">N64 至 3DS 時期的舊友；%1$d 位可透過 amiibo 邀請並在快樂家樂園取得照片</string>
-    <string name="islanders_npc_pill_absent">舊檔 %1$d 位</string>
+    <string name="islanders_npc_pill_absent">未登場 %1$d 位</string>
     <string name="islanders_npc_filter_all_categories">全部職責</string>
     <string name="islanders_npc_filter_all_platforms">全部主機</string>
     <string name="islanders_archive_scope_all">全部舊檔</string>
@@ -100,8 +100,8 @@
     <string name="islanders_today_hero_eyebrow">DAILY ISLAND BRIEF</string>
     <string name="islanders_today_hero_time">%1$s · %2$s %3$d時</string>
     <string name="islanders_today_hero_title">今日島務看板</string>
-    <string name="islanders_today_hero_subtitle">現居送禮速查、近期生日、當下可抓未捐生物與當季活動</string>
-    <string name="islanders_today_pill_leaving">下月離開未捐 %1$d 種</string>
+    <string name="islanders_today_hero_subtitle">現居鄰居送禮速查、近期生日、目前可抓的未捐生物與當季活動</string>
+    <string name="islanders_today_pill_leaving">未捐 · 下月離開 %1$d 種</string>
     <string name="islanders_today_pill_events">活動 %1$d 項</string>
     <string name="islanders_turnip_entry_title">本週大頭菜行情預測</string>
     <string name="islanders_turnip_entry_empty">本週尚未輸入報價 · 輸入週日價與半日報價即可預測</string>
@@ -120,12 +120,12 @@
     <string name="islanders_residents_empty_subtitle">在「島民」頁任意小動物詳情中開啟「現居島上」（最多 10 位），即可在此直接對照偏好顏色與安全禮物</string>
     <string name="islanders_residents_empty_cta">前往島民名單</string>
     <string name="islanders_birthdays_header">今日與近期生日</string>
-    <string name="islanders_birthdays_empty">未來兩週內暫無符合的現居鄰居或近期生日</string>
+    <string name="islanders_birthdays_empty">未來兩週內沒有現居鄰居或其他島民過生日</string>
     <string name="islanders_player_birthday_title">我的生日</string>
     <string name="islanders_countdown_today">就是今天</string>
     <string name="islanders_countdown_tomorrow">明天</string>
     <string name="islanders_countdown_days">%1$d 天後</string>
-    <string name="islanders_urgent_header">當下可抓未捐生物 (%1$d)</string>
+    <string name="islanders_urgent_header">目前可抓的未捐生物 (%1$d)</string>
     <string name="islanders_urgent_leaving_tag">下月離開 %1$d</string>
     <string name="islanders_urgent_empty">目前時段可出現的生物均已捐贈完成</string>
     <string name="islanders_live_events_header">當季進行中活動</string>
@@ -158,11 +158,11 @@
     <string name="islanders_turnip_potential_max">預期峰值 %1$d</string>
     <string name="islanders_turnip_chart_title">半日預測區間圖</string>
     <string name="islanders_turnip_chart_legend">陰影為預測區間 · 圓點為實際報價</string>
-    <string name="islanders_turnip_grid_header">週一至週六 AM/PM 報價錄入</string>
+    <string name="islanders_turnip_grid_header">週一至週六上午／下午報價輸入</string>
     <string name="islanders_turnip_slot_entered">已填</string>
     <string name="islanders_turnip_slot_placeholder">報價</string>
-    <string name="islanders_turnip_slot_am">%1$s AM</string>
-    <string name="islanders_turnip_slot_pm">%1$s PM</string>
+    <string name="islanders_turnip_slot_am">%1$s上午</string>
+    <string name="islanders_turnip_slot_pm">%1$s下午</string>
 
     <string-array name="islanders_turnip_days">
         <item>週一</item>
@@ -178,14 +178,14 @@
     <string name="islanders_turnip_headline_most_likely">最可能：%1$s (%2$d%%)</string>
     <string name="islanders_turnip_advice_inconsistent">請檢查週日買入價 (90–110) 或已輸入的半日價格是否有誤</string>
     <string name="islanders_turnip_advice_no_data">填入週日曹賣買入價與週一至週六半日報價，即可縮小本週大頭菜走勢範圍</string>
-    <string name="islanders_turnip_advice_decreasing">高機率進入遞減型，建議盡早出貨或前往好友高價島止損</string>
+    <string name="islanders_turnip_advice_decreasing">高機率進入遞減型，建議盡早出貨或前往好友高價島停損</string>
     <string name="islanders_turnip_advice_large_spike">重點留意 %1$s，有機會衝擊三期高點（最高 %2$d 鈴錢）</string>
     <string name="islanders_turnip_advice_guaranteed_peak">本週保底不低於 %1$d 鈴錢，高點可重點關注 %2$s（最高 %3$d）</string>
-    <string name="islanders_turnip_advice_summary">預期峰值最高 %1$d 鈴錢，保底至少 %2$d 鈴錢，持續輸入半日報價可進一步收斂</string>
+    <string name="islanders_turnip_advice_summary">預期最高可達 %1$d 鈴錢，保底至少 %2$d 鈴錢，持續輸入半日報價可進一步縮小範圍</string>
 
     <string name="islanders_flow_vf_eyebrow">NEIGHBOR FRIENDSHIP ROUTE</string>
     <string name="islanders_flow_vf_title">島民相處流程</string>
-    <string name="islanders_flow_vf_desc">從初次登島到 150 點解鎖照片判定，掌握每日問候、送禮加分與避坑要點</string>
+    <string name="islanders_flow_vf_desc">從初次登島到 150 點解鎖照片判定，掌握每日問候、送禮加分與避免扣分要點</string>
     <string name="islanders_flow_vf_pill_phases">%1$d 個階段</string>
     <string name="islanders_flow_vf_pill_gift">30 點可送禮</string>
     <string name="islanders_flow_vf_pill_photo">150 點抽照片</string>
@@ -195,11 +195,11 @@
     <string name="islanders_flow_case_likes">喜歡 %1$s · %2$s</string>
     <string name="islanders_flow_daily_routine_title">每日相處節奏</string>
     <string name="islanders_flow_case_note">%1$s案例 · %2$s</string>
-    <string name="islanders_flow_case_arrival_sanrio">%1$s屬於三麗鷗聯動島民（%2$s性格），需透過對應的三麗鷗 amiibo 卡片邀請到露營地入住</string>
-    <string name="islanders_flow_case_arrival_starter">%1$s屬於%2$s性格，可能成為開島初始同行鄰居；若未在初期遇見，可透過露營地、離島、amiibo 或好友島邀請</string>
-    <string name="islanders_flow_case_arrival_early_plots">%1$s屬於%2$s性格，可能在前三塊建地（第 3–5 位）入住；之後也可透過露營地、離島、amiibo 或好友島邀請</string>
-    <string name="islanders_flow_case_arrival_campsite">%1$s屬於%2$s性格，可能成為露營地首位強制入住訪客（第 6 位）；之後也可透過離島、露營地、amiibo 或好友島邀請</string>
-    <string name="islanders_flow_case_arrival_later">%1$s屬於%2$s性格，通常在第 7 位之後透過離島、露營地、amiibo 或好友島邀請入住</string>
+    <string name="islanders_flow_case_arrival_sanrio">%1$s屬於三麗鷗合作島民（%2$s個性），需透過對應的三麗鷗 amiibo 卡片邀請到露營地入住</string>
+    <string name="islanders_flow_case_arrival_starter">%1$s屬於%2$s個性，可能成為開島初始同行鄰居；若未在初期遇見，可透過露營地、離島、amiibo 或好友島邀請</string>
+    <string name="islanders_flow_case_arrival_early_plots">%1$s屬於%2$s個性，可能在前三塊建地（第 3–5 位）入住；之後也可透過露營地、離島、amiibo 或好友島邀請</string>
+    <string name="islanders_flow_case_arrival_campsite">%1$s屬於%2$s個性，可能成為露營地首位強制入住訪客（第 6 位）；之後也可透過離島、露營地、amiibo 或好友島邀請</string>
+    <string name="islanders_flow_case_arrival_later">%1$s屬於%2$s個性，通常在第 7 位之後透過離島、露營地、amiibo 或好友島邀請入住</string>
     <string name="islanders_flow_case_greeting">%1$s的日常作息為 %2$s。前幾天每日聊天即可，未達 30 點門檻前無法直接送禮</string>
     <string name="islanders_flow_case_gifts">%1$s偏好%2$s與%3$s風格，最愛《%4$s》；非特產水果、鑑定後大化石或壁掛家具都能穩定加分且不破壞房間</string>
     <string name="islanders_flow_case_favors">每天先聊一次再完成%1$s主動提出的委託，臨時互動與送禮互不衝突</string>
@@ -207,7 +207,7 @@
     <string name="islanders_flow_gifts_title">送禮好感加分規則</string>
     <string name="islanders_flow_cautions_title">會降低好感的做法</string>
     <string name="islanders_caution_trash">送垃圾當禮物</string>
-    <string name="islanders_caution_treasure">尋寶超時未挖出</string>
+    <string name="islanders_caution_treasure">尋寶逾時未挖出</string>
     <string name="islanders_caution_push">持續推撞或網打</string>
     <string name="islanders_caution_repeat_chat">同日重複搭話</string>
     <string name="islanders_caution_generic_score">扣分</string>
@@ -234,7 +234,7 @@
 
     <string name="islanders_events_hero_eyebrow">ISLAND EVENT CALENDAR · %1$d 年</string>
     <string name="islanders_events_hero_title">節日與季節商品</string>
-    <string name="islanders_events_hero_desc">依%2$s日期自動換算 %1$d 年活動檔期與 Nook Shopping 季節限定物品</string>
+    <string name="islanders_events_hero_desc">依%2$s自動換算 %1$d 年活動日期與 Nook 購物季節限定物品</string>
     <string name="islanders_events_pill_festivals">%1$d 個重點活動</string>
     <string name="islanders_events_pill_shopping">%1$d 檔限定商品</string>
     <string name="islanders_events_festivals_header">重點活動 (%1$d)</string>
@@ -256,15 +256,15 @@
     <string name="islanders_expand">展開</string>
     <string name="islanders_collapse">收合</string>
     <string name="islanders_festival_steps_title">參與流程</string>
-    <string name="islanders_festival_recipe_base">基礎 (%1$s): %2$s</string>
-    <string name="islanders_festival_recipe_secret">隱藏: %1$s → %2$s</string>
+    <string name="islanders_festival_recipe_base">基礎 (%1$s)：%2$s</string>
+    <string name="islanders_festival_recipe_secret">隱藏：%1$s → %2$s</string>
     <string name="islanders_festival_tips_title">容易錯過</string>
 
     <string name="islanders_req_eyebrow">ISLAND REQUEST BOARD</string>
     <string name="islanders_req_title">NPC 委託清單</string>
     <string name="islanders_req_desc">彙整特殊來訪、島民日常與度假區任務步驟與對應獎勵</string>
     <string name="islanders_req_pill_count">%1$d 條委託流程</string>
-    <string name="islanders_req_pill_groups">%1$d 類來源</string>
+    <string name="islanders_req_pill_groups">%1$d 種分類</string>
     <string name="islanders_req_reward_prefix">獎勵 · %1$s</string>
 
     <string name="islanders_bday_eyebrow">ISLAND BIRTHDAY CALENDAR</string>
@@ -329,7 +329,7 @@
     <string name="islanders_detail_label_song">喜歡的歌</string>
     <string name="islanders_detail_open_song">查看唱片 ›</string>
     <string name="islanders_detail_label_style">風格</string>
-    <string name="islanders_detail_label_colors">偏好</string>
+    <string name="islanders_detail_label_colors">偏好顏色</string>
     <string name="islanders_detail_unknown">未知</string>
     <string name="islanders_detail_saying_title">照片座右銘</string>
     <string name="islanders_detail_resident_remove">現居島上 (%1$d / %2$d) · 點按移出</string>
@@ -364,7 +364,7 @@
     <string name="islanders_npc_no_photo_note">該角色在本作無官方照片道具，僅可記錄相遇</string>
     <string name="islanders_npc_absent_note">該角色僅在早期主機作品登場，本作無法記錄相遇與照片</string>
 
-    <string name="islanders_filter_sheet_title">篩選島民條件</string>
+    <string name="islanders_filter_sheet_title">篩選島民</string>
     <string name="islanders_filter_sheet_reset">全部重設</string>
     <string name="islanders_filter_sheet_personality">個性</string>
     <string name="islanders_filter_sheet_gender">性別</string>
@@ -403,7 +403,7 @@
     <string name="islanders_guide_ordinance_early_desc">全島島民起床與入睡提前 1 小時；Nook 商店提前至 07:00 開門、裁縫店提前至 08:00 開門（打烊時間不變）</string>
     <string name="islanders_guide_ordinance_night_name">夜貓子條例</string>
     <string name="islanders_guide_ordinance_night_desc">全島島民起床與入睡延後 1 小時；Nook 商店延後至 23:00 打烊、裁縫店延後至 22:00 打烊（開門時間不變）</string>
-    <string name="islanders_guide_ordinance_beautiful_name">美麗島嶼條例</string>
+    <string name="islanders_guide_ordinance_beautiful_name">美麗島條例</string>
     <string name="islanders_guide_ordinance_beautiful_desc">雜草生長減緩、屋內不再出現蟑螂、釣魚不釣到垃圾，且島民更常澆花促進繁殖（建議鋪透明地磚避免花海蔓延）</string>
     <string name="islanders_guide_ordinance_bell_name">景氣條例</string>
     <string name="islanders_guide_ordinance_bell_desc">商店與流動商人的買價與收購價整體上調 20%，大頭菜買賣價與哩數兌換不受影響</string>
@@ -416,7 +416,7 @@
     <string name="islanders_guide_hours_ables_note">試衣間與我的設計展示櫃隨店鋪同步打烊</string>
     <string name="islanders_guide_hours_24h_name">博物館 · 鴿巢咖啡 · 服務處 · 機場</string>
     <string name="islanders_guide_hours_24h_time">24 小時</string>
-    <string name="islanders_guide_hours_24h_note">全年無休隨時可進入；每日換日刷新時刻為 05:00</string>
+    <string name="islanders_guide_hours_24h_note">全年無休隨時可進入；每日換日更新時間為 05:00</string>
     <string name="islanders_guide_hours_harv_name">巴獵島廣場攤位（2.0）</string>
     <string name="islanders_guide_hours_harv_status_all_open">7/7 營業中</string>
     <string name="islanders_guide_hours_harv_status_late_evening">5/7 營業中</string>
@@ -438,7 +438,7 @@
     <string name="islanders_guide_harv_vendor_closed">已打烊</string>
     <string name="islanders_guide_harv_vendor_priority">優先解鎖</string>
     <string name="islanders_guide_harv_leif_name">然然</string>
-    <string name="islanders_guide_harv_leif_desc">販售花種、灌木與蔬菜苗木，以 20 鈴錢／株高價收購雜草，並提供付費除草服務</string>
+    <string name="islanders_guide_harv_leif_desc">販售花種、灌木與蔬菜苗，以 20 鈴錢／株高價收購雜草，並提供付費除草服務</string>
     <string name="islanders_guide_harv_tortimer_name">壽伯</string>
     <string name="islanders_guide_harv_tortimer_desc">隨時存取家中倉庫物品；秋季（北半球 9–11 月／南半球 3–5 月）每日免費領取橡實</string>
     <string name="islanders_guide_harv_cyrus_name">莉詠 &amp; 健兆</string>
@@ -450,18 +450,18 @@
     <string name="islanders_guide_harv_redd_name">狐利</string>
     <string name="islanders_guide_harv_redd_desc">每日展示 2 件藝術品（買走 1 件隔日補新貨，週一全換），另有 500 鈴錢抽獎箱</string>
     <string name="islanders_guide_harv_katrina_name">星薇</string>
-    <string name="islanders_guide_harv_katrina_desc">每日 1,000 鈴錢占卜運勢與居民相性；詳細吉凶效果可對照下方「星薇占卜效果表」</string>
-    <string name="islanders_guide_harv_harriet_title">廣場中央 · 刀麗絲</string>
+    <string name="islanders_guide_harv_katrina_desc">每日 1,000 鈴錢占卜運勢與島民好感；詳細吉凶效果可對照下方「星薇占卜效果表」</string>
+    <string name="islanders_guide_harv_harriet_title">廣場中央 · 刀麗茹</string>
     <string name="islanders_guide_harv_harriet_badge">免費新髮型</string>
-    <string name="islanders_guide_harv_harriet_desc">每建成 1 個新攤位後，可在廣場中央免費向刀麗絲學習 1 款專屬髮型（共 7 款）</string>
+    <string name="islanders_guide_harv_harriet_desc">每建成 1 個新攤位後，可在廣場中央免費向刀麗茹學習 1 款專屬髮型（共 7 款）</string>
 
     <string name="islanders_guide_katrina_title">星薇占卜效果表（巴獵島）</string>
     <string name="islanders_guide_katrina_intro">每名玩家每天 1 次、費用 1,000 鈴錢。抽到凶運可當場支付 10,000 鈴錢化解，次日會郵寄專屬開運家具</string>
     <string name="islanders_guide_katrina_good">吉</string>
     <string name="islanders_guide_katrina_bad">凶</string>
     <string name="islanders_guide_katrina_money_title">金錢運</string>
-    <string name="islanders_guide_katrina_money_good">發光洞產出 5,000 鈴錢，搖樹、氣球與錢石收益提升，敲石頭出金礦機率提高</string>
-    <string name="islanders_guide_katrina_money_bad">發光洞僅產 300 鈴錢，敲錢石鈴錢減少</string>
+    <string name="islanders_guide_katrina_money_good">發光地面可挖出 5,000 鈴錢，搖樹、氣球與錢石收益提升，敲石頭出金礦機率提高</string>
+    <string name="islanders_guide_katrina_money_bad">發光地面僅挖出 300 鈴錢，敲錢石鈴錢減少</string>
     <string name="islanders_guide_katrina_items_title">物品運</string>
     <string name="islanders_guide_katrina_items_good">工具全天不損壞，航平出航更易遇到稀有離島，島民更常贈禮</string>
     <string name="islanders_guide_katrina_items_bad">工具損耗速度加快（耐久消耗翻倍）</string>
@@ -470,7 +470,7 @@
     <string name="islanders_guide_katrina_friendship_bad">隨機扣除 1 位島民 3 點好感度</string>
     <string name="islanders_guide_katrina_health_title">健康運</string>
     <string name="islanders_guide_katrina_health_good">吃水果或料理獲得的體力點數翻倍（1 個水果 = 2 點體力）</string>
-    <string name="islanders_guide_katrina_health_bad">奔跑時容易平地摔倒，手持氣球可能會鬆手飛走</string>
+    <string name="islanders_guide_katrina_health_bad">奔跑時容易跌倒，手持氣球可能會鬆手飛走</string>
 
     <string name="islanders_guide_five_star_title">5 星島嶼評價標準</string>
     <string name="islanders_guide_five_star_threshold_title">核心達標門檻</string>
@@ -481,10 +481,10 @@
     <string name="islanders_guide_five_star_blocker_2_tag">樹木 &gt; 220</string>
     <string name="islanders_guide_five_star_blocker_2_body">包含全島果樹、闊葉樹、針葉樹、椰子樹與竹子總數</string>
     <string name="islanders_guide_five_star_blocker_3_tag">8×8 區域擁擠</string>
-    <string name="islanders_guide_five_star_blocker_3_body">任意單一 8×8 區域內擺放物品超過 45 格會觸發交通擁擠扣分</string>
+    <string name="islanders_guide_five_star_blocker_3_body">任意單一 8×8 區域內擺放物品超過 45 格會觸發過密扣分（影響通行）</string>
     <string name="islanders_guide_five_star_reward">達標獎勵：找西施惠解鎖「金澆花壺」DIY 方程式，且南向懸崖邊會隨機生長稀有「鈴蘭」</string>
 
-    <string name="islanders_guide_house_title">房屋貸款與 2.0 收納擴容</string>
+    <string name="islanders_guide_house_title">房屋貸款與 2.0 收納空間擴充</string>
     <string name="islanders_guide_house_intro">全部房貸免利息、無期限；還清地下室貸款後可免費改建房屋外觀</string>
     <string name="islanders_guide_house_stage_1">帳篷移居費</string>
     <string name="islanders_guide_house_cost_1">5,000 哩數</string>
@@ -502,7 +502,7 @@
     <string name="islanders_guide_house_cost_7">1,248,000 鈴錢</string>
     <string name="islanders_guide_house_stage_8">地下室（收納 1,600 格）</string>
     <string name="islanders_guide_house_cost_8">2,498,000 鈴錢</string>
-    <string name="islanders_guide_house_storage_title">2.0 倉庫收納擴容（須先付清）</string>
+    <string name="islanders_guide_house_storage_title">2.0 倉庫收納擴充（須全額預付）</string>
     <string name="islanders_guide_house_storage_body">500,000 → 2,400 格 · 700,000 → 3,200 格 · 900,000 → 4,000 格 · 1,200,000 → 5,000 格（上限）</string>
 
     <string name="islanders_guide_tools_title">工具耐久度速查</string>
@@ -512,5 +512,5 @@
     <string name="islanders_guide_tools_regular_body">石斧 / 鐵斧 100 次 · 鏟子 100 次 · 澆花壺 60 次 · 釣竿 30 次 · 捕蟲網 30 次 · 彈弓 20 次</string>
     <string name="islanders_guide_tools_golden_title">金色系列</string>
     <string name="islanders_guide_tools_golden_body">金斧 / 金鏟 / 金澆花壺 200 次 · 金釣竿 / 金捕蟲網 90 次 · 金彈弓 60 次</string>
-    <string name="islanders_guide_tools_tip">省錢技巧：可改造的標準工具用 1 組改造工具組換色後，耐久度會直接重設回滿值（簡陋與金色系列不可改造）</string>
+    <string name="islanders_guide_tools_tip">省錢技巧：可改造的標準工具用 1 個改造工具組換色後，耐久度會直接重設回滿值（簡陋與金色系列不可改造）</string>
 </resources>

@@ -47,7 +47,7 @@
 
     <string name="song_mood_good">Good mood</string>
     <string name="song_mood_good_tag">Saturday · Good mood</string>
-    <string name="song_mood_good_hint">Tell K.K. "In a good mood!" during a Saturday show for a chance to receive this song.</string>
+    <string name="song_mood_good_hint">Tell K.K. "I feel good!" during a Saturday show for a chance to receive this song.</string>
     <string name="song_mood_grumpy">Grumpy</string>
     <string name="song_mood_grumpy_tag">Saturday · Grumpy</string>
     <string name="song_mood_grumpy_hint">Tell K.K. "A little grumpy..." during a Saturday show for a chance to receive this song.</string>

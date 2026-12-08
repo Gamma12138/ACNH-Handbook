@@ -1,6 +1,6 @@
 <resources>
     <string name="flowers_loading">正在加载花卉基因与培育路线…</string>
-    <string name="flowers_load_error">无法读取花卉配置数据</string>
+    <string name="flowers_load_error">无法读取花卉基因数据</string>
     <string name="flowers_empty_catalog_error">花卉图鉴数据为空</string>
 
     <string name="flowers_tab_routes">培育路线</string>
@@ -38,7 +38,7 @@
     <string name="flowers_garden_diagram_cd">相邻亲本%1$s</string>
 
     <string name="flowers_target_color_header">目标花色</string>
-    <string name="flowers_final_step_prob">终步概率 %1$s</string>
+    <string name="flowers_final_step_prob">最终步概率 %1$s</string>
     <string name="flowers_route_summary_format">共 %1$d 步 · %2$s</string>
     <string name="flowers_seed_list_prefix">商店基础种子：%1$s</string>
     <string name="flowers_seed_list_sep">、</string>
@@ -56,7 +56,7 @@
     <string name="flowers_step_done">已完成</string>
     <string name="flowers_step_check_in">打卡</string>
     <string name="flowers_gold_can_label">金水壶</string>
-    <string name="flowers_gold_rose_note">说明：用金水壶浇灌黑玫瑰会为其添加金色标记，之后杂交或克隆均有机会产下金玫瑰（单株仅能触发一次，再次浇灌即可续标）</string>
+    <string name="flowers_gold_rose_note">说明：用金水壶浇灌黑玫瑰会为其添加金色标记，之后杂交或克隆均有机会长出金玫瑰（单株仅能触发一次，再次浇灌即可重新标记）</string>
     <string name="flowers_target_gene_prefix">目标基因：%1$s</string>
     <string name="flowers_try_in_calc">试算此步</string>
 
@@ -67,7 +67,7 @@
     <string name="flowers_change_parent">更换</string>
     <string name="flowers_collapse_genes">收起基因明细</string>
     <string name="flowers_expand_genes">展开基因明细</string>
-    <string name="flowers_range_uniform_hint">以下为各可能基因型在均匀假设下的期望占比：</string>
+    <string name="flowers_range_uniform_hint">以下为假设各可能基因型出现概率相等时的期望占比：</string>
     <string name="flowers_view_route_cta">查看%1$s培育路线</string>
 
     <string name="flowers_picker_title">选择%1$s</string>
@@ -88,8 +88,8 @@
     <string name="flowers_guide_clone_title">区分杂交和克隆</string>
     <string name="flowers_guide_clone_body">单株也可能繁殖出基因相同的克隆花。若两株亲本来自同一步骤，路线概率按分别培育的两株计算。只有在基因型已经确定时，用它的克隆株配对才一定得到同样的概率</string>
     <string name="flowers_guide_prob_title">读懂概率</string>
-    <string name="flowers_guide_prob_body">路线给出一次成功杂交的结果分布。每天是否长出新花还受浇水等条件影响。计算器默认按普通杂交计算，金玫瑰的特殊条件请看金色路线</string>
-    <string name="flowers_guide_seed_lookup_title">全 %1$d 种花卉商店种子基因速查</string>
+    <string name="flowers_guide_prob_body">路线给出一次成功杂交的结果分布。每天是否长出新花还受浇水等条件影响。计算器默认按普通杂交计算，金玫瑰的特殊条件请看金玫瑰路线</string>
+    <string name="flowers_guide_seed_lookup_title">全部 %1$d 种花卉的商店种子基因速查</string>
     <string name="flowers_guide_references">参考资料</string>
     <string name="flowers_guide_ref_research">花卉繁殖研究 ↗</string>
     <string name="flowers_guide_ref_bluerose">蓝玫瑰路线来源 ↗</string>
@@ -97,5 +97,5 @@
     <string name="flowers_guide_expand">展开</string>
     <string name="flowers_punnett_caption">Aa × Aa 的遗传方格</string>
     <string name="flowers_punnett_gamete">配子</string>
-    <string name="flowers_beautiful_ordinance_pill">美丽岛屿条例生效 · 岛民浇花加速繁殖</string>
+    <string name="flowers_beautiful_ordinance_pill">美丽岛条例生效 · 岛民浇花加速繁殖</string>
 </resources>

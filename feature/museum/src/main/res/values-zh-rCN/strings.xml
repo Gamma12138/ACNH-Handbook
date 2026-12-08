@@ -20,7 +20,7 @@
     <string name="museum_empty_artworks_title">没有匹配的艺术品</string>
     <string name="museum_empty_artworks_subtitle">调整搜索关键词或真伪/捐赠筛选条件试试看</string>
     <string name="museum_empty_critters_title">没有匹配的生物</string>
-    <string name="museum_empty_critters_subtitle">当前半球、时段或筛选条件下暂无符合条件的鱼类、昆虫或海洋生物</string>
+    <string name="museum_empty_critters_subtitle">当前半球、时段或筛选条件下暂无匹配的鱼类、昆虫或海洋生物</string>
     <string name="museum_empty_fossils_title">没有匹配的化石</string>
     <string name="museum_empty_fossils_subtitle">调整搜索关键词或捐赠状态筛选试试看</string>
     <string name="museum_clear_filters">清除筛选</string>
@@ -53,7 +53,7 @@
     <string name="museum_critter_leaving_soon">下月离开</string>
     <string name="museum_critter_shadow_prefix">鱼影%1$s</string>
     <string name="museum_critter_month_active">%1$s %2$s</string>
-    <string name="museum_critter_month_inactive">%1$s休眠</string>
+    <string name="museum_critter_month_inactive">%1$s不出没</string>
     <string name="museum_schedule_all_day">全天</string>
     <string name="museum_schedule_month_hour">%1$s %2$s</string>
     <string name="museum_hour_format">%1$d时</string>
@@ -104,13 +104,13 @@
 
     <string name="museum_art_detail_always_real">绝无赝品</string>
     <string name="museum_art_detail_has_fake">存在赝品</string>
-    <string name="museum_art_tab_genuine">正品外观</string>
+    <string name="museum_art_tab_genuine">真品外观</string>
     <string name="museum_art_tab_fake">赝品对比</string>
     <string name="museum_art_detail_crop_cd">%1$s 细节</string>
     <string name="museum_art_detail_crop_label">细节局部</string>
     <string name="museum_art_clue_title">真伪鉴别要点</string>
     <string name="museum_art_clue_always_real">该作品在游戏内不存在赝品，遇到即可放心购买并捐赠</string>
-    <string name="museum_art_fake_variants_note">注：该作品存在 %1$d 种赝品表现变化</string>
+    <string name="museum_art_fake_variants_note">注：该作品有 %1$d 种不同的赝品形态</string>
     <string name="museum_art_original_title">原作档案</string>
     <string name="museum_unknown">未知</string>
     <string name="museum_art_artist_unknown">作者信息未知</string>

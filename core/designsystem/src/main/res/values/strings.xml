@@ -23,7 +23,7 @@
     <string name="ds_ordinance_beautiful_name">Beautiful Island</string>
     <string name="ds_ordinance_beautiful_desc">Villagers water flowers more often, boosting hybrid odds and preventing roaches.</string>
     <string name="ds_ordinance_bell_name">Bell Boom</string>
-    <string name="ds_ordinance_bell_desc">Shop buy and sell prices for critters, fossils, and dishes are +20%.</string>
+    <string name="ds_ordinance_bell_desc">Shop buy prices and sell prices (including critters, fossils, and dishes) increase by 20%.</string>
     <string name="ds_ordinance_bookmark_early">Early Bird · -1h</string>
     <string name="ds_ordinance_bookmark_night">Night Owl · +1h</string>
     <string name="ds_ordinance_bookmark_beautiful">Beautiful · Hybrids</string>

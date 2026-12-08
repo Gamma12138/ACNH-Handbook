@@ -1,6 +1,6 @@
 <resources>
     <string name="flowers_loading">正在載入花卉基因與培育路線…</string>
-    <string name="flowers_load_error">無法讀取花卉設定資料</string>
+    <string name="flowers_load_error">無法讀取花卉基因資料</string>
     <string name="flowers_empty_catalog_error">花卉圖鑑資料為空</string>
 
     <string name="flowers_tab_routes">培育路線</string>
@@ -38,7 +38,7 @@
     <string name="flowers_garden_diagram_cd">相鄰親本%1$s</string>
 
     <string name="flowers_target_color_header">目標花色</string>
-    <string name="flowers_final_step_prob">終步機率 %1$s</string>
+    <string name="flowers_final_step_prob">最終步機率 %1$s</string>
     <string name="flowers_route_summary_format">共 %1$d 步 · %2$s</string>
     <string name="flowers_seed_list_prefix">商店基礎種子：%1$s</string>
     <string name="flowers_seed_list_sep">、</string>
@@ -54,9 +54,9 @@
 
     <string name="flowers_step_badge">第 %1$d 步</string>
     <string name="flowers_step_done">已完成</string>
-    <string name="flowers_step_check_in">打卡</string>
+    <string name="flowers_step_check_in">標記完成</string>
     <string name="flowers_gold_can_label">金澆花壺</string>
-    <string name="flowers_gold_rose_note">說明：用金澆花壺澆灌黑玫瑰會為其加上金色標記，之後雜交或複製都有機會長出金玫瑰（單株僅能觸發一次，再次澆灌即可續標）</string>
+    <string name="flowers_gold_rose_note">說明：用金澆花壺澆灌黑玫瑰會為其加上金色標記，之後雜交或複製都有機會長出金玫瑰（單株僅能觸發一次，再次澆灌即可重新標記）</string>
     <string name="flowers_target_gene_prefix">目標基因：%1$s</string>
     <string name="flowers_try_in_calc">試算此步</string>
 
@@ -67,7 +67,7 @@
     <string name="flowers_change_parent">更換</string>
     <string name="flowers_collapse_genes">收合基因明細</string>
     <string name="flowers_expand_genes">展開基因明細</string>
-    <string name="flowers_range_uniform_hint">以下為各可能基因型在均勻假設下的期望佔比：</string>
+    <string name="flowers_range_uniform_hint">以下為假設各可能基因型出現機率相等時的預期佔比：</string>
     <string name="flowers_view_route_cta">查看%1$s培育路線</string>
 
     <string name="flowers_picker_title">選擇%1$s</string>
@@ -88,8 +88,8 @@
     <string name="flowers_guide_clone_title">區分雜交與複製</string>
     <string name="flowers_guide_clone_body">單株也可能繁殖出基因相同的複製花。若兩株親本來自同一步驟，路線機率依分別培育的兩株計算。只有在基因型已經確定時，用它的複製株配對才一定得到相同的機率</string>
     <string name="flowers_guide_prob_title">讀懂機率</string>
-    <string name="flowers_guide_prob_body">路線給出一次成功雜交的結果分布。每天是否長出新花還受澆水等條件影響。計算機預設依普通雜交計算，金玫瑰的特殊條件請看金色路線</string>
-    <string name="flowers_guide_seed_lookup_title">全 %1$d 種花卉商店種子基因速查</string>
+    <string name="flowers_guide_prob_body">路線顯示的是一次成功雜交的結果分布。每天是否長出新花還受澆水等條件影響。計算機預設依普通雜交計算，金玫瑰的特殊條件請看金玫瑰路線</string>
+    <string name="flowers_guide_seed_lookup_title">全部 %1$d 種花卉的商店種子基因速查</string>
     <string name="flowers_guide_references">參考資料</string>
     <string name="flowers_guide_ref_research">花卉繁殖研究 ↗</string>
     <string name="flowers_guide_ref_bluerose">藍玫瑰路線來源 ↗</string>
@@ -97,5 +97,5 @@
     <string name="flowers_guide_expand">展開</string>
     <string name="flowers_punnett_caption">Aa × Aa 的遺傳方格</string>
     <string name="flowers_punnett_gamete">配子</string>
-    <string name="flowers_beautiful_ordinance_pill">美麗島嶼條例生效 · 島民澆花加速繁殖</string>
+    <string name="flowers_beautiful_ordinance_pill">美麗島條例生效 · 島民澆花加速繁殖</string>
 </resources>

@@ -10,7 +10,7 @@
     <string name="action_back">返回</string>
 
     <string name="widget_today_label">今日岛务</string>
-    <string name="widget_today_description">显示今日生日、现居邻居与此刻可抓未捐生物提醒</string>
+    <string name="widget_today_description">显示今日生日、现居邻居，以及此刻可抓的未捐生物提醒</string>
     <string name="widget_today_title">动森今日岛务</string>
     <string name="widget_resident_badge">现居 %1$d/10</string>
     <string name="widget_birthday_none">近期无邻居生日</string>
@@ -18,12 +18,12 @@
     <string name="widget_birthday_villager_today">今天是 %1$s 生日</string>
     <string name="widget_birthday_player_in">%1$d 天后是你的生日</string>
     <string name="widget_birthday_villager_in">%1$d 天后 %2$s 生日</string>
-    <string name="widget_critters_leaving">可抓 %1$d 未捐 · 下月离开 %2$d</string>
+    <string name="widget_critters_leaving">可抓未捐 %1$d 种 · 下月离开 %2$d 种</string>
     <string name="widget_critters_now">此刻可抓 %1$d 种未捐生物</string>
     <string name="widget_event_today">今日活动：%1$s</string>
     <string name="widget_summary_bottom">博物馆 %1$d/%2$d · 料理 %3$d/%4$d</string>
     <string name="widget_fallback_birthday">点按查看今日生日与送礼</string>
-    <string name="widget_fallback_critters">离线生物出没与岛屿进度</string>
+    <string name="widget_fallback_critters">离线查看生物出没与岛屿进度</string>
     <string name="widget_fallback_bottom">打开应用查看完整图鉴</string>
 
     <string name="hemisphere_north">北半球</string>
@@ -48,8 +48,8 @@
     <string name="settings_dynamic_color_md3_summary">提取当前系统壁纸色系，关闭后恢复默认动森绿主题</string>
     <string name="settings_design_style">应用界面风格</string>
     <string name="settings_style_active">当前使用</string>
-    <string name="settings_style_reserved">接口预留</string>
-    <string name="settings_style_fallback_notice">已选中 %1$s 风格接口；当前未引入外部组件库，暂以 Material Design 3 兼容渲染</string>
+    <string name="settings_style_reserved">预留风格</string>
+    <string name="settings_style_fallback_notice">已选择 %1$s 风格，暂以 Material Design 3 兼容显示</string>
 
     <string name="settings_section_island">小岛与玩家偏好</string>
     <string name="settings_hemisphere">所在半球</string>
@@ -74,7 +74,7 @@
     <string name="settings_ordinance_early_bird_sub">岛民作息与商店开门整体提前 1 小时</string>
     <string name="settings_ordinance_night_owl">夜猫子条例</string>
     <string name="settings_ordinance_night_owl_sub">岛民作息与商店关门整体推迟 1 小时</string>
-    <string name="settings_ordinance_beautiful">美丽岛屿条例</string>
+    <string name="settings_ordinance_beautiful">美丽岛条例</string>
     <string name="settings_ordinance_beautiful_sub">杂草减缓、无蟑螂与水体垃圾，岛民更常浇花促繁殖</string>
     <string name="settings_ordinance_bell_boom">景气条例</string>
     <string name="settings_ordinance_bell_boom_sub">商店买价与收购价上调 20%（大头菜除外）</string>
@@ -106,7 +106,7 @@
     <string name="settings_reset_summary">清空博物馆、唱片、岛民、料理食谱、花卉进度、大头菜报价、好感度、生日与岛屿条例，并重置为北半球</string>
     <string name="settings_reset_button">清空数据</string>
     <string name="settings_reset_dialog_title">确定要从头开始吗</string>
-    <string name="settings_reset_dialog_summary">此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、料理食谱已学会记录、花卉培育进度、大头菜报价、玩家生日、岛屿条例与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份</string>
+    <string name="settings_reset_dialog_summary">此操作将清空博物馆捐赠、K.K. 唱片收集、岛民与 NPC 相遇及照片记录、已学会的料理食谱、花卉培育进度、大头菜报价、玩家生日、岛屿条例与好感度模拟记录，并将半球重置为北半球；清空后无法撤销，建议先在上方导出 JSON 备份</string>
     <string name="settings_reset_dialog_confirm">确认从头开始</string>
     <string name="settings_dialog_cancel">取消</string>
 
@@ -116,7 +116,7 @@
     <string name="settings_about_author_label">作者</string>
     <string name="settings_about_version_label">应用版本</string>
     <string name="settings_about_snapshot_label">数据快照</string>
-    <string name="settings_about_footer">已内置 %1$d 种生物、%2$d 件艺术品、%3$d 件化石、%4$d 张唱片、%5$d 位岛民与 %6$d 道料理食谱；全本地运行且零网络权限，你的进度仅保存于本机 DataStore</string>
+    <string name="settings_about_footer">已内置 %1$d 种生物、%2$d 件艺术品、%3$d 件化石、%4$d 张唱片、%5$d 位岛民与 %6$d 道料理食谱；全本地运行且零网络权限，你的进度仅保存在本机</string>
     <string name="settings_dismiss_feedback">关闭提示</string>
 
     <string name="feedback_birthday_saved">已保存玩家生日：%1$s</string>
@@ -134,7 +134,7 @@
     <string name="feedback_copy_fail">复制%1$s备份失败</string>
     <string name="feedback_clipboard_empty">剪贴板中没有可导入的 JSON 内容</string>
     <string name="feedback_clipboard_import_fail">无法识别剪贴板中的%1$s JSON 内容</string>
-    <string name="feedback_import_ok">已成功恢复%1$s收集进度</string>
+    <string name="feedback_import_ok">已成功恢复%1$s记录</string>
 
     <string name="share_header">动森小手册进度概览 (%1$s)</string>
     <string name="share_museum">博物馆：%1$d / %2$d（生物 %3$d/%4$d · 艺术品 %5$d/%6$d · 化石 %7$d/%8$d）</string>
@@ -149,14 +149,14 @@
     <string name="help_flowers_tip1_h">培育路线</string>
     <string name="help_flowers_tip1_b">选择目标花色即可查看从商店种子出发的逐代杂交路径与每步概率，点击“试算此步”可直接带入计算器</string>
     <string name="help_flowers_tip2_h">配种计算</string>
-    <string name="help_flowers_tip2_b">点击亲本卡片弹出选择面板，可选商店种子、已育出的中间代数或“未知来源”；未知来源会计算最小到最大概率区间</string>
+    <string name="help_flowers_tip2_b">点击亲本卡片弹出选择面板，可选商店种子、已育出的中间代花卉或“未知来源”；未知来源会计算最小到最大概率区间</string>
     <string name="help_flowers_tip3_h">培育指南</string>
     <string name="help_flowers_tip3_b">收录种子袋基因、Aa × Aa 遗传方格、成对隔离种植、克隆区分与概率读法说明</string>
 
     <string name="help_museum_title">博物馆收集帮助</string>
     <string name="help_museum_summary">包含 43 件艺术品真伪对照、200 种生物出没时段筛选与 73 件化石图鉴管理</string>
     <string name="help_museum_tip1_h">艺术品真伪</string>
-    <string name="help_museum_tip1_b">点击任意名画或雕塑可切换正品与赝品对比图、放大局部线索并标记捐赠状态</string>
+    <string name="help_museum_tip1_b">点击任意名画或雕塑可切换真品与赝品对比图、放大局部线索并标记捐赠状态</string>
     <string name="help_museum_tip2_h">生物出没</string>
     <string name="help_museum_tip2_b">可在右上角设置页全局切换北半球 / 南半球；支持“此刻可抓”、自定义月份小时筛选与下月离开提醒</string>
     <string name="help_museum_tip3_h">化石收藏</string>
@@ -213,8 +213,8 @@
     <string name="save_field_residents">现居岛民</string>
     <string name="save_field_villagers_met">岛民相遇</string>
     <string name="save_field_villagers_photos">岛民照片</string>
-    <string name="save_field_npcs_met">固定 NPC 相遇</string>
-    <string name="save_field_npcs_photos">固定 NPC 照片</string>
+    <string name="save_field_npcs_met">NPC 相遇</string>
+    <string name="save_field_npcs_photos">NPC 照片</string>
     <string name="save_field_archive_met">历代 NPC 相遇</string>
     <string name="save_field_archive_photos">历代 NPC 照片</string>
     <string name="save_field_recipes">料理食谱</string>

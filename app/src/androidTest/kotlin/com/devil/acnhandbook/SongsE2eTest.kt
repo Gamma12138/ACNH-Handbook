@@ -50,7 +50,7 @@ class SongsE2eTest {
             .onFirst()
             .performScrollTo()
             .performClick()
-        composeRule.waitUntilAtLeastOneExists(hasText("已收录唱片架"), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(hasText("已收入唱片架"), timeoutMillis = 5_000)
         composeRule.pressSystemBack()
 
         // Verify counter updated and test long-press batch selection.
@@ -59,7 +59,7 @@ class SongsE2eTest {
             .onFirst()
             .performTouchInput { longClick() }
         composeRule.waitUntilAtLeastOneExists(hasText("已选 1 项"), timeoutMillis = 5_000)
-        composeRule.clickClickableText("取消拥有")
+        composeRule.clickClickableText("标为未拥有")
         composeRule.waitUntilAtLeastOneExists(hasText("已拥有 0 / 107"), timeoutMillis = 5_000)
     }
 }

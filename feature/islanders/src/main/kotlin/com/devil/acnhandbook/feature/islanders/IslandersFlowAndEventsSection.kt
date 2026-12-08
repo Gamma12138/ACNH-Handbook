@@ -550,6 +550,10 @@ internal fun FlowsTabContent(
                         ratingInput = ratingInput,
                         ratingResult = ratingResult,
                         markedResidentsCount = state.residentVillagers.size,
+                        fishDonated = state.fishDonated,
+                        fishTotal = state.fishTotal,
+                        bugDonated = state.bugDonated,
+                        bugTotal = state.bugTotal,
                         onRatingInputChange = { ratingInput = it },
                         onToggleTopic = { topic ->
                             val key = topic.name

@@ -62,6 +62,10 @@ internal fun LazyListScope.islandGuideItems(
     ratingInput: IslandRatingInput,
     ratingResult: IslandRatingResult,
     markedResidentsCount: Int,
+    fishDonated: Int = 0,
+    fishTotal: Int = 80,
+    bugDonated: Int = 0,
+    bugTotal: Int = 80,
     onRatingInputChange: (IslandRatingInput) -> Unit,
     onToggleTopic: (IslandGuideTopic) -> Unit,
     onExpandTopic: (IslandGuideTopic) -> Unit,
@@ -194,10 +198,18 @@ internal fun LazyListScope.islandGuideItems(
     item(key = "ig_topic_tools") {
         IslandGuideAccordionCard(
             title = stringResource(R.string.islanders_guide_tools_title),
+            badgeContent = {
+                GoldenSparkleBadge(text = stringResource(R.string.islanders_guide_golden_header_badge))
+            },
             expanded = IslandGuideTopic.ToolDurability.name in expandedTopics,
             onToggle = { onToggleTopic(IslandGuideTopic.ToolDurability) },
         ) {
-            ToolDurabilityContent()
+            ToolDurabilityAndGoldenToolsContent(
+                fishDonated = fishDonated,
+                fishTotal = fishTotal,
+                bugDonated = bugDonated,
+                bugTotal = bugTotal,
+            )
         }
     }
 }
@@ -209,6 +221,7 @@ private fun IslandGuideAccordionCard(
     onToggle: () -> Unit,
     badge: String? = null,
     badgeTone: AcnhTagTone = AcnhTagTone.Positive,
+    badgeContent: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     AcnhCard(cornerRadius = 16.dp) {
@@ -231,7 +244,9 @@ private fun IslandGuideAccordionCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                if (badge != null) {
+                if (badgeContent != null) {
+                    badgeContent()
+                } else if (badge != null) {
                     AcnhStatusTag(text = badge, tone = badgeTone)
                 }
                 Icon(
@@ -924,53 +939,6 @@ private fun HouseLoansContent() {
                 text = stringResource(R.string.islanders_guide_house_storage_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ToolDurabilityContent() {
-    val tiers = listOf(
-        R.string.islanders_guide_tools_flimsy_title to R.string.islanders_guide_tools_flimsy_body,
-        R.string.islanders_guide_tools_regular_title to R.string.islanders_guide_tools_regular_body,
-        R.string.islanders_guide_tools_golden_title to R.string.islanders_guide_tools_golden_body,
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        tiers.forEach { (titleRes, bodyRes) ->
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = stringResource(titleRes),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(bodyRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = stringResource(R.string.islanders_guide_tools_tip),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.padding(10.dp),
             )
         }
     }

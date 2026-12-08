@@ -548,7 +548,7 @@
     <string name="islanders_guide_house_storage_title">Ver.2.0 収納拡張（先払い）</string>
     <string name="islanders_guide_house_storage_body">500,000 → 2,400枠 · 700,000 → 3,200枠 · 900,000 → 4,000枠 · 1,200,000 → 5,000枠（最大）</string>
 
-    <string name="islanders_guide_tools_title">道具の耐久回数まとめ</string>
+    <string name="islanders_guide_tools_title">道具の耐久と「きんシリーズ」解放条件</string>
     <string name="islanders_guide_tools_flimsy_title">しょぼいシリーズ</string>
     <string name="islanders_guide_tools_flimsy_body">オノ 40回 · スコップ 40回 · ジョウロ 20回 · つりざお 10回 · あみ 10回</string>
     <string name="islanders_guide_tools_regular_title">通常・商店シリーズ</string>
@@ -556,4 +556,24 @@
     <string name="islanders_guide_tools_golden_title">きんシリーズ</string>
     <string name="islanders_guide_tools_golden_body">きんのオノ / スコップ / ジョウロ 200回 · きんのつりざお / あみ 90回 · きんのパチンコ 60回</string>
     <string name="islanders_guide_tools_tip">節約テク：リメイク可能な通常道具はリメイクキット1個で色替えすると耐久値が新品同様にリセットされます（しょぼい・きんシリーズは不可）</string>
+    <string name="islanders_guide_golden_header_badge">金の道具 6種</string>
+    <string name="islanders_guide_golden_section_title">きんシリーズ DIY レシピ解放条件</string>
+    <string name="islanders_guide_golden_section_subtitle">全 6 種の入手条件とつまずきやすいポイント</string>
+    <string name="islanders_guide_golden_uses_60">耐久 60回</string>
+    <string name="islanders_guide_golden_uses_90">耐久 90回</string>
+    <string name="islanders_guide_golden_uses_200">耐久 200回</string>
+    <string name="islanders_guide_golden_museum_progress">博物館寄贈 %1$d/%2$d</string>
+    <string name="islanders_guide_golden_rod_name">きんのつりざお</string>
+    <string name="islanders_guide_golden_rod_unlock">サカナ図鑑 80 種をすべて登録すると翌日に手紙で届く（博物館への全寄贈は不要）</string>
+    <string name="islanders_guide_golden_net_name">きんのあみ</string>
+    <string name="islanders_guide_golden_net_unlock">ムシ図鑑 80 種をすべて登録すると翌日に手紙で届く（博物館への全寄贈は不要）</string>
+    <string name="islanders_guide_golden_axe_name">きんのオノ</string>
+    <string name="islanders_guide_golden_axe_unlock">種類を問わずオノを累計 100 本壊すとその場でひらめく（しょぼいオノを量産すると省コスト）</string>
+    <string name="islanders_guide_golden_slingshot_name">きんのパチンコ</string>
+    <string name="islanders_guide_golden_slingshot_unlock">風船を累計 300 個撃ち落とすと金色の風船が出現し、撃ち落とすとレシピ入手（逃しても再出現）</string>
+    <string name="islanders_guide_golden_watering_can_name">きんのジョウロ</string>
+    <string name="islanders_guide_golden_watering_can_unlock">島の評判★5達成後にしずえへ評判を聞くと入手。3×3マスに水やりでき、黒いバラから金のバラ交配に必須</string>
+    <string name="islanders_guide_golden_shovel_name">きんのスコップ</string>
+    <string name="islanders_guide_golden_shovel_unlock">通常のジョニーを累計 30 回助けると翌日に手紙で届く（海賊ジョニーはカウント対象外）</string>
+    <string name="islanders_guide_golden_footnote">※ 金の道具も耐久が尽きると壊れ、リメイクでの耐久回復は不可です。つりざお・あみの博物館寄贈数は参考表示です</string>
 </resources>

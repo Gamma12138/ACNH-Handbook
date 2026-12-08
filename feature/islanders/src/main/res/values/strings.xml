@@ -548,7 +548,7 @@
     <string name="islanders_guide_house_storage_title">2.0 Storage Expansions (Paid Upfront)</string>
     <string name="islanders_guide_house_storage_body">500,000 → 2,400 slots · 700,000 → 3,200 slots · 900,000 → 4,000 slots · 1,200,000 → 5,000 slots (Max).</string>
 
-    <string name="islanders_guide_tools_title">Tool Durability Reference</string>
+    <string name="islanders_guide_tools_title">Tool Durability &amp; Golden Tools</string>
     <string name="islanders_guide_tools_flimsy_title">Flimsy Tier</string>
     <string name="islanders_guide_tools_flimsy_body">Axe 40 · Shovel 40 · Watering Can 20 · Fishing Rod 10 · Net 10 uses.</string>
     <string name="islanders_guide_tools_regular_title">Standard / Nook\'s Cranny Tier</string>
@@ -556,4 +556,24 @@
     <string name="islanders_guide_tools_golden_title">Golden Tier</string>
     <string name="islanders_guide_tools_golden_body">Golden Axe / Shovel / Watering Can 200 · Golden Rod / Net 90 · Golden Slingshot 60 uses.</string>
     <string name="islanders_guide_tools_tip">Pro Tip: Recoloring a customizable standard tool with 1 Customization Kit completely resets its durability back to full (Flimsy and Golden tools cannot be customized).</string>
+    <string name="islanders_guide_golden_header_badge">6 Golden DIYs</string>
+    <string name="islanders_guide_golden_section_title">Golden Tools DIY Unlock Guide</string>
+    <string name="islanders_guide_golden_section_subtitle">How to unlock all 6 golden tool recipes and common pitfalls.</string>
+    <string name="islanders_guide_golden_uses_60">60 uses</string>
+    <string name="islanders_guide_golden_uses_90">90 uses</string>
+    <string name="islanders_guide_golden_uses_200">200 uses</string>
+    <string name="islanders_guide_golden_museum_progress">Museum %1$d/%2$d</string>
+    <string name="islanders_guide_golden_rod_name">Golden Fishing Rod</string>
+    <string name="islanders_guide_golden_rod_unlock">Register all 80 fish in your Critterpedia (full museum donation not required). Mailed to your inbox the next day.</string>
+    <string name="islanders_guide_golden_net_name">Golden Net</string>
+    <string name="islanders_guide_golden_net_unlock">Register all 80 bugs in your Critterpedia (full museum donation not required). Mailed to your inbox the next day.</string>
+    <string name="islanders_guide_golden_axe_name">Golden Axe</string>
+    <string name="islanders_guide_golden_axe_unlock">Break 100 axes of any kind (Flimsy, Stone, or Regular). Learned immediately on the 100th break; Flimsy Axes are fastest to farm.</string>
+    <string name="islanders_guide_golden_slingshot_name">Golden Slingshot</string>
+    <string name="islanders_guide_golden_slingshot_unlock">Shoot down 300 balloons to trigger a Golden Balloon carrying the DIY. If missed or lost to water, another will spawn later.</string>
+    <string name="islanders_guide_golden_watering_can_name">Golden Watering Can</string>
+    <string name="islanders_guide_golden_watering_can_unlock">Reach a 5-star island rating and ask Isabelle for an evaluation. Waters a 3×3 grid and is required on black roses to breed gold roses.</string>
+    <string name="islanders_guide_golden_shovel_name">Golden Shovel</string>
+    <string name="islanders_guide_golden_shovel_unlock">Help regular sailor Gulliver 30 times; mailed the next day. Note: pirate Gullivarrr rescues do not count toward these 30.</string>
+    <string name="islanders_guide_golden_footnote">Note: Golden tools still break and cannot be customized; museum counts for the Rod and Net are shown for reference.</string>
 </resources>

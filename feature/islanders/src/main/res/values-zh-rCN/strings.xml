@@ -548,7 +548,7 @@
     <string name="islanders_guide_house_storage_title">2.0 仓库收纳扩容（全额预付）</string>
     <string name="islanders_guide_house_storage_body">500,000 → 2,400 格 · 700,000 → 3,200 格 · 900,000 → 4,000 格 · 1,200,000 → 5,000 格（上限）</string>
 
-    <string name="islanders_guide_tools_title">工具耐久度速查</string>
+    <string name="islanders_guide_tools_title">工具耐久与金色工具解锁</string>
     <string name="islanders_guide_tools_flimsy_title">简陋系列</string>
     <string name="islanders_guide_tools_flimsy_body">斧头 40 次 · 铲子 40 次 · 浇花壶 20 次 · 钓竿 10 次 · 捕虫网 10 次</string>
     <string name="islanders_guide_tools_regular_title">标准 / 商店系列</string>
@@ -556,4 +556,24 @@
     <string name="islanders_guide_tools_golden_title">金色系列</string>
     <string name="islanders_guide_tools_golden_body">金斧 / 金铲 / 金浇花壶 200 次 · 金钓竿 / 金捕虫网 90 次 · 金弹弓 60 次</string>
     <string name="islanders_guide_tools_tip">省钱技巧：可改造的标准工具用 1 个改造工具组换色后，耐久度会直接重置回满值（简陋与金色系列不可改造）</string>
+    <string name="islanders_guide_golden_header_badge">6 件金色 DIY</string>
+    <string name="islanders_guide_golden_section_title">金色系列工具 DIY 解锁条件</string>
+    <string name="islanders_guide_golden_section_subtitle">动森 2.0 全 6 件金色工具配方获取方式与避坑提醒</string>
+    <string name="islanders_guide_golden_uses_60">耐久 60 次</string>
+    <string name="islanders_guide_golden_uses_90">耐久 90 次</string>
+    <string name="islanders_guide_golden_uses_200">耐久 200 次</string>
+    <string name="islanders_guide_golden_museum_progress">博物馆已捐 %1$d/%2$d</string>
+    <string name="islanders_guide_golden_rod_name">金钓竿</string>
+    <string name="islanders_guide_golden_rod_unlock">鱼类图鉴登录全部 80 种（以 Nook 手机图鉴为准，不强求全捐博物馆），次日信箱收到 DIY 配方</string>
+    <string name="islanders_guide_golden_net_name">金捕虫网</string>
+    <string name="islanders_guide_golden_net_unlock">昆虫图鉴登录全部 80 种（以 Nook 手机图鉴为准，不强求全捐博物馆），次日信箱收到 DIY 配方</string>
+    <string name="islanders_guide_golden_axe_name">金斧头</string>
+    <string name="islanders_guide_golden_axe_unlock">累计用坏 100 把任意斧头（简陋 / 石斧 / 铁斧均计入），第 100 把损坏时当场学会；刷次数推荐用最省材料的简陋斧头</string>
+    <string name="islanders_guide_golden_slingshot_name">金弹弓</string>
+    <string name="islanders_guide_golden_slingshot_unlock">累计击落 300 个气球后空中会刷新金色气球，击落拆礼获得 DIY 配方（若错过或落水，之后仍会继续刷新）</string>
+    <string name="islanders_guide_golden_watering_can_name">金浇花壶</string>
+    <string name="islanders_guide_golden_watering_can_unlock">岛屿评价达 5 星后，在服务处找西施惠询问评价直接获得；单次可浇 3×3 九格，且只有金浇花壶浇黑玫瑰才能培育金玫瑰</string>
+    <string name="islanders_guide_golden_shovel_name">金铲子</string>
+    <string name="islanders_guide_golden_shovel_unlock">累计帮助普通吕游完成 30 次零件救援后，次日信箱收到 DIY 配方（注意：海盗吕游任务不计入这 30 次）</string>
+    <string name="islanders_guide_golden_footnote">注：所有金色工具用尽后仍会损坏，且不可用改造重置耐久；金钓竿与金捕虫网的博物馆进度仅供参考</string>
 </resources>

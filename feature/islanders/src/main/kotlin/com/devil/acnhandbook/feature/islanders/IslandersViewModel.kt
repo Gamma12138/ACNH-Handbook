@@ -154,6 +154,10 @@ sealed interface IslandersUiState {
         val eventGuide: EventGuide,
         val friendshipMeterScore: Int,
         val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
+        val fishDonated: Int = 0,
+        val fishTotal: Int = 80,
+        val bugDonated: Int = 0,
+        val bugTotal: Int = 80,
     ) : IslandersUiState
 }
 
@@ -601,6 +605,10 @@ class IslandersViewModel @Inject constructor(
             scientificNames = catalog.scientificNames,
         )
         val turnipForecast = TurnipCalculator.forecast(turnipWeek)
+        val fishCritters = catalog.critters.filter { it.kind == "fish" }
+        val bugCritters = catalog.critters.filter { it.kind == "bug" }
+        val fishDonated = fishCritters.count { it.id in donatedCritters }
+        val bugDonated = bugCritters.count { it.id in donatedCritters }
 
         return IslandersUiState.Ready(
             options = options,
@@ -656,6 +664,10 @@ class IslandersViewModel @Inject constructor(
             eventGuide = catalog.eventGuide,
             friendshipMeterScore = friendshipMeterScore,
             islandOrdinance = islandOrdinance,
+            fishDonated = fishDonated,
+            fishTotal = fishCritters.size,
+            bugDonated = bugDonated,
+            bugTotal = bugCritters.size,
         )
     }
 

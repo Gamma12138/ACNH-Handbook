@@ -264,6 +264,12 @@ class FlowersViewModel @Inject constructor(
         }
     }
 
+    fun setIslandOrdinance(ordinance: IslandOrdinance) {
+        viewModelScope.launch {
+            progressRepository.saveIslandOrdinance(ordinance)
+        }
+    }
+
     private fun loadData() {
         loadJob?.cancel()
         loadState.value = LoadState.Loading

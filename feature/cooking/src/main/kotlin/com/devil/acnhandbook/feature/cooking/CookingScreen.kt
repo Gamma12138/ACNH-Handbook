@@ -67,6 +67,8 @@ import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkRibbon
+import com.devil.acnhandbook.designsystem.AcnhOrdinancePickerSheet
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
@@ -101,10 +103,12 @@ internal fun CookingScreen(
     onTogglePantryIngredient: (String) -> Unit,
     onClearPantryIngredients: () -> Unit,
     onInspectRecipesUsingIngredient: (String) -> Unit,
+    onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
     var selectedRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
 
     val selectedRecipe = remember(selectedRecipeId, state.catalog.recipes) {
         selectedRecipeId?.let { id -> state.catalog.recipes.firstOrNull { it.id == id } }
@@ -162,6 +166,7 @@ internal fun CookingScreen(
                     onToggleLearned = onToggleLearned,
                     onBatchSetLearned = onBatchSetLearned,
                     onOpenRecipe = { selectedRecipeId = it.id },
+                    onOpenOrdinancePicker = { showOrdinancePicker = true },
                 )
 
                 CookingTab.Ingredients -> IngredientsAtlasTabContent(
@@ -182,6 +187,14 @@ internal fun CookingScreen(
                 )
             }
         }
+    }
+
+    if (showOrdinancePicker) {
+        AcnhOrdinancePickerSheet(
+            selectedOrdinance = state.islandOrdinance,
+            onSelect = onSetIslandOrdinance,
+            onDismiss = { showOrdinancePicker = false },
+        )
     }
 
     selectedRecipe?.let { recipe ->
@@ -233,6 +246,7 @@ private fun RecipesTabContent(
     onToggleLearned: (String) -> Unit,
     onBatchSetLearned: (Set<String>, Boolean) -> Unit,
     onOpenRecipe: (Recipe) -> Unit,
+    onOpenOrdinancePicker: () -> Unit = {},
 ) {
     val heroDishes = remember(state.catalog.recipes) {
         listOf("apple pie", "mushroom potage", "tomato curry", "fruit pizza").mapNotNull { en ->
@@ -326,6 +340,8 @@ private fun RecipesTabContent(
                         learnedCount = state.learnedCount,
                         totalCount = state.totalCount,
                         heroDishes = heroDishes,
+                        bellBoomActive = state.islandOrdinance == IslandOrdinance.BellBoom,
+                        onOpenOrdinancePicker = onOpenOrdinancePicker,
                         onDishClick = onOpenRecipe,
                     )
                 }
@@ -442,26 +458,29 @@ private fun CookingHeroHeader(
     learnedCount: Int,
     totalCount: Int,
     heroDishes: List<Recipe>,
+    bellBoomActive: Boolean = false,
+    onOpenOrdinancePicker: (() -> Unit)? = null,
     onDishClick: (Recipe) -> Unit,
 ) {
-    AcnhHeroSurface { palette ->
+    AcnhHeroSurface(
+        topEndBookmark = if (bellBoomActive) {
+            {
+                AcnhOrdinanceBookmarkRibbon(
+                    ordinance = IslandOrdinance.BellBoom,
+                    onClick = onOpenOrdinancePicker,
+                )
+            }
+        } else {
+            null
+        },
+    ) { palette ->
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AcnhHeroEyebrowPill(
-                        text = stringResource(R.string.cooking_hero_eyebrow),
-                        palette = palette,
-                        showAccentDot = true,
-                    )
-                    AcnhHeroEyebrowPill(
-                        text = stringResource(R.string.cooking_hero_progress, learnedCount, totalCount),
-                        palette = palette,
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                AcnhHeroEyebrowPill(
+                    text = stringResource(R.string.cooking_hero_eyebrow),
+                    palette = palette,
+                    showAccentDot = true,
+                )
                 Text(
                     text = stringResource(R.string.cooking_hero_title),
                     style = MaterialTheme.typography.headlineSmall,
@@ -472,6 +491,10 @@ private fun CookingHeroHeader(
                     text = stringResource(R.string.cooking_hero_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.content.copy(alpha = 0.88f),
+                )
+                AcnhHeroEyebrowPill(
+                    text = stringResource(R.string.cooking_hero_progress, learnedCount, totalCount),
+                    palette = palette,
                 )
             }
 

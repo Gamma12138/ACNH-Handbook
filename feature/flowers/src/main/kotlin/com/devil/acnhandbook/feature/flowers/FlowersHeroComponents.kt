@@ -37,7 +37,9 @@ import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkRibbon
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
+import com.devil.acnhandbook.model.IslandOrdinance
 
 private data class HeroSeedPack(
     @get:StringRes val labelRes: Int,
@@ -71,11 +73,22 @@ private val heroSeedPacks = listOf(
 @Composable
 internal fun FlowersHeroHeader(
     beautifulIslandActive: Boolean = false,
+    onOpenOrdinancePicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     AcnhHeroSurface(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        topEndBookmark = if (beautifulIslandActive) {
+            {
+                AcnhOrdinanceBookmarkRibbon(
+                    ordinance = IslandOrdinance.BeautifulIsland,
+                    onClick = onOpenOrdinancePicker,
+                )
+            }
+        } else {
+            null
+        },
     ) { palette ->
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wideHero = maxWidth >= 560.dp
@@ -87,7 +100,6 @@ internal fun FlowersHeroHeader(
                 ) {
                     FlowersHeroCopy(
                         palette = palette,
-                        beautifulIslandActive = beautifulIslandActive,
                         modifier = Modifier.weight(1f),
                     )
                     HeroSeedPackRow(
@@ -102,7 +114,6 @@ internal fun FlowersHeroHeader(
                 ) {
                     FlowersHeroCopy(
                         palette = palette,
-                        beautifulIslandActive = beautifulIslandActive,
                     )
                     HeroSeedPackRow(
                         palette = palette,
@@ -117,7 +128,6 @@ internal fun FlowersHeroHeader(
 @Composable
 private fun FlowersHeroCopy(
     palette: AcnhHeroPalette,
-    beautifulIslandActive: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -129,12 +139,6 @@ private fun FlowersHeroCopy(
             palette = palette,
             showAccentDot = true,
         )
-        if (beautifulIslandActive) {
-            AcnhHeroEyebrowPill(
-                text = stringResource(R.string.flowers_beautiful_ordinance_pill),
-                palette = palette,
-            )
-        }
         Text(
             text = stringResource(R.string.flowers_hero_title),
             style = MaterialTheme.typography.headlineSmall,

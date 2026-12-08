@@ -36,6 +36,7 @@ fun CookingRoute(
                 onTogglePantryIngredient = viewModel::togglePantryIngredient,
                 onClearPantryIngredients = viewModel::clearPantryIngredients,
                 onInspectRecipesUsingIngredient = viewModel::inspectRecipesUsingIngredient,
+                onSetIslandOrdinance = viewModel::setIslandOrdinance,
             )
         }
     }

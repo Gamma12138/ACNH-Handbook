@@ -59,6 +59,8 @@ import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkRibbon
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSelectableCard
 import com.devil.acnhandbook.designsystem.AcnhSelectableCardDefaults
@@ -96,6 +98,7 @@ internal fun VillagersTabContent(
     onBatchSetMet: (Set<String>, Boolean) -> Unit,
     onBatchSetPhoto: (Set<String>, Boolean) -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
+    onOpenOrdinancePicker: () -> Unit = {},
 ) {
     val filters = state.options.villagerFilters
     val heroVillager = remember(state.allVillagers, state.today) {
@@ -176,6 +179,8 @@ internal fun VillagersTabContent(
                     VillagersHeroHeader(
                         progress = state.progress,
                         spotlight = heroVillager,
+                        islandOrdinance = state.islandOrdinance,
+                        onOpenOrdinancePicker = onOpenOrdinancePicker,
                         onSpotlightClick = onOpenVillagerDetail,
                     )
                 }
@@ -303,9 +308,23 @@ internal fun VillagersTabContent(
 private fun VillagersHeroHeader(
     progress: IslandersProgressSummary,
     spotlight: Villager?,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
+    onOpenOrdinancePicker: (() -> Unit)? = null,
     onSpotlightClick: (Villager) -> Unit,
 ) {
-    AcnhHeroSurface { palette ->
+    val scheduleShifted = islandOrdinance.scheduleOffsetHours != 0
+    AcnhHeroSurface(
+        topEndBookmark = if (scheduleShifted) {
+            {
+                AcnhOrdinanceBookmarkRibbon(
+                    ordinance = islandOrdinance,
+                    onClick = onOpenOrdinancePicker,
+                )
+            }
+        } else {
+            null
+        },
+    ) { palette ->
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -355,6 +374,7 @@ private fun VillagersHeroHeader(
                     assetPath = spotlight.icon,
                     contentDescription = spotlight.name,
                     modifier = Modifier
+                        .padding(top = if (scheduleShifted) 16.dp else 0.dp)
                         .size(84.dp)
                         .clip(MaterialTheme.shapes.medium)
                         .clickable { onSpotlightClick(spotlight) },

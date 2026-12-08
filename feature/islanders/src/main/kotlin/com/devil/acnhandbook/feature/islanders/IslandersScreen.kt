@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhOrdinancePickerSheet
 import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
@@ -83,6 +84,7 @@ internal fun IslandersScreen(
     var selectedNpcId by rememberSaveable { mutableStateOf<String?>(null) }
     var showVillagerFilterSheet by rememberSaveable { mutableStateOf(false) }
     var pendingFocusGuideTopic by rememberSaveable { mutableStateOf<String?>(null) }
+    var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(pendingVillagerId, state.allVillagers) {
         val targetId = pendingVillagerId ?: return@LaunchedEffect
@@ -182,6 +184,7 @@ internal fun IslandersScreen(
                     onBatchSetMet = { ids, met -> onBatchSetMet(IslandersGroup.Villagers, ids, met) },
                     onBatchSetPhoto = { ids, hasPhoto -> onBatchSetPhoto(IslandersGroup.Villagers, ids, hasPhoto) },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
+                    onOpenOrdinancePicker = { showOrdinancePicker = true },
                 )
 
                 IslandersTab.Today -> TodayTabContent(
@@ -194,6 +197,7 @@ internal fun IslandersScreen(
                         onSelectTab(IslandersTab.Flows)
                         onSelectFlowMode(FlowGuideMode.Guide)
                     },
+                    onOpenOrdinancePicker = { showOrdinancePicker = true },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onSetTurnipSundayPrice = onSetTurnipSundayPrice,
                     onSetTurnipHalfDayPrice = onSetTurnipHalfDayPrice,
@@ -248,6 +252,14 @@ internal fun IslandersScreen(
                 )
             }
         }
+    }
+
+    if (showOrdinancePicker) {
+        AcnhOrdinancePickerSheet(
+            selectedOrdinance = state.islandOrdinance,
+            onSelect = onSetIslandOrdinance,
+            onDismiss = { showOrdinancePicker = false },
+        )
     }
 
     selectedVillager?.let { villager ->

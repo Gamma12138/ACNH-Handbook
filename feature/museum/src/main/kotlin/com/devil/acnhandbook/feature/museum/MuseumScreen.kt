@@ -49,6 +49,7 @@ import com.devil.acnhandbook.designsystem.AcnhEmptyState
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhSelectableCard
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOrdinancePickerSheet
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
@@ -100,12 +101,14 @@ fun MuseumScreen(
     onResetFossilFilters: () -> Unit,
     onToggleFossilDonated: (String) -> Unit,
     onBatchFossilDonated: (Set<String>, Boolean) -> Unit,
+    onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var selectedArtworkId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedCritterId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedFossilId by rememberSaveable { mutableStateOf<String?>(null) }
     var showCritterScheduleSheet by rememberSaveable { mutableStateOf(false) }
+    var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
     var batchMode by rememberSaveable { mutableStateOf(false) }
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
@@ -297,10 +300,19 @@ fun MuseumScreen(
                     key = "hero_${state.filters.selectedTab.name}",
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
+                    val bellBoomActive = state.islandOrdinance == IslandOrdinance.BellBoom
                     when (state.filters.selectedTab) {
                         MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
-                        MuseumTab.Critters -> CritterHeroHeader(progress = state.progress)
-                        MuseumTab.Fossils -> FossilHeroHeader(progress = state.progress)
+                        MuseumTab.Critters -> CritterHeroHeader(
+                            progress = state.progress,
+                            bellBoomActive = bellBoomActive,
+                            onOpenOrdinancePicker = { showOrdinancePicker = true },
+                        )
+                        MuseumTab.Fossils -> FossilHeroHeader(
+                            progress = state.progress,
+                            bellBoomActive = bellBoomActive,
+                            onOpenOrdinancePicker = { showOrdinancePicker = true },
+                        )
                     }
                 }
                 item(
@@ -467,6 +479,14 @@ fun MuseumScreen(
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+    }
+
+    if (showOrdinancePicker) {
+        AcnhOrdinancePickerSheet(
+            selectedOrdinance = state.islandOrdinance,
+            onSelect = onSetIslandOrdinance,
+            onDismiss = { showOrdinancePicker = false },
+        )
     }
 
     selectedArtworkId?.let { id ->

@@ -395,6 +395,7 @@ fun AcnhHeroSurface(
     modifier: Modifier = Modifier,
     palette: AcnhHeroPalette = rememberAcnhHeroPalette(),
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+    topEndBookmark: (@Composable () -> Unit)? = null,
     content: @Composable BoxScope.(AcnhHeroPalette) -> Unit,
 ) {
     Surface(
@@ -424,6 +425,15 @@ fun AcnhHeroSurface(
                     .padding(contentPadding),
             ) {
                 content(palette)
+            }
+            if (topEndBookmark != null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 14.dp),
+                ) {
+                    topEndBookmark()
+                }
             }
         }
     }

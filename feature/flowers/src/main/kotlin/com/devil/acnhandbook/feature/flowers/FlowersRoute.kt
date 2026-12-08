@@ -34,6 +34,7 @@ fun FlowersRoute(
                 onToggleExpandedOutcome = viewModel::toggleExpandedOutcome,
                 onToggleStepCompleted = viewModel::toggleRouteStepCompleted,
                 onSaveRouteNote = viewModel::saveRouteNote,
+                onSetIslandOrdinance = viewModel::setIslandOrdinance,
             )
         }
     }

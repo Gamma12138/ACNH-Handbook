@@ -49,6 +49,7 @@ fun MuseumRoute(
                 onResetFossilFilters = viewModel::resetFossilFilters,
                 onToggleFossilDonated = viewModel::toggleFossilDonated,
                 onBatchFossilDonated = viewModel::batchSetFossilDonated,
+                onSetIslandOrdinance = viewModel::setIslandOrdinance,
             )
         }
     }

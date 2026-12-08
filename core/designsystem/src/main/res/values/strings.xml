@@ -12,4 +12,21 @@
     <string name="ds_batch_select_all_visible">Select all (%1$d)</string>
     <string name="ds_style_md3_summary">Native Material 3 rounded shapes and color roles</string>
     <string name="ds_style_miuix_summary">HyperOS visual styling with neutral canvas, crisp cards, and continuous G2 corners</string>
+    <string name="ds_ordinance_picker_title">Island Ordinance</string>
+    <string name="ds_ordinance_picker_subtitle">Only one ordinance can be active at a time. Affects shop hours, villager schedules, sell prices, and hybrids.</string>
+    <string name="ds_ordinance_none_name">No Ordinance</string>
+    <string name="ds_ordinance_none_desc">Default shop hours, villager schedules, and Bell prices.</string>
+    <string name="ds_ordinance_early_name">Early Bird</string>
+    <string name="ds_ordinance_early_desc">Nook\'s opens at 07:00, Able Sisters at 08:00, villagers wake 1h earlier.</string>
+    <string name="ds_ordinance_night_name">Night Owl</string>
+    <string name="ds_ordinance_night_desc">Nook\'s closes at 23:00, Able Sisters at 22:00, villagers stay up 1h later.</string>
+    <string name="ds_ordinance_beautiful_name">Beautiful Island</string>
+    <string name="ds_ordinance_beautiful_desc">Villagers water flowers more often, boosting hybrid odds and preventing roaches.</string>
+    <string name="ds_ordinance_bell_name">Bell Boom</string>
+    <string name="ds_ordinance_bell_desc">Shop buy and sell prices for critters, fossils, and dishes are +20%.</string>
+    <string name="ds_ordinance_bookmark_early">Early Bird · -1h</string>
+    <string name="ds_ordinance_bookmark_night">Night Owl · +1h</string>
+    <string name="ds_ordinance_bookmark_beautiful">Beautiful · Hybrids</string>
+    <string name="ds_ordinance_bookmark_bell">Bell Boom · +20%</string>
+    <string name="ds_ordinance_switch_cd">Switch island ordinance</string>
 </resources>

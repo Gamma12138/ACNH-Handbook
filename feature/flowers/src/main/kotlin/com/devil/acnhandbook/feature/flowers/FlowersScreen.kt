@@ -34,9 +34,11 @@ import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOrdinancePickerSheet
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.flowers.BreedingStep
+import com.devil.acnhandbook.model.IslandOrdinance
 
 @Composable
 fun FlowersScreen(
@@ -51,9 +53,11 @@ fun FlowersScreen(
     onToggleExpandedOutcome: (String) -> Unit,
     onToggleStepCompleted: (Int) -> Unit,
     onSaveRouteNote: (String) -> Unit,
+    onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var activePickerSlot by rememberSaveable { mutableStateOf<ParentSlot?>(null) }
+    var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
     val adaptive = rememberAcnhAdaptiveLayout()
 
     Column(
@@ -109,6 +113,7 @@ fun FlowersScreen(
                 onToggleStepCompleted = onToggleStepCompleted,
                 onSaveRouteNote = onSaveRouteNote,
                 onOpenGuide = { onSelectTab(FlowersTab.Guide) },
+                onOpenOrdinancePicker = { showOrdinancePicker = true },
             )
             FlowersTab.Calculator -> CalculatorTabContent(
                 state = state,
@@ -119,6 +124,14 @@ fun FlowersScreen(
             )
             FlowersTab.Guide -> GuideTabContent(state = state)
         }
+    }
+
+    if (showOrdinancePicker) {
+        AcnhOrdinancePickerSheet(
+            selectedOrdinance = state.islandOrdinance,
+            onSelect = onSetIslandOrdinance,
+            onDismiss = { showOrdinancePicker = false },
+        )
     }
 
     activePickerSlot?.let { slot ->

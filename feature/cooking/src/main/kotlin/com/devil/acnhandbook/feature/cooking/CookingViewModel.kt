@@ -286,6 +286,12 @@ class CookingViewModel @Inject constructor(
         )
     }
 
+    fun setIslandOrdinance(ordinance: IslandOrdinance) {
+        viewModelScope.launch {
+            progressRepository.saveIslandOrdinance(ordinance)
+        }
+    }
+
     private fun buildReadyState(
         loaded: LoadState.Loaded,
         cookingSave: CookingSave,

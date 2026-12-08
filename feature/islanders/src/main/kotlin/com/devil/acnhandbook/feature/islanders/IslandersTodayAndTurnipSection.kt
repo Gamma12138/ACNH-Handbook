@@ -60,6 +60,7 @@ import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
+import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkTag
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhSecondaryTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
@@ -90,6 +91,7 @@ internal fun TodayTabContent(
     onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
     onOpenIslandGuide: () -> Unit = {},
+    onOpenOrdinancePicker: () -> Unit = {},
     onOpenVillagerDetail: (Villager) -> Unit,
     onSetTurnipSundayPrice: (Int?) -> Unit,
     onSetTurnipHalfDayPrice: (Int, Int?) -> Unit,
@@ -114,6 +116,7 @@ internal fun TodayTabContent(
                 onSelectTodayMode = onSelectTodayMode,
                 onOpenVillagersTabForResidents = onOpenVillagersTabForResidents,
                 onOpenIslandGuide = onOpenIslandGuide,
+                onOpenOrdinancePicker = onOpenOrdinancePicker,
                 onOpenVillagerDetail = onOpenVillagerDetail,
                 onOpenTurnipCalculator = { onSelectTodayMode(TodaySubMode.Turnips) },
             )
@@ -138,6 +141,7 @@ private fun TodayDashboardSubTab(
     onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
     onOpenIslandGuide: () -> Unit,
+    onOpenOrdinancePicker: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenTurnipCalculator: () -> Unit,
 ) {
@@ -237,6 +241,7 @@ private fun TodayDashboardSubTab(
                 currentHour = state.currentHour,
                 islandOrdinance = state.islandOrdinance,
                 onClick = onOpenIslandGuide,
+                onOpenOrdinancePicker = onOpenOrdinancePicker,
             )
         }
 
@@ -535,6 +540,7 @@ private fun LiveShopsStatusStrip(
     currentHour: Int,
     islandOrdinance: IslandOrdinance,
     onClick: () -> Unit,
+    onOpenOrdinancePicker: () -> Unit,
 ) {
     val nooksOpenHour = if (islandOrdinance == IslandOrdinance.EarlyBird) 7 else 8
     val nooksCloseHour = if (islandOrdinance == IslandOrdinance.NightOwl) 23 else 22
@@ -553,13 +559,9 @@ private fun LiveShopsStatusStrip(
     } else {
         stringResource(R.string.islanders_today_shop_status_closed, ablesOpenHour)
     }
-    val activeOrdinanceLabel = when (islandOrdinance) {
-        IslandOrdinance.EarlyBird -> stringResource(R.string.islanders_guide_ordinance_early_name)
-        IslandOrdinance.NightOwl -> stringResource(R.string.islanders_guide_ordinance_night_name)
-        IslandOrdinance.BeautifulIsland -> stringResource(R.string.islanders_guide_ordinance_beautiful_name)
-        IslandOrdinance.BellBoom -> stringResource(R.string.islanders_guide_ordinance_bell_name)
-        IslandOrdinance.None -> null
-    }
+    val shopAffectedByOrdinance = islandOrdinance == IslandOrdinance.EarlyBird ||
+        islandOrdinance == IslandOrdinance.NightOwl ||
+        islandOrdinance == IslandOrdinance.BellBoom
 
     AcnhCard(
         onClick = onClick,
@@ -588,10 +590,11 @@ private fun LiveShopsStatusStrip(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    if (activeOrdinanceLabel != null) {
-                        AcnhStatusTag(
-                            text = activeOrdinanceLabel,
-                            tone = AcnhTagTone.Positive,
+                    if (shopAffectedByOrdinance) {
+                        AcnhOrdinanceBookmarkTag(
+                            ordinance = islandOrdinance,
+                            shortLabel = true,
+                            onClick = onOpenOrdinancePicker,
                         )
                     }
                 }

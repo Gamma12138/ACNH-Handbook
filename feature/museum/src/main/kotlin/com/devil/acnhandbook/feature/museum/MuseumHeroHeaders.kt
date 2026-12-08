@@ -24,7 +24,9 @@ import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
+import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkRibbon
 import com.devil.acnhandbook.domain.save.Hemisphere
+import com.devil.acnhandbook.model.IslandOrdinance
 
 @Composable
 internal fun ArtHeroHeader(
@@ -85,9 +87,23 @@ internal fun ArtHeroHeader(
 @Composable
 internal fun CritterHeroHeader(
     progress: MuseumProgressSummary,
+    bellBoomActive: Boolean = false,
+    onOpenOrdinancePicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    AcnhHeroSurface(modifier = modifier) { palette ->
+    AcnhHeroSurface(
+        modifier = modifier,
+        topEndBookmark = if (bellBoomActive) {
+            {
+                AcnhOrdinanceBookmarkRibbon(
+                    ordinance = IslandOrdinance.BellBoom,
+                    onClick = onOpenOrdinancePicker,
+                )
+            }
+        } else {
+            null
+        },
+    ) { palette ->
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -167,9 +183,23 @@ internal fun CritterHeroHeader(
 @Composable
 internal fun FossilHeroHeader(
     progress: MuseumProgressSummary,
+    bellBoomActive: Boolean = false,
+    onOpenOrdinancePicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    AcnhHeroSurface(modifier = modifier) { palette ->
+    AcnhHeroSurface(
+        modifier = modifier,
+        topEndBookmark = if (bellBoomActive) {
+            {
+                AcnhOrdinanceBookmarkRibbon(
+                    ordinance = IslandOrdinance.BellBoom,
+                    onClick = onOpenOrdinancePicker,
+                )
+            }
+        } else {
+            null
+        },
+    ) { palette ->
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp),

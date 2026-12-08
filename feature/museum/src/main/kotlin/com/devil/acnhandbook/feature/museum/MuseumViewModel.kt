@@ -315,6 +315,12 @@ class MuseumViewModel @Inject constructor(
         }
     }
 
+    fun setIslandOrdinance(ordinance: IslandOrdinance) {
+        viewModelScope.launch {
+            progressRepository.saveIslandOrdinance(ordinance)
+        }
+    }
+
     private fun loadCatalog() {
         loadJob?.cancel()
         catalogState.value = CatalogLoadState.Loading

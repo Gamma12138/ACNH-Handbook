@@ -61,6 +61,7 @@ internal fun RoutesTabContent(
     onToggleStepCompleted: (Int) -> Unit,
     onSaveRouteNote: (String) -> Unit,
     onOpenGuide: () -> Unit,
+    onOpenOrdinancePicker: () -> Unit = {},
 ) {
     var showNoteDialog by rememberSaveable { mutableStateOf(false) }
     val selectedTarget = state.targetOptions.firstOrNull { it.colorKey == state.selectedTargetColor }
@@ -88,6 +89,7 @@ internal fun RoutesTabContent(
         item(key = "flowers_hero") {
             FlowersHeroHeader(
                 beautifulIslandActive = state.islandOrdinance == com.devil.acnhandbook.model.IslandOrdinance.BeautifulIsland,
+                onOpenOrdinancePicker = onOpenOrdinancePicker,
             )
         }
 

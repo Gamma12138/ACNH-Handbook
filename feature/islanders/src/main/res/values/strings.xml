@@ -14,6 +14,7 @@
     <string name="islanders_npc_mode_archive">Legacy Archive</string>
     <string name="islanders_flow_mode_villagers">Friendship</string>
     <string name="islanders_flow_mode_npcs">NPC Unlocks</string>
+    <string name="islanders_flow_mode_guide">Island Guide</string>
     <string name="islanders_events_mode_festivals">Festivals</string>
     <string name="islanders_events_mode_requests">Requests</string>
     <string name="islanders_events_mode_birthdays">Birthdays</string>
@@ -314,6 +315,8 @@
     <string name="islanders_detail_schedule_awake">Awake now</string>
     <string name="islanders_detail_schedule_asleep">Sleeping now</string>
     <string name="islanders_detail_schedule_ordinance_note">Early Bird: -1 hr · Night Owl: +1 hr</string>
+    <string name="islanders_detail_schedule_ordinance_early_bird">Early Bird active (-1 hr applied)</string>
+    <string name="islanders_detail_schedule_ordinance_night_owl">Night Owl active (+1 hr applied)</string>
     <string name="islanders_detail_label_catchphrase">Phrase</string>
     <string name="islanders_detail_label_song">Song</string>
     <string name="islanders_detail_open_song">View Track ›</string>
@@ -374,4 +377,98 @@
     <string name="zodiac_capricorn">Capricorn</string>
     <string name="zodiac_aquarius">Aquarius</string>
     <string name="zodiac_pisces">Pisces</string>
+
+    <string name="islanders_guide_eyebrow">ISLAND LIVING GUIDE</string>
+    <string name="islanders_guide_title">Island Quick Guide</string>
+    <string name="islanders_guide_subtitle">Ordinances, shop hours, Katrina fortunes, 5-star island rules, house loans, and tool durability.</string>
+    <string name="islanders_guide_pill_topics">%1$d topics</string>
+    <string name="islanders_guide_pill_ordinance_active">Active: %1$s</string>
+    <string name="islanders_guide_pill_ordinance_none">No Ordinance</string>
+
+    <string name="islanders_guide_ordinance_title">Island Ordinances</string>
+    <string name="islanders_guide_ordinance_intro">Unlocks after reaching a 3-star island and hosting K.K. Slider\'s first concert. Enact via Isabelle at Resident Services for 20,000 Bells; takes effect at 05:00 the next day (one active at a time). Tap below to sync your active ordinance across the app.</string>
+    <string name="islanders_guide_ordinance_badge_active">Active</string>
+    <string name="islanders_guide_ordinance_badge_apply">Set Active</string>
+    <string name="islanders_guide_ordinance_none_name">No Ordinance (Default)</string>
+    <string name="islanders_guide_ordinance_none_desc">Standard villager wake/sleep schedules, shop hours, and Bell prices.</string>
+    <string name="islanders_guide_ordinance_early_name">Early Bird</string>
+    <string name="islanders_guide_ordinance_early_desc">Villagers wake and sleep 1 hour earlier; Nook\'s Cranny opens at 07:00 and Able Sisters at 08:00 (closing times unchanged).</string>
+    <string name="islanders_guide_ordinance_night_name">Night Owl</string>
+    <string name="islanders_guide_ordinance_night_desc">Villagers wake and sleep 1 hour later; Nook\'s Cranny stays open until 23:00 and Able Sisters until 22:00 (opening times unchanged).</string>
+    <string name="islanders_guide_ordinance_beautiful_name">Beautiful Island</string>
+    <string name="islanders_guide_ordinance_beautiful_desc">Slower weed growth, no cockroaches indoors, no fished-up trash, and villagers water flowers more often (watch out for overgrown flower beds).</string>
+    <string name="islanders_guide_ordinance_bell_name">Bell Boom</string>
+    <string name="islanders_guide_ordinance_bell_desc" formatted="false">Increases both buying and selling Bell prices by 20% at shops and visiting merchants. Does not affect turnip prices or Nook Miles.</string>
+
+    <string name="islanders_guide_hours_title">Facility Opening Hours</string>
+    <string name="islanders_guide_hours_shifted_badge">%1$s</string>
+    <string name="islanders_guide_hours_nooks_name">Nook\'s Cranny</string>
+    <string name="islanders_guide_hours_nooks_note" formatted="false">Drop-off box is open 24/7 at 80% sell value (payout sent to ABD at 05:00 next day).</string>
+    <string name="islanders_guide_hours_ables_name">Able Sisters</string>
+    <string name="islanders_guide_hours_ables_note">Fitting room and Custom Designs Portal close with the shop.</string>
+    <string name="islanders_guide_hours_24h_name">Museum · Roost · Resident Services · Airport</string>
+    <string name="islanders_guide_hours_24h_time">Open 24h</string>
+    <string name="islanders_guide_hours_24h_note">Always accessible; the island day resets at 05:00 every morning.</string>
+    <string name="islanders_guide_hours_harv_name">Harv\'s Island Plaza (2.0)</string>
+    <string name="islanders_guide_hours_harv_time">All day</string>
+    <string name="islanders_guide_hours_harv_note">Stock refreshes Mondays; Redd restocks 1 bought slot next day. Any merchant visiting your island that day is away from Harv\'s.</string>
+
+    <string name="islanders_guide_katrina_title">Katrina\'s Fortunes (Harv\'s Island)</string>
+    <string name="islanders_guide_katrina_intro">1,000 Bells once per day per player. Bad fortunes can be purified on the spot for 10,000 Bells, and Katrina mails you an exclusive lucky item the next day.</string>
+    <string name="islanders_guide_katrina_good">Good</string>
+    <string name="islanders_guide_katrina_bad">Bad</string>
+    <string name="islanders_guide_katrina_money_title">Money Luck</string>
+    <string name="islanders_guide_katrina_money_good">Glowing spots yield 5,000 Bells; higher Bells from trees, balloons, and rocks plus better gold nugget odds.</string>
+    <string name="islanders_guide_katrina_money_bad">Glowing spots drop only 300 Bells; money rocks yield fewer Bells.</string>
+    <string name="islanders_guide_katrina_items_title">Belongings Luck</string>
+    <string name="islanders_guide_katrina_items_good">Tools never break all day; higher chance of rare Kapp\'n boat tour islands and extra villager gifts.</string>
+    <string name="islanders_guide_katrina_items_bad">Tools lose durability faster (double wear rate).</string>
+    <string name="islanders_guide_katrina_friendship_title">Friendship Luck</string>
+    <string name="islanders_guide_katrina_friendship_good">Grants +1 friendship to a random villager immediately and protects against friendship losses all day.</string>
+    <string name="islanders_guide_katrina_friendship_bad">Randomly deducts 3 friendship points from one villager.</string>
+    <string name="islanders_guide_katrina_health_title">Health Luck</string>
+    <string name="islanders_guide_katrina_health_good">Eating fruit or food grants double stamina (2 points per fruit).</string>
+    <string name="islanders_guide_katrina_health_bad">You can trip while sprinting (and lose a held balloon if carrying one).</string>
+
+    <string name="islanders_guide_five_star_title">5-Star Island Evaluation</string>
+    <string name="islanders_guide_five_star_threshold_title">Core Requirements</string>
+    <string name="islanders_guide_five_star_threshold_body">Development score ≥ 665 (furniture, DIYs, fences, bridges &amp; inclines), Scenery score ≥ 450 (flowers, shrubs, trees &amp; outdoor DIYs), and at least 8 villagers.</string>
+    <string name="islanders_guide_five_star_blockers_title">Hard Blockers (Any 1 Prevents 5 Stars)</string>
+    <string name="islanders_guide_five_star_blocker_1_tag">Dropped items ≥ 15</string>
+    <string name="islanders_guide_five_star_blocker_1_body">Items dropped (not placed) like DIY cards, turnips, or materials. Natural twigs, shells, stones, mushrooms &amp; star fragments are exempt.</string>
+    <string name="islanders_guide_five_star_blocker_2_tag">Trees &gt; 220</string>
+    <string name="islanders_guide_five_star_blocker_2_body">Counts all fruit, hardwood, cedar, palm trees, and bamboo across the island.</string>
+    <string name="islanders_guide_five_star_blocker_3_tag">Cluttered 8×8 grid</string>
+    <string name="islanders_guide_five_star_blocker_3_body">More than 45 tiles occupied within a single 8×8 block triggers a traffic penalty.</string>
+    <string name="islanders_guide_five_star_reward">Reward: Unlocks the Golden Watering Can DIY from Isabelle and spawns rare Lily of the Valley flowers along south-facing cliffs.</string>
+
+    <string name="islanders_guide_house_title">House Loans &amp; 2.0 Storage Upgrades</string>
+    <string name="islanders_guide_house_intro">All loans are interest-free with no deadline; paying off the Basement unlocks free exterior remodels.</string>
+    <string name="islanders_guide_house_stage_1">Tent Move-in</string>
+    <string name="islanders_guide_house_cost_1">5,000 Miles</string>
+    <string name="islanders_guide_house_stage_2">First House (80 storage)</string>
+    <string name="islanders_guide_house_cost_2">98,000 Bells</string>
+    <string name="islanders_guide_house_stage_3">Main Room Expand (120 storage)</string>
+    <string name="islanders_guide_house_cost_3">198,000 Bells</string>
+    <string name="islanders_guide_house_stage_4">Back Room (240 storage)</string>
+    <string name="islanders_guide_house_cost_4">348,000 Bells</string>
+    <string name="islanders_guide_house_stage_5">Left Room (320 storage)</string>
+    <string name="islanders_guide_house_cost_5">548,000 Bells</string>
+    <string name="islanders_guide_house_stage_6">Right Room (400 storage)</string>
+    <string name="islanders_guide_house_cost_6">758,000 Bells</string>
+    <string name="islanders_guide_house_stage_7">Upper Floor (800 storage)</string>
+    <string name="islanders_guide_house_cost_7">1,248,000 Bells</string>
+    <string name="islanders_guide_house_stage_8">Basement (1,600 storage)</string>
+    <string name="islanders_guide_house_cost_8">2,498,000 Bells</string>
+    <string name="islanders_guide_house_storage_title">2.0 Storage Expansions (Paid Upfront)</string>
+    <string name="islanders_guide_house_storage_body">500,000 → 2,400 slots · 700,000 → 3,200 slots · 900,000 → 4,000 slots · 1,200,000 → 5,000 slots (Max).</string>
+
+    <string name="islanders_guide_tools_title">Tool Durability Reference</string>
+    <string name="islanders_guide_tools_flimsy_title">Flimsy Tier</string>
+    <string name="islanders_guide_tools_flimsy_body">Axe 40 · Shovel 40 · Watering Can 20 · Fishing Rod 10 · Net 10 uses.</string>
+    <string name="islanders_guide_tools_regular_title">Standard / Nook\'s Cranny Tier</string>
+    <string name="islanders_guide_tools_regular_body">Stone &amp; Iron Axe 100 · Shovel 100 · Watering Can 60 · Fishing Rod 30 · Net 30 · Slingshot 20 uses.</string>
+    <string name="islanders_guide_tools_golden_title">Golden Tier</string>
+    <string name="islanders_guide_tools_golden_body">Golden Axe / Shovel / Watering Can 200 · Golden Rod / Net 90 · Golden Slingshot 60 uses.</string>
+    <string name="islanders_guide_tools_tip">Pro Tip: Recoloring a customizable standard tool with 1 Customization Kit completely resets its durability back to full (Flimsy and Golden tools cannot be customized).</string>
 </resources>

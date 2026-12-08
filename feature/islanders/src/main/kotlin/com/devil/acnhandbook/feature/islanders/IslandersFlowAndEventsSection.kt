@@ -69,6 +69,7 @@ import com.devil.acnhandbook.domain.islanders.EventStatus
 import com.devil.acnhandbook.domain.islanders.VillagerSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Festival
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.RequestItem
 import com.devil.acnhandbook.model.ShoppingEvent
@@ -85,10 +86,22 @@ internal fun FlowsTabContent(
     showPinnedControls: Boolean,
     onSelectFlowMode: (FlowGuideMode) -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
+    onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
     val activeNpcsById = remember(state.allActiveNpcs) { state.allActiveNpcs.associateBy { it.id } }
+    val isabelleNpc = remember(state.allActiveNpcs) {
+        state.allActiveNpcs.firstOrNull { it.nameEn.equals("Isabelle", ignoreCase = true) }
+    }
+    var expandedGuideTopics by rememberSaveable {
+        mutableStateOf(
+            setOf(
+                IslandGuideTopic.Ordinances.name,
+                IslandGuideTopic.Facilities.name,
+            ),
+        )
+    }
     var manualCaseVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
     val dailyCaseVillager = remember(
         state.allVillagers,
@@ -138,7 +151,8 @@ internal fun FlowsTabContent(
                 }
             }
 
-            if (state.options.flowMode == FlowGuideMode.Villagers) {
+            when (state.options.flowMode) {
+                FlowGuideMode.Villagers -> {
                 item(key = "vf_hero") {
                     IslandersHeroIllustrationCard(
                         kicker = stringResource(R.string.islanders_flow_vf_eyebrow),
@@ -318,6 +332,7 @@ internal fun FlowsTabContent(
                                 phaseId = phase.id,
                                 fallbackNote = phase.caseNote,
                                 caseVillager = caseVillager,
+                                islandOrdinance = state.islandOrdinance,
                             )
                             dynamicCaseNote?.let { note ->
                                 Surface(
@@ -431,7 +446,8 @@ internal fun FlowsTabContent(
                         }
                     }
                 }
-            } else {
+                }
+                FlowGuideMode.Npcs -> {
                 item(key = "nf_hero") {
                     AcnhHeroSurface { palette ->
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -486,6 +502,24 @@ internal fun FlowsTabContent(
                             onNpcClick = onOpenNpcDetail,
                         )
                     }
+                }
+                }
+                FlowGuideMode.Guide -> {
+                    islandGuideItems(
+                        activeOrdinance = state.islandOrdinance,
+                        isabelleNpc = isabelleNpc,
+                        expandedTopics = expandedGuideTopics,
+                        onToggleTopic = { topic ->
+                            val key = topic.name
+                            expandedGuideTopics = if (key in expandedGuideTopics) {
+                                expandedGuideTopics - key
+                            } else {
+                                expandedGuideTopics + key
+                            }
+                        },
+                        onSelectOrdinance = onSetIslandOrdinance,
+                        onOpenNpcDetail = onOpenNpcDetail,
+                    )
                 }
             }
         }
@@ -1704,7 +1738,7 @@ private fun NpcPersonChip(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IslandersHeroIllustrationCard(
+internal fun IslandersHeroIllustrationCard(
     kicker: String,
     title: String,
     description: String,
@@ -1801,6 +1835,7 @@ private fun resolveDynamicCaseNote(
     phaseId: String,
     fallbackNote: String?,
     caseVillager: Villager?,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
 ): String? {
     val villager = caseVillager ?: return fallbackNote
     val name = villager.name
@@ -1823,6 +1858,7 @@ private fun resolveDynamicCaseNote(
         }
         "greeting" -> {
             val schedule = VillagerSchedule.forPersonality(villager.personalityEn)
+                ?.withHourOffset(islandOrdinance.scheduleOffsetHours)
             if (schedule != null) {
                 val range = stringResource(
                     if (schedule.crossesMidnight) {

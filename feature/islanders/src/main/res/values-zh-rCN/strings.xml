@@ -14,6 +14,7 @@
     <string name="islanders_npc_mode_archive">非常驻档案</string>
     <string name="islanders_flow_mode_villagers">岛民相处</string>
     <string name="islanders_flow_mode_npcs">NPC 解锁</string>
+    <string name="islanders_flow_mode_guide">岛屿速查</string>
     <string name="islanders_events_mode_festivals">节日活动</string>
     <string name="islanders_events_mode_requests">NPC 委托</string>
     <string name="islanders_events_mode_birthdays">生日日历</string>
@@ -314,6 +315,8 @@
     <string name="islanders_detail_schedule_awake">此刻清醒</string>
     <string name="islanders_detail_schedule_asleep">此刻休息</string>
     <string name="islanders_detail_schedule_ordinance_note">早起条例提前 1 小时 · 夜猫子条例推迟 1 小时</string>
+    <string name="islanders_detail_schedule_ordinance_early_bird">已按早起条例提前 1 小时</string>
+    <string name="islanders_detail_schedule_ordinance_night_owl">已按夜猫子条例推迟 1 小时</string>
     <string name="islanders_detail_label_catchphrase">口头禅</string>
     <string name="islanders_detail_label_song">喜欢的歌</string>
     <string name="islanders_detail_open_song">查看唱片 ›</string>
@@ -374,4 +377,98 @@
     <string name="zodiac_capricorn">摩羯座</string>
     <string name="zodiac_aquarius">水瓶座</string>
     <string name="zodiac_pisces">双鱼座</string>
+
+    <string name="islanders_guide_eyebrow">ISLAND LIVING GUIDE</string>
+    <string name="islanders_guide_title">岛屿速查</string>
+    <string name="islanders_guide_subtitle">岛屿条例、设施营业时间、星薇占卜、五星评价、房屋贷款与工具耐久一站查阅</string>
+    <string name="islanders_guide_pill_topics">%1$d 项专题</string>
+    <string name="islanders_guide_pill_ordinance_active">当前：%1$s</string>
+    <string name="islanders_guide_pill_ordinance_none">未启用条例</string>
+
+    <string name="islanders_guide_ordinance_title">岛屿条例</string>
+    <string name="islanders_guide_ordinance_intro">达到 3 星岛屿并举办 K.K. 首场演唱会后，在服务处找西施惠颁布；费用 20,000 铃钱，次日 05:00 生效，同时仅可生效 1 项。点击下方条目可同步联动本应用内的作息与商店时间</string>
+    <string name="islanders_guide_ordinance_badge_active">生效中</string>
+    <string name="islanders_guide_ordinance_badge_apply">设为当前</string>
+    <string name="islanders_guide_ordinance_none_name">未启用条例（默认）</string>
+    <string name="islanders_guide_ordinance_none_desc">按常规岛民作息、商店营业时间与铃钱价格显示</string>
+    <string name="islanders_guide_ordinance_early_name">早起条例</string>
+    <string name="islanders_guide_ordinance_early_desc">全岛岛民起床与入睡提前 1 小时；Nook 商店提前至 07:00 开门、裁缝店提前至 08:00 开门（打烊时间不变）</string>
+    <string name="islanders_guide_ordinance_night_name">夜猫子条例</string>
+    <string name="islanders_guide_ordinance_night_desc">全岛岛民起床与入睡推迟 1 小时；Nook 商店延后至 23:00 打烊、裁缝店延后至 22:00 打烊（开门时间不变）</string>
+    <string name="islanders_guide_ordinance_beautiful_name">美丽岛屿条例</string>
+    <string name="islanders_guide_ordinance_beautiful_desc">杂草生长减缓、屋内不再出蟑螂、钓鱼不再钓到垃圾，且岛民更常浇花促进繁殖（建议铺透明地砖防花海蔓延）</string>
+    <string name="islanders_guide_ordinance_bell_name">景气条例</string>
+    <string name="islanders_guide_ordinance_bell_desc">商店与流动商人的买价与收购价整体上调 20%，大头菜买卖价与哩数兑换不受影响</string>
+
+    <string name="islanders_guide_hours_title">设施营业时间</string>
+    <string name="islanders_guide_hours_shifted_badge">已按%1$s</string>
+    <string name="islanders_guide_hours_nooks_name">Nook 商店</string>
+    <string name="islanders_guide_hours_nooks_note">门外收购箱 24 小时开放，按 80% 回收价于次日 05:00 打入存款机</string>
+    <string name="islanders_guide_hours_ables_name">ABLE SISTERS 裁缝店</string>
+    <string name="islanders_guide_hours_ables_note">试衣间与我的设计展示柜随店铺同步关门</string>
+    <string name="islanders_guide_hours_24h_name">博物馆 · 鸽巢咖啡 · 服务处 · 机场</string>
+    <string name="islanders_guide_hours_24h_time">24 小时</string>
+    <string name="islanders_guide_hours_24h_note">全年无休随时可进；每日换日刷新时刻为 05:00</string>
+    <string name="islanders_guide_hours_harv_name">巴猎岛广场摊位（2.0）</string>
+    <string name="islanders_guide_hours_harv_time">全天开放</string>
+    <string name="islanders_guide_hours_harv_note">货品每周一刷新，狐利买走 1 件次日补 1 件；当天来访你本岛的流动 NPC 会暂离广场</string>
+
+    <string name="islanders_guide_katrina_title">星薇占卜效果表（巴猎岛）</string>
+    <string name="islanders_guide_katrina_intro">每名玩家每天 1 次、费用 1,000 铃钱。抽到凶运可当场支付 10,000 铃钱化解，次日会邮寄专属开运家具</string>
+    <string name="islanders_guide_katrina_good">吉</string>
+    <string name="islanders_guide_katrina_bad">凶</string>
+    <string name="islanders_guide_katrina_money_title">金钱运</string>
+    <string name="islanders_guide_katrina_money_good">发光洞产 5,000 铃钱，摇树、气球与钱石收益提升，敲石头出金矿概率增加</string>
+    <string name="islanders_guide_katrina_money_bad">发光洞仅产 300 铃钱，敲钱石铃钱变少</string>
+    <string name="islanders_guide_katrina_items_title">物品运</string>
+    <string name="islanders_guide_katrina_items_good">工具全天不损坏，卡佩出航更易遇到稀有离岛，岛民更常赠礼</string>
+    <string name="islanders_guide_katrina_items_bad">工具损耗速度加快（耐久消耗翻倍）</string>
+    <string name="islanders_guide_katrina_friendship_title">友谊运</string>
+    <string name="islanders_guide_katrina_friendship_good">立刻随机给 1 位岛民 +1 好感，当天互动不会扣除好感度</string>
+    <string name="islanders_guide_katrina_friendship_bad">随机扣除 1 位岛民 3 点好感度</string>
+    <string name="islanders_guide_katrina_health_title">健康运</string>
+    <string name="islanders_guide_katrina_health_good">吃水果或料理获得的体力点数翻倍（1 个水果 = 2 点体力）</string>
+    <string name="islanders_guide_katrina_health_bad">奔跑时容易平地摔倒，手里拿着气球可能会松手飞走</string>
+
+    <string name="islanders_guide_five_star_title">5 星岛屿评价标准</string>
+    <string name="islanders_guide_five_star_threshold_title">核心达标门槛</string>
+    <string name="islanders_guide_five_star_threshold_body">发展分 ≥ 665（家具、DIY、栅栏、桥梁与斜坡）且景观分 ≥ 450（花草、灌木、树木与室外 DIY），同时岛上至少居住 8 位岛民</string>
+    <string name="islanders_guide_five_star_blockers_title">硬性扣分项（触发任意一条即无法 5 星）</string>
+    <string name="islanders_guide_five_star_blocker_1_tag">掉落物 ≥ 15</string>
+    <string name="islanders_guide_five_star_blocker_1_body">丢在地上而非摆放的物品（如 DIY 卡片、大头菜、素材）；自然刷新的树枝、贝壳、石头、蘑菇与星星碎片不计入</string>
+    <string name="islanders_guide_five_star_blocker_2_tag">树木 &gt; 220</string>
+    <string name="islanders_guide_five_star_blocker_2_body">包含全岛果树、阔叶树、针叶树、椰子树与竹子总数</string>
+    <string name="islanders_guide_five_star_blocker_3_tag">8×8 区域拥堵</string>
+    <string name="islanders_guide_five_star_blocker_3_body">任意单个 8×8 区域内摆放物品超过 45 格会触发交通拥堵扣分</string>
+    <string name="islanders_guide_five_star_reward">达标奖励：找西施惠解锁「金水壶」DIY 配方，且岛屿南向悬崖边会随机刷新稀有「铃兰」</string>
+
+    <string name="islanders_guide_house_title">房屋贷款与 2.0 收纳扩容</string>
+    <string name="islanders_guide_house_intro">全部房贷无利息、无期限；还清地下室贷款后可免费改建房屋外观</string>
+    <string name="islanders_guide_house_stage_1">帐篷移居费</string>
+    <string name="islanders_guide_house_cost_1">5,000 哩数</string>
+    <string name="islanders_guide_house_stage_2">第 1 间房（收纳 80 格）</string>
+    <string name="islanders_guide_house_cost_2">98,000 铃钱</string>
+    <string name="islanders_guide_house_stage_3">主屋扩建（收纳 120 格）</string>
+    <string name="islanders_guide_house_cost_3">198,000 铃钱</string>
+    <string name="islanders_guide_house_stage_4">后侧房间（收纳 240 格）</string>
+    <string name="islanders_guide_house_cost_4">348,000 铃钱</string>
+    <string name="islanders_guide_house_stage_5">左侧房间（收纳 320 格）</string>
+    <string name="islanders_guide_house_cost_5">548,000 铃钱</string>
+    <string name="islanders_guide_house_stage_6">右侧房间（收纳 400 格）</string>
+    <string name="islanders_guide_house_cost_6">758,000 铃钱</string>
+    <string name="islanders_guide_house_stage_7">二楼房间（收纳 800 格）</string>
+    <string name="islanders_guide_house_cost_7">1,248,000 铃钱</string>
+    <string name="islanders_guide_house_stage_8">地下室（收纳 1,600 格）</string>
+    <string name="islanders_guide_house_cost_8">2,498,000 铃钱</string>
+    <string name="islanders_guide_house_storage_title">2.0 仓库收纳扩容（需先付清）</string>
+    <string name="islanders_guide_house_storage_body">500,000 → 2,400 格 · 700,000 → 3,200 格 · 900,000 → 4,000 格 · 1,200,000 → 5,000 格（上限）</string>
+
+    <string name="islanders_guide_tools_title">工具耐久度速查</string>
+    <string name="islanders_guide_tools_flimsy_title">简陋系列</string>
+    <string name="islanders_guide_tools_flimsy_body">斧头 40 次 · 铲子 40 次 · 浇花壶 20 次 · 钓竿 10 次 · 捕虫网 10 次</string>
+    <string name="islanders_guide_tools_regular_title">标准 / 商店系列</string>
+    <string name="islanders_guide_tools_regular_body">石斧 / 铁斧 100 次 · 铲子 100 次 · 浇花壶 60 次 · 钓竿 30 次 · 捕虫网 30 次 · 弹弓 20 次</string>
+    <string name="islanders_guide_tools_golden_title">金色系列</string>
+    <string name="islanders_guide_tools_golden_body">金斧 / 金铲 / 金浇花壶 200 次 · 金钓竿 / 金捕虫网 90 次 · 金弹弓 60 次</string>
+    <string name="islanders_guide_tools_tip">省钱技巧：可改造的标准工具用 1 组改造工具箱换色后，耐久度会直接重置回满值（简陋与金色系列不可改造）</string>
 </resources>

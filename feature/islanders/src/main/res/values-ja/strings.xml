@@ -14,6 +14,7 @@
     <string name="islanders_npc_mode_archive">過去作アーカイブ</string>
     <string name="islanders_flow_mode_villagers">親密度ガイド</string>
     <string name="islanders_flow_mode_npcs">NPC 解放順</string>
+    <string name="islanders_flow_mode_guide">島ガイド</string>
     <string name="islanders_events_mode_festivals">季節イベント</string>
     <string name="islanders_events_mode_requests">NPC お願い</string>
     <string name="islanders_events_mode_birthdays">誕生日</string>
@@ -314,6 +315,8 @@
     <string name="islanders_detail_schedule_awake">いま活動中</string>
     <string name="islanders_detail_schedule_asleep">いま就寝中</string>
     <string name="islanders_detail_schedule_ordinance_note">早起き条例で1時間前倒し · 眠らない島条例で1時間延長</string>
+    <string name="islanders_detail_schedule_ordinance_early_bird">早起き条例を適用中（1時間前倒し）</string>
+    <string name="islanders_detail_schedule_ordinance_night_owl">眠らない島条例を適用中（1時間延長）</string>
     <string name="islanders_detail_label_catchphrase">口ぐせ</string>
     <string name="islanders_detail_label_song">好きな曲</string>
     <string name="islanders_detail_open_song">曲を見る ›</string>
@@ -374,4 +377,98 @@
     <string name="zodiac_capricorn">やぎ座</string>
     <string name="zodiac_aquarius">みずがめ座</string>
     <string name="zodiac_pisces">うお座</string>
+
+    <string name="islanders_guide_eyebrow">ISLAND LIVING GUIDE</string>
+    <string name="islanders_guide_title">島暮らしガイド</string>
+    <string name="islanders_guide_subtitle">島の条例・お店の営業時間・ハッケミィの占い・星5評価・マイホームローン・道具の耐久値を一覧で早引き</string>
+    <string name="islanders_guide_pill_topics">全 %1$d テーマ</string>
+    <string name="islanders_guide_pill_ordinance_active">適用中：%1$s</string>
+    <string name="islanders_guide_pill_ordinance_none">条例なし</string>
+
+    <string name="islanders_guide_ordinance_title">島の条例</string>
+    <string name="islanders_guide_ordinance_intro">島評価★3達成＆とたけけ初回ライブ後に案内所のしずえから制定可能。手数料20,000ベルで翌朝5:00から発効（同時適用は1つのみ）。下の項目をタップするとアプリ内の生活リズムと営業時間に連動します</string>
+    <string name="islanders_guide_ordinance_badge_active">適用中</string>
+    <string name="islanders_guide_ordinance_badge_apply">適用する</string>
+    <string name="islanders_guide_ordinance_none_name">条例なし（標準）</string>
+    <string name="islanders_guide_ordinance_none_desc">通常の住民の生活リズム・営業時間・売買価格で表示</string>
+    <string name="islanders_guide_ordinance_early_name">早起き条例</string>
+    <string name="islanders_guide_ordinance_early_desc">住民の起床・就寝が1時間早くなり、タヌキ商店は7:00開店、エイブルシスターズは8:00開店になります（閉店時間は変更なし）</string>
+    <string name="islanders_guide_ordinance_night_name">眠らない島条例</string>
+    <string name="islanders_guide_ordinance_night_desc">住民の起床・就寝が1時間遅くなり、タヌキ商店は23:00閉店、エイブルシスターズは22:00閉店になります（開店時間は変更なし）</string>
+    <string name="islanders_guide_ordinance_beautiful_name">美しい島条例</string>
+    <string name="islanders_guide_ordinance_beautiful_desc">雑草の繁殖が緩やかになり、部屋のゴキブリや釣りのゴミが出なくなります。住民の水やりも増えるため花の増えすぎに注意</string>
+    <string name="islanders_guide_ordinance_bell_name">景気アップ条例</string>
+    <string name="islanders_guide_ordinance_bell_desc">お店や訪問商人の購入・買取価格がすべて20%アップします（カブ価・マイル交換は対象外）</string>
+
+    <string name="islanders_guide_hours_title">施設の営業時間</string>
+    <string name="islanders_guide_hours_shifted_badge">%1$s反映</string>
+    <string name="islanders_guide_hours_nooks_name">タヌキ商店</string>
+    <string name="islanders_guide_hours_nooks_note">買取ボックスは24時間利用可能（売値の80%で翌朝5:00にATMへ入金）</string>
+    <string name="islanders_guide_hours_ables_name">エイブルシスターズ</string>
+    <string name="islanders_guide_hours_ables_note">試着室・マイデザインショーケースも閉店と同時に終了</string>
+    <string name="islanders_guide_hours_24h_name">博物館 · ハトの巣 · 案内所 · 飛行場</string>
+    <string name="islanders_guide_hours_24h_time">24時間営業</string>
+    <string name="islanders_guide_hours_24h_note">年中無休でいつでも利用可能。島の日付更新は毎朝5:00</string>
+    <string name="islanders_guide_hours_harv_name">パニーの島 広場（Ver.2.0）</string>
+    <string name="islanders_guide_hours_harv_time">終日開放</string>
+    <string name="islanders_guide_hours_harv_note">毎週月曜日に品揃え更新（つねきちは購入枠が翌日補充）。当日自分の島に来ている行商人はお休みになります</string>
+
+    <string name="islanders_guide_katrina_title">ハッケミィの占い効果（パニーの島）</string>
+    <string name="islanders_guide_katrina_intro">1日1回1,000ベル。悪い運勢が出た場合はその場で10,000ベルでお祓いでき、翌日限定の開運アイテムが手紙で届きます</string>
+    <string name="islanders_guide_katrina_good">上昇</string>
+    <string name="islanders_guide_katrina_bad">下降</string>
+    <string name="islanders_guide_katrina_money_title">金運</string>
+    <string name="islanders_guide_katrina_money_good">光る地面が5,000ベルに増加。木・風船・ベル岩の収入増＋きんこうせき出現率アップ</string>
+    <string name="islanders_guide_katrina_money_bad">光る地面が300ベルに減少。ベル岩から出るベルも少なくなる</string>
+    <string name="islanders_guide_katrina_items_title">持ち物運</string>
+    <string name="islanders_guide_katrina_items_good">1日中道具が壊れなくなり、かっぺいのボートツアーでレア離島を引きやすくなる</string>
+    <string name="islanders_guide_katrina_items_bad">道具の耐久消耗が2倍速になり壊れやすくなる</string>
+    <string name="islanders_guide_katrina_friendship_title">友情運</string>
+    <string name="islanders_guide_katrina_friendship_good">ランダムな住民1人の親密度が＋1され、当日は親密度が下がらなくなる</string>
+    <string name="islanders_guide_katrina_friendship_bad">ランダムな住民1人の親密度が−3される</string>
+    <string name="islanders_guide_katrina_health_title">健康運</string>
+    <string name="islanders_guide_katrina_health_good">フルーツや料理を食べた時のパワー増加量が2倍（フルーツ1個＝2パワー）</string>
+    <string name="islanders_guide_katrina_health_bad">走ると転びやすくなり、風船を持っていると手放して飛んでしまう</string>
+
+    <string name="islanders_guide_five_star_title">島評価 ★5 の達成条件</string>
+    <string name="islanders_guide_five_star_threshold_title">基本スコア条件</string>
+    <string name="islanders_guide_five_star_threshold_body">発展ポイント 665 以上（家具・DIY・さく・橋や坂）＋ 景観ポイント 450 以上（花・低木・木・屋外DIY）、さらに住民 8 人以上が必要</string>
+    <string name="islanders_guide_five_star_blockers_title">減点ペナルティ（1つでも該当すると★5不可）</string>
+    <string name="islanders_guide_five_star_blocker_1_tag">落ちている物 15 個以上</string>
+    <string name="islanders_guide_five_star_blocker_1_body">「飾る」ではなく地面に置いたレシピ・カブ・素材など。自然発生する木の枝・貝殻・石・キノコ・ほしのかけらは対象外</string>
+    <string name="islanders_guide_five_star_blocker_2_tag">木が 220 本超</string>
+    <string name="islanders_guide_five_star_blocker_2_body">果樹・広葉樹・針葉樹・ヤシの木・竹をすべて合算した本数</string>
+    <string name="islanders_guide_five_star_blocker_3_tag">8×8 区画の過密</string>
+    <string name="islanders_guide_five_star_blocker_3_body">1つの 8×8 エリアに 45 マス以上家具などを密集させると通行妨害判定になります</string>
+    <string name="islanders_guide_five_star_reward">達成特典：しずえから「きんのジョウロ」レシピを獲得でき、南向きの崖にレア花「スズラン」が自生します</string>
+
+    <string name="islanders_guide_house_title">マイホームローン＆収納拡張</string>
+    <string name="islanders_guide_house_intro">ローンは無利子・期限なし。地下室まで完済すると外観リフォームが無料になります</string>
+    <string name="islanders_guide_house_stage_1">移住費用（テント）</string>
+    <string name="islanders_guide_house_cost_1">5,000 マイル</string>
+    <string name="islanders_guide_house_stage_2">マイホーム新築（収納 80）</string>
+    <string name="islanders_guide_house_cost_2">98,000 ベル</string>
+    <string name="islanders_guide_house_stage_3">1階メイン部屋拡張（収納 120）</string>
+    <string name="islanders_guide_house_cost_3">198,000 ベル</string>
+    <string name="islanders_guide_house_stage_4">奥の部屋増築（収納 240）</string>
+    <string name="islanders_guide_house_cost_4">348,000 ベル</string>
+    <string name="islanders_guide_house_stage_5">左の部屋増築（収納 320）</string>
+    <string name="islanders_guide_house_cost_5">548,000 ベル</string>
+    <string name="islanders_guide_house_stage_6">右の部屋増築（収納 400）</string>
+    <string name="islanders_guide_house_cost_6">758,000 ベル</string>
+    <string name="islanders_guide_house_stage_7">2階増築（収納 800）</string>
+    <string name="islanders_guide_house_cost_7">1,248,000 ベル</string>
+    <string name="islanders_guide_house_stage_8">地下室増築（収納 1,600）</string>
+    <string name="islanders_guide_house_cost_8">2,498,000 ベル</string>
+    <string name="islanders_guide_house_storage_title">Ver.2.0 収納拡張（先払い）</string>
+    <string name="islanders_guide_house_storage_body">500,000 → 2,400枠 · 700,000 → 3,200枠 · 900,000 → 4,000枠 · 1,200,000 → 5,000枠（最大）</string>
+
+    <string name="islanders_guide_tools_title">道具の耐久回数まとめ</string>
+    <string name="islanders_guide_tools_flimsy_title">しょぼいシリーズ</string>
+    <string name="islanders_guide_tools_flimsy_body">オノ 40回 · スコップ 40回 · ジョウロ 20回 · つりざお 10回 · あみ 10回</string>
+    <string name="islanders_guide_tools_regular_title">通常・商店シリーズ</string>
+    <string name="islanders_guide_tools_regular_body">いし・鉄のオノ 100回 · スコップ 100回 · ジョウロ 60回 · つりざお 30回 · あみ 30回 · パチンコ 20回</string>
+    <string name="islanders_guide_tools_golden_title">きんシリーズ</string>
+    <string name="islanders_guide_tools_golden_body">きんのオノ / スコップ / ジョウロ 200回 · きんのつりざお / あみ 90回 · きんのパチンコ 60回</string>
+    <string name="islanders_guide_tools_tip">節約テク：リメイク可能な通常道具はリメイクキット1個で色替えすると耐久値が新品同様にリセットされます（しょぼい・きんシリーズは不可）</string>
 </resources>

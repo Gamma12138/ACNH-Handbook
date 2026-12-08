@@ -70,6 +70,7 @@ import com.devil.acnhandbook.domain.islanders.VillagerDailySchedule
 import com.devil.acnhandbook.domain.islanders.VillagerFilterState
 import com.devil.acnhandbook.domain.islanders.VillagerSchedule
 import com.devil.acnhandbook.domain.save.IslandersSave
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.NpcAccessEntry
 import com.devil.acnhandbook.model.Villager
@@ -83,6 +84,7 @@ internal fun VillagerDetailSheet(
     villager: Villager,
     today: LocalDate,
     currentTime: LocalTime,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     resident: Boolean,
     residentCount: Int,
     residentsOrdered: List<String>,
@@ -292,6 +294,7 @@ internal fun VillagerDetailSheet(
                             label = stringResource(R.string.islanders_detail_label_schedule),
                             schedule = villagerSchedule,
                             currentTime = currentTime,
+                            islandOrdinance = islandOrdinance,
                         )
                     }
                     val localizedPhrase = villager.catchphraseZh?.takeIf { it.isNotBlank() }
@@ -1178,16 +1181,20 @@ private fun VillagerScheduleDetailRow(
     label: String,
     schedule: VillagerDailySchedule,
     currentTime: LocalTime,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
 ) {
-    val isAwake = schedule.isAwakeAt(currentTime)
+    val effectiveSchedule = remember(schedule, islandOrdinance) {
+        schedule.withHourOffset(islandOrdinance.scheduleOffsetHours)
+    }
+    val isAwake = effectiveSchedule.isAwakeAt(currentTime)
     val rangeText = stringResource(
-        if (schedule.crossesMidnight) {
+        if (effectiveSchedule.crossesMidnight) {
             R.string.islanders_detail_schedule_next_day
         } else {
             R.string.islanders_detail_schedule_same_day
         },
-        schedule.formatWake24h(),
-        schedule.formatSleep24h(),
+        effectiveSchedule.formatWake24h(),
+        effectiveSchedule.formatSleep24h(),
     )
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -1240,9 +1247,19 @@ private fun VillagerScheduleDetailRow(
                 }
             }
             Text(
-                text = stringResource(R.string.islanders_detail_schedule_ordinance_note),
+                text = stringResource(
+                    when (islandOrdinance) {
+                        IslandOrdinance.EarlyBird -> R.string.islanders_detail_schedule_ordinance_early_bird
+                        IslandOrdinance.NightOwl -> R.string.islanders_detail_schedule_ordinance_night_owl
+                        else -> R.string.islanders_detail_schedule_ordinance_note
+                    },
+                ),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (islandOrdinance.scheduleOffsetHours != 0) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
     }

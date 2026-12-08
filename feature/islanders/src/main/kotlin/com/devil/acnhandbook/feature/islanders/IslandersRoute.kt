@@ -67,6 +67,7 @@ fun IslandersRoute(
                 onClearTurnipWeek = viewModel::clearTurnipWeek,
                 onOpenSettings = onOpenSettings,
                 onSetFriendshipMeterScore = viewModel::setFriendshipMeterScore,
+                onSetIslandOrdinance = viewModel::setIslandOrdinance,
                 pendingVillagerId = pendingVillagerId,
                 onConsumePendingVillager = onConsumePendingVillager,
                 pendingOpenToday = pendingOpenToday,

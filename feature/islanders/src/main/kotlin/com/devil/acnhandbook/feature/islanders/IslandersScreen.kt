@@ -25,6 +25,7 @@ import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
 import com.devil.acnhandbook.domain.save.IslandersGroup
 import com.devil.acnhandbook.domain.save.TurnipPattern
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.Villager
 
@@ -68,6 +69,7 @@ internal fun IslandersScreen(
     onClearTurnipWeek: () -> Unit,
     onOpenSettings: () -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
+    onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
     pendingVillagerId: String? = null,
     onConsumePendingVillager: () -> Unit = {},
     pendingOpenToday: Boolean = false,
@@ -218,6 +220,7 @@ internal fun IslandersScreen(
                     showPinnedControls = !compactHeight,
                     onSelectFlowMode = onSelectFlowMode,
                     onSetFriendshipMeterScore = onSetFriendshipMeterScore,
+                    onSetIslandOrdinance = onSetIslandOrdinance,
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onOpenNpcDetail = { selectedNpcId = it.id },
                 )
@@ -244,6 +247,7 @@ internal fun IslandersScreen(
             villager = villager,
             today = state.today,
             currentTime = state.currentTime,
+            islandOrdinance = state.islandOrdinance,
             resident = villager.id in state.residentVillagers,
             residentCount = state.residentsOrdered.size,
             residentsOrdered = state.residentsOrdered,

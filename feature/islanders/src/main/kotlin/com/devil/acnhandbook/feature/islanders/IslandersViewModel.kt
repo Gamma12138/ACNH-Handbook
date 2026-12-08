@@ -26,6 +26,7 @@ import com.devil.acnhandbook.domain.turnip.TurnipCalculator
 import com.devil.acnhandbook.domain.turnip.TurnipForecastResult
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.EventGuide
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Npc
 import com.devil.acnhandbook.model.NpcAccessEntry
 import com.devil.acnhandbook.model.NpcFlow
@@ -67,6 +68,7 @@ enum class NpcDirectoryMode(@get:StringRes val labelRes: Int) {
 enum class FlowGuideMode(@get:StringRes val labelRes: Int) {
     Villagers(R.string.islanders_flow_mode_villagers),
     Npcs(R.string.islanders_flow_mode_npcs),
+    Guide(R.string.islanders_flow_mode_guide),
 }
 
 enum class EventsGuideMode(@get:StringRes val labelRes: Int) {
@@ -151,6 +153,7 @@ sealed interface IslandersUiState {
         val npcAccess: Map<String, NpcAccessEntry>,
         val eventGuide: EventGuide,
         val friendshipMeterScore: Int,
+        val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     ) : IslandersUiState
 }
 
@@ -205,6 +208,7 @@ class IslandersViewModel @Inject constructor(
         val hemisphere: Hemisphere,
         val donatedCritters: Set<String>,
         val turnipWeek: TurnipWeekSave,
+        val islandOrdinance: IslandOrdinance,
     )
 
     private val progressSnapshot = combine(
@@ -212,13 +216,15 @@ class IslandersViewModel @Inject constructor(
         progressRepository.birthday,
         progressRepository.museum,
         progressRepository.turnipWeek,
-    ) { islandersSave, birthdaySave, museumSave, turnips ->
+        progressRepository.islandOrdinance,
+    ) { islandersSave, birthdaySave, museumSave, turnips, ordinance ->
         ProgressSnapshot(
             islanders = islandersSave,
             birthday = birthdaySave,
             hemisphere = museumSave.hemisphere,
             donatedCritters = museumSave.critters.toHashSet(),
             turnipWeek = turnips,
+            islandOrdinance = ordinance,
         )
     }
 
@@ -245,6 +251,7 @@ class IslandersViewModel @Inject constructor(
                 hemisphere = snapshot.hemisphere,
                 donatedCritters = snapshot.donatedCritters,
                 turnipWeek = snapshot.turnipWeek,
+                islandOrdinance = snapshot.islandOrdinance,
                 options = viewOptions,
                 friendshipMeterScore = friendshipScore,
                 clock = clock,
@@ -311,6 +318,12 @@ class IslandersViewModel @Inject constructor(
     fun setFriendshipMeterScore(score: Int) {
         viewModelScope.launch {
             progressRepository.saveFriendshipMeterScore(score)
+        }
+    }
+
+    fun setIslandOrdinance(ordinance: IslandOrdinance) {
+        viewModelScope.launch {
+            progressRepository.saveIslandOrdinance(ordinance)
         }
     }
 
@@ -548,6 +561,7 @@ class IslandersViewModel @Inject constructor(
         hemisphere: Hemisphere,
         donatedCritters: Set<String>,
         turnipWeek: TurnipWeekSave,
+        islandOrdinance: IslandOrdinance,
         options: IslandersViewOptions,
         friendshipMeterScore: Int,
         clock: LocalDateTime,
@@ -641,6 +655,7 @@ class IslandersViewModel @Inject constructor(
             npcAccess = catalog.npcAccess,
             eventGuide = catalog.eventGuide,
             friendshipMeterScore = friendshipMeterScore,
+            islandOrdinance = islandOrdinance,
         )
     }
 

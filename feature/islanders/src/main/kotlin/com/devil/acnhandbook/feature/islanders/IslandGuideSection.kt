@@ -43,6 +43,7 @@ import com.devil.acnhandbook.domain.islanders.IslandRatingResult
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Npc
+import java.time.LocalDate
 
 internal enum class IslandGuideTopic {
     Ordinances,
@@ -57,7 +58,7 @@ internal enum class IslandGuideTopic {
 internal fun LazyListScope.islandGuideItems(
     activeOrdinance: IslandOrdinance,
     hemisphere: Hemisphere,
-    currentMonth: Int,
+    today: LocalDate,
     currentHour: Int,
     isabelleNpc: Npc?,
     activeNpcsByNameEn: Map<String, Npc>,
@@ -135,7 +136,7 @@ internal fun LazyListScope.islandGuideItems(
             FacilitiesHoursContent(
                 activeOrdinance = activeOrdinance,
                 hemisphere = hemisphere,
-                currentMonth = currentMonth,
+                today = today,
                 currentHour = currentHour,
                 onOpenHarvsPlaza = { onExpandTopic(IslandGuideTopic.HarvsPlaza) },
             )
@@ -143,7 +144,7 @@ internal fun LazyListScope.islandGuideItems(
     }
 
     item(key = "ig_topic_harvs_plaza") {
-        val harvLive = harvsPlazaLiveStatus(currentHour, isCornimerSeason(hemisphere, currentMonth))
+        val harvLive = harvsPlazaLiveStatus(currentHour, isCornimerSeason(hemisphere, today))
         IslandGuideAccordionCard(
             title = stringResource(R.string.islanders_guide_harv_title),
             badge = stringResource(harvLive.statusBadgeRes),
@@ -153,7 +154,7 @@ internal fun LazyListScope.islandGuideItems(
         ) {
             HarvsPlazaContent(
                 hemisphere = hemisphere,
-                currentMonth = currentMonth,
+                today = today,
                 currentHour = currentHour,
                 activeNpcsByNameEn = activeNpcsByNameEn,
                 onOpenNpcDetail = onOpenNpcDetail,
@@ -354,7 +355,7 @@ private fun OrdinancesTopicContent(
 private fun FacilitiesHoursContent(
     activeOrdinance: IslandOrdinance,
     hemisphere: Hemisphere,
-    currentMonth: Int,
+    today: LocalDate,
     currentHour: Int,
     onOpenHarvsPlaza: () -> Unit,
 ) {
@@ -369,7 +370,7 @@ private fun FacilitiesHoursContent(
         else -> "09:00 – 21:00"
     }
     val shifted = activeOrdinance.scheduleOffsetHours != 0
-    val harvLive = harvsPlazaLiveStatus(currentHour, isCornimerSeason(hemisphere, currentMonth))
+    val harvLive = harvsPlazaLiveStatus(currentHour, isCornimerSeason(hemisphere, today))
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FacilityHoursRow(
@@ -470,9 +471,18 @@ private data class HarvsPlazaLiveStatus(
     @get:StringRes val summaryNoteRes: Int,
 )
 
-private fun isCornimerSeason(hemisphere: Hemisphere, month: Int): Boolean = when (hemisphere) {
-    Hemisphere.North -> month in 9..11
-    Hemisphere.South -> month in 3..5
+/**
+ * Acorn & pine cone season in ACNH:
+ * - Northern Hemisphere: Sep 1 – Dec 10
+ * - Southern Hemisphere: Mar 1 – Jun 10
+ */
+internal fun isCornimerSeason(hemisphere: Hemisphere, today: LocalDate): Boolean {
+    val month = today.monthValue
+    val day = today.dayOfMonth
+    return when (hemisphere) {
+        Hemisphere.North -> month in 9..11 || (month == 12 && day <= 10)
+        Hemisphere.South -> month in 3..5 || (month == 6 && day <= 10)
+    }
 }
 
 private fun harvsPlazaLiveStatus(
@@ -516,7 +526,7 @@ private data class HarvVendorSpec(
 @Composable
 private fun HarvsPlazaContent(
     hemisphere: Hemisphere,
-    currentMonth: Int,
+    today: LocalDate,
     currentHour: Int,
     activeNpcsByNameEn: Map<String, Npc>,
     onOpenNpcDetail: (Npc) -> Unit,
@@ -524,7 +534,7 @@ private fun HarvsPlazaContent(
     val openUntil23 = currentHour in 5..22
     val openUntil24 = currentHour in 5..23
     val openUntil01 = currentHour in 5..23 || currentHour == 0
-    val cornimerActive = isCornimerSeason(hemisphere, currentMonth)
+    val cornimerActive = isCornimerSeason(hemisphere, today)
 
     Surface(
         shape = MaterialTheme.shapes.small,

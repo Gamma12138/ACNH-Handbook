@@ -2,7 +2,7 @@
     <string name="app_name">あつ森ハンドブック</string>
     <string name="nav_flowers">花</string>
     <string name="nav_museum">博物館</string>
-    <string name="nav_islanders">住民</string>
+    <string name="nav_islanders">島</string>
     <string name="nav_songs">曲</string>
     <string name="nav_cooking">料理</string>
     <string name="action_help">ヘルプ</string>
@@ -162,7 +162,7 @@
     <string name="help_museum_tip3_h">化石図鑑</string>
     <string name="help_museum_tip3_b">図鑑順や売値順で並べ替え、全身骨格のパーツ構成を確認できます</string>
 
-    <string name="help_islanders_title">住民・イベントヘルプ</string>
+    <string name="help_islanders_title">島ヘルプ</string>
     <string name="help_islanders_summary">住民417人・現役NPC 52人・過去作NPC 19人、親密度と解放手順、年間イベントと誕生日を網羅</string>
     <string name="help_islanders_tip1_h">個別の収集管理</string>
     <string name="help_islanders_tip1_b">住民・現役NPC（写真対応46人）・amiibo招待可能な過去作NPC 15人それぞれの出会いと写真を管理します</string>

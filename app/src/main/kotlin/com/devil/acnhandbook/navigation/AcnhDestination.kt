@@ -16,7 +16,7 @@ enum class AcnhDestination(
 ) {
     Flowers("flowers", R.string.nav_flowers, AcnhIcons.Flower),
     Museum("museum", R.string.nav_museum, AcnhIcons.Museum),
-    Islanders("islanders", R.string.nav_islanders, AcnhIcons.Islanders),
+    Islanders("islanders", R.string.nav_islanders, AcnhIcons.IslandLeaf),
     Songs("songs", R.string.nav_songs, AcnhIcons.Songs),
     Cooking("cooking", R.string.nav_cooking, AcnhIcons.Cooking),
 }

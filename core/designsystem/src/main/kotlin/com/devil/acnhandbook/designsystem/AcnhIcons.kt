@@ -126,6 +126,31 @@ object AcnhIcons {
         }
     }
 
+    /** Iconic rounded Animal Crossing leaf with signature right-side notch and short stem. */
+    val IslandLeaf: ImageVector by lazy {
+        materialIcon("IslandLeaf") {
+            path(fill = SolidColor(Color.Black)) {
+                // Start at the rounded upper-right tip of the leaf.
+                moveTo(18.6f, 3.6f)
+                // Sweep across the top-left lobe down to the leaf base.
+                curveTo(11.4f, 2.4f, 4.7f, 6.8f, 6.6f, 15.1f)
+                // Short diagonal stem toward bottom-left with rounded cap.
+                lineTo(3.8f, 17.9f)
+                curveTo(3.2f, 18.5f, 3.2f, 19.5f, 3.8f, 20.1f)
+                curveTo(4.4f, 20.7f, 5.4f, 20.7f, 6.0f, 20.1f)
+                lineTo(8.5f, 17.6f)
+                // Plump lower-right lobe sweeping up to the lower lip of the iconic notch.
+                curveTo(13.4f, 20.8f, 17.6f, 18.8f, 19.0f, 16.0f)
+                // Signature rounded bite notch cutting cleanly inward on the right edge.
+                curveTo(16.6f, 15.6f, 14.3f, 14.6f, 14.4f, 13.5f)
+                curveTo(14.5f, 12.4f, 17.2f, 11.7f, 20.1f, 11.6f)
+                // Continue up the upper-right edge back to the rounded tip.
+                curveTo(20.9f, 8.2f, 20.3f, 4.9f, 18.6f, 3.6f)
+                close()
+            }
+        }
+    }
+
     val Songs: ImageVector by lazy {
         materialIcon("Songs") {
             path(fill = SolidColor(Color.Black)) {

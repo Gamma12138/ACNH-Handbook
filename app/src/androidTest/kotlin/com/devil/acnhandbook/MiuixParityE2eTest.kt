@@ -38,8 +38,8 @@ class MiuixParityE2eTest {
 
     @Test
     fun miuixFullShellNavigationPopupsSheetsDialogsLongPressBatchAndSwitchBack() {
-        // Verify start screen under Miuix style.
-        composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手册"), timeoutMillis = 10_000)
+        // Verify start screen under Miuix style (Center Island tab -> Today dashboard).
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
 
         // Open Settings -> verify Miuix option selected, WindowBottomSheet (birthday), WindowDialog (reset).
         composeRule.openSettings()

@@ -34,7 +34,8 @@ class IslandersE2eTest {
 
     @Test
     fun villagerSearchResidentToggleTodayTurnipForecastNpcsAndEvents() {
-        composeRule.navigateToTab(AcnhDestination.Islanders)
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
+        composeRule.clickClickableText("岛民")
         composeRule.waitUntilAtLeastOneExists(hasText("岛民图鉴"), timeoutMillis = 10_000)
 
         // Search villager "阿邦", open detail, mark as resident.
@@ -66,9 +67,13 @@ class IslandersE2eTest {
         composeRule.hideKeyboard()
         composeRule.waitUntilAtLeastOneExists(hasText("88", substring = true), timeoutMillis = 5_000)
 
-        // Switch to NPC and Events tabs to confirm clean rendering.
+        // Switch to NPC, Flow/Island Guide, and Events tabs to confirm clean rendering.
         composeRule.clickClickableText("NPC")
         composeRule.waitUntilAtLeastOneExists(hasText("NPC 图鉴", substring = true), timeoutMillis = 5_000)
+        composeRule.clickClickableText("流程")
+        composeRule.waitUntilAtLeastOneExists(hasText("岛屿速查"), timeoutMillis = 5_000)
+        composeRule.clickClickableText("岛屿速查")
+        composeRule.waitUntilAtLeastOneExists(hasText("岛屿条例"), timeoutMillis = 5_000)
         composeRule.clickClickableText("活动")
         composeRule.waitUntilAtLeastOneExists(hasText("节日活动", substring = true), timeoutMillis = 5_000)
     }
@@ -87,7 +92,8 @@ class IslandersResidentLimitE2eTest {
 
     @Test
     fun eleventhResidentShowsReplaceDialogAndNeutralCancelDismisses() {
-        composeRule.navigateToTab(AcnhDestination.Islanders)
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
+        composeRule.clickClickableText("岛民")
         composeRule.waitUntilAtLeastOneExists(hasText("岛民图鉴"), timeoutMillis = 10_000)
 
         // Search "雷姆" (not in the 10 pre-seeded residents) and verify schedule + 11th resident replace dialog.

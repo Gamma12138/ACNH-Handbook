@@ -2,7 +2,7 @@
     <string name="app_name">動森小手冊</string>
     <string name="nav_flowers">花卉</string>
     <string name="nav_museum">博物館</string>
-    <string name="nav_islanders">島民</string>
+    <string name="nav_islanders">小島</string>
     <string name="nav_songs">唱片</string>
     <string name="nav_cooking">料理</string>
     <string name="action_help">使用說明</string>
@@ -162,7 +162,7 @@
     <string name="help_museum_tip3_h">化石收藏</string>
     <string name="help_museum_tip3_b">支援依圖鑑順序或售價排序，完整檢視恐龍骨架各部位零件</string>
 
-    <string name="help_islanders_title">島民與活動說明</string>
+    <string name="help_islanders_title">小島說明</string>
     <string name="help_islanders_summary">涵蓋 417 位島民、52 位 NPC、19 位非常駐 NPC 檔案、好感與解鎖流程、節日日曆與生日記錄</string>
     <string name="help_islanders_tip1_h">獨立進度</string>
     <string name="help_islanders_tip1_b">島民、NPC（46 位含照片）與 15 位可透過 amiibo 邀請的歷代 NPC 分開記錄「相遇」與「照片」</string>

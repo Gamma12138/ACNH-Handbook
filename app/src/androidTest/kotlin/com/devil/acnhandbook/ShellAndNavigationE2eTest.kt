@@ -32,17 +32,24 @@ class ShellAndNavigationE2eTest {
 
     @Test
     fun topLevelNavigationSwitchesAllFiveScreensAndShowsContextHelp() {
-        composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手册"), timeoutMillis = 10_000)
+        // App now launches directly into the Center "小岛" tab on "今日".
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
 
         composeRule.openHelp()
-        composeRule.waitUntilAtLeastOneExists(hasText("花卉培育", substring = true), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(hasText("小岛帮助", substring = true), timeoutMillis = 5_000)
         composeRule.pressSystemBack()
+
+        composeRule.navigateToTab(AcnhDestination.Flowers)
+        composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手册"), timeoutMillis = 10_000)
+        composeRule.onNodeWithText("花卉培育手册").assertIsDisplayed()
 
         composeRule.navigateToTab(AcnhDestination.Museum)
         composeRule.waitUntilAtLeastOneExists(hasText("艺术品"), timeoutMillis = 10_000)
         composeRule.onAllNodesWithText("艺术品").onFirst().assertIsDisplayed()
 
         composeRule.navigateToTab(AcnhDestination.Islanders)
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
+        composeRule.clickClickableText("岛民")
         composeRule.waitUntilAtLeastOneExists(hasText("岛民图鉴"), timeoutMillis = 10_000)
         composeRule.onNodeWithText("岛民图鉴").assertIsDisplayed()
 

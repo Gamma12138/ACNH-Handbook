@@ -33,16 +33,18 @@ class LocaleSwitchingE2eTest {
 
     @Test
     fun switches_across_all_four_locales_and_renders_official_nintendo_names() {
-        // 1. Start in Simplified Chinese
-        composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手册"), timeoutMillis = 10_000)
+        // 1. Start in Simplified Chinese (Island -> Today)
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
 
         // 2. Switch to Traditional Chinese
         switchLanguageInSettings(AppLanguage.ZhHant, expectedSettingsSectionTitle = "外觀與風格")
+        composeRule.waitUntilAtLeastOneExists(hasText("今日島務看板"), timeoutMillis = 10_000)
+        composeRule.clickClickableText("島民")
+        composeRule.waitUntilAtLeastOneExists(hasText("島民圖鑑"), timeoutMillis = 10_000)
+        composeRule.navigateToTab(AcnhDestination.Flowers)
         composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手冊"), timeoutMillis = 10_000)
         composeRule.navigateToTab(AcnhDestination.Museum)
         composeRule.waitUntilAtLeastOneExists(hasText("藝術品收集"), timeoutMillis = 10_000)
-        composeRule.navigateToTab(AcnhDestination.Islanders)
-        composeRule.waitUntilAtLeastOneExists(hasText("島民圖鑑"), timeoutMillis = 10_000)
         composeRule.navigateToTab(AcnhDestination.Songs)
         composeRule.waitUntilAtLeastOneExists(hasText("K.K. 唱片收藏"), timeoutMillis = 10_000)
         composeRule.navigateToTab(AcnhDestination.Cooking)

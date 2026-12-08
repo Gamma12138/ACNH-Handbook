@@ -109,7 +109,7 @@ fun AcnhHandbookApp(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val current = AcnhDestination.entries.firstOrNull { it.route == currentRoute }
-        ?: AcnhDestination.Flowers
+        ?: AcnhDestination.Islanders
     val adaptiveLayout = rememberAcnhAdaptiveLayout()
     val archiveSummary by shellViewModel.archiveSummary.collectAsStateWithLifecycle()
     val backupFeedback by shellViewModel.backupFeedback.collectAsStateWithLifecycle()
@@ -196,7 +196,7 @@ fun AcnhHandbookApp(
         movableContentOf {
             NavHost(
                 navController = navController,
-                startDestination = AcnhDestination.Flowers.route,
+                startDestination = AcnhDestination.Islanders.route,
                 enterTransition = { fadeIn(animationSpec = tween(90)) },
                 exitTransition = { fadeOut(animationSpec = tween(60)) },
             ) {

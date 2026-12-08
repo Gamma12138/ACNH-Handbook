@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.navigation.AcnhDestination
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -34,6 +35,7 @@ class FlowersE2eTest {
 
     @Test
     fun routesStepCheckNoteTrialInCalculatorSwapAndGuide() {
+        composeRule.navigateToTab(AcnhDestination.Flowers)
         composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手册"), timeoutMillis = 10_000)
 
         // Check a route step and persist a garden note via the dialog.

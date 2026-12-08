@@ -48,8 +48,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 enum class IslandersTab(@get:StringRes val labelRes: Int) {
-    Villagers(R.string.islanders_tab_villagers),
     Today(R.string.islanders_tab_today),
+    Villagers(R.string.islanders_tab_villagers),
     Npcs(R.string.islanders_tab_npcs),
     Flows(R.string.islanders_tab_flows),
     Events(R.string.islanders_tab_events),
@@ -99,7 +99,7 @@ data class IslandersProgressSummary(
 )
 
 data class IslandersViewOptions(
-    val selectedTab: IslandersTab = IslandersTab.Villagers,
+    val selectedTab: IslandersTab = IslandersTab.Today,
     val todayMode: TodaySubMode = TodaySubMode.Dashboard,
     val npcMode: NpcDirectoryMode = NpcDirectoryMode.Active,
     val flowMode: FlowGuideMode = FlowGuideMode.Villagers,
@@ -185,7 +185,7 @@ class IslandersViewModel @Inject constructor(
         IslandersViewOptions(
             selectedTab = savedStateHandle.get<String>(KEY_TAB)
                 ?.let { name -> IslandersTab.entries.firstOrNull { it.name == name } }
-                ?: IslandersTab.Villagers,
+                ?: IslandersTab.Today,
             todayMode = savedStateHandle.get<String>(KEY_TODAY_MODE)
                 ?.let { name -> TodaySubMode.entries.firstOrNull { it.name == name } }
                 ?: TodaySubMode.Dashboard,

@@ -2,7 +2,7 @@
     <string name="app_name">Island Field Notes</string>
     <string name="nav_flowers">Flowers</string>
     <string name="nav_museum">Museum</string>
-    <string name="nav_islanders">Islanders</string>
+    <string name="nav_islanders">Island</string>
     <string name="nav_songs">K.K. Songs</string>
     <string name="nav_cooking">Cooking</string>
     <string name="action_help">Help</string>
@@ -162,7 +162,7 @@
     <string name="help_museum_tip3_h">Fossil Catalog</string>
     <string name="help_museum_tip3_b">Sort by catalog order or Bell value and browse complete multi-part dinosaur skeletons.</string>
 
-    <string name="help_islanders_title">Islanders &amp; Events Help</string>
+    <string name="help_islanders_title">Island Help</string>
     <string name="help_islanders_summary">Covers 417 villagers, 52 active NPCs, 19 legacy NPCs, friendship &amp; unlock guides, event calendar, and birthdays.</string>
     <string name="help_islanders_tip1_h">Separate Progress Tracks</string>
     <string name="help_islanders_tip1_b">Villagers, active NPCs (46 with photos), and 15 amiibo-cameo legacy NPCs track Met and Photo independently.</string>

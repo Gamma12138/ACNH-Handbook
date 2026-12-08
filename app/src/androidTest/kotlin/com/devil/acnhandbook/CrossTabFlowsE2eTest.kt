@@ -31,8 +31,9 @@ class CrossTabFlowsE2eTest {
 
     @Test
     fun villagerFavoriteSongAndSongFanChipRoundTripAndHemisphereSync() {
-        // 1. Open villager "阿邦" and tap his favorite song button -> navigates to Songs vinyl sheet.
-        composeRule.navigateToTab(AcnhDestination.Islanders)
+        // 1. Switch to Villagers sub-tab, open "阿邦", and tap his favorite song -> Songs vinyl sheet.
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
+        composeRule.clickClickableText("岛民")
         composeRule.waitUntilAtLeastOneExists(hasText("岛民图鉴"), timeoutMillis = 10_000)
         composeRule.performSearch("阿邦")
         composeRule.openSearchResultCard(AcnhTestTags.ISLANDERS_LIST, "阿邦")

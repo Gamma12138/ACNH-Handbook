@@ -3,8 +3,10 @@ package com.devil.acnhandbook.designsystem
 import androidx.annotation.StringRes
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -49,6 +51,7 @@ object Material3StyleRenderer : AcnhStyleRenderer {
     override val summaryRes: Int = R.string.ds_style_md3_summary
     override val isAvailable: Boolean = true
 
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
     override fun ThemeContainer(
         darkTheme: Boolean,
@@ -100,6 +103,7 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
         onErrorContainer = Color(0xFFFFDAD6),
     )
 
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
     override fun ThemeContainer(
         darkTheme: Boolean,
@@ -164,6 +168,7 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
             )
             MaterialTheme(
                 colorScheme = bridgedScheme,
+                motionScheme = MotionScheme.standard(),
                 typography = AcnhTypography,
                 shapes = miuixShapes,
             ) {

@@ -907,6 +907,7 @@ private fun SongVinylDetailSheet(
                 playbackMsProvider = { playbackMs },
                 isScrubbing = isScrubbing,
                 spinning = spinning,
+                waveActive = spinning && animatorsEnabled && !isScrubbing,
                 onScrub = { newMs ->
                     isScrubbing = true
                     playbackMs = newMs
@@ -1439,6 +1440,7 @@ private fun SongSpectrumVisualizerCard(
     playbackMsProvider: () -> Float,
     isScrubbing: Boolean,
     spinning: Boolean,
+    waveActive: Boolean,
     onScrub: (Float) -> Unit,
     onScrubFinished: () -> Unit,
 ) {
@@ -1561,6 +1563,7 @@ private fun SongSpectrumVisualizerCard(
                     totalMs = totalMs,
                     playbackMsProvider = playbackMsProvider,
                     isScrubbing = isScrubbing,
+                    waveActive = waveActive,
                     onScrub = onScrub,
                     onScrubFinished = onScrubFinished,
                 )
@@ -1577,6 +1580,7 @@ private fun SpectrumTimelineRow(
     totalMs: Int,
     playbackMsProvider: () -> Float,
     isScrubbing: Boolean,
+    waveActive: Boolean,
     onScrub: (Float) -> Unit,
     onScrubFinished: () -> Unit,
 ) {
@@ -1620,6 +1624,8 @@ private fun SpectrumTimelineRow(
             modifier = Modifier.weight(1f),
             trackHeight = 4.dp,
             thumbSize = 12.dp,
+            wavy = true,
+            waveActive = waveActive,
         )
         Text(
             text = formatSpectrumTime(totalSeconds),

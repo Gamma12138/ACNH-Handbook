@@ -24,14 +24,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -504,6 +508,7 @@ data class AcnhBatchAction(
  * Shared floating capsule bar for batch archive progress updates across encyclopedia screens.
  * Handles system back navigation automatically while visible.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AcnhBatchSelectionBar(
     visible: Boolean,
@@ -519,6 +524,7 @@ fun AcnhBatchSelectionBar(
     BackHandler(enabled = visible, onBack = onExitBatchMode)
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     val isCompactHeight = rememberAcnhAdaptiveLayout().isCompactHeight
+    val motionScheme = MaterialTheme.motionScheme
     val containerColor = if (isMiuix) {
         MiuixTheme.colorScheme.surfaceContainer
     } else {
@@ -527,13 +533,15 @@ fun AcnhBatchSelectionBar(
     val borderColor = if (isMiuix) {
         MaterialTheme.colorScheme.outlineVariant
     } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+        Color.Transparent
     }
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn() + slideInVertically { it / 2 },
-        exit = fadeOut() + slideOutVertically { it / 2 },
+        enter = fadeIn(motionScheme.defaultEffectsSpec()) +
+            slideInVertically(motionScheme.defaultSpatialSpec()) { it / 2 },
+        exit = fadeOut(motionScheme.fastEffectsSpec()) +
+            slideOutVertically(motionScheme.fastSpatialSpec()) { it / 2 },
         modifier = modifier,
     ) {
         Box(
@@ -542,17 +550,79 @@ fun AcnhBatchSelectionBar(
                 .padding(horizontal = 16.dp, vertical = if (isCompactHeight) 6.dp else 12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                modifier = Modifier
-                    .widthIn(max = if (isCompactHeight) 760.dp else 560.dp)
-                    .fillMaxWidth()
-                    .testTag(AcnhTestTags.BATCH_BAR),
-                shape = acnhRoundedShape(22.dp),
-                tonalElevation = if (isMiuix) 0.dp else 6.dp,
-                shadowElevation = 6.dp,
-                color = containerColor,
-                border = BorderStroke(1.dp, borderColor),
-            ) {
+            if (isCompactHeight && !isMiuix) {
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                        toolbarContainerColor = containerColor,
+                        toolbarContentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .testTag(AcnhTestTags.BATCH_BAR),
+                ) {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        AcnhIconButton(
+                            onClick = onExitBatchMode,
+                            modifier = Modifier.testTag(AcnhTestTags.BATCH_EXIT),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.ds_batch_exit),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.ds_batch_selected_count, selectedCount),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                        )
+                        if (selectedCount > 0 && !allVisibleSelected) {
+                            AcnhTextButton(
+                                onClick = onClearSelection,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            ) {
+                                Text(stringResource(R.string.ds_batch_clear), maxLines = 1, softWrap = false)
+                            }
+                        }
+                        AcnhTextButton(
+                            onClick = onToggleSelectAllVisible,
+                            enabled = totalVisibleCount > 0,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.testTag(AcnhTestTags.BATCH_SELECT_ALL),
+                        ) {
+                            Text(
+                                text = if (allVisibleSelected) {
+                                    stringResource(R.string.ds_batch_deselect_all)
+                                } else {
+                                    stringResource(R.string.ds_batch_select_all_compact, totalVisibleCount)
+                                },
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                        BatchActionButtons(actions = actions, selectedCount = selectedCount)
+                    }
+                }
+            } else {
+                Surface(
+                    modifier = Modifier
+                        .widthIn(max = if (isCompactHeight) 760.dp else 560.dp)
+                        .fillMaxWidth()
+                        .testTag(AcnhTestTags.BATCH_BAR),
+                    shape = if (isMiuix) acnhRoundedShape(22.dp) else RoundedCornerShape(28.dp),
+                    tonalElevation = if (isMiuix) 0.dp else FloatingToolbarDefaults.ContainerExpandedElevation,
+                    shadowElevation = if (isMiuix) 6.dp else FloatingToolbarDefaults.ContainerExpandedElevation,
+                    color = containerColor,
+                    border = if (isMiuix) BorderStroke(1.dp, borderColor) else null,
+                ) {
                 if (isCompactHeight) {
                     Row(
                         modifier = Modifier
@@ -671,6 +741,7 @@ fun AcnhBatchSelectionBar(
                             BatchActionButtons(actions = actions, selectedCount = selectedCount)
                         }
                     }
+                }
                 }
             }
         }

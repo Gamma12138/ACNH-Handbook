@@ -19,13 +19,19 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -36,9 +42,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -56,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.onLongClick as semanticsOnLongClick
+import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
@@ -291,9 +295,11 @@ fun AcnhOutlinedButton(
 }
 
 /**
- * Style-adaptive primary segmented switcher: Miuix smooth capsule [MiuixTabRow] under HyperOS,
- * and Material 3 [SingleChoiceSegmentedButtonRow] otherwise.
+ * Style-adaptive primary segmented switcher: Miuix smooth capsule [MiuixTabRowWithContour] under
+ * HyperOS, and Material 3 Expressive connected [FilledTonalToggleButton] group with shape-morphing
+ * checked/pressed corners otherwise.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AcnhSegmentedTabs(
     options: List<String>,
@@ -316,48 +322,62 @@ fun AcnhSegmentedTabs(
         )
     } else {
         val dense = compact || options.size >= 5
-        SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        val buttonHeight = if (compact) 38.dp else 42.dp
+        val colors = FilledTonalToggleButtonDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        Row(
+            modifier = modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             options.forEachIndexed { index, label ->
                 val isSelected = selectedIndex == index
                 val iconVector = leadingIcons?.getOrNull(index)
-                SegmentedButton(
-                    selected = isSelected,
-                    onClick = { onSelect(index) },
-                    shape = SegmentedButtonDefaults.itemShape(
-                        index = index,
-                        count = options.size,
-                    ),
+                val shapes = when {
+                    options.size <= 1 -> FilledTonalToggleButtonDefaults.shapesFor(buttonHeight)
+                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    index == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                }
+                FilledTonalToggleButton(
+                    checked = isSelected,
+                    onCheckedChange = { if (!isSelected) onSelect(index) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = buttonHeight)
+                        .semantics { semanticsSelected = isSelected },
+                    shapes = shapes,
+                    colors = colors,
                     contentPadding = if (dense) {
                         PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                     } else {
-                        SegmentedButtonDefaults.ContentPadding
+                        PaddingValues(horizontal = 10.dp, vertical = 0.dp)
                     },
-                    icon = if (iconVector != null && !compact) {
-                        {
-                            Icon(
-                                imageVector = iconVector,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    } else {
-                        {
-                            SegmentedButtonDefaults.Icon(active = isSelected && !dense)
-                        }
-                    },
-                    label = {
-                        Text(
-                            text = label,
-                            style = if (dense) {
-                                MaterialTheme.typography.labelMedium
-                            } else {
-                                MaterialTheme.typography.labelLarge
-                            },
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                ) {
+                    if (iconVector != null && !compact) {
+                        Icon(
+                            imageVector = iconVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
                         )
-                    },
-                )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = label,
+                        style = if (dense) {
+                            MaterialTheme.typography.labelMedium
+                        } else {
+                            MaterialTheme.typography.labelLarge
+                        },
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

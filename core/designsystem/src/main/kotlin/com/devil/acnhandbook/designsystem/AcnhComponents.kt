@@ -31,10 +31,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -63,6 +66,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.painter.ColorPainter
@@ -279,11 +283,13 @@ fun AcnhEmptyState(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AcnhLoadingState(
     message: String,
     modifier: Modifier = Modifier,
 ) {
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -291,7 +297,14 @@ fun AcnhLoadingState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CircularProgressIndicator()
+        if (isMiuix) {
+            CircularProgressIndicator()
+        } else {
+            ContainedLoadingIndicator(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                indicatorColor = MaterialTheme.colorScheme.primary,
+            )
+        }
         Spacer(Modifier.height(16.dp))
         Text(
             text = message,
@@ -832,7 +845,7 @@ fun AcnhHemisphereGlobeIcon(
  * Compact Material 3 slider using a sleek pill track (without trailing stop dots) and circular
  * thumb instead of the tall bar handle, matching mobile player timelines and interactive meters.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AcnhCompactSlider(
     state: SliderState,
@@ -842,6 +855,8 @@ fun AcnhCompactSlider(
     onValueChangeFinished: (() -> Unit)? = null,
     trackHeight: Dp = 5.dp,
     thumbSize: Dp = 14.dp,
+    wavy: Boolean = false,
+    waveActive: Boolean = false,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
         Box(
@@ -866,6 +881,8 @@ fun AcnhCompactSlider(
     }
     val activeColor = MaterialTheme.colorScheme.primary
     val inactiveColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val density = LocalDensity.current
+    val resolvedActiveColor = if (enabled) activeColor else activeColor.copy(alpha = 0.38f)
 
     Slider(
         state = state,
@@ -881,32 +898,49 @@ fun AcnhCompactSlider(
                 Box(
                     modifier = Modifier
                         .size(thumbSize)
-                        .background(
-                            if (enabled) activeColor else activeColor.copy(alpha = 0.38f),
-                            CircleShape,
-                        ),
+                        .background(resolvedActiveColor, CircleShape),
                 )
             }
         },
         track = { sliderState ->
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(trackHeight),
-            ) {
-                val fraction = sliderState.coercedValueAsFraction.coerceIn(0f, 1f)
-                val corner = CornerRadius(size.height / 2f, size.height / 2f)
-                drawRoundRect(
-                    color = inactiveColor,
-                    cornerRadius = corner,
+            if (wavy) {
+                val trackStroke = with(density) {
+                    Stroke(width = trackHeight.toPx(), cap = StrokeCap.Round)
+                }
+                LinearWavyProgressIndicator(
+                    progress = { sliderState.coercedValueAsFraction.coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(trackHeight + 8.dp),
+                    color = resolvedActiveColor,
+                    trackColor = inactiveColor,
+                    stroke = trackStroke,
+                    trackStroke = trackStroke,
+                    gapSize = 0.dp,
+                    stopSize = 0.dp,
+                    amplitude = { if (waveActive && enabled) 1f else 0f },
+                    wavelength = 24.dp,
                 )
-                val activeWidth = size.width * fraction
-                if (activeWidth > 0f) {
+            } else {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(trackHeight),
+                ) {
+                    val fraction = sliderState.coercedValueAsFraction.coerceIn(0f, 1f)
+                    val corner = CornerRadius(size.height / 2f, size.height / 2f)
                     drawRoundRect(
-                        color = if (enabled) activeColor else activeColor.copy(alpha = 0.38f),
-                        size = Size(activeWidth, size.height),
+                        color = inactiveColor,
                         cornerRadius = corner,
                     )
+                    val activeWidth = size.width * fraction
+                    if (activeWidth > 0f) {
+                        drawRoundRect(
+                            color = resolvedActiveColor,
+                            size = Size(activeWidth, size.height),
+                            cornerRadius = corner,
+                        )
+                    }
                 }
             }
         },

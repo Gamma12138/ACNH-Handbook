@@ -424,6 +424,7 @@
     <string name="islanders_guide_hours_harv_status_closed">全店閉店</string>
     <string name="islanders_guide_hours_harv_note_all_open">24時間渡航可能。現在は全7店が営業中（23:00から順次閉店・条例非適用）。詳細は下の広場一覧へ</string>
     <string name="islanders_guide_hours_harv_note_late_evening">レイジとコトブキは23:00閉店済み。残り5店は00:00–01:00まで営業中。詳細は下の広場一覧へ</string>
+    <string name="islanders_guide_hours_harv_note_late_evening_cornimer">レイジとドンどんぐりは23:00閉店済み。残り5店は00:00–01:00まで営業中。詳細は下の広場一覧へ</string>
     <string name="islanders_guide_hours_harv_note_midnight">現在はつねきちとハッケミィのみ翌01:00まで営業中。詳細は下の広場一覧へ</string>
     <string name="islanders_guide_hours_harv_note_closed">撮影スタジオには入れますが、広場のお店は全店閉店中（翌朝05:00開店）</string>
 
@@ -440,7 +441,9 @@
     <string name="islanders_guide_harv_leif_name">レイジ</string>
     <string name="islanders_guide_harv_leif_desc">花のタネ・低木・野菜の苗を販売。雑草を1本20ベルで買取し、有料の雑草引きも依頼可能</string>
     <string name="islanders_guide_harv_tortimer_name">コトブキ</string>
-    <string name="islanders_guide_harv_tortimer_desc">自宅の収納をその場で出し入れ可能。秋（北9–11月／南3–5月）は毎日どんぐりを1回もらえます</string>
+    <string name="islanders_guide_harv_tortimer_desc">自宅の収納をその場で出し入れでき、広場で手持ち整理やリメイクを進めるのに便利</string>
+    <string name="islanders_guide_harv_cornimer_name">ドンどんぐり</string>
+    <string name="islanders_guide_harv_cornimer_desc">自宅の収納をその場で出し入れでき、1日1回どんぐりももらえます</string>
     <string name="islanders_guide_harv_cyrus_name">リサ＆カイゾー</string>
     <string name="islanders_guide_harv_cyrus_desc">非DIY家具やマイル家具をほぼ全色リメイク可能。最も実用的なので最優先の解放がおすすめ</string>
     <string name="islanders_guide_harv_saharah_name">ローラン</string>

@@ -40,6 +40,7 @@ import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.domain.islanders.IslandRatingInput
 import com.devil.acnhandbook.domain.islanders.IslandRatingResult
+import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Npc
 
@@ -55,6 +56,8 @@ internal enum class IslandGuideTopic {
 
 internal fun LazyListScope.islandGuideItems(
     activeOrdinance: IslandOrdinance,
+    hemisphere: Hemisphere,
+    currentMonth: Int,
     currentHour: Int,
     isabelleNpc: Npc?,
     activeNpcsByNameEn: Map<String, Npc>,
@@ -131,6 +134,8 @@ internal fun LazyListScope.islandGuideItems(
         ) {
             FacilitiesHoursContent(
                 activeOrdinance = activeOrdinance,
+                hemisphere = hemisphere,
+                currentMonth = currentMonth,
                 currentHour = currentHour,
                 onOpenHarvsPlaza = { onExpandTopic(IslandGuideTopic.HarvsPlaza) },
             )
@@ -138,7 +143,7 @@ internal fun LazyListScope.islandGuideItems(
     }
 
     item(key = "ig_topic_harvs_plaza") {
-        val harvLive = harvsPlazaLiveStatus(currentHour)
+        val harvLive = harvsPlazaLiveStatus(currentHour, isCornimerSeason(hemisphere, currentMonth))
         IslandGuideAccordionCard(
             title = stringResource(R.string.islanders_guide_harv_title),
             badge = stringResource(harvLive.statusBadgeRes),
@@ -147,6 +152,8 @@ internal fun LazyListScope.islandGuideItems(
             onToggle = { onToggleTopic(IslandGuideTopic.HarvsPlaza) },
         ) {
             HarvsPlazaContent(
+                hemisphere = hemisphere,
+                currentMonth = currentMonth,
                 currentHour = currentHour,
                 activeNpcsByNameEn = activeNpcsByNameEn,
                 onOpenNpcDetail = onOpenNpcDetail,
@@ -346,6 +353,8 @@ private fun OrdinancesTopicContent(
 @Composable
 private fun FacilitiesHoursContent(
     activeOrdinance: IslandOrdinance,
+    hemisphere: Hemisphere,
+    currentMonth: Int,
     currentHour: Int,
     onOpenHarvsPlaza: () -> Unit,
 ) {
@@ -360,7 +369,7 @@ private fun FacilitiesHoursContent(
         else -> "09:00 – 21:00"
     }
     val shifted = activeOrdinance.scheduleOffsetHours != 0
-    val harvLive = harvsPlazaLiveStatus(currentHour)
+    val harvLive = harvsPlazaLiveStatus(currentHour, isCornimerSeason(hemisphere, currentMonth))
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FacilityHoursRow(
@@ -461,7 +470,15 @@ private data class HarvsPlazaLiveStatus(
     @get:StringRes val summaryNoteRes: Int,
 )
 
-private fun harvsPlazaLiveStatus(currentHour: Int): HarvsPlazaLiveStatus = when (currentHour) {
+private fun isCornimerSeason(hemisphere: Hemisphere, month: Int): Boolean = when (hemisphere) {
+    Hemisphere.North -> month in 9..11
+    Hemisphere.South -> month in 3..5
+}
+
+private fun harvsPlazaLiveStatus(
+    currentHour: Int,
+    isCornimer: Boolean,
+): HarvsPlazaLiveStatus = when (currentHour) {
     in 5..22 -> HarvsPlazaLiveStatus(
         openCount = 7,
         statusBadgeRes = R.string.islanders_guide_hours_harv_status_all_open,
@@ -470,7 +487,11 @@ private fun harvsPlazaLiveStatus(currentHour: Int): HarvsPlazaLiveStatus = when 
     23 -> HarvsPlazaLiveStatus(
         openCount = 5,
         statusBadgeRes = R.string.islanders_guide_hours_harv_status_late_evening,
-        summaryNoteRes = R.string.islanders_guide_hours_harv_note_late_evening,
+        summaryNoteRes = if (isCornimer) {
+            R.string.islanders_guide_hours_harv_note_late_evening_cornimer
+        } else {
+            R.string.islanders_guide_hours_harv_note_late_evening
+        },
     )
     0 -> HarvsPlazaLiveStatus(
         openCount = 2,
@@ -494,6 +515,8 @@ private data class HarvVendorSpec(
 
 @Composable
 private fun HarvsPlazaContent(
+    hemisphere: Hemisphere,
+    currentMonth: Int,
     currentHour: Int,
     activeNpcsByNameEn: Map<String, Npc>,
     onOpenNpcDetail: (Npc) -> Unit,
@@ -501,6 +524,7 @@ private fun HarvsPlazaContent(
     val openUntil23 = currentHour in 5..22
     val openUntil24 = currentHour in 5..23
     val openUntil01 = currentHour in 5..23 || currentHour == 0
+    val cornimerActive = isCornimerSeason(hemisphere, currentMonth)
 
     Surface(
         shape = MaterialTheme.shapes.small,
@@ -546,9 +570,17 @@ private fun HarvsPlazaContent(
                 descRes = R.string.islanders_guide_harv_leif_desc,
             ),
             HarvVendorSpec(
-                npcNameEn = "Tortimer",
-                nameRes = R.string.islanders_guide_harv_tortimer_name,
-                descRes = R.string.islanders_guide_harv_tortimer_desc,
+                npcNameEn = if (cornimerActive) "Cornimer" else "Tortimer",
+                nameRes = if (cornimerActive) {
+                    R.string.islanders_guide_harv_cornimer_name
+                } else {
+                    R.string.islanders_guide_harv_tortimer_name
+                },
+                descRes = if (cornimerActive) {
+                    R.string.islanders_guide_harv_cornimer_desc
+                } else {
+                    R.string.islanders_guide_harv_tortimer_desc
+                },
             ),
         ),
         activeNpcsByNameEn = activeNpcsByNameEn,

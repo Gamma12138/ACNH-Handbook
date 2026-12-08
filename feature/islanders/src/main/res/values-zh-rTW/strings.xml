@@ -424,6 +424,7 @@
     <string name="islanders_guide_hours_harv_status_closed">全部打烊</string>
     <string name="islanders_guide_hours_harv_note_all_open">24 小時可搭機登島，目前 7 個攤位均營業中（23:00 起陸續打烊，不受本島條例影響）· 點下方專題查看各攤位詳情</string>
     <string name="islanders_guide_hours_harv_note_late_evening">然然與壽伯已於 23:00 打烊，其餘 5 個攤位營業至 00:00–01:00 · 點下方專題查看各攤位詳情</string>
+    <string name="islanders_guide_hours_harv_note_late_evening_cornimer">然然與橡伯已於 23:00 打烊，其餘 5 個攤位營業至 00:00–01:00 · 點下方專題查看各攤位詳情</string>
     <string name="islanders_guide_hours_harv_note_midnight">目前僅狐利與星薇營業至次日 01:00，其餘攤位已打烊 · 點下方專題查看各攤位詳情</string>
     <string name="islanders_guide_hours_harv_note_closed">目前仍可搭機登島拍照，但廣場 7 個攤位均已打烊，將於 05:00 重新開放</string>
 
@@ -440,7 +441,9 @@
     <string name="islanders_guide_harv_leif_name">然然</string>
     <string name="islanders_guide_harv_leif_desc">販售花種、灌木與蔬菜苗，以 20 鈴錢／株高價收購雜草，並提供付費除草服務</string>
     <string name="islanders_guide_harv_tortimer_name">壽伯</string>
-    <string name="islanders_guide_harv_tortimer_desc">隨時存取家中倉庫物品；秋季（北半球 9–11 月／南半球 3–5 月）每日免費領取橡實</string>
+    <string name="islanders_guide_harv_tortimer_desc">隨時存取家中倉庫物品，方便在廣場直接整理背包與改造家具</string>
+    <string name="islanders_guide_harv_cornimer_name">橡伯</string>
+    <string name="islanders_guide_harv_cornimer_desc">隨時存取家中倉庫物品，每日首次交談還會免費贈送橡栗</string>
     <string name="islanders_guide_harv_cyrus_name">莉詠 &amp; 健兆</string>
     <string name="islanders_guide_harv_cyrus_desc">可將幾乎所有非 DIY 家具與哩數家具改造為全套配色，實用度最高建議最先開通</string>
     <string name="islanders_guide_harv_saharah_name">駱嵐</string>

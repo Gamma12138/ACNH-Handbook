@@ -424,6 +424,7 @@
     <string name="islanders_guide_hours_harv_status_closed">All Closed</string>
     <string name="islanders_guide_hours_harv_note_all_open">Flights run 24/7; all 7 stalls are open now (closing starts at 23:00, unaffected by ordinances). See Harv\'s Plaza below for each vendor.</string>
     <string name="islanders_guide_hours_harv_note_late_evening">Leif and Tortimer closed at 23:00; 5 stalls remain open until 00:00–01:00. See Harv\'s Plaza below for details.</string>
+    <string name="islanders_guide_hours_harv_note_late_evening_cornimer">Leif and Cornimer closed at 23:00; 5 stalls remain open until 00:00–01:00. See Harv\'s Plaza below for details.</string>
     <string name="islanders_guide_hours_harv_note_midnight">Only Redd and Katrina remain open until 01:00; other stalls have closed. See Harv\'s Plaza below for details.</string>
     <string name="islanders_guide_hours_harv_note_closed">You can still fly over for Photopia, but all 7 plaza stalls are closed until 05:00.</string>
 
@@ -440,7 +441,9 @@
     <string name="islanders_guide_harv_leif_name">Leif</string>
     <string name="islanders_guide_harv_leif_desc">Sells flower seeds, shrubs, and crop starts; buys weeds at 20 Bells each and offers weeding service.</string>
     <string name="islanders_guide_harv_tortimer_name">Tortimer</string>
-    <string name="islanders_guide_harv_tortimer_desc">Access your home storage on the spot; gives free daily acorns in fall (Sep–Nov North / Mar–May South).</string>
+    <string name="islanders_guide_harv_tortimer_desc">Access your home storage on the spot for quick inventory management and furniture customization.</string>
+    <string name="islanders_guide_harv_cornimer_name">Cornimer</string>
+    <string name="islanders_guide_harv_cornimer_desc">Access your home storage on the spot and receive free acorns once a day.</string>
     <string name="islanders_guide_harv_cyrus_name">Reese &amp; Cyrus</string>
     <string name="islanders_guide_harv_cyrus_desc">Customizes almost any non-DIY or Nook Miles furniture into every color variant—best first unlock.</string>
     <string name="islanders_guide_harv_saharah_name">Saharah</string>

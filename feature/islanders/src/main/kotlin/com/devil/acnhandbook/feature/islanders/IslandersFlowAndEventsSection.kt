@@ -543,6 +543,8 @@ internal fun FlowsTabContent(
                 FlowGuideMode.Guide -> {
                     islandGuideItems(
                         activeOrdinance = state.islandOrdinance,
+                        hemisphere = state.hemisphere,
+                        currentMonth = state.today.monthValue,
                         currentHour = state.currentHour,
                         isabelleNpc = isabelleNpc,
                         activeNpcsByNameEn = activeNpcsByNameEn,

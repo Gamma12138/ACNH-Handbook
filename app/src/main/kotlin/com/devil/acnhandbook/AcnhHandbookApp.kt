@@ -28,6 +28,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -375,66 +377,68 @@ fun AcnhHandbookApp(
                     }
                 }
             } else {
-                NavigationSuiteScaffold(
-                    layoutType = adaptiveLayout.navigationSuiteType,
-                    navigationSuiteItems = {
-                        AcnhDestination.entries.forEach { destination ->
-                            item(
-                                selected = current == destination,
-                                onClick = {
-                                    if (current != destination) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        navController.navigateToTopLevel(destination)
-                                    }
-                                },
-                                modifier = Modifier.testTag(AcnhTestTags.navTab(destination.route)),
-                                icon = {
-                                    Icon(
-                                        imageVector = destination.icon,
-                                        contentDescription = null,
-                                    )
-                                },
-                                label = { Text(stringResource(destination.labelRes)) },
+                val md3TopBar: @Composable () -> Unit = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = stringResource(current.labelRes),
+                                style = MaterialTheme.typography.titleLarge,
                             )
-                        }
-                    },
-                ) {
+                        },
+                        expandedHeight = topBarExpandedHeight,
+                        actions = {
+                            IconButton(
+                                onClick = { showHelpSheet = true },
+                                modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_HELP),
+                            ) {
+                                Icon(
+                                    imageVector = AcnhIcons.Help,
+                                    contentDescription = stringResource(R.string.action_help),
+                                )
+                            }
+                            IconButton(
+                                onClick = openSettings,
+                                modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_SETTINGS),
+                            ) {
+                                Icon(
+                                    imageVector = AcnhIcons.Settings,
+                                    contentDescription = stringResource(R.string.action_settings),
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
+                    )
+                }
+                if (adaptiveLayout.navigationSuiteType == NavigationSuiteType.NavigationBar) {
+                    // Single Scaffold lets innerPadding resolve max(bottomBar, ime) without double-counting bottom insets.
                     Scaffold(
-                        topBar = {
-                            TopAppBar(
-                                title = {
-                                    Text(
-                                        text = stringResource(current.labelRes),
-                                        style = MaterialTheme.typography.titleLarge,
+                        topBar = md3TopBar,
+                        bottomBar = {
+                            NavigationBar {
+                                AcnhDestination.entries.forEach { destination ->
+                                    NavigationBarItem(
+                                        selected = current == destination,
+                                        onClick = {
+                                            if (current != destination) {
+                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                navController.navigateToTopLevel(destination)
+                                            }
+                                        },
+                                        modifier = Modifier.testTag(AcnhTestTags.navTab(destination.route)),
+                                        icon = {
+                                            Icon(
+                                                imageVector = destination.icon,
+                                                contentDescription = null,
+                                            )
+                                        },
+                                        label = { Text(stringResource(destination.labelRes)) },
                                     )
-                                },
-                                expandedHeight = topBarExpandedHeight,
-                                actions = {
-                                    IconButton(
-                                        onClick = { showHelpSheet = true },
-                                        modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_HELP),
-                                    ) {
-                                        Icon(
-                                            imageVector = AcnhIcons.Help,
-                                            contentDescription = stringResource(R.string.action_help),
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = openSettings,
-                                        modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_SETTINGS),
-                                    ) {
-                                        Icon(
-                                            imageVector = AcnhIcons.Settings,
-                                            contentDescription = stringResource(R.string.action_settings),
-                                        )
-                                    }
-                                },
-                                colors = TopAppBarDefaults.topAppBarColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                            )
+                                }
+                            }
                         },
                         contentWindowInsets = scaffoldInsets,
                     ) { innerPadding ->
@@ -444,6 +448,44 @@ fun AcnhHandbookApp(
                                 .padding(innerPadding),
                         ) {
                             navHostContent()
+                        }
+                    }
+                } else {
+                    NavigationSuiteScaffold(
+                        layoutType = adaptiveLayout.navigationSuiteType,
+                        navigationSuiteItems = {
+                            AcnhDestination.entries.forEach { destination ->
+                                item(
+                                    selected = current == destination,
+                                    onClick = {
+                                        if (current != destination) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            navController.navigateToTopLevel(destination)
+                                        }
+                                    },
+                                    modifier = Modifier.testTag(AcnhTestTags.navTab(destination.route)),
+                                    icon = {
+                                        Icon(
+                                            imageVector = destination.icon,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    label = { Text(stringResource(destination.labelRes)) },
+                                )
+                            }
+                        },
+                    ) {
+                        Scaffold(
+                            topBar = md3TopBar,
+                            contentWindowInsets = scaffoldInsets,
+                        ) { innerPadding ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPadding),
+                            ) {
+                                navHostContent()
+                            }
                         }
                     }
                 }

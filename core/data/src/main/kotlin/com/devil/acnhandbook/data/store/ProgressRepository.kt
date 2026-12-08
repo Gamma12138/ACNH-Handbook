@@ -23,6 +23,7 @@ import com.devil.acnhandbook.domain.save.TurnipWeekSave
 import com.devil.acnhandbook.domain.save.TurnipWeekSaveCodec
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.AppLanguage
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.ThemeColorMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -100,6 +101,10 @@ class ProgressRepository(
 
     val appLanguage: Flow<AppLanguage> = preferences
         .map { AppLanguage.fromWire(it[ProgressKeys.appLanguage]) }
+        .distinctUntilChanged()
+
+    val islandOrdinance: Flow<IslandOrdinance> = preferences
+        .map { IslandOrdinance.fromWire(it[ProgressKeys.islandOrdinance]) }
         .distinctUntilChanged()
 
     suspend fun updateMuseum(transform: (MuseumSave) -> MuseumSave) {
@@ -255,6 +260,10 @@ class ProgressRepository(
         dataStore.edit { it[ProgressKeys.appLanguage] = language.wire }
     }
 
+    suspend fun saveIslandOrdinance(ordinance: IslandOrdinance) {
+        dataStore.edit { it[ProgressKeys.islandOrdinance] = ordinance.wire }
+    }
+
     /** Clears all island & collection progress ("Start Over") while keeping theme preferences. */
     suspend fun clearAllProgress() {
         dataStore.edit { prefs ->
@@ -266,6 +275,7 @@ class ProgressRepository(
             prefs.remove(ProgressKeys.turnips)
             prefs.remove(ProgressKeys.birthday)
             prefs.remove(ProgressKeys.friendshipMeter)
+            prefs.remove(ProgressKeys.islandOrdinance)
         }
     }
 

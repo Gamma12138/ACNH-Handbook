@@ -117,6 +117,7 @@ fun AcnhHandbookApp(
     val appDesignStyle by shellViewModel.appDesignStyle.collectAsStateWithLifecycle()
     val dynamicColor by shellViewModel.dynamicColor.collectAsStateWithLifecycle()
     val appLanguage by shellViewModel.appLanguage.collectAsStateWithLifecycle()
+    val islandOrdinance by shellViewModel.islandOrdinance.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
 
     var showHelpSheet by rememberSaveable { mutableStateOf(false) }
@@ -519,6 +520,7 @@ fun AcnhHandbookApp(
                             appDesignStyle = appDesignStyle,
                             dynamicColor = dynamicColor,
                             appLanguage = appLanguage,
+                            islandOrdinance = islandOrdinance,
                             summary = archiveSummary,
                             feedback = backupFeedback,
                             onSelectThemeColorMode = shellViewModel::setThemeColorMode,
@@ -528,6 +530,7 @@ fun AcnhHandbookApp(
                                 shellViewModel.setAppLanguage(language)
                                 onApplyAppLanguage(language)
                             },
+                            onSelectIslandOrdinance = shellViewModel::setIslandOrdinance,
                             onSelectHemisphere = shellViewModel::setHemisphere,
                             onSaveBirthday = shellViewModel::saveBirthday,
                             onClearBirthday = shellViewModel::clearBirthday,

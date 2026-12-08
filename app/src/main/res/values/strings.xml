@@ -66,6 +66,18 @@
     <string name="settings_birthday_month">Month</string>
     <string name="settings_birthday_day_header">Day (%1$d days)</string>
     <string name="settings_birthday_save_action">Save as %1$s</string>
+    <string name="settings_ordinance">Island Ordinance</string>
+    <string name="settings_ordinance_summary">Syncs Early Bird and Night Owl hour offsets to villager schedules and shop hours</string>
+    <string name="settings_ordinance_none">None (Default Hours)</string>
+    <string name="settings_ordinance_none_sub">Standard villager schedules, shop hours, and prices</string>
+    <string name="settings_ordinance_early_bird">Early Bird</string>
+    <string name="settings_ordinance_early_bird_sub">Villagers &amp; shop openings shift 1 hour earlier</string>
+    <string name="settings_ordinance_night_owl">Night Owl</string>
+    <string name="settings_ordinance_night_owl_sub">Villagers &amp; shop closings shift 1 hour later</string>
+    <string name="settings_ordinance_beautiful">Beautiful Island</string>
+    <string name="settings_ordinance_beautiful_sub">Slower weeds, no roaches or fished trash, more flower watering</string>
+    <string name="settings_ordinance_bell_boom">Bell Boom</string>
+    <string name="settings_ordinance_bell_boom_sub" formatted="false">Shop buy and sell prices increase by 20% (excludes turnips)</string>
 
     <string name="settings_section_backup">Progress &amp; Backup</string>
     <string name="settings_progress_museum">Museum (%1$s)</string>

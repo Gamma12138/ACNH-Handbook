@@ -69,4 +69,29 @@ class VillagerScheduleTest {
         assertFalse(lazy.isAwakeAt(LocalTime.of(23, 0)))
         assertFalse(lazy.isAwakeAt(LocalTime.of(0, 30)))
     }
+
+    @Test
+    fun `applies Early Bird and Night Owl ordinance hour offsets across midnight boundaries`() {
+        val normalEarly = assertNotNull(VillagerSchedule.forPersonality("Normal")).withHourOffset(-1)
+        assertEquals("05:00", normalEarly.formatWake24h())
+        assertEquals("23:00", normalEarly.formatSleep24h())
+        assertFalse(normalEarly.crossesMidnight)
+        assertTrue(normalEarly.isAwakeAt(LocalTime.of(5, 0)))
+        assertFalse(normalEarly.isAwakeAt(LocalTime.of(23, 0)))
+
+        val lazyNight = assertNotNull(VillagerSchedule.forPersonality("Lazy")).withHourOffset(1)
+        assertEquals("09:00", lazyNight.formatWake24h())
+        assertEquals("00:00", lazyNight.formatSleep24h())
+        assertTrue(lazyNight.crossesMidnight)
+        assertFalse(lazyNight.isAwakeAt(LocalTime.of(8, 30)))
+        assertTrue(lazyNight.isAwakeAt(LocalTime.of(23, 30)))
+        assertFalse(lazyNight.isAwakeAt(LocalTime.of(0, 0)))
+
+        val crankyNight = assertNotNull(VillagerSchedule.forPersonality("Cranky")).withHourOffset(1)
+        assertEquals("10:00", crankyNight.formatWake24h())
+        assertEquals("04:30", crankyNight.formatSleep24h())
+        assertTrue(crankyNight.crossesMidnight)
+        assertTrue(crankyNight.isAwakeAt(LocalTime.of(4, 15)))
+        assertFalse(crankyNight.isAwakeAt(LocalTime.of(4, 30)))
+    }
 }

@@ -66,6 +66,18 @@
     <string name="settings_birthday_month">月份</string>
     <string name="settings_birthday_day_header">日期（共 %1$d 天）</string>
     <string name="settings_birthday_save_action">保存为 %1$s</string>
+    <string name="settings_ordinance">岛屿条例</string>
+    <string name="settings_ordinance_summary">选择后同步联动岛民作息时间、此刻清醒状态与商店营业时间</string>
+    <string name="settings_ordinance_none">未启用（默认作息）</string>
+    <string name="settings_ordinance_none_sub">按常规作息、商店营业时间与铃钱价格显示</string>
+    <string name="settings_ordinance_early_bird">早起条例</string>
+    <string name="settings_ordinance_early_bird_sub">岛民作息与商店开门整体提前 1 小时</string>
+    <string name="settings_ordinance_night_owl">夜猫子条例</string>
+    <string name="settings_ordinance_night_owl_sub">岛民作息与商店关门整体推迟 1 小时</string>
+    <string name="settings_ordinance_beautiful">美丽岛屿条例</string>
+    <string name="settings_ordinance_beautiful_sub">杂草减缓、无蟑螂与水体垃圾，岛民更常浇花促繁殖</string>
+    <string name="settings_ordinance_bell_boom">景气条例</string>
+    <string name="settings_ordinance_bell_boom_sub">商店买价与收购价上调 20%（大头菜除外）</string>
 
     <string name="settings_section_backup">存档概览与导入导出</string>
     <string name="settings_progress_museum">博物馆收集 (%1$s)</string>

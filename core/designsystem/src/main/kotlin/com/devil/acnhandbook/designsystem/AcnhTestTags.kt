@@ -14,12 +14,14 @@ object AcnhTestTags {
     const val SETTINGS_LIST = "settings_list"
     const val SETTINGS_SNACKBAR = "settings_snackbar"
     const val SETTINGS_BIRTHDAY_ACTION = "settings_birthday_action"
+    const val SETTINGS_ORDINANCE_ACTION = "settings_ordinance_action"
     const val SETTINGS_LANGUAGE_ACTION = "settings_language_action"
     const val SETTINGS_DYNAMIC_COLOR = "settings_dynamic_color"
     const val SETTINGS_RESET_BUTTON = "settings_reset_button"
 
     fun settingsStyleOption(wire: String): String = "settings_style_$wire"
     fun settingsLanguageOption(wire: String): String = "settings_language_$wire"
+    fun settingsOrdinanceOption(wire: String): String = "settings_ordinance_$wire"
 
     const val SEARCH_FIELD = "search_field"
     const val SEARCH_CLEAR = "search_clear"

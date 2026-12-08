@@ -77,3 +77,24 @@ enum class AppLanguage(
         }
     }
 }
+
+/**
+ * Active Animal Crossing: New Horizons 2.0 island ordinance chosen via Resident Services.
+ * [scheduleOffsetHours] shifts villager wake/sleep schedules (-1 for Early Bird, +1 for Night Owl).
+ */
+enum class IslandOrdinance(
+    val wire: String,
+    val scheduleOffsetHours: Int,
+) {
+    None("none", 0),
+    EarlyBird("early_bird", -1),
+    NightOwl("night_owl", 1),
+    BeautifulIsland("beautiful", 0),
+    BellBoom("bell_boom", 0),
+    ;
+
+    companion object {
+        fun fromWire(value: String?): IslandOrdinance =
+            entries.firstOrNull { it.wire == value } ?: None
+    }
+}

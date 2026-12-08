@@ -108,6 +108,7 @@ import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.AppLanguage
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.ThemeColorMode
 import java.time.Month
 import java.time.format.TextStyle
@@ -120,12 +121,14 @@ fun SettingsScreen(
     appDesignStyle: AppDesignStyle,
     dynamicColor: Boolean,
     appLanguage: AppLanguage = AppLanguage.System,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     summary: ArchiveSummaryUiState,
     feedback: BackupFeedback?,
     onSelectThemeColorMode: (ThemeColorMode) -> Unit,
     onSelectAppDesignStyle: (AppDesignStyle) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
     onSelectAppLanguage: (AppLanguage) -> Unit = {},
+    onSelectIslandOrdinance: (IslandOrdinance) -> Unit = {},
     onSelectHemisphere: (Hemisphere) -> Unit,
     onSaveBirthday: (Int, Int) -> Unit,
     onClearBirthday: () -> Unit,
@@ -147,6 +150,7 @@ fun SettingsScreen(
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     var selectedModule by rememberSaveable { mutableStateOf(BackupModule.All) }
     var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
+    var showOrdinanceSheet by rememberSaveable { mutableStateOf(false) }
     var showBirthdayDialog by rememberSaveable { mutableStateOf(false) }
     var showResetConfirmDialog by rememberSaveable { mutableStateOf(false) }
     val systemResolvedLanguageLabel = resolveSystemNativeLanguageLabel()
@@ -497,6 +501,55 @@ fun SettingsScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                    val ordinanceSummaryText = stringResource(islandOrdinance.labelRes())
+                    if (isMiuix) {
+                        SuperArrow(
+                            title = stringResource(R.string.settings_ordinance),
+                            summary = ordinanceSummaryText,
+                            onClick = { showOrdinanceSheet = true },
+                            insideMargin = PaddingValues(vertical = 4.dp),
+                            modifier = Modifier.testTag(AcnhTestTags.SETTINGS_ORDINANCE_ACTION),
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(acnhRoundedShape(12.dp))
+                                .clickable(role = Role.Button) { showOrdinanceSheet = true }
+                                .heightIn(min = 48.dp)
+                                .padding(vertical = 4.dp)
+                                .testTag(AcnhTestTags.SETTINGS_ORDINANCE_ACTION),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_ordinance),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = ordinanceSummaryText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                imageVector = AcnhIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
                     }
                 }
@@ -878,6 +931,20 @@ fun SettingsScreen(
                 if (appLanguage != language) {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onSelectAppLanguage(language)
+                }
+            },
+        )
+    }
+
+    if (showOrdinanceSheet) {
+        OrdinancePickerSheet(
+            selectedOrdinance = islandOrdinance,
+            onDismiss = { showOrdinanceSheet = false },
+            onSelect = { ordinance ->
+                showOrdinanceSheet = false
+                if (islandOrdinance != ordinance) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelectIslandOrdinance(ordinance)
                 }
             },
         )
@@ -1336,6 +1403,51 @@ private fun LanguagePickerSheet(
     }
 }
 
+@Composable
+private fun OrdinancePickerSheet(
+    selectedOrdinance: IslandOrdinance,
+    onDismiss: () -> Unit,
+    onSelect: (IslandOrdinance) -> Unit,
+) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_ordinance),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.settings_ordinance_summary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                IslandOrdinance.entries.forEach { ordinance ->
+                    UiStyleOptionRow(
+                        displayName = stringResource(ordinance.labelRes()),
+                        summary = stringResource(ordinance.summaryRes()),
+                        badgeText = null,
+                        selected = selectedOrdinance == ordinance,
+                        onClick = { onSelect(ordinance) },
+                        modifier = Modifier.testTag(AcnhTestTags.settingsOrdinanceOption(ordinance.wire)),
+                    )
+                }
+            }
+        }
+    }
+}
+
 private fun resolveSystemNativeLanguageLabel(): String {
     val systemLocale = Resources.getSystem().configuration.locales.let { list ->
         if (!list.isEmpty) list[0] else Locale.getDefault()
@@ -1394,4 +1506,20 @@ private fun ThemeColorMode.iconVector(): ImageVector = when (this) {
     ThemeColorMode.System -> AcnhIcons.BrightnessAuto
     ThemeColorMode.Light -> AcnhIcons.LightMode
     ThemeColorMode.Dark -> AcnhIcons.DarkMode
+}
+
+private fun IslandOrdinance.labelRes(): Int = when (this) {
+    IslandOrdinance.None -> R.string.settings_ordinance_none
+    IslandOrdinance.EarlyBird -> R.string.settings_ordinance_early_bird
+    IslandOrdinance.NightOwl -> R.string.settings_ordinance_night_owl
+    IslandOrdinance.BeautifulIsland -> R.string.settings_ordinance_beautiful
+    IslandOrdinance.BellBoom -> R.string.settings_ordinance_bell_boom
+}
+
+private fun IslandOrdinance.summaryRes(): Int = when (this) {
+    IslandOrdinance.None -> R.string.settings_ordinance_none_sub
+    IslandOrdinance.EarlyBird -> R.string.settings_ordinance_early_bird_sub
+    IslandOrdinance.NightOwl -> R.string.settings_ordinance_night_owl_sub
+    IslandOrdinance.BeautifulIsland -> R.string.settings_ordinance_beautiful_sub
+    IslandOrdinance.BellBoom -> R.string.settings_ordinance_bell_boom_sub
 }

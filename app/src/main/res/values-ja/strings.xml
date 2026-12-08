@@ -66,6 +66,18 @@
     <string name="settings_birthday_month">月</string>
     <string name="settings_birthday_day_header">日（全 %1$d 日）</string>
     <string name="settings_birthday_save_action">%1$s として保存</string>
+    <string name="settings_ordinance">島の条例</string>
+    <string name="settings_ordinance_summary">早起き・眠らない島条例を住民の活動時間やお店の営業時間に自動反映します</string>
+    <string name="settings_ordinance_none">なし（標準時間）</string>
+    <string name="settings_ordinance_none_sub">通常の住民活動時間・営業時間・売買価格で表示</string>
+    <string name="settings_ordinance_early_bird">早起き条例</string>
+    <string name="settings_ordinance_early_bird_sub">住民の起床・就寝とお店の開店が1時間早くなる</string>
+    <string name="settings_ordinance_night_owl">眠らない島条例</string>
+    <string name="settings_ordinance_night_owl_sub">住民の起床・就寝とお店の閉店が1時間遅くなる</string>
+    <string name="settings_ordinance_beautiful">美しい島条例</string>
+    <string name="settings_ordinance_beautiful_sub">雑草・ゴキブリ・ゴミを抑制し、住民の水やりで花が増えやすくなる</string>
+    <string name="settings_ordinance_bell_boom">景気アップ条例</string>
+    <string name="settings_ordinance_bell_boom_sub">お店の購入・買取価格が20%アップ（カブ価は対象外）</string>
 
     <string name="settings_section_backup">進行状況とバックアップ</string>
     <string name="settings_progress_museum">博物館寄贈 (%1$s)</string>

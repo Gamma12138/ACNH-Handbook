@@ -32,6 +32,15 @@ data class VillagerDailySchedule(
         }
     }
 
+    /** Returns a copy shifted by [offsetHours] (-1 for Early Bird, +1 for Night Owl). */
+    fun withHourOffset(offsetHours: Int): VillagerDailySchedule {
+        if (offsetHours == 0) return this
+        return copy(
+            wakeHour = Math.floorMod(wakeHour + offsetHours, 24),
+            sleepHour = Math.floorMod(sleepHour + offsetHours, 24),
+        )
+    }
+
     fun formatWake24h(): String = formatTime24h(wakeHour, wakeMinute)
 
     fun formatSleep24h(): String = formatTime24h(sleepHour, sleepMinute)

@@ -15,6 +15,7 @@ import com.devil.acnhandbook.domain.save.IslandersGroup
 import com.devil.acnhandbook.domain.save.SaveFormatException
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.AppLanguage
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.ThemeColorMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.ByteArrayOutputStream
@@ -207,6 +208,12 @@ class AppShellViewModel @Inject constructor(
         initialValue = AppLanguage.System,
     )
 
+    val islandOrdinance: StateFlow<IslandOrdinance> = progressRepository.islandOrdinance.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = IslandOrdinance.None,
+    )
+
     init {
         viewModelScope.launch {
             try {
@@ -300,6 +307,12 @@ class AppShellViewModel @Inject constructor(
     fun setAppLanguage(language: AppLanguage) {
         viewModelScope.launch {
             progressRepository.saveAppLanguage(language)
+        }
+    }
+
+    fun setIslandOrdinance(ordinance: IslandOrdinance) {
+        viewModelScope.launch {
+            progressRepository.saveIslandOrdinance(ordinance)
         }
     }
 

@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -61,9 +61,11 @@ import com.devil.acnhandbook.designsystem.AcnhCheckbox
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
+import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
@@ -83,6 +85,7 @@ import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
+import com.devil.acnhandbook.designsystem.rememberBatchBarLayout
 import com.devil.acnhandbook.model.Ingredient
 import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.Recipe
@@ -253,6 +256,7 @@ private fun RecipesTabContent(
             state.catalog.recipes.firstOrNull { it.nameEn.equals(en, ignoreCase = true) }
         }
     }
+    val batchBar = rememberBatchBarLayout()
     var batchMode by rememberSaveable { mutableStateOf(false) }
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
@@ -311,7 +315,7 @@ private fun RecipesTabContent(
                     start = 16.dp,
                     end = 16.dp,
                     top = 10.dp,
-                    bottom = if (batchMode) 112.dp else 24.dp,
+                    bottom = batchBar.bottomPadding(batchMode, 24.dp),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -447,7 +451,7 @@ private fun RecipesTabContent(
                         },
                     ),
                 ),
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).then(batchBar.modifier),
             )
         }
     }
@@ -626,7 +630,7 @@ private fun RecipesFilterStrip(
             onSelect = onSelectedIngredientChange,
         )
 
-        val isEnglishLocale = androidx.compose.ui.text.intl.Locale.current.language == "en"
+        val isEnglishLocale = LocalLocale.current.language == "en"
         val sortOptions = CookingSortOrder.entries
             .filterNot { isEnglishLocale && it == CookingSortOrder.NameEn }
             .map { it to stringResource(it.labelRes) }
@@ -1156,60 +1160,15 @@ private fun PantryIngredientChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val border = if (selected) {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
-    } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    }
-
-    Surface(
+    AcnhFilterChip(
+        selected = selected,
         onClick = onClick,
-        shape = MaterialTheme.shapes.small,
-        color = containerColor,
-        contentColor = contentColor,
-        border = border,
-    ) {
-        Row(
-            modifier = Modifier
-                .heightIn(min = 38.dp)
-                .padding(start = 8.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (imagePath != null) {
-                AcnhAssetImage(
-                    assetPath = imagePath,
-                    contentDescription = null,
-                    modifier = Modifier.size(26.dp),
-                )
-            }
-            Text(
-                text = nameZh,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (selected) {
-                Icon(
-                    imageVector = AcnhIcons.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
-    }
+        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        leadingIcon = imagePath?.let { path ->
+            { AcnhAssetImage(assetPath = path, contentDescription = null, modifier = Modifier.size(26.dp)) }
+        },
+        label = { Text(nameZh, style = MaterialTheme.typography.labelLarge) },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -1231,7 +1190,6 @@ private fun RecipeDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -1426,7 +1384,7 @@ private fun RecipeDetailSheet(
                 }
             }
 
-            HorizontalDivider()
+            AcnhHorizontalDivider()
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),

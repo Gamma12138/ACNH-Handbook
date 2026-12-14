@@ -39,7 +39,7 @@
     <string name="cooking_hero_eyebrow">ISLAND KITCHEN &amp; PANTRY</string>
     <string name="cooking_hero_progress">習得済み %1$d / %2$d</string>
     <string name="cooking_hero_title">料理図鑑</string>
-    <string name="cooking_hero_subtitle">島の四季の食材を使って、Ver.2.0 のすべての料理レシピをコンプリート</string>
+    <string name="cooking_hero_subtitle">島の四季の食材を使って、すべての料理レシピをコンプリート</string>
     <string name="cooking_tab_count_format">%1$s %2$d</string>
 
     <string name="cooking_ingredient_chip_default">食材で絞り込む</string>

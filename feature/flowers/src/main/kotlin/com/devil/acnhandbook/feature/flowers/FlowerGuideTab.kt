@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
@@ -237,7 +237,7 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
                             )
                         }
                         if (index < state.catalog.species.size - 1) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
                 }
@@ -357,7 +357,7 @@ private fun GuideAccordionCard(
                         .padding(horizontal = 16.dp)
                         .padding(bottom = 14.dp),
                 ) {
-                    HorizontalDivider(
+                    AcnhHorizontalDivider(
                         modifier = Modifier.padding(bottom = 10.dp),
                         color = MaterialTheme.colorScheme.outlineVariant,
                     )
@@ -386,9 +386,9 @@ private fun PunnettSquareTable() {
                     cells = listOf(stringResource(R.string.flowers_punnett_gamete), "A", "a"),
                     isHeaderRow = true,
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 PunnettRow(cells = listOf("A", "AA", "Aa"), isHeaderRow = false)
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 PunnettRow(cells = listOf("a", "Aa", "aa"), isHeaderRow = false)
             }
         }

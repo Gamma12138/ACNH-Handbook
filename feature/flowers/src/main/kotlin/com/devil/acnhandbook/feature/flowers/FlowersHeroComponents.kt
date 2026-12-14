@@ -39,6 +39,7 @@ import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkRibbon
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.model.IslandOrdinance
 
 private data class HeroSeedPack(
@@ -340,7 +341,7 @@ private fun GardenPlotDiagram(
                                 modifier = Modifier
                                     .weight(1f)
                                     .aspectRatio(1.18f),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = acnhRoundedShape(8.dp),
                                 color = if (hasParentFlower) {
                                     MaterialTheme.colorScheme.primaryContainer
                                 } else {

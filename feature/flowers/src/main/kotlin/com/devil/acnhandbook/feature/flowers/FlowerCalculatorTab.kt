@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
@@ -80,6 +80,7 @@ internal fun CalculatorTabContent(
                 modifier = Modifier
                     .weight(0.45f)
                     .fillMaxHeight()
+                    .acnhVerticalScroll()
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -409,7 +410,7 @@ private fun ColorOutcomeCard(
                         .padding(bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     if (isRangeResult) {
                         Text(
                             text = stringResource(R.string.flowers_range_uniform_hint),

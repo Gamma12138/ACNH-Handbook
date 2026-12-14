@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -335,6 +336,7 @@ private fun BreedingStepCard(
         },
         containerColor = when {
             completed -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+                .compositeOver(MaterialTheme.colorScheme.surfaceContainer)
             isMiuix -> null
             else -> MaterialTheme.colorScheme.surface
         },

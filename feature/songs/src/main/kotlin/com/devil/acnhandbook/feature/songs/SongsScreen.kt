@@ -80,6 +80,7 @@ import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
 import com.devil.acnhandbook.designsystem.AcnhButton
+import com.devil.acnhandbook.designsystem.AcnhCheckbox
 import com.devil.acnhandbook.designsystem.AcnhCollectionCountHeader
 import com.devil.acnhandbook.designsystem.AcnhCompactSlider
 import com.devil.acnhandbook.designsystem.AcnhDropdownFilterChip
@@ -99,8 +100,10 @@ import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.designsystem.acnhCardBorder
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
+import com.devil.acnhandbook.designsystem.rememberBatchBarLayout
 import com.devil.acnhandbook.model.Song
 import com.devil.acnhandbook.model.SongMood
 import com.devil.acnhandbook.model.SongSpectrum
@@ -132,6 +135,7 @@ internal fun SongsScreen(
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
     var selectedSongId by rememberSaveable { mutableStateOf<String?>(null) }
+    val batchBar = rememberBatchBarLayout()
     var batchMode by rememberSaveable { mutableStateOf(false) }
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
@@ -258,7 +262,7 @@ internal fun SongsScreen(
                     start = 16.dp,
                     end = 16.dp,
                     top = if (compactHeight) 6.dp else 4.dp,
-                    bottom = if (batchMode) 112.dp else 24.dp,
+                    bottom = batchBar.bottomPadding(batchMode, 24.dp),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -379,7 +383,7 @@ internal fun SongsScreen(
                         },
                     ),
                 ),
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).then(batchBar.modifier),
             )
         }
     }
@@ -575,13 +579,13 @@ private fun SongAlbumCard(
     val haptic = LocalHapticFeedback.current
     val isBatchSelected = batchMode && selected
     val toggleBg = when {
-        batchMode && selected -> MaterialTheme.colorScheme.primary
+        batchMode && selected -> MaterialTheme.colorScheme.primaryContainer
         batchMode -> MaterialTheme.colorScheme.surfaceContainerHigh
         owned -> MaterialTheme.colorScheme.primaryContainer
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
     val toggleFg = when {
-        batchMode && selected -> MaterialTheme.colorScheme.onPrimary
+        batchMode && selected -> MaterialTheme.colorScheme.onPrimaryContainer
         batchMode -> MaterialTheme.colorScheme.onSurfaceVariant
         owned -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -690,16 +694,16 @@ private fun SongAlbumCard(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = when {
-                            batchMode -> AcnhIcons.Check
-                            owned -> AcnhIcons.Check
-                            else -> AcnhIcons.Songs
-                        },
-                        contentDescription = null,
-                        tint = toggleFg,
-                        modifier = Modifier.size(15.dp),
-                    )
+                    if (batchMode) {
+                        AcnhCheckbox(checked = selected, onCheckedChange = null, modifier = Modifier.size(20.dp))
+                    } else {
+                        Icon(
+                            imageVector = if (owned) AcnhIcons.Check else AcnhIcons.Songs,
+                            contentDescription = null,
+                            tint = toggleFg,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
                     Spacer(Modifier.width(5.dp))
                     Text(
                         text = stringResource(
@@ -839,7 +843,6 @@ private fun SongVinylDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
@@ -964,11 +967,8 @@ private fun SongVinylDetailSheet(
                                 Surface(
                                     onClick = { onOpenVillager(villager.id) },
                                     shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                    ),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    border = acnhCardBorder(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),

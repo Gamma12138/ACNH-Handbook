@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhButton
+import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHemisphereGlobeIcon
 import com.devil.acnhandbook.designsystem.AcnhIcons
@@ -45,7 +46,8 @@ import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
-import com.devil.acnhandbook.designsystem.acnhVerticalScroll
+import com.devil.acnhandbook.designsystem.acnhCardBorder
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.domain.museum.CritterKindFilter
 import com.devil.acnhandbook.domain.museum.CritterTimeWindow
 import com.devil.acnhandbook.domain.museum.CritterWindowCategory
@@ -94,21 +96,16 @@ internal fun CritterWindowPlannerEntryBar(
             )
     }
 
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (hasRemaining) {
+    AcnhCard(
+        onClick = onClick,
+        border = acnhCardBorder(
+            if (hasRemaining) {
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
             } else {
                 MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
             },
         ),
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
@@ -118,7 +115,7 @@ internal fun CritterWindowPlannerEntryBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = acnhRoundedShape(10.dp),
                 color = if (hasRemaining) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
@@ -226,7 +223,6 @@ internal fun CritterWindowPlannerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -340,6 +336,7 @@ internal fun CritterWindowPlannerSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     AcnhFilterChip(
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         selected = mode == WindowPlannerMode.MinimalRoute,
                         onClick = { mode = WindowPlannerMode.MinimalRoute },
                         label = {
@@ -352,6 +349,7 @@ internal fun CritterWindowPlannerSheet(
                         },
                     )
                     AcnhFilterChip(
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         selected = mode == WindowPlannerMode.TopWindows,
                         onClick = { mode = WindowPlannerMode.TopWindows },
                         label = { Text(stringResource(R.string.museum_window_mode_top)) },
@@ -544,10 +542,10 @@ private fun WindowStopCard(
                 ) {
                     visibleCritters.forEach { critter ->
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = acnhRoundedShape(8.dp),
                             color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(acnhRoundedShape(8.dp))
                                 .then(
                                     if (onOpenCritter != null) {
                                         Modifier.clickable(role = Role.Button) {
@@ -569,10 +567,10 @@ private fun WindowStopCard(
                     if (critters.size > collapsedLimit) {
                         val extraCount = critters.size - collapsedLimit
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = acnhRoundedShape(8.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(acnhRoundedShape(8.dp))
                                 .clickable(role = Role.Button) { expandedNames = !expandedNames },
                         ) {
                             Text(

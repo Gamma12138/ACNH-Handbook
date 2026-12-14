@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.domain.ZodiacSign
 
 /**
@@ -36,7 +36,7 @@ internal fun ZodiacBadge(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
+        shape = acnhRoundedShape(8.dp),
         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
     ) {
         Row(

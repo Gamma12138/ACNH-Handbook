@@ -24,8 +24,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -60,6 +58,7 @@ import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkRibbon
+import com.devil.acnhandbook.designsystem.rememberBatchBarLayout
 import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.designsystem.AcnhResetFiltersChip
 import com.devil.acnhandbook.designsystem.AcnhSelectableCard
@@ -105,6 +104,7 @@ internal fun VillagersTabContent(
         VillagerFlowCasePicker.pickDailyVillagerHero(state.allVillagers, state.today)
             ?: state.allVillagers.firstOrNull()
     }
+    val batchBar = rememberBatchBarLayout()
     var batchMode by rememberSaveable { mutableStateOf(false) }
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
@@ -155,7 +155,7 @@ internal fun VillagersTabContent(
                     start = 16.dp,
                     end = 16.dp,
                     top = if (compactHeight) 6.dp else 8.dp,
-                    bottom = if (batchMode) 112.dp else 24.dp,
+                    bottom = batchBar.bottomPadding(batchMode, 24.dp),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -297,7 +297,7 @@ internal fun VillagersTabContent(
                         },
                     ),
                 ),
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).then(batchBar.modifier),
             )
         }
     }
@@ -428,17 +428,12 @@ private fun VillagerFilterControls(
                 selected = activeExtraCount > 0,
                 onClick = onOpenFilterSheet,
                 leadingIcon = {
-                    if (activeExtraCount > 0) {
-                        BadgedBox(
-                            badge = { Badge { Text("$activeExtraCount") } },
-                        ) {
-                            Icon(AcnhIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
-                        }
-                    } else {
-                        Icon(AcnhIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
-                    }
+                    Icon(AcnhIcons.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                 },
-                label = { Text(stringResource(R.string.islanders_filter_attributes)) },
+                label = {
+                    val label = stringResource(R.string.islanders_filter_attributes)
+                    Text(if (activeExtraCount > 0) "$label ($activeExtraCount)" else label)
+                },
             )
 
             ProgressFilterMenuChip(
@@ -665,6 +660,7 @@ internal fun NpcsTabContent(
     val isArchive = state.options.npcMode == NpcDirectoryMode.Archive
     val filters = if (isArchive) state.options.archiveNpcFilters else state.options.activeNpcFilters
     val currentGroup = if (isArchive) IslandersGroup.Archive else IslandersGroup.Npcs
+    val batchBar = rememberBatchBarLayout()
     var batchMode by rememberSaveable { mutableStateOf(false) }
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
@@ -744,7 +740,7 @@ internal fun NpcsTabContent(
                     start = 16.dp,
                     end = 16.dp,
                     top = if (compactHeight) 6.dp else 8.dp,
-                    bottom = if (batchMode) 112.dp else 24.dp,
+                    bottom = batchBar.bottomPadding(batchMode, 24.dp),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -982,7 +978,7 @@ internal fun NpcsTabContent(
                         ),
                     )
                 },
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).then(batchBar.modifier),
             )
         }
     }

@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -55,6 +54,7 @@ import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhButton
 import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
@@ -62,7 +62,7 @@ import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
-import com.devil.acnhandbook.designsystem.acnhVerticalScroll
+import com.devil.acnhandbook.designsystem.acnhCardBorder
 import com.devil.acnhandbook.domain.museum.CritterSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Artwork
@@ -94,7 +94,6 @@ internal fun ArtworkDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -275,7 +274,7 @@ internal fun ArtworkDetailSheet(
             AcnhCard(
                 cornerRadius = 16.dp,
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = acnhCardBorder(MaterialTheme.colorScheme.outlineVariant),
                 tonalElevation = 0.dp,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp),
             ) {
@@ -341,7 +340,7 @@ private fun ArtworkCompareTile(
             .clickable(role = Role.Button, onClick = onClick),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, borderColor),
+        border = acnhCardBorder(borderColor),
     ) {
         Column(
             modifier = Modifier
@@ -474,7 +473,6 @@ internal fun CritterDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -537,7 +535,7 @@ internal fun CritterDetailSheet(
             AcnhCard(
                 cornerRadius = 16.dp,
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = acnhCardBorder(MaterialTheme.colorScheme.outlineVariant),
                 tonalElevation = 0.dp,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(14.dp),
             ) {
@@ -705,7 +703,6 @@ internal fun FossilDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -826,7 +823,7 @@ internal fun FossilDetailSheet(
                                 )
                             }
                             if (index < groupParts.lastIndex) {
-                                HorizontalDivider(
+                                AcnhHorizontalDivider(
                                     color = MaterialTheme.colorScheme.outlineVariant,
                                     modifier = Modifier.padding(horizontal = 14.dp),
                                 )
@@ -859,7 +856,6 @@ internal fun CritterScheduleSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),

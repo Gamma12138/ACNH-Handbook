@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,10 +32,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhOrdinanceBookmarkTag
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.domain.islanders.IslandRatingInput
 import com.devil.acnhandbook.domain.islanders.IslandRatingResult
 import com.devil.acnhandbook.domain.save.Hemisphere
@@ -273,7 +273,7 @@ private fun IslandGuideAccordionCard(
                         .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     content()
                 }
             }
@@ -673,7 +673,7 @@ private fun HarvsPlazaContent(
                     contentDescription = harrietNpc.name,
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp)),
+                        .clip(acnhRoundedShape(10.dp)),
                 )
             }
             Column(
@@ -784,7 +784,7 @@ private fun HarvVendorGroup(
                             contentDescription = primaryNpc.name,
                             modifier = Modifier
                                 .size(40.dp)
-                                .clip(RoundedCornerShape(10.dp)),
+                                .clip(acnhRoundedShape(10.dp)),
                         )
                     }
                     if (secondaryNpc != null) {
@@ -793,7 +793,7 @@ private fun HarvVendorGroup(
                             contentDescription = secondaryNpc.name,
                             modifier = Modifier
                                 .size(36.dp)
-                                .clip(RoundedCornerShape(10.dp)),
+                                .clip(acnhRoundedShape(10.dp)),
                         )
                     }
                     Column(
@@ -938,7 +938,7 @@ private fun HouseLoansContent() {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
             stages.forEachIndexed { idx, (stageRes, costRes) ->
                 if (idx > 0) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 }
                 Row(
                     modifier = Modifier

@@ -66,6 +66,7 @@ import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
+import com.devil.acnhandbook.designsystem.rememberBatchBarLayout
 import com.devil.acnhandbook.domain.museum.ArtworkForgeryFilter
 import com.devil.acnhandbook.domain.museum.ArtworkKindFilter
 import com.devil.acnhandbook.domain.museum.CritterKindFilter
@@ -130,6 +131,7 @@ fun MuseumScreen(
     var showCritterScheduleSheet by rememberSaveable { mutableStateOf(false) }
     var showCritterWindowSheet by rememberSaveable { mutableStateOf(false) }
     var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
+    val batchBar = rememberBatchBarLayout()
     var batchMode by rememberSaveable { mutableStateOf(false) }
     var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
@@ -315,7 +317,7 @@ fun MuseumScreen(
                     start = 16.dp,
                     end = 16.dp,
                     top = if (compactHeight) 8.dp else 12.dp,
-                    bottom = if (batchMode) 112.dp else if (compactHeight) 8.dp else 12.dp,
+                    bottom = batchBar.bottomPadding(batchMode, if (compactHeight) 8.dp else 12.dp),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -525,7 +527,7 @@ fun MuseumScreen(
                         onClick = { applyBatchDonated(false) },
                     ),
                 ),
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).then(batchBar.modifier),
             )
         }
     }

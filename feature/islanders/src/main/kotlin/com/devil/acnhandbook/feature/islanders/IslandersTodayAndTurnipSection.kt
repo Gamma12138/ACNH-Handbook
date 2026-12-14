@@ -22,15 +22,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -75,6 +73,7 @@ import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.AcnhTextField
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.ResidentGiftGuide
@@ -470,7 +469,7 @@ private fun TodayDashboardSubTab(
                     if (dashboard.urgentLeavingSoonCount > 0) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(acnhRoundedShape(8.dp))
                                 .clickable(role = Role.Button) {
                                     onOpenMuseumCritters(null, true, true)
                                 },
@@ -538,7 +537,8 @@ private fun TodayDashboardSubTab(
                 AcnhCard(
                     onClick = onOpenEventsTab,
                     cornerRadius = 16.dp,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+                        .compositeOver(MaterialTheme.colorScheme.surfaceContainer),
                 ) {
                     Column(
                         modifier = Modifier
@@ -716,7 +716,7 @@ private fun ShopStatusTile(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = acnhRoundedShape(12.dp),
         color = if (isOpen) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
         } else {
@@ -830,7 +830,7 @@ private fun ResidentGiftCard(
                                 )
                             } else {
                                 Surface(
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = acnhRoundedShape(6.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                                     border = BorderStroke(
                                         width = 0.75.dp,
@@ -1280,7 +1280,7 @@ private fun TurnipSummaryCard(
                     showAccentDot = true,
                 )
                 if (canClearWeek) {
-                    TextButton(
+                    AcnhTextButton(
                         onClick = onClearWeek,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     ) {
@@ -1489,7 +1489,7 @@ private fun TurnipHalfDaySlotField(
 
     AcnhCard(
         modifier = modifier,
-        cornerRadius = 12.dp,
+        cornerRadius = 16.dp,
         border = if (isCurrentSlot) {
             BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
         } else {

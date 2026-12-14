@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -55,6 +53,7 @@ import com.devil.acnhandbook.designsystem.AcnhAlertDialog
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhButton
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
@@ -63,6 +62,8 @@ import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.AcnhTextButton
+import com.devil.acnhandbook.designsystem.acnhCardBorder
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
@@ -114,7 +115,6 @@ internal fun VillagerDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -195,12 +195,9 @@ internal fun VillagerDetailSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                            ),
+                            shape = acnhRoundedShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = acnhCardBorder(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                         ) {
                             Column(
                                 modifier = Modifier.padding(
@@ -220,7 +217,7 @@ internal fun VillagerDetailSheet(
                                     Box(
                                         modifier = Modifier
                                             .size(176.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(acnhRoundedShape(8.dp))
                                             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                                         contentAlignment = Alignment.Center,
                                     ) {
@@ -328,7 +325,7 @@ internal fun VillagerDetailSheet(
                                 )
                                 Surface(
                                     onClick = { onOpenFavoriteSong(jumpSongQuery) },
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = acnhRoundedShape(8.dp),
                                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                                     modifier = Modifier
                                         .weight(1f)
@@ -629,7 +626,6 @@ internal fun NpcDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -705,12 +701,9 @@ internal fun NpcDetailSheet(
                     contentAlignment = Alignment.Center,
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                        ),
+                        shape = acnhRoundedShape(12.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = acnhCardBorder(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
                     ) {
                         Column(
                             modifier = Modifier.padding(
@@ -725,7 +718,7 @@ internal fun NpcDetailSheet(
                             Box(
                                 modifier = Modifier
                                     .size(168.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(acnhRoundedShape(8.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -999,7 +992,6 @@ internal fun VillagerFilterSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -1120,7 +1112,7 @@ internal fun VillagerFilterSheet(
                 }
             }
 
-            HorizontalDivider()
+            AcnhHorizontalDivider()
             AcnhButton(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -1230,7 +1222,7 @@ private fun VillagerScheduleDetailRow(
                     )
                 } else {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = acnhRoundedShape(6.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                         border = BorderStroke(
                             width = 0.75.dp,
@@ -1299,7 +1291,7 @@ private fun VillagerColorTextBadge(
 ) {
     val palette = villagerColorStyle(colorName = colorName, darkTheme = darkTheme)
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = acnhRoundedShape(8.dp),
         color = palette.container,
         border = palette.border?.let { BorderStroke(1.dp, it) },
     ) {

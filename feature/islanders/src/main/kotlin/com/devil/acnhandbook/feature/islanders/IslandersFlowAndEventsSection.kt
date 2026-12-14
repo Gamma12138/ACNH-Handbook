@@ -26,9 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderState
@@ -42,6 +40,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -222,7 +222,7 @@ internal fun FlowsTabContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = acnhRoundedShape(10.dp),
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     modifier = Modifier.size(64.dp),
                                 ) {
@@ -232,7 +232,7 @@ internal fun FlowsTabContent(
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .padding(4.dp)
-                                            .clip(RoundedCornerShape(8.dp)),
+                                            .clip(acnhRoundedShape(8.dp)),
                                     )
                                 }
                                 Column(
@@ -919,7 +919,7 @@ private fun FestivalsContent(
 
         item(key = "shop_header") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                HorizontalDivider(modifier = Modifier.padding(top = 6.dp))
+                AcnhHorizontalDivider(modifier = Modifier.padding(top = 6.dp))
                 Text(
                     text = stringResource(R.string.islanders_events_shopping_header, filteredShopping.size),
                     style = MaterialTheme.typography.titleMedium,
@@ -1096,7 +1096,7 @@ private fun FestivalCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
-                    HorizontalDivider()
+                    AcnhHorizontalDivider()
                     if (festival.steps.isNotEmpty()) {
                         Text(
                             stringResource(R.string.islanders_festival_steps_title),
@@ -1555,7 +1555,7 @@ private fun BirthdaysContent(
                     }
 
                     if (twinVillagers.isNotEmpty()) {
-                        HorizontalDivider()
+                        AcnhHorizontalDivider()
                         Text(
                             text = stringResource(R.string.islanders_bday_twins_header, twinVillagers.size),
                             style = MaterialTheme.typography.labelLarge,

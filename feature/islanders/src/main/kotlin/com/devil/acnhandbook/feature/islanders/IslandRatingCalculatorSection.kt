@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderState
@@ -37,12 +35,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.devil.acnhandbook.designsystem.AcnhCompactSlider
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhSwitch
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.domain.islanders.IslandRatingBlocker
 import com.devil.acnhandbook.domain.islanders.IslandRatingCalculator
 import com.devil.acnhandbook.domain.islanders.IslandRatingInput
@@ -153,23 +153,27 @@ internal fun IslandRatingCalculatorContent(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         AcnhFilterChip(
+            unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             selected = false,
             onClick = { onInputChange(IslandRatingCalculator.presetThreeStar(input.villagers.coerceAtLeast(8))) },
             label = { Text(stringResource(R.string.islanders_rating_preset_3star)) },
         )
         AcnhFilterChip(
+            unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             selected = false,
             onClick = { onInputChange(IslandRatingCalculator.presetFiveStar(input.villagers.coerceAtLeast(8))) },
             label = { Text(stringResource(R.string.islanders_rating_preset_5star)) },
         )
         if (markedResidentsCount > 0) {
             AcnhFilterChip(
+                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 selected = input.villagers == markedResidentsCount,
                 onClick = { onInputChange(input.copy(villagers = markedResidentsCount.coerceIn(0, 10))) },
                 label = { Text(stringResource(R.string.islanders_rating_preset_sync_residents, markedResidentsCount)) },
             )
         }
         AcnhFilterChip(
+            unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             selected = false,
             onClick = {
                 onInputChange(
@@ -321,13 +325,13 @@ internal fun IslandRatingCalculatorContent(
             checked = input.under100Weeds,
             onCheckedChange = { onInputChange(input.copy(under100Weeds = it)) },
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+        AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
         RatingCheckRow(
             label = stringResource(R.string.islanders_rating_check_dropped),
             checked = input.hasExcessDroppedItems,
             onCheckedChange = { onInputChange(input.copy(hasExcessDroppedItems = it)) },
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+        AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
         RatingCheckRow(
             label = stringResource(R.string.islanders_rating_check_clutter),
             checked = input.hasClutteredBlock,
@@ -478,7 +482,7 @@ private fun CompactStepperRow(
                     onDecrement()
                 },
                 enabled = canDecrement,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(48.dp),
             ) {
                 Icon(
                     imageVector = AcnhIcons.Remove,
@@ -487,7 +491,7 @@ private fun CompactStepperRow(
                 )
             }
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = acnhRoundedShape(8.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
             ) {
                 Text(
@@ -504,7 +508,7 @@ private fun CompactStepperRow(
                     onIncrement()
                 },
                 enabled = canIncrement,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(48.dp),
             ) {
                 Icon(
                     imageVector = AcnhIcons.Add,

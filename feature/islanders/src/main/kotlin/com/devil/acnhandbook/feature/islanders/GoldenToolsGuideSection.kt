@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,8 +38,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.acnhRoundedShape
 
 private data class GoldenToolPalette(
     val cardGradient: List<Color>,
@@ -125,7 +125,7 @@ internal fun GoldenSparkleBadge(
     modifier: Modifier = Modifier,
 ) {
     val gold = rememberGoldenToolPalette()
-    val shape = RoundedCornerShape(8.dp)
+    val shape = acnhRoundedShape(8.dp)
     Box(
         modifier = modifier
             .clip(shape)
@@ -288,7 +288,7 @@ private fun GoldenToolsUnlockShowcaseCard(
         ),
     )
 
-    val cardShape = RoundedCornerShape(16.dp)
+    val cardShape = acnhRoundedShape(16.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -357,7 +357,7 @@ private fun GoldenToolsUnlockShowcaseCard(
             }
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = acnhRoundedShape(12.dp),
                 color = gold.innerSurface,
                 border = BorderStroke(1.dp, gold.dividerColor),
                 modifier = Modifier.fillMaxWidth(),
@@ -365,7 +365,7 @@ private fun GoldenToolsUnlockShowcaseCard(
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
                     specs.forEachIndexed { idx, spec ->
                         if (idx > 0) {
-                            HorizontalDivider(color = gold.dividerColor)
+                            AcnhHorizontalDivider(color = gold.dividerColor)
                         }
                         GoldenToolUnlockRow(
                             spec = spec,
@@ -422,7 +422,7 @@ private fun GoldenToolUnlockRow(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = acnhRoundedShape(6.dp),
                     color = gold.durabilityContainer,
                 ) {
                     Text(
@@ -440,7 +440,7 @@ private fun GoldenToolUnlockRow(
                 val completed = total > 0 && donated >= total
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(acnhRoundedShape(8.dp))
                         .then(
                             if (onProgressClick != null) {
                                 Modifier.clickable(role = Role.Button, onClick = onProgressClick)

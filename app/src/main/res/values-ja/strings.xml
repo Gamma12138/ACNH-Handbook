@@ -16,10 +16,16 @@
     <string name="widget_birthday_none">直近の住民誕生日はありません</string>
     <string name="widget_birthday_player_today">今日はあなたの誕生日です</string>
     <string name="widget_birthday_villager_today">今日は %1$s の誕生日</string>
-    <string name="widget_birthday_player_in">あと %1$d 日であなたの誕生日</string>
-    <string name="widget_birthday_villager_in">あと %1$d 日で %2$s の誕生日</string>
-    <string name="widget_critters_leaving">今とれる未寄贈 %1$d種 · 今月終了 %2$d種</string>
-    <string name="widget_critters_now">今捕まえられる未寄贈 %1$d 種</string>
+    <plurals name="widget_birthday_player_in">
+        <item quantity="other">あと %1$d 日であなたの誕生日</item>
+    </plurals>
+    <plurals name="widget_birthday_villager_in">
+        <item quantity="other">あと %1$d 日で %2$s の誕生日</item>
+    </plurals>
+    <string name="widget_critters_leaving">今とれる未寄贈 %1$d 種 · 今月終了 %2$d 種</string>
+    <plurals name="widget_critters_now">
+        <item quantity="other">今捕まえられる未寄贈 %1$d 種</item>
+    </plurals>
     <string name="widget_event_today">開催中：%1$s</string>
     <string name="widget_summary_bottom">博物館 %1$d/%2$d · 料理 %3$d/%4$d</string>
     <string name="widget_fallback_birthday">タップして誕生日とギフトを確認</string>
@@ -67,17 +73,11 @@
     <string name="settings_birthday_day_header">日（全 %1$d 日）</string>
     <string name="settings_birthday_save_action">%1$s として保存</string>
     <string name="settings_ordinance">島の条例</string>
-    <string name="settings_ordinance_summary">朝活・夜活条例を住民の活動時間やお店の営業時間に自動反映します</string>
     <string name="settings_ordinance_none">なし（標準時間）</string>
-    <string name="settings_ordinance_none_sub">通常の住民活動時間・営業時間・売買価格で表示</string>
     <string name="settings_ordinance_early_bird">朝活条例</string>
-    <string name="settings_ordinance_early_bird_sub">住民の起床・就寝とお店の開店が1時間早くなる</string>
     <string name="settings_ordinance_night_owl">夜活条例</string>
-    <string name="settings_ordinance_night_owl_sub">住民の起床・就寝とお店の閉店が1時間遅くなる</string>
     <string name="settings_ordinance_beautiful">美しい島条例</string>
-    <string name="settings_ordinance_beautiful_sub">雑草・ゴキブリ・ゴミを抑制し、住民の水やりで花が増えやすくなる</string>
     <string name="settings_ordinance_bell_boom">景気アップ条例</string>
-    <string name="settings_ordinance_bell_boom_sub">お店の購入・買取価格が20%アップ（カブ価は対象外）</string>
 
     <string name="settings_section_backup">進行状況とバックアップ</string>
     <string name="settings_progress_museum">博物館寄贈 (%1$s)</string>
@@ -88,7 +88,7 @@
     <string name="settings_progress_cooking">料理レシピ</string>
     <string name="settings_backup_title">JSON バックアップと復元</string>
     <string name="settings_backup_summary">全データの一括バックアップや、Web版と互換性のある個別JSONの入出力に対応</string>
-    <string name="settings_backup_export_file">JSON 書き出し</string>
+    <string name="settings_backup_export_file">JSON 出力</string>
     <string name="settings_backup_import_file">読み込み復元</string>
     <string name="settings_backup_copy_json">JSON コピー</string>
     <string name="settings_backup_paste_json">貼り付け復元</string>
@@ -103,10 +103,10 @@
     <string name="backup_module_birthday">誕生日</string>
 
     <string name="settings_reset_title">最初からやり直す</string>
-    <string name="settings_reset_summary">博物館・曲・住民・料理・花交配・カブ価・親密度・誕生日・島の条例をすべて初期化し北半球へ戻します</string>
+    <string name="settings_reset_summary">すべての図鑑進捗・各種計算メモ・島評価・誕生日・島の条例を初期化し北半球へ戻します</string>
     <string name="settings_reset_button">全データ削除</string>
     <string name="settings_reset_dialog_title">本当に初期化しますか？</string>
-    <string name="settings_reset_dialog_summary">博物館の寄贈、とたけけ曲、住民・NPCの記録、料理レシピ、花交配メモ、カブ価、誕生日、島の条例、親密度シミュレーターの記録がすべて消去され北半球に戻ります。元に戻せないため、事前にJSONバックアップをおすすめします。</string>
+    <string name="settings_reset_dialog_summary">博物館の寄贈、とたけけ曲、住民・NPCの記録、料理レシピ、花の交配メモ、カブ価、島評価、誕生日、島の条例、親密度シミュレーターの記録がすべて消去され北半球に戻ります。元に戻せないため、事前にJSONバックアップをおすすめします。</string>
     <string name="settings_reset_dialog_confirm">初期化する</string>
     <string name="settings_dialog_cancel">キャンセル</string>
 
@@ -120,7 +120,9 @@
     <string name="settings_dismiss_feedback">通知を閉じる</string>
     <string name="settings_feedback_undo">元に戻す</string>
     <string name="settings_import_confirm_title">%1$s を上書きしますか？</string>
-    <string name="settings_import_confirm_summary">バックアップの %2$d 件で現在の %1$s データを置き換えます。復元直後に元に戻すこともできます。</string>
+    <plurals name="settings_import_confirm_summary">
+        <item quantity="other">バックアップの %2$d 件で現在の %1$s データを置き換えます。復元直後に元に戻すこともできます。</item>
+    </plurals>
     <string name="settings_import_confirm_birthday_summary">プレイヤーの誕生日を %1$s に置き換えます。復元直後に元に戻すこともできます。</string>
     <string name="settings_import_confirm_action">上書き復元</string>
 
@@ -153,43 +155,43 @@
     <string name="help_flowers_title">花の交配ガイドヘルプ</string>
     <string name="help_flowers_summary">全8種の花の交配ルート・店のタネ遺伝子・メンデル交配シミュレーターを収録</string>
     <string name="help_flowers_tip1_h">交配ルート</string>
-    <string name="help_flowers_tip1_b">目標の花色を選ぶとお店のタネからの最短交配手順と確率を確認でき、「計算機で試す」でそのまま計算機へ連携します</string>
+    <string name="help_flowers_tip1_b">目標の花色を選ぶとお店のタネからの最短交配手順と進捗・メモを記録でき、「計算機で試す」でそのまま計算機へ連携します</string>
     <string name="help_flowers_tip2_h">交配計算</string>
-    <string name="help_flowers_tip2_b">親カードをタップして店のタネ・中間世代・不明株を選択可能。不明株では最小〜最大確率レンジを算出します</string>
+    <string name="help_flowers_tip2_b">親カードをタップして店のタネ・中間世代・不明株（最小〜最大確率レンジ）を選択でき、親株 B を A と揃える操作にも対応します</string>
     <string name="help_flowers_tip3_h">基礎ガイド</string>
     <string name="help_flowers_tip3_b">タネ袋の遺伝子、Aa × Aa 交配表、ペア隔離配置、単独増殖（クローン）の違いを解説</string>
 
     <string name="help_museum_title">博物館コレクションヘルプ</string>
     <string name="help_museum_summary">美術品43点の真贋比較、生き物200種の出現時間検索、化石73点の管理に対応</string>
     <string name="help_museum_tip1_h">美術品の見分け方</string>
-    <string name="help_museum_tip1_b">絵画や彫刻をタップすると本物／偽物の比較画像と偽物ポイントを確認し、寄贈状態を記録できます</string>
+    <string name="help_museum_tip1_b">絵画や彫刻をタップすると本物と偽物を並べて比較（拡大／全体切替や全画面ズーム対応）でき、寄贈状態も記録できます</string>
     <string name="help_museum_tip2_h">生き物の出現状況</string>
-    <string name="help_museum_tip2_b">北半球・南半球の切替に対応し、「今捕獲可」「来月で終了」や任意の月・時刻で絞り込めます</string>
+    <string name="help_museum_tip2_b">上部カードや設定から北・南半球を切替可能。「今出現中」「今月まで」や任意の月・時刻での絞り込み、未寄贈の最適捕獲タイミング計画に対応</string>
     <string name="help_museum_tip3_h">化石図鑑</string>
     <string name="help_museum_tip3_b">図鑑順や売値順で並べ替え、全身骨格のパーツ構成を確認できます</string>
 
     <string name="help_islanders_title">島ヘルプ</string>
-    <string name="help_islanders_summary">住民417人・現役NPC 52人・過去作NPC 19人、親密度と解放手順、年間イベントと誕生日を網羅</string>
-    <string name="help_islanders_tip1_h">個別の収集管理</string>
-    <string name="help_islanders_tip1_b">住民・現役NPC（写真対応46人）・amiibo招待可能な過去作NPC 15人それぞれの出会いと写真を管理します</string>
-    <string name="help_islanders_tip2_h">親密度＆施設解放</string>
-    <string name="help_islanders_tip2_b">0〜255親密度と写真確率シミュレーターに加え、本編・無料アプデ・DLCの解放順を収録</string>
-    <string name="help_islanders_tip3_h">年間カレンダー＆誕生日</string>
-    <string name="help_islanders_tip3_b">半球・旧暦・イースターの日程を自動計算。設定で誕生日を登録するとカウントダウンが表示されます</string>
+    <string name="help_islanders_summary">今日の島ボード、カブ価予測、住民417人＆NPC 71人の図鑑、親密度・解放ガイド、島暮らしガイド、年間イベントと誕生日を網羅</string>
+    <string name="help_islanders_tip1_h">今日の島＆カブ価予測</string>
+    <string name="help_islanders_tip1_b">条例連動の営業時間、島の住民（最大10人）のプレゼント早見表と活動状況、未寄贈の生き物、今週のカブ価推移を一覧できます</string>
+    <string name="help_islanders_tip2_h">住民＆NPC図鑑</string>
+    <string name="help_islanders_tip2_b">島の住民を最大10人登録でき、住民・現役NPC（しゃしん対応46人）・amiibo招待可能な過去作NPC 15人の出会いとしゃしんを個別に管理できます</string>
+    <string name="help_islanders_tip3_h">ガイド・ツール＆カレンダー</string>
+    <string name="help_islanders_tip3_b">0〜255親密度シミュレーター、島評価計算機、金の道具解放進捗、パニーの広場、島の条例、年間イベント自動計算、誕生日カウントダウンを収録</string>
 
     <string name="help_songs_title">とたけけミュージックヘルプ</string>
     <string name="help_songs_summary">全107曲のジャケット図鑑、回転レコードシート、所持状況チェックに対応</string>
     <string name="help_songs_tip1_h">絞り込み＆ランダム選曲</string>
     <string name="help_songs_tip1_b">曲名検索・所持状態・土曜リクエスト気分・再生時間順の並べ替えや、未所持からのランダム選曲に対応</string>
     <string name="help_songs_tip2_h">好きな住民一覧</string>
-    <string name="help_songs_tip2_b">曲をタップするとレコード画面が開き、その曲が好きな住民の確認や所持状態の切り替えができます</string>
+    <string name="help_songs_tip2_b">曲をタップするとレコード画面が開き、その曲が好きな住民の詳細へ直接移動したり所持状態を切り替えたりできます</string>
 
     <string name="help_cooking_title">料理＆食材ヘルプ</string>
-    <string name="help_cooking_summary">料理レシピ141種・食材図鑑42種・手持ち食材からの逆引き検索を収録</string>
+    <string name="help_cooking_summary">料理レシピ141種（習得管理対応）・食材図鑑42種・手持ち食材からの逆引き検索を収録</string>
     <string name="help_cooking_tip1_h">複数個まとめ計算</string>
-    <string name="help_cooking_tip1_b">料理をタップすると1〜20人前の必要食材数と合計売値をまとめて換算できます</string>
+    <string name="help_cooking_tip1_b">料理をタップすると1〜20人前の必要食材数と合計売値を換算でき、カード長押しで習得状況の一括切り替えにも対応します</string>
     <string name="help_cooking_tip2_h">手持ち食材から逆引き</string>
-    <string name="help_cooking_tip2_b">手元の食材を選ぶだけで「今すぐ作れる」「あと1種で作れる」料理を瞬時に抽出します</string>
+    <string name="help_cooking_tip2_b">「食材から検索」で手元の食材を選ぶだけで、「すぐ作れる料理」「あと1種類で作れる」レシピを瞬時に抽出します</string>
 
     <string name="err_save_invalid_museum">博物館データの形式・半球・バージョンを認識できません</string>
     <string name="err_save_unsupported_museum_version">未対応の博物館データバージョン：%1$d</string>

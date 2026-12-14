@@ -13,20 +13,20 @@
     <string name="ds_style_md3_summary">Google Material 3 原生圆角与动态配色体系</string>
     <string name="ds_style_miuix_summary">HyperOS 质感视觉，中性画布配高对比卡片层级与 G2 连续圆角</string>
     <string name="ds_ordinance_picker_title">岛屿条例</string>
-    <string name="ds_ordinance_picker_subtitle">同时仅可生效 1 项，影响商店营业时间、岛民作息、回收卖价与花卉杂交</string>
+    <string name="ds_ordinance_picker_subtitle">同时仅可生效 1 项，影响商店营业时间、岛民作息、商店价格与花卉杂交</string>
     <string name="ds_ordinance_none_name">未开启条例</string>
-    <string name="ds_ordinance_none_desc">所有商店营业时间、岛民作息与回收价格保持默认</string>
-    <string name="ds_ordinance_early_name">早起条例</string>
-    <string name="ds_ordinance_early_desc">Nook 商店 07:00、裁缝店 08:00 开门，岛民整体早起 1 小时</string>
-    <string name="ds_ordinance_night_name">夜猫子条例</string>
-    <string name="ds_ordinance_night_desc">Nook 商店 23:00、裁缝店 22:00 打烊，岛民整体晚睡 1 小时</string>
-    <string name="ds_ordinance_beautiful_name">美丽岛条例</string>
+    <string name="ds_ordinance_none_desc">所有商店营业时间、岛民作息与商店价格保持默认</string>
+    <string name="ds_ordinance_early_name">早鸟条例</string>
+    <string name="ds_ordinance_early_desc">Nook 商店 07:00、服装店 08:00 开门，岛民作息整体提前 1 小时</string>
+    <string name="ds_ordinance_night_name">夜猫条例</string>
+    <string name="ds_ordinance_night_desc">Nook 商店 23:00、服装店 22:00 打烊，岛民作息整体推迟 1 小时</string>
+    <string name="ds_ordinance_beautiful_name">优美岛条例</string>
     <string name="ds_ordinance_beautiful_desc">岛民更常帮忙浇花、杂交出苗率更高，杂草更少且不长蟑螂</string>
-    <string name="ds_ordinance_bell_name">景气条例</string>
-    <string name="ds_ordinance_bell_desc">商店商品售价以及生物、化石、料理等收购价均 +20%</string>
-    <string name="ds_ordinance_bookmark_early">早起 · -1h</string>
-    <string name="ds_ordinance_bookmark_night">夜猫子 · +1h</string>
-    <string name="ds_ordinance_bookmark_beautiful">美丽岛 · 杂交↑</string>
-    <string name="ds_ordinance_bookmark_bell">景气 · +20%</string>
+    <string name="ds_ordinance_bell_name">经济复苏条例</string>
+    <string name="ds_ordinance_bell_desc" formatted="false">商店商品售价以及生物、化石、料理等商店收购价均 +20%（大头菜除外）</string>
+    <string name="ds_ordinance_bookmark_early">早鸟 · -1h</string>
+    <string name="ds_ordinance_bookmark_night">夜猫 · +1h</string>
+    <string name="ds_ordinance_bookmark_beautiful">优美岛 · 杂交↑</string>
+    <string name="ds_ordinance_bookmark_bell" formatted="false">经济复苏 · +20%</string>
     <string name="ds_ordinance_switch_cd">切换岛屿条例</string>
 </resources>

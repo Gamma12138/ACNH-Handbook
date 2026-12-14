@@ -64,7 +64,7 @@
   - 在 `SongVinylDetailSheet` 的「最喜欢这首歌的岛民」列表中点击任意岛民头像/姓名，直接拉起该岛民详情或跳转定位
   - 在 `VillagerDetailSheet` 点击「喜欢的歌」，直接打开对应曲目的黑胶唱片详情与实时频谱弹窗
 - **Material You 动态壁纸取色开关**
-  - 在设置页「外观与风格」增加「使用系统壁纸动态取色」开关，默认仍保持动森森林绿品牌主色，允许追求原生 Android 14+ 统一感的用户切换动态取色
+  - 在设置页「外观与风格」增加「使用系统壁纸动态取色」开关，默认仍保持动森森林绿品牌主色，允许追求原生 Android 12+ 统一感的用户切换动态取色
 - **桌面微件（Jetpack Glance Widget）**
   - 提供轻量化桌面小组件：展示今日/即将到来的岛民或玩家生日、当前小时新登场且未捐赠的生物数量，点击直达对应模块
 
@@ -72,7 +72,7 @@
 
 ## 二、Miuix UI 风格适配（已完成）
 
-项目已在 `:core:designsystem` 的 [StyleRegistry.kt](file:///c:/Users/jinpe/Workspaces/ACNH-Handbook/core/designsystem/src/main/kotlin/com/devil/acnhandbook/designsystem/StyleRegistry.kt) 与 [AcnhAdaptiveComponents.kt](file:///c:/Users/jinpe/Workspaces/ACNH-Handbook/core/designsystem/src/main/kotlin/com/devil/acnhandbook/designsystem/AcnhAdaptiveComponents.kt) 中完成 **Miuix (`0.8.8`) / HyperOS** 深度适配，同时保持业务 `:feature:*` 模块零 Miuix 直接依赖，默认维持 Material Design 3，可在设置页随时无缝切换
+项目已在 `:core:designsystem` 的 [StyleRegistry.kt](core/designsystem/src/main/kotlin/com/devil/acnhandbook/designsystem/StyleRegistry.kt) 与 [AcnhAdaptiveComponents.kt](core/designsystem/src/main/kotlin/com/devil/acnhandbook/designsystem/AcnhAdaptiveComponents.kt) 中完成 **Miuix (`0.8.8`) / HyperOS** 深度适配，同时保持业务 `:feature:*` 模块零 Miuix 直接依赖，默认维持 Material Design 3，可在设置页随时无缝切换
 
 ### 1. 架构目标与边界
 

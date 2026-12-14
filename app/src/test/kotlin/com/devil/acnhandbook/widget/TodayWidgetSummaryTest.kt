@@ -100,10 +100,44 @@ class TodayWidgetSummaryTest {
         )
 
         assertEquals("Dec 6 · Southern", summary.dateLine)
-        assertEquals("阿邦's birthday in 4 days", summary.birthdayLine)
+        assertEquals("阿邦's birthday · 4d", summary.birthdayLine)
         assertFalse(summary.hasLeavingUrgent)
-        assertEquals("5 un-donated critters catchable now", summary.crittersLine)
+        assertEquals("5 undonated critters catchable now", summary.crittersLine)
         assertEquals("Museum 40/316 · Recipes 12/141", summary.bottomLine)
+    }
+
+    @Test
+    fun `uses singular forms for tomorrow birthday and single critter`() {
+        val dashboard = emptyDashboard().copy(
+            birthdayHighlights = listOf(
+                TodayBirthdayHighlight(
+                    id = "villager-cat15",
+                    title = "阿邦",
+                    iconAsset = null,
+                    month = 12,
+                    day = 10,
+                    daysUntil = 1,
+                    isPlayer = false,
+                    isResident = true,
+                ),
+            ),
+            urgentCatchableNowCount = 1,
+            urgentLeavingSoonCount = 0,
+        )
+
+        val summary = buildTodayWidgetSummary(
+            today = LocalDate.of(2026, 12, 9),
+            hemisphere = Hemisphere.North,
+            residentCount = 1,
+            dashboard = dashboard,
+            museumDonated = 10,
+            museumTotal = 316,
+            cookingLearned = 5,
+            cookingTotal = 141,
+        )
+
+        assertEquals("阿邦's birthday tomorrow", summary.birthdayLine)
+        assertEquals("1 undonated critter catchable now", summary.crittersLine)
     }
 
     @Test

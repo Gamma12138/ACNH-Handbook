@@ -3,23 +3,32 @@
     <string name="nav_flowers">Flowers</string>
     <string name="nav_museum">Museum</string>
     <string name="nav_islanders">Island</string>
-    <string name="nav_songs">K.K. Songs</string>
+    <string name="nav_songs">Songs</string>
     <string name="nav_cooking">Cooking</string>
     <string name="action_help">Help</string>
     <string name="action_settings">Settings</string>
     <string name="action_back">Back</string>
 
     <string name="widget_today_label">Island Today</string>
-    <string name="widget_today_description">Shows today\'s birthdays, current residents, and catchable un-donated critters</string>
+    <string name="widget_today_description">Shows today\'s birthdays, current residents, and catchable undonated critters</string>
     <string name="widget_today_title">Island Today</string>
     <string name="widget_resident_badge">Residents %1$d/10</string>
     <string name="widget_birthday_none">No upcoming villager birthdays</string>
     <string name="widget_birthday_player_today">Happy Birthday to you today!</string>
-    <string name="widget_birthday_villager_today">Today is %1$s\'s birthday</string>
-    <string name="widget_birthday_player_in">Your birthday in %1$d days</string>
-    <string name="widget_birthday_villager_in">%2$s\'s birthday in %1$d days</string>
-    <string name="widget_critters_leaving">%1$d uncollected now · %2$d leaving</string>
-    <string name="widget_critters_now">%1$d un-donated critters catchable now</string>
+    <string name="widget_birthday_villager_today">%1$s\'s birthday today</string>
+    <plurals name="widget_birthday_player_in">
+        <item quantity="one">Your birthday tomorrow</item>
+        <item quantity="other">Your birthday in %1$d days</item>
+    </plurals>
+    <plurals name="widget_birthday_villager_in">
+        <item quantity="one">%2$s\'s birthday tomorrow</item>
+        <item quantity="other">%2$s\'s birthday · %1$dd</item>
+    </plurals>
+    <string name="widget_critters_leaving">%1$d undonated now · %2$d leaving</string>
+    <plurals name="widget_critters_now">
+        <item quantity="one">%1$d undonated critter catchable now</item>
+        <item quantity="other">%1$d undonated critters catchable now</item>
+    </plurals>
     <string name="widget_event_today">Today: %1$s</string>
     <string name="widget_summary_bottom">Museum %1$d/%2$d · Recipes %3$d/%4$d</string>
     <string name="widget_fallback_birthday">Tap to view birthdays &amp; gift tips</string>
@@ -44,7 +53,7 @@
     <string name="settings_language_sub_ja">Japanese</string>
     <string name="settings_language_sub_en">Official US/EN Nintendo names</string>
     <string name="settings_dynamic_color">Material You Dynamic Color</string>
-    <string name="settings_dynamic_color_miuix_summary">Miuix uses a fixed HyperOS neutral canvas and brand green; available under Material Design 3 only</string>
+    <string name="settings_dynamic_color_miuix_summary">Fixed HyperOS palette in Miuix; available under Material Design 3 only</string>
     <string name="settings_dynamic_color_md3_summary">Matches your wallpaper palette; turn off to restore the default island green theme</string>
     <string name="settings_design_style">Interface Style</string>
     <string name="settings_style_active">Active</string>
@@ -67,17 +76,11 @@
     <string name="settings_birthday_day_header">Day (%1$d days)</string>
     <string name="settings_birthday_save_action">Save as %1$s</string>
     <string name="settings_ordinance">Island Ordinance</string>
-    <string name="settings_ordinance_summary">Syncs Early Bird and Night Owl hour offsets to villager schedules and shop hours</string>
     <string name="settings_ordinance_none">None (Default Hours)</string>
-    <string name="settings_ordinance_none_sub">Standard villager schedules, shop hours, and prices</string>
     <string name="settings_ordinance_early_bird">Early Bird</string>
-    <string name="settings_ordinance_early_bird_sub">Villagers &amp; shop openings shift 1 hour earlier</string>
     <string name="settings_ordinance_night_owl">Night Owl</string>
-    <string name="settings_ordinance_night_owl_sub">Villagers &amp; shop closings shift 1 hour later</string>
     <string name="settings_ordinance_beautiful">Beautiful Island</string>
-    <string name="settings_ordinance_beautiful_sub">Slower weeds, no roaches or fished trash, more flower watering</string>
     <string name="settings_ordinance_bell_boom">Bell Boom</string>
-    <string name="settings_ordinance_bell_boom_sub" formatted="false">Shop buy and sell prices increase by 20% (excludes turnips)</string>
 
     <string name="settings_section_backup">Progress &amp; Backup</string>
     <string name="settings_progress_museum">Museum (%1$s)</string>
@@ -103,10 +106,10 @@
     <string name="backup_module_birthday">Birthday</string>
 
     <string name="settings_reset_title">Start Over</string>
-    <string name="settings_reset_summary">Clears Museum, Songs, Islanders, Cooking, Flower progress, Turnip prices, Friendship, Birthday, and Ordinance, resetting to Northern Hemisphere</string>
+    <string name="settings_reset_summary">Clears all collection progress, calculators, birthday, and ordinance, resetting to Northern Hemisphere</string>
     <string name="settings_reset_button">Clear Data</string>
     <string name="settings_reset_dialog_title">Start over from scratch?</string>
-    <string name="settings_reset_dialog_summary">This clears all Museum donations, K.K. Songs, Islander &amp; NPC records, Cooking recipes, Flower routes, Turnip prices, Birthday, Island Ordinance, and Friendship simulator data, and resets to Northern Hemisphere. This cannot be undone—export a JSON backup first.</string>
+    <string name="settings_reset_dialog_summary">This clears all Museum donations, K.K. Songs, Islander &amp; NPC records, Cooking recipes, Flower routes, Turnip prices, Island Rating, Birthday, Island Ordinance, and Friendship simulator data, and resets to Northern Hemisphere. This cannot be undone—export a JSON backup first.</string>
     <string name="settings_reset_dialog_confirm">Clear All Data</string>
     <string name="settings_dialog_cancel">Cancel</string>
 
@@ -120,7 +123,10 @@
     <string name="settings_dismiss_feedback">Dismiss notice</string>
     <string name="settings_feedback_undo">Undo</string>
     <string name="settings_import_confirm_title">Overwrite %1$s records?</string>
-    <string name="settings_import_confirm_summary">This will replace your current %1$s progress with %2$d records from the backup. You can undo right after importing.</string>
+    <plurals name="settings_import_confirm_summary">
+        <item quantity="one">This will replace your current %1$s progress with %2$d record from the backup. You can undo right after importing.</item>
+        <item quantity="other">This will replace your current %1$s progress with %2$d records from the backup. You can undo right after importing.</item>
+    </plurals>
     <string name="settings_import_confirm_birthday_summary">This will replace your current player birthday with %1$s. You can undo right after importing.</string>
     <string name="settings_import_confirm_action">Overwrite</string>
 
@@ -153,43 +159,43 @@
     <string name="help_flowers_title">Flower Breeding Help</string>
     <string name="help_flowers_summary">Covers breeding routes, shop seed genes, and a Mendelian cross calculator for all 8 ACNH flower species.</string>
     <string name="help_flowers_tip1_h">Breeding Routes</string>
-    <string name="help_flowers_tip1_b">Pick any target hybrid to view generation-by-generation steps and probabilities from shop seeds; tap Test Step to load it in the calculator.</string>
+    <string name="help_flowers_tip1_b">Pick any target hybrid to view generation-by-generation steps, log nursery progress and plot notes, or tap Test Step to load it in the calculator.</string>
     <string name="help_flowers_tip2_h">Cross Calculator</string>
-    <string name="help_flowers_tip2_b">Tap either parent card to choose shop seeds, bred intermediates, or Unknown Source (which computes exact min–max probability ranges).</string>
+    <string name="help_flowers_tip2_b">Tap either parent card to choose shop seeds, bred intermediates, or Unknown Source (min–max odds), or match Parent B to A in one tap.</string>
     <string name="help_flowers_tip3_h">Breeding Guide</string>
     <string name="help_flowers_tip3_b">Includes seed bag genotypes, Aa x Aa Punnett squares, isolated pairing layouts, cloning rules, and probability reading tips.</string>
 
     <string name="help_museum_title">Museum Collection Help</string>
-    <string name="help_museum_summary">Includes 43 artworks with forgery comparisons, 200 critters with active schedules, and 73 fossils.</string>
+    <string name="help_museum_summary">Includes 43 artworks with side-by-side forgery comparisons, 200 critters with active schedules, and 73 fossils.</string>
     <string name="help_museum_tip1_h">Art Authentication</string>
-    <string name="help_museum_tip1_b">Tap any painting or statue to toggle genuine vs. forged views, inspect close-up clues, and mark donations.</string>
+    <string name="help_museum_tip1_b">Tap any painting or statue to compare genuine and fake versions side by side (Close-up or Full View), tap either image to zoom, and mark donations.</string>
     <string name="help_museum_tip2_h">Critter Schedules</string>
-    <string name="help_museum_tip2_b">Switch Northern/Southern Hemisphere anytime; filter by Catchable Now, Leaving Next Month, or custom month and hour.</string>
+    <string name="help_museum_tip2_b">Switch hemispheres right from the top card or Settings; filter by Catch Now, Leaving Soon, or custom month and hour, and plan catches with Best Catch Windows.</string>
     <string name="help_museum_tip3_h">Fossil Catalog</string>
-    <string name="help_museum_tip3_b">Sort by catalog order or Bell value and browse complete multi-part dinosaur skeletons.</string>
+    <string name="help_museum_tip3_b">Sort by catalog order or Bell value and browse complete multi-part fossil skeletons.</string>
 
     <string name="help_islanders_title">Island Help</string>
-    <string name="help_islanders_summary">Covers 417 villagers, 52 active NPCs, 19 legacy NPCs, friendship &amp; unlock guides, event calendar, and birthdays.</string>
-    <string name="help_islanders_tip1_h">Separate Progress Tracks</string>
-    <string name="help_islanders_tip1_b">Villagers, active NPCs (46 with photos), and 15 amiibo-cameo legacy NPCs track Met and Photo independently.</string>
-    <string name="help_islanders_tip2_h">Friendship &amp; Unlocks</string>
-    <string name="help_islanders_tip2_b">Includes a 0–255 friendship &amp; photo-chance simulator plus base game, free update, and DLC unlock roadmaps.</string>
-    <string name="help_islanders_tip3_h">Calendar &amp; Birthdays</string>
-    <string name="help_islanders_tip3_b">Computes hemisphere, lunar, and Easter-based event dates automatically; set your birthday in Settings for countdowns.</string>
+    <string name="help_islanders_summary">Combines the Today dashboard, Turnip forecast, 417 villagers &amp; 71 NPCs, friendship &amp; unlock guides, Island Quick Guide, and event/birthday calendars.</string>
+    <string name="help_islanders_tip1_h">Today &amp; Turnips</string>
+    <string name="help_islanders_tip1_b">Check ordinance-synced shop hours, gift picks and awake status for up to 10 current residents, urgent undonated critters, and weekly turnip forecasts.</string>
+    <string name="help_islanders_tip2_h">Villagers &amp; NPCs</string>
+    <string name="help_islanders_tip2_b">Mark up to 10 current residents and track Met and Photo independently for villagers, 52 active NPCs (46 with photos), and 15 amiibo-invitable legacy NPCs.</string>
+    <string name="help_islanders_tip3_h">Guides, Tools &amp; Calendar</string>
+    <string name="help_islanders_tip3_b">Includes the 0–255 friendship simulator, Island Rating calculator, Golden Tools tracker, Harv\'s Plaza hours, ordinances, auto-calculated festivals, and birthdays.</string>
 
     <string name="help_songs_title">K.K. Songs Help</string>
     <string name="help_songs_summary">Catalog of all 107 K.K. Slider songs with a spinning vinyl preview sheet and collection tracking.</string>
     <string name="help_songs_tip1_h">Filter &amp; Discover</string>
     <string name="help_songs_tip1_b">Search by song name, filter by Owned/Missing or Saturday mood, sort by duration, or roll a Random Pick.</string>
     <string name="help_songs_tip2_h">Villager Favorites</string>
-    <string name="help_songs_tip2_b">Tap any album to open the vinyl sheet, see which villagers favor that track, and toggle ownership.</string>
+    <string name="help_songs_tip2_b">Tap any album to open the vinyl sheet, jump straight to villagers who favor that track, and toggle ownership.</string>
 
     <string name="help_cooking_title">Cooking &amp; Ingredients Help</string>
-    <string name="help_cooking_summary">Includes all 141 cooking recipes, 42 categorized ingredients, and a pantry reverse-lookup matcher.</string>
+    <string name="help_cooking_summary">Includes all 141 cooking recipes with learned tracking, 42 categorized ingredients, and a pantry reverse-lookup matcher.</string>
     <string name="help_cooking_tip1_h">Batch Scaling</string>
-    <string name="help_cooking_tip1_b">Tap any recipe to view ingredients and scale portions from 1x to 20x with live Bell and material totals.</string>
-    <string name="help_cooking_tip2_h">Pantry Match</string>
-    <string name="help_cooking_tip2_b">Select ingredients on hand in Pantry Match to find Ready to Cook and 1 Ingredient Short recipes.</string>
+    <string name="help_cooking_tip1_b">Tap any recipe to view ingredients, scale portions from 1x to 20x with live Bell and ingredient totals, or long-press cards to batch-mark learned recipes.</string>
+    <string name="help_cooking_tip2_h">Pantry</string>
+    <string name="help_cooking_tip2_b">Select ingredients on hand in Pantry to find Ready to cook and Missing 1 ingredient recipes.</string>
 
     <string name="err_save_invalid_museum">Could not recognize Museum save version, hemisphere, or records</string>
     <string name="err_save_unsupported_museum_version">Unsupported Museum save version: %1$d</string>
@@ -203,8 +209,8 @@
     <string name="err_save_unsupported_cooking_version">Unsupported Cooking save version: %1$d</string>
     <string name="err_save_invalid_flowers">Could not recognize Flower progress data</string>
     <string name="err_save_unsupported_flowers_version">Unsupported Flower progress version: %1$d</string>
-    <string name="err_save_invalid_turnips">Could not recognize Turnip prices data</string>
-    <string name="err_save_unsupported_turnips_version">Unsupported Turnip prices version: %1$d</string>
+    <string name="err_save_invalid_turnips">Could not recognize Turnip price data</string>
+    <string name="err_save_unsupported_turnips_version">Unsupported Turnip price version: %1$d</string>
     <string name="err_save_invalid_birthday">Could not recognize Player Birthday save</string>
     <string name="err_save_unsupported_birthday_version">Unsupported Player Birthday save version: %1$d</string>
     <string name="err_save_invalid_full">Could not recognize full backup format or version</string>

@@ -9,7 +9,7 @@
     <string name="ds_batch_clear">解除</string>
     <string name="ds_batch_deselect_all">全解除</string>
     <string name="ds_batch_select_all_compact">全選択 (%1$d)</string>
-    <string name="ds_batch_select_all_visible">表示中を全選択 (%1$d)</string>
+    <string name="ds_batch_select_all_visible">全選択 (%1$d)</string>
     <string name="ds_style_md3_summary">Google Material 3 の標準ダイナミック配色と角丸システム</string>
     <string name="ds_style_miuix_summary">HyperOS 調のニュートラル背景と高コントラストカード・G2 連続角丸</string>
     <string name="ds_ordinance_picker_title">島の条例</string>
@@ -17,13 +17,13 @@
     <string name="ds_ordinance_none_name">条例なし</string>
     <string name="ds_ordinance_none_desc">営業時間・住民の生活時間・売値すべて標準のまま</string>
     <string name="ds_ordinance_early_name">朝活条例</string>
-    <string name="ds_ordinance_early_desc">タヌキ商店 07:00・仕立て屋 08:00 開店、住民も1時間早起き</string>
+    <string name="ds_ordinance_early_desc">タヌキ商店 07:00・エイブルシスターズ 08:00 開店、住民の活動時間が1時間早まる</string>
     <string name="ds_ordinance_night_name">夜活条例</string>
-    <string name="ds_ordinance_night_desc">タヌキ商店 23:00・仕立て屋 22:00 閉店、住民も1時間夜更かし</string>
+    <string name="ds_ordinance_night_desc">タヌキ商店 23:00・エイブルシスターズ 22:00 閉店、住民の活動時間が1時間遅くなる</string>
     <string name="ds_ordinance_beautiful_name">美しい島条例</string>
     <string name="ds_ordinance_beautiful_desc">住民の水やり増・交配率アップ・雑草減少・ゴキブリが出ない</string>
     <string name="ds_ordinance_bell_name">景気アップ条例</string>
-    <string name="ds_ordinance_bell_desc">お店の購入価格や、生き物・化石・料理などの買取価格がすべて +20%</string>
+    <string name="ds_ordinance_bell_desc" formatted="false">お店の購入価格や、生き物・化石・料理などの商店買取価格がすべて +20%（カブ価は対象外）</string>
     <string name="ds_ordinance_bookmark_early">朝活 · -1h</string>
     <string name="ds_ordinance_bookmark_night">夜活 · +1h</string>
     <string name="ds_ordinance_bookmark_beautiful">美しい島 · 交配↑</string>

@@ -70,6 +70,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -988,8 +989,9 @@ fun SettingsScreen(
                 ),
             )
         } else {
-            stringResource(
-                R.string.settings_import_confirm_summary,
+            pluralStringResource(
+                R.plurals.settings_import_confirm_summary,
+                pending.incomingRecordCount,
                 moduleName,
                 pending.incomingRecordCount,
             )
@@ -1524,12 +1526,4 @@ private fun IslandOrdinance.labelRes(): Int = when (this) {
     IslandOrdinance.NightOwl -> R.string.settings_ordinance_night_owl
     IslandOrdinance.BeautifulIsland -> R.string.settings_ordinance_beautiful
     IslandOrdinance.BellBoom -> R.string.settings_ordinance_bell_boom
-}
-
-private fun IslandOrdinance.summaryRes(): Int = when (this) {
-    IslandOrdinance.None -> R.string.settings_ordinance_none_sub
-    IslandOrdinance.EarlyBird -> R.string.settings_ordinance_early_bird_sub
-    IslandOrdinance.NightOwl -> R.string.settings_ordinance_night_owl_sub
-    IslandOrdinance.BeautifulIsland -> R.string.settings_ordinance_beautiful_sub
-    IslandOrdinance.BellBoom -> R.string.settings_ordinance_bell_boom_sub
 }

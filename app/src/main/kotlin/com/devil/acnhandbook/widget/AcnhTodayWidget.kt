@@ -94,11 +94,14 @@ internal class ContextTodayWidgetStrings(private val context: Context) : TodayWi
     override val birthdayNone: String = context.getString(R.string.widget_birthday_none)
     override val birthdayPlayerToday: String = context.getString(R.string.widget_birthday_player_today)
     override fun birthdayVillagerToday(name: String): String = context.getString(R.string.widget_birthday_villager_today, name)
-    override fun birthdayPlayerIn(days: Int): String = context.getString(R.string.widget_birthday_player_in, days)
-    override fun birthdayVillagerIn(days: Int, name: String): String = context.getString(R.string.widget_birthday_villager_in, days, name)
+    override fun birthdayPlayerIn(days: Int): String =
+        context.resources.getQuantityString(R.plurals.widget_birthday_player_in, days, days)
+    override fun birthdayVillagerIn(days: Int, name: String): String =
+        context.resources.getQuantityString(R.plurals.widget_birthday_villager_in, days, days, name)
     override fun residentBadge(count: Int): String = context.getString(R.string.widget_resident_badge, count)
     override fun crittersLeaving(catchable: Int, leaving: Int): String = context.getString(R.string.widget_critters_leaving, catchable, leaving)
-    override fun crittersNow(catchable: Int): String = context.getString(R.string.widget_critters_now, catchable)
+    override fun crittersNow(catchable: Int): String =
+        context.resources.getQuantityString(R.plurals.widget_critters_now, catchable, catchable)
     override fun eventToday(name: String): String = context.getString(R.string.widget_event_today, name)
     override fun summaryBottom(museumDonated: Int, museumTotal: Int, cookingLearned: Int, cookingTotal: Int): String =
         context.getString(R.string.widget_summary_bottom, museumDonated, museumTotal, cookingLearned, cookingTotal)
@@ -111,12 +114,12 @@ internal object DefaultTodayWidgetStrings : TodayWidgetStrings {
     override val southHemisphere: String = "Southern"
     override val birthdayNone: String = "No upcoming villager birthdays"
     override val birthdayPlayerToday: String = "Happy Birthday to you today!"
-    override fun birthdayVillagerToday(name: String): String = "Today is $name's birthday"
-    override fun birthdayPlayerIn(days: Int): String = "Your birthday in $days days"
-    override fun birthdayVillagerIn(days: Int, name: String): String = "$name's birthday in $days days"
+    override fun birthdayVillagerToday(name: String): String = "$name's birthday today"
+    override fun birthdayPlayerIn(days: Int): String = if (days == 1) "Your birthday tomorrow" else "Your birthday in $days days"
+    override fun birthdayVillagerIn(days: Int, name: String): String = if (days == 1) "$name's birthday tomorrow" else "$name's birthday · ${days}d"
     override fun residentBadge(count: Int): String = "Residents $count/10"
-    override fun crittersLeaving(catchable: Int, leaving: Int): String = "Catchable $catchable missing · Leaving $leaving"
-    override fun crittersNow(catchable: Int): String = "$catchable un-donated critters catchable now"
+    override fun crittersLeaving(catchable: Int, leaving: Int): String = "$catchable undonated now · $leaving leaving"
+    override fun crittersNow(catchable: Int): String = if (catchable == 1) "1 undonated critter catchable now" else "$catchable undonated critters catchable now"
     override fun eventToday(name: String): String = "Today: $name"
     override fun summaryBottom(museumDonated: Int, museumTotal: Int, cookingLearned: Int, cookingTotal: Int): String =
         "Museum $museumDonated/$museumTotal · Recipes $cookingLearned/$cookingTotal"

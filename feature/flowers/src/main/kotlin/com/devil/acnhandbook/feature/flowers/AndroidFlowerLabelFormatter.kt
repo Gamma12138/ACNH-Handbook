@@ -55,7 +55,7 @@ private class AndroidFlowerLabelFormatter(
         resources.getString(R.string.flowers_gold_rose_parent_a)
 
     override fun goldRoseParentBLabel(): String =
-        resources.getString(R.string.flowers_gold_rose_parent_b)
+        resources.getString(R.string.flowers_gold_can_label)
 }
 
 @Module

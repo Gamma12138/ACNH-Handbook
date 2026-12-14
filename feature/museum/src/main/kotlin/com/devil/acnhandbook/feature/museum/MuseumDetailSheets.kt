@@ -555,7 +555,7 @@ internal fun CritterDetailSheet(
                     )
                     if (critter.sell > 0) {
                         val baseSell = islandOrdinance.applyBellPrice(critter.sell)
-                        val specialSell = islandOrdinance.applyBellPrice((critter.sell * 1.5).toInt())
+                        val specialSell = (critter.sell * 1.5).toInt()
                         val bellBoomSuffix = if (islandOrdinance == IslandOrdinance.BellBoom) {
                             " · ${stringResource(R.string.museum_bell_boom_tag)}"
                         } else {
@@ -568,11 +568,11 @@ internal fun CritterDetailSheet(
                         when (critter.kind) {
                             "fish" -> MetadataLine(
                                 stringResource(R.string.museum_critter_meta_cj),
-                                stringResource(R.string.museum_bells_format, formatBells(specialSell)) + bellBoomSuffix,
+                                stringResource(R.string.museum_bells_format, formatBells(specialSell)),
                             )
                             "bug" -> MetadataLine(
                                 stringResource(R.string.museum_critter_meta_flick),
-                                stringResource(R.string.museum_bells_format, formatBells(specialSell)) + bellBoomSuffix,
+                                stringResource(R.string.museum_bells_format, formatBells(specialSell)),
                             )
                         }
                     }

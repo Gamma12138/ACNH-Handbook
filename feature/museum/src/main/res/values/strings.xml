@@ -52,6 +52,7 @@
     <string name="museum_critter_schedule_default">Schedule</string>
     <string name="museum_critter_leaving_soon">Leaving Soon</string>
     <string name="museum_critter_shadow_prefix">Shadow: %1$s</string>
+    <string name="museum_critter_sea_shadow_prefix">Shadow: %1$s</string>
     <string name="museum_critter_month_active">%1$s %2$s</string>
     <string name="museum_critter_month_inactive">Not in %1$s</string>
     <string name="museum_schedule_all_day">All day</string>
@@ -82,9 +83,9 @@
     <string name="museum_chip_donated">Donated</string>
     <string name="museum_chip_donate">Donate</string>
 
-    <string name="museum_hero_art_eyebrow">REDD\'S ART CATALOGUE</string>
+    <string name="museum_hero_art_eyebrow">REDD\'S ART CATALOG</string>
     <string name="museum_hero_art_title">Art Wing</string>
-    <string name="museum_hero_art_subtitle">Spot Redd\'s genuine pieces and complete the gallery.</string>
+    <string name="museum_hero_art_subtitle">Spot Redd\'s genuine pieces and complete the gallery</string>
     <string name="museum_hero_redd_cd">Redd</string>
     <string name="museum_hero_donated_progress">Donated %1$d / %2$d</string>
 
@@ -138,7 +139,7 @@
 
     <string name="museum_hero_fossil_eyebrow">PALEONTOLOGY WING</string>
     <string name="museum_hero_fossil_title">Fossil Collection</string>
-    <string name="museum_hero_fossil_subtitle">Assess ancient fossils and complete every skeleton.</string>
+    <string name="museum_hero_fossil_subtitle">Assess ancient fossils and complete every skeleton</string>
     <string name="museum_hero_fossil_cd">Unassessed fossil</string>
 
     <string name="museum_art_detail_always_real">Always Real</string>

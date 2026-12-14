@@ -1,7 +1,6 @@
 <resources>
     <string name="flowers_loading">Loading flower genetics and breeding routes…</string>
     <string name="flowers_load_error">Unable to read flower genetics data</string>
-    <string name="flowers_empty_catalog_error">Flower catalog data is empty</string>
 
     <string name="flowers_tab_routes">Routes</string>
     <string name="flowers_tab_calculator">Calculator</string>
@@ -21,7 +20,6 @@
     <string name="flowers_unknown_multi_detail">Covers %1$d possible %2$s genotypes (probability range)</string>
     <string name="flowers_unknown_formula_summary">%1$s etc. (%2$d total)</string>
     <string name="flowers_gold_rose_parent_a">Black Rose</string>
-    <string name="flowers_gold_rose_parent_b">Golden Watering Can</string>
 
     <string name="flowers_hero_eyebrow">ISLAND BOTANICAL NOTES</string>
     <string name="flowers_hero_title">Flower Breeding Guide</string>
@@ -63,8 +61,7 @@
     <string name="flowers_calc_results_header">Offspring Odds (%1$d colors)</string>
     <string name="flowers_calc_range_hint">Includes unknown lineage; showing min–max probability range.</string>
     <string name="flowers_calc_exact_hint">Tap a color to inspect genotype breakdown.</string>
-    <string name="flowers_swap_parents">Swap Parent A / B</string>
-    <string name="flowers_mirror_parent_a_to_b">Match Parent B to A (Self-Cross)</string>
+    <string name="flowers_mirror_parent_a_to_b">Set B Same as A (A × A)</string>
     <string name="flowers_change_parent">Change</string>
     <string name="flowers_collapse_genes">Collapse genotype details</string>
     <string name="flowers_expand_genes">Expand genotype details</string>
@@ -98,5 +95,4 @@
     <string name="flowers_guide_expand">Expand</string>
     <string name="flowers_punnett_caption">Punnett Square for Aa × Aa</string>
     <string name="flowers_punnett_gamete">Allele</string>
-    <string name="flowers_beautiful_ordinance_pill">Beautiful Island · Extra Villager Watering</string>
 </resources>

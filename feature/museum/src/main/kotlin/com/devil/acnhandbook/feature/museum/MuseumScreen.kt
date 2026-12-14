@@ -990,7 +990,12 @@ private fun CritterCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 val shadowLabel = critter.shadow?.takeIf { it.isNotBlank() }?.let {
-                    stringResource(R.string.museum_critter_shadow_prefix, it)
+                    val prefixRes = if (critter.kind == "sea") {
+                        R.string.museum_critter_sea_shadow_prefix
+                    } else {
+                        R.string.museum_critter_shadow_prefix
+                    }
+                    stringResource(prefixRes, it)
                 }
                 val priceLabel = critter.sell.takeIf { it > 0 }?.let { raw ->
                     val adjusted = islandOrdinance.applyBellPrice(raw)

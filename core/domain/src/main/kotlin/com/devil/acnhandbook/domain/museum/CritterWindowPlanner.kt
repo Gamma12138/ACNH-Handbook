@@ -50,15 +50,6 @@ data class CritterWindowPlanSet(
         get() = fish.missingCount + bug.missingCount + sea.missingCount
 }
 
-/**
- * Pure-JVM planner that scans all 12×24 (month, hour) slots for a hemisphere
- * and computes both:
- * 1) A minimal-stops greedy set-cover route to collect every remaining missing critter.
- * 2) Top highest-yield single (month, hour-range) windows for quick time-travel sessions.
- *
- * Fish, bugs, and sea creatures are always planned separately because they use distinct tools
- * and hunting loops.
- */
 object CritterWindowPlanner {
 
     private val RAIN_ONLY_WEATHER_MARKERS = setOf(
@@ -123,45 +114,26 @@ object CritterWindowPlanner {
         }
 
         val critterById = missing.associateBy { it.id }
-        val orderById = missing.mapIndexed { index, critter -> critter.id to index }.toMap()
-
-        // Precompute active missing critter IDs for every (month 1..12, hour 0..23) slot.
-        val activeGrid: Array<Array<Set<String>>> = Array(12) { monthIndex ->
-            val month = monthIndex + 1
-            Array(24) { hour ->
-                val active = LinkedHashSet<String>()
-                for (critter in missing) {
-                    if (CritterSchedule.isActive(critter, hemisphere, month, hour)) {
-                        active.add(critter.id)
-                    }
+        val schedules = missing.associate { it.id to CritterSchedule.scheduleFor(it, hemisphere) }
+        val ranges = mutableMapOf<String, List<IntRange>>()
+        val candidates = (1..12).flatMap { month ->
+            val hourly = Array(24) { linkedSetOf<String>() }
+            for ((id, schedule) in schedules) {
+                val spec = schedule.getOrNull(month - 1).orEmpty()
+                for (range in ranges.getOrPut(spec) { CritterSchedule.parseHourRanges(spec) }) {
+                    for (hour in range) hourly.getOrNull(hour)?.add(id)
                 }
-                active
             }
-        }
-
-        val topWindows = buildTopWindows(
-            activeGrid = activeGrid,
-            critterById = critterById,
-            orderById = orderById,
-            currentMonth = currentMonth,
-            limit = topLimit,
-        )
-
-        val minimalRoute = buildMinimalRoute(
-            activeGrid = activeGrid,
-            allMissingIds = missing.mapTo(LinkedHashSet()) { it.id },
-            critterById = critterById,
-            orderById = orderById,
-            currentMonth = currentMonth,
-        )
+            mergeMonthWindows(month, hourly, critterById)
+        }.sortedWith(windowComparator(currentMonth))
 
         return CritterWindowPlan(
             category = category,
             hemisphere = hemisphere,
             totalCount = categoryCritters.size,
             missingCount = missing.size,
-            minimalRoute = minimalRoute,
-            topWindows = topWindows,
+            minimalRoute = buildMinimalRoute(candidates, critterById),
+            topWindows = buildTopWindows(candidates, topLimit),
         )
     }
 
@@ -169,25 +141,10 @@ object CritterWindowPlanner {
         critter.weather?.trim() in RAIN_ONLY_WEATHER_MARKERS
 
     private fun buildTopWindows(
-        activeGrid: Array<Array<Set<String>>>,
-        critterById: Map<String, Critter>,
-        orderById: Map<String, Int>,
-        currentMonth: Int,
+        sorted: List<CritterTimeWindow>,
         limit: Int,
     ): List<CritterTimeWindow> {
         if (limit <= 0) return emptyList()
-        val candidates = mutableListOf<CritterTimeWindow>()
-        for (monthIndex in 0 until 12) {
-            val month = monthIndex + 1
-            candidates += mergeMonthWindows(
-                month = month,
-                hourlyTargetIds = activeGrid[monthIndex],
-                hourlyTotalMissing = activeGrid[monthIndex],
-                critterById = critterById,
-                orderById = orderById,
-            )
-        }
-        val sorted = candidates.sortedWith(windowComparator(currentMonth))
         val picked = mutableListOf<CritterTimeWindow>()
         val usedMonths = HashSet<Int>()
 
@@ -213,114 +170,62 @@ object CritterWindowPlanner {
     }
 
     private fun buildMinimalRoute(
-        activeGrid: Array<Array<Set<String>>>,
-        allMissingIds: Set<String>,
+        candidates: List<CritterTimeWindow>,
         critterById: Map<String, Critter>,
-        orderById: Map<String, Int>,
-        currentMonth: Int,
     ): List<CritterTimeWindow> {
-        val uncovered = LinkedHashSet(allMissingIds)
-        val route = mutableListOf<CritterTimeWindow>()
-        val comparator = windowComparator(currentMonth)
+        // Candidates are sorted by coverage first, so a subset never improves the optimum.
+        val maximal = mutableListOf<CritterTimeWindow>()
+        for (window in candidates) {
+            if (maximal.none { it.critterIds.containsAll(window.critterIds) }) maximal += window
+        }
+        val byId = maximal.flatMap { window -> window.critterIds.map { it to window } }
+            .groupBy({ it.first }, { it.second })
+        val memo = mutableMapOf<Set<String>, List<CritterTimeWindow>>()
 
-        while (uncovered.isNotEmpty()) {
-            var bestWindow: CritterTimeWindow? = null
-
-            for (monthIndex in 0 until 12) {
-                val month = monthIndex + 1
-                val hourlyUncovered: Array<Set<String>> = Array(24) { hour ->
-                    val slot = activeGrid[monthIndex][hour]
-                    if (slot.isEmpty()) {
-                        emptySet()
-                    } else {
-                        slot.filterTo(LinkedHashSet()) { it in uncovered }
-                    }
-                }
-                val monthWindows = mergeMonthWindows(
-                    month = month,
-                    hourlyTargetIds = hourlyUncovered,
-                    hourlyTotalMissing = activeGrid[monthIndex],
-                    critterById = critterById,
-                    orderById = orderById,
-                )
-                for (candidate in monthWindows) {
-                    if (bestWindow == null || comparator.compare(candidate, bestWindow) < 0) {
-                        bestWindow = candidate
-                    }
-                }
+        fun cover(remaining: Set<String>): List<CritterTimeWindow> {
+            if (remaining.isEmpty()) return emptyList()
+            return memo.getOrPut(remaining) {
+                val rarest = remaining.minBy { byId.getValue(it).size }
+                byId.getValue(rarest).map { window ->
+                    cover(remaining - window.critterIds.toSet()) + window
+                }.minBy { it.size }
             }
-
-            val chosen = bestWindow ?: break
-            route += chosen
-            uncovered.removeAll(chosen.critterIds.toSet())
         }
 
-        return route
-    }
-
-    /**
-     * Merges contiguous hours (including midnight wrap-around such as 21:00–04:00) within a month
-     * that share the exact same non-empty target critter set.
-     */
-    private fun mergeMonthWindows(
-        month: Int,
-        hourlyTargetIds: Array<Set<String>>,
-        hourlyTotalMissing: Array<Set<String>>,
-        critterById: Map<String, Critter>,
-        orderById: Map<String, Int>,
-    ): List<CritterTimeWindow> {
-        val first = hourlyTargetIds[0]
-        if (first.isNotEmpty() && hourlyTargetIds.all { it == first }) {
-            val orderedIds = first.sortedBy { orderById[it] ?: Int.MAX_VALUE }
-            val maxTotal = hourlyTotalMissing.maxOfOrNull { it.size } ?: orderedIds.size
-            return listOf(
-                CritterTimeWindow(
-                    month = month,
-                    startHour = 0,
-                    endHourExclusive = 24,
-                    isAllDay = true,
-                    critterIds = orderedIds,
-                    totalActiveMissingCount = maxTotal,
-                    rainOnlyCount = orderedIds.count { id -> critterById[id]?.let(::isRainOnly) == true },
-                ),
+        val uncovered = byId.keys.toMutableSet()
+        return cover(byId.keys).sortedBy { maximal.indexOf(it) }.map { window ->
+            val newIds = window.critterIds.filter { uncovered.remove(it) }
+            window.copy(
+                critterIds = newIds,
+                rainOnlyCount = newIds.count { isRainOnly(critterById.getValue(it)) },
             )
         }
+    }
 
-        val cut = (0 until 24).firstOrNull { h ->
-            hourlyTargetIds[h] != hourlyTargetIds[(h + 23) % 24]
-        } ?: return emptyList()
-
+    private fun mergeMonthWindows(
+        month: Int,
+        hourly: Array<out Set<String>>,
+        critterById: Map<String, Critter>,
+    ): List<CritterTimeWindow> {
+        val cut = hourly.indices.firstOrNull { hourly[it] != hourly[(it + 23) % 24] } ?: 0
         val result = mutableListOf<CritterTimeWindow>()
         var offset = 0
         while (offset < 24) {
-            val startHour = (cut + offset) % 24
-            val targetSet = hourlyTargetIds[startHour]
-            var runLen = 1
-            while (offset + runLen < 24 && hourlyTargetIds[(cut + offset + runLen) % 24] == targetSet) {
-                runLen++
-            }
-            if (targetSet.isNotEmpty()) {
-                val orderedIds = targetSet.sortedBy { orderById[it] ?: Int.MAX_VALUE }
-                var maxTotal = orderedIds.size
-                for (step in 0 until runLen) {
-                    val h = (startHour + step) % 24
-                    if (hourlyTotalMissing[h].size > maxTotal) {
-                        maxTotal = hourlyTotalMissing[h].size
-                    }
-                }
-                val endHourRaw = startHour + runLen
-                val endHourExclusive = if (endHourRaw == 24) 24 else endHourRaw % 24
-                result += CritterTimeWindow(
-                    month = month,
-                    startHour = startHour,
-                    endHourExclusive = endHourExclusive,
-                    isAllDay = runLen == 24,
-                    critterIds = orderedIds,
-                    totalActiveMissingCount = maxTotal,
-                    rainOnlyCount = orderedIds.count { id -> critterById[id]?.let(::isRainOnly) == true },
-                )
-            }
-            offset += runLen
+            val start = (cut + offset) % 24
+            val ids = hourly[start]
+            var length = 1
+            while (offset + length < 24 && hourly[(start + length) % 24] == ids) length++
+            offset += length
+            if (ids.isEmpty()) continue
+            result += CritterTimeWindow(
+                month = month,
+                startHour = start,
+                endHourExclusive = (start + length - 1) % 24 + 1,
+                isAllDay = length == 24,
+                critterIds = ids.toList(),
+                totalActiveMissingCount = ids.size,
+                rainOnlyCount = ids.count { isRainOnly(critterById.getValue(it)) },
+            )
         }
         return result
     }

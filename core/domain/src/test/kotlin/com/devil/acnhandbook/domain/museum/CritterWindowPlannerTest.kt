@@ -8,6 +8,35 @@ import org.junit.Test
 
 class CritterWindowPlannerTest {
 
+    @Test
+    fun `minimum cover skips a tempting first stop and matches every hour in the window`() {
+        val critters = listOf(
+            makeCritter("a", northMonths = setOf(1, 2), timeSpec = "全天"),
+            makeCritter("b", northMonths = setOf(1, 3), timeSpec = "全天"),
+            makeCritter("c", northMonths = setOf(2), timeSpec = "全天"),
+            makeCritter("d", northMonths = setOf(3), timeSpec = "全天"),
+            makeCritter("e", northMonths = setOf(2), timeSpec = "09:00–16:00"),
+            makeCritter("f", northMonths = setOf(3), timeSpec = "04:00–19:00"),
+            makeCritter("g", northMonths = setOf(1, 2, 3), timeSpec = "全天"),
+            makeCritter("h", northMonths = setOf(1, 2), timeSpec = "全天"),
+            makeCritter("i", northMonths = setOf(1, 3), timeSpec = "全天"),
+        )
+        val route = CritterWindowPlanner.planCategory(
+            critters, emptySet(), CritterWindowCategory.Fish, Hemisphere.North, 1,
+        ).minimalRoute
+        assertEquals(setOf(2, 3), route.map { it.month }.toSet())
+        assertEquals(2, route.size)
+        assertEquals(critters.map { it.id }.sorted(), route.flatMap { it.critterIds }.sorted())
+        for (window in route) {
+            repeat(window.durationHours) { offset ->
+                val hour = (window.startHour + offset) % 24
+                val active = critters.filter { CritterSchedule.isActive(it, Hemisphere.North, window.month, hour) }
+                assertEquals(active.size, window.totalActiveMissingCount)
+                assertTrue(active.map { it.id }.containsAll(window.critterIds))
+            }
+        }
+    }
+
     private fun monthsSpec(activeMonths: Set<Int>, timeSpec: String): List<String> =
         (1..12).map { month -> if (month in activeMonths) timeSpec else "" }
 

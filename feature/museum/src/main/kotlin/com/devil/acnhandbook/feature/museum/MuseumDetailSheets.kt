@@ -455,18 +455,14 @@ internal fun CritterDetailSheet(
     scientificName: String?,
     hemisphere: Hemisphere,
     currentMonth: Int,
-    currentHour: Int?,
+    currentHour: Int,
     islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     isDonated: Boolean,
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val schedule = CritterSchedule.scheduleFor(critter, hemisphere)
-    val availableNow = if (currentHour == null) {
-        schedule.getOrNull(currentMonth - 1)?.isNotBlank() == true
-    } else {
-        CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
-    }
+    val availableNow = CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
     val kindLabel = when (critter.kind) {
         "fish" -> stringResource(R.string.museum_critter_kind_fish)
         "bug" -> stringResource(R.string.museum_critter_kind_bug)

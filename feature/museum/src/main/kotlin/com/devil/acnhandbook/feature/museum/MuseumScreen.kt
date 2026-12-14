@@ -551,18 +551,12 @@ fun MuseumScreen(
 
     selectedCritterId?.let { id ->
         state.allCritters.firstOrNull { it.id == id }?.let { critter ->
-            val detailMonth = state.filters.critterMonth ?: state.currentMonth
-            val detailHour: Int? = when {
-                state.filters.critterHour != null -> state.filters.critterHour
-                state.filters.critterMonth != null -> null
-                else -> state.currentHour
-            }
             CritterDetailSheet(
                 critter = critter,
                 scientificName = state.scientificNames.forCritter(critter.kind, critter.num),
                 hemisphere = state.progress.hemisphere,
-                currentMonth = detailMonth,
-                currentHour = detailHour,
+                currentMonth = state.currentMonth,
+                currentHour = state.currentHour,
                 islandOrdinance = state.islandOrdinance,
                 isDonated = critter.id in state.donatedCritterIds,
                 onToggleDonated = { onToggleCritterDonated(critter.id) },

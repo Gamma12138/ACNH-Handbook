@@ -23,6 +23,7 @@ import com.devil.acnhandbook.designsystem.AcnhSearchField
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
+import com.devil.acnhandbook.domain.islanders.IslandRatingInput
 import com.devil.acnhandbook.domain.islanders.ProgressFilter
 import com.devil.acnhandbook.domain.save.IslandersGroup
 import com.devil.acnhandbook.domain.save.TurnipPattern
@@ -70,12 +71,17 @@ internal fun IslandersScreen(
     onClearTurnipWeek: () -> Unit,
     onOpenSettings: () -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
+    onSaveIslandRating: (IslandRatingInput) -> Unit = {},
+    onToggleGuideTopic: (String) -> Unit = {},
+    onExpandGuideTopic: (String) -> Unit = {},
+    onToggleCritterDonated: (String) -> Unit = {},
     onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
     pendingVillagerId: String? = null,
     onConsumePendingVillager: () -> Unit = {},
     pendingOpenToday: Boolean = false,
     onConsumePendingOpenToday: () -> Unit = {},
     onOpenFavoriteSong: (String) -> Unit = {},
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit = { _, _, _ -> },
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
@@ -197,6 +203,13 @@ internal fun IslandersScreen(
                         onSelectTab(IslandersTab.Flows)
                         onSelectFlowMode(FlowGuideMode.Guide)
                     },
+                    onOpenEventsTab = {
+                        onSelectTab(IslandersTab.Events)
+                        onSelectEventsMode(EventsGuideMode.Festivals)
+                    },
+                    onOpenSettings = onOpenSettings,
+                    onOpenMuseumCritters = onOpenMuseumCritters,
+                    onToggleCritterDonated = onToggleCritterDonated,
                     onOpenOrdinancePicker = { showOrdinancePicker = true },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onSetTurnipSundayPrice = onSetTurnipSundayPrice,
@@ -230,7 +243,11 @@ internal fun IslandersScreen(
                     showPinnedControls = !compactHeight,
                     onSelectFlowMode = onSelectFlowMode,
                     onSetFriendshipMeterScore = onSetFriendshipMeterScore,
+                    onSaveIslandRating = onSaveIslandRating,
+                    onToggleGuideTopic = onToggleGuideTopic,
+                    onExpandGuideTopic = onExpandGuideTopic,
                     onSetIslandOrdinance = onSetIslandOrdinance,
+                    onOpenMuseumCritters = onOpenMuseumCritters,
                     pendingFocusGuideTopic = pendingFocusGuideTopic,
                     onConsumePendingFocusGuideTopic = { pendingFocusGuideTopic = null },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },

@@ -45,7 +45,7 @@
     <string name="settings_language_sub_en">英语（任天堂官方名称）</string>
     <string name="settings_dynamic_color">Material You 动态配色</string>
     <string name="settings_dynamic_color_miuix_summary">Miuix 风格固定使用 HyperOS 中性画布与品牌绿，仅在 Material Design 3 下生效</string>
-    <string name="settings_dynamic_color_md3_summary">提取当前系统壁纸色系，关闭后恢复默认动森绿主题</string>
+    <string name="settings_dynamic_color_md3_summary">提取壁纸色系，关闭后恢复默认动森绿主题</string>
     <string name="settings_design_style">应用界面风格</string>
     <string name="settings_style_active">当前使用</string>
     <string name="settings_style_reserved">预留风格</string>
@@ -118,6 +118,11 @@
     <string name="settings_about_snapshot_label">数据快照</string>
     <string name="settings_about_footer">已内置 %1$d 种生物、%2$d 件艺术品、%3$d 件化石、%4$d 张唱片、%5$d 位岛民与 %6$d 道料理食谱；全本地运行且零网络权限，你的进度仅保存在本机</string>
     <string name="settings_dismiss_feedback">关闭提示</string>
+    <string name="settings_feedback_undo">撤销</string>
+    <string name="settings_import_confirm_title">确认覆盖%1$s记录</string>
+    <string name="settings_import_confirm_summary">即将用备份中的 %2$d 条记录替换当前%1$s进度，导入后可立即点击撤销恢复</string>
+    <string name="settings_import_confirm_birthday_summary">即将将玩家生日替换为 %1$s，导入后可立即点击撤销恢复</string>
+    <string name="settings_import_confirm_action">确认覆盖</string>
 
     <string name="feedback_birthday_saved">已保存玩家生日：%1$s</string>
     <string name="feedback_birthday_cleared">已清除玩家生日记录</string>
@@ -135,6 +140,7 @@
     <string name="feedback_clipboard_empty">剪贴板中没有可导入的 JSON 内容</string>
     <string name="feedback_clipboard_import_fail">无法识别剪贴板中的%1$s JSON 内容</string>
     <string name="feedback_import_ok">已成功恢复%1$s记录</string>
+    <string name="feedback_import_undone">已撤销本次%1$s导入并恢复原记录</string>
 
     <string name="share_header">动森小手册进度概览 (%1$s)</string>
     <string name="share_museum">博物馆：%1$d / %2$d（生物 %3$d/%4$d · 艺术品 %5$d/%6$d · 化石 %7$d/%8$d）</string>

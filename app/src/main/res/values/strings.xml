@@ -118,6 +118,11 @@
     <string name="settings_about_snapshot_label">Data Snapshot</string>
     <string name="settings_about_footer">Includes %1$d critters, %2$d artworks, %3$d fossils, %4$d K.K. songs, %5$d villagers, and %6$d cooking recipes. Runs 100%% offline with zero network permissions; progress stays on your device.</string>
     <string name="settings_dismiss_feedback">Dismiss notice</string>
+    <string name="settings_feedback_undo">Undo</string>
+    <string name="settings_import_confirm_title">Overwrite %1$s records?</string>
+    <string name="settings_import_confirm_summary">This will replace your current %1$s progress with %2$d records from the backup. You can undo right after importing.</string>
+    <string name="settings_import_confirm_birthday_summary">This will replace your current player birthday with %1$s. You can undo right after importing.</string>
+    <string name="settings_import_confirm_action">Overwrite</string>
 
     <string name="feedback_birthday_saved">Saved player birthday: %1$s</string>
     <string name="feedback_birthday_cleared">Cleared player birthday</string>
@@ -135,6 +140,7 @@
     <string name="feedback_clipboard_empty">No JSON text found in clipboard</string>
     <string name="feedback_clipboard_import_fail">Unrecognized %1$s JSON in clipboard</string>
     <string name="feedback_import_ok">Restored %1$s progress</string>
+    <string name="feedback_import_undone">Undid %1$s import and restored previous progress</string>
 
     <string name="share_header">Island Field Notes Progress (%1$s)</string>
     <string name="share_museum">Museum: %1$d / %2$d (Critters %3$d/%4$d · Art %5$d/%6$d · Fossils %7$d/%8$d)</string>

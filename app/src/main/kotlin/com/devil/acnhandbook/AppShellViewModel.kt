@@ -102,6 +102,10 @@ sealed interface BackupFeedback {
         override val isError: Boolean = false
     }
 
+    data class ImportUndone(val module: BackupModule) : BackupFeedback {
+        override val isError: Boolean = false
+    }
+
     data class ImportFailure(val module: BackupModule, val fromClipboard: Boolean) : BackupFeedback {
         override val isError: Boolean = true
     }
@@ -146,6 +150,10 @@ fun BackupFeedback.resolveMessage(context: Context): String {
             R.string.feedback_import_ok,
             context.getString(module.labelRes),
         )
+        is BackupFeedback.ImportUndone -> context.getString(
+            R.string.feedback_import_undone,
+            context.getString(module.labelRes),
+        )
         is BackupFeedback.ImportFailure -> context.getString(
             if (fromClipboard) R.string.feedback_clipboard_import_fail else R.string.feedback_import_fail,
             context.getString(module.labelRes),
@@ -175,6 +183,19 @@ data class ArchiveSummaryUiState(
     val sourceCommit: String = "b4710f5",
 )
 
+data class PendingBackupImport(
+    val module: BackupModule,
+    val rawText: String,
+    val incomingRecordCount: Int,
+    val incomingBirthday: BirthdaySave? = null,
+    val fromClipboard: Boolean = false,
+)
+
+private data class UndoImportSnapshot(
+    val module: BackupModule,
+    val previousJson: String?,
+)
+
 @HiltViewModel
 class AppShellViewModel @Inject constructor(
     private val contentRepository: ContentDataSource,
@@ -183,6 +204,18 @@ class AppShellViewModel @Inject constructor(
     private val totals = MutableStateFlow(ContentTotals())
     private val _backupFeedback = MutableStateFlow<BackupFeedback?>(null)
     val backupFeedback: StateFlow<BackupFeedback?> = _backupFeedback.asStateFlow()
+    private val _pendingImport = MutableStateFlow<PendingBackupImport?>(null)
+    val pendingImport: StateFlow<PendingBackupImport?> = _pendingImport.asStateFlow()
+    private val _lastImportSnapshot = MutableStateFlow<UndoImportSnapshot?>(null)
+    val canUndoImport: StateFlow<Boolean> = _lastImportSnapshot
+        .combine(_backupFeedback) { snapshot, feedback ->
+            snapshot != null && feedback is BackupFeedback.ImportSuccess && feedback.module == snapshot.module
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false,
+        )
 
     val themeColorMode: StateFlow<ThemeColorMode> = progressRepository.themeColorMode.stateIn(
         scope = viewModelScope,
@@ -365,6 +398,204 @@ class AppShellViewModel @Inject constructor(
                 _backupFeedback.value = BackupFeedback.ExportFileFailure(module)
             }
         }
+    }
+
+    fun stageImportFromUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {
+        viewModelScope.launch {
+            try {
+                val readResult = withContext(Dispatchers.IO) {
+                    val stream = contentResolver.openInputStream(uri) ?: return@withContext ImportReadResult.ReadError
+                    stream.use { input ->
+                        val buffer = ByteArray(8 * 1024)
+                        val out = ByteArrayOutputStream()
+                        var total = 0
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            total += read
+                            if (total > MAX_IMPORT_BYTES) {
+                                return@withContext ImportReadResult.TooLarge
+                            }
+                            out.write(buffer, 0, read)
+                        }
+                        ImportReadResult.Success(out.toString(Charsets.UTF_8.name()))
+                    }
+                }
+                when (readResult) {
+                    ImportReadResult.TooLarge -> _backupFeedback.value = BackupFeedback.ImportTooLarge
+                    ImportReadResult.ReadError -> _backupFeedback.value = BackupFeedback.ImportReadFailed
+                    is ImportReadResult.Success -> _pendingImport.value = validatePendingImport(
+                        module = module,
+                        rawText = readResult.text,
+                        fromClipboard = false,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: SaveFormatException) {
+                _backupFeedback.value = BackupFeedback.SaveError(error)
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.ImportFailure(module, fromClipboard = false)
+            }
+        }
+    }
+
+    fun stageImportFromRawText(module: BackupModule, rawText: String?) {
+        if (rawText.isNullOrBlank()) {
+            _backupFeedback.value = BackupFeedback.ClipboardEmpty
+            return
+        }
+        viewModelScope.launch {
+            try {
+                _pendingImport.value = validatePendingImport(
+                    module = module,
+                    rawText = rawText,
+                    fromClipboard = true,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: SaveFormatException) {
+                _backupFeedback.value = BackupFeedback.SaveError(error)
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.ImportFailure(module, fromClipboard = true)
+            }
+        }
+    }
+
+    fun dismissPendingImport() {
+        _pendingImport.value = null
+    }
+
+    fun confirmPendingImport() {
+        val pending = _pendingImport.value ?: return
+        _pendingImport.value = null
+        viewModelScope.launch {
+            try {
+                val previousJson = snapshotCurrentModuleJson(pending.module)
+                applyImportedJson(pending.module, pending.rawText)
+                _lastImportSnapshot.value = UndoImportSnapshot(
+                    module = pending.module,
+                    previousJson = previousJson,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (error: SaveFormatException) {
+                _backupFeedback.value = BackupFeedback.SaveError(error)
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.ImportFailure(pending.module, fromClipboard = pending.fromClipboard)
+            }
+        }
+    }
+
+    fun undoLastImport() {
+        val snapshot = _lastImportSnapshot.value ?: return
+        _lastImportSnapshot.value = null
+        viewModelScope.launch {
+            try {
+                when (snapshot.module) {
+                    BackupModule.All -> snapshot.previousJson?.let { progressRepository.importFullBundle(it) }
+                    BackupModule.Museum -> snapshot.previousJson?.let { progressRepository.importMuseum(it) }
+                    BackupModule.Songs -> snapshot.previousJson?.let { progressRepository.importSongs(it) }
+                    BackupModule.Islanders -> snapshot.previousJson?.let { progressRepository.importIslanders(it) }
+                    BackupModule.Cooking -> snapshot.previousJson?.let { progressRepository.importCooking(it) }
+                    BackupModule.Birthday -> {
+                        val prev = snapshot.previousJson
+                        if (prev == null) {
+                            progressRepository.clearBirthday()
+                        } else {
+                            progressRepository.importBirthday(prev)
+                        }
+                    }
+                }
+                _backupFeedback.value = BackupFeedback.ImportUndone(snapshot.module)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                _backupFeedback.value = BackupFeedback.ImportFailure(snapshot.module, fromClipboard = false)
+            }
+        }
+    }
+
+    private suspend fun validatePendingImport(
+        module: BackupModule,
+        rawText: String,
+        fromClipboard: Boolean,
+    ): PendingBackupImport = when (module) {
+        BackupModule.All -> {
+            val bundle = progressRepository.parseFullBundleImport(rawText)
+            val count = bundle.museum.artworks.size +
+                bundle.museum.critters.size +
+                bundle.museum.fossils.size +
+                bundle.songs.owned.size +
+                bundle.islanders.metIds(IslandersGroup.Villagers).size +
+                bundle.islanders.photoIds(IslandersGroup.Villagers).size +
+                bundle.cooking.learned.size
+            PendingBackupImport(
+                module = module,
+                rawText = rawText,
+                incomingRecordCount = count,
+                incomingBirthday = bundle.birthday,
+                fromClipboard = fromClipboard,
+            )
+        }
+        BackupModule.Museum -> {
+            val save = progressRepository.parseMuseumImport(rawText)
+            PendingBackupImport(
+                module = module,
+                rawText = rawText,
+                incomingRecordCount = save.artworks.size + save.critters.size + save.fossils.size,
+                fromClipboard = fromClipboard,
+            )
+        }
+        BackupModule.Songs -> {
+            val save = progressRepository.parseSongsImport(rawText)
+            PendingBackupImport(
+                module = module,
+                rawText = rawText,
+                incomingRecordCount = save.owned.size,
+                fromClipboard = fromClipboard,
+            )
+        }
+        BackupModule.Islanders -> {
+            val save = progressRepository.parseIslandersImport(rawText)
+            val count = save.metIds(IslandersGroup.Villagers).size +
+                save.photoIds(IslandersGroup.Villagers).size +
+                save.residents.size
+            PendingBackupImport(
+                module = module,
+                rawText = rawText,
+                incomingRecordCount = count,
+                fromClipboard = fromClipboard,
+            )
+        }
+        BackupModule.Cooking -> {
+            val save = progressRepository.parseCookingImport(rawText)
+            PendingBackupImport(
+                module = module,
+                rawText = rawText,
+                incomingRecordCount = save.learned.size,
+                fromClipboard = fromClipboard,
+            )
+        }
+        BackupModule.Birthday -> {
+            val save = progressRepository.parseBirthdayImport(rawText)
+            PendingBackupImport(
+                module = module,
+                rawText = rawText,
+                incomingRecordCount = 1,
+                incomingBirthday = save,
+                fromClipboard = fromClipboard,
+            )
+        }
+    }
+
+    private suspend fun snapshotCurrentModuleJson(module: BackupModule): String? = when (module) {
+        BackupModule.All -> progressRepository.exportFullBundle()
+        BackupModule.Museum -> progressRepository.exportMuseum()
+        BackupModule.Songs -> progressRepository.exportSongs()
+        BackupModule.Islanders -> progressRepository.exportIslanders()
+        BackupModule.Cooking -> progressRepository.exportCooking()
+        BackupModule.Birthday -> progressRepository.exportBirthday()
     }
 
     fun importFromUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {

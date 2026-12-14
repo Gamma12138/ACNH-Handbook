@@ -127,6 +127,8 @@
     <string name="islanders_countdown_days">In %1$d days</string>
     <string name="islanders_urgent_header">Undonated Critters Now (%1$d)</string>
     <string name="islanders_urgent_leaving_tag">Leaving %1$d</string>
+    <string name="islanders_urgent_view_all">View All</string>
+    <string name="islanders_urgent_donate_cta">Donate</string>
     <string name="islanders_urgent_empty">Every critter active right now has been donated.</string>
     <string name="islanders_live_events_header">Live Seasonal Events</string>
     <string name="islanders_tag_festival_live">Live Now</string>
@@ -146,8 +148,13 @@
 
     <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
     <string name="islanders_turnip_clear_week">Clear Week</string>
+    <string name="islanders_turnip_clear_dialog_title">Clear this week\'s turnip prices?</string>
+    <string name="islanders_turnip_clear_dialog_summary">This clears Sunday\'s buy price, last week\'s pattern, and all Mon–Sat AM/PM entries.</string>
+    <string name="islanders_turnip_clear_dialog_confirm">Clear Week</string>
+    <string name="islanders_turnip_clear_dialog_cancel">Cancel</string>
     <string name="islanders_turnip_setup_title">This Week\'s Setup</string>
     <string name="islanders_turnip_sunday_label">Sunday Daisy Mae Buy Price (90–110)</string>
+    <string name="islanders_turnip_sunday_range_hint">Enter a Sunday buy price between 90 and 110 Bells</string>
     <string name="islanders_turnip_prev_pattern_label">Last Week\'s Pattern</string>
     <string name="islanders_turnip_pattern_unknown">Unknown</string>
     <string name="islanders_turnip_pattern_fluctuating">Fluctuating</string>
@@ -160,6 +167,7 @@
     <string name="islanders_turnip_chart_legend">Band: range · Dots: entered prices</string>
     <string name="islanders_turnip_grid_header">Mon–Sat AM/PM Prices</string>
     <string name="islanders_turnip_slot_entered">Entered</string>
+    <string name="islanders_turnip_slot_now">Now</string>
     <string name="islanders_turnip_slot_placeholder">Price</string>
     <string name="islanders_turnip_slot_am">%1$s AM</string>
     <string name="islanders_turnip_slot_pm">%1$s PM</string>

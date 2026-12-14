@@ -9,6 +9,8 @@ import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
 import com.devil.acnhandbook.domain.BirthdayCalculator
 import com.devil.acnhandbook.domain.islanders.ArchiveNpcScope
+import com.devil.acnhandbook.domain.islanders.IslandRatingCalculator
+import com.devil.acnhandbook.domain.islanders.IslandRatingInput
 import com.devil.acnhandbook.domain.islanders.IslandersFilters
 import com.devil.acnhandbook.domain.islanders.NpcFilterState
 import com.devil.acnhandbook.domain.islanders.NpcPhotoSources
@@ -111,6 +113,10 @@ data class IslandersViewOptions(
     val shoppingMonth: Int? = null,
     val shoppingType: String? = null,
     val birthdayBrowseMonth: Int? = null,
+    val expandedGuideTopics: Set<String> = setOf(
+        IslandGuideTopic.Ordinances.name,
+        IslandGuideTopic.Facilities.name,
+    ),
 )
 
 sealed interface IslandersUiState {
@@ -153,6 +159,7 @@ sealed interface IslandersUiState {
         val npcAccess: Map<String, NpcAccessEntry>,
         val eventGuide: EventGuide,
         val friendshipMeterScore: Int,
+        val islandRatingInput: IslandRatingInput = IslandRatingCalculator.presetThreeStar(),
         val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
         val fishDonated: Int = 0,
         val fishTotal: Int = 80,
@@ -232,19 +239,32 @@ class IslandersViewModel @Inject constructor(
         )
     }
 
+    private data class ViewPrefsSnapshot(
+        val options: IslandersViewOptions,
+        val friendshipScore: Int,
+        val islandRating: IslandRatingInput,
+        val clock: LocalDateTime,
+    )
+
     private val viewPrefs = combine(
         options,
         progressRepository.friendshipMeterScore,
+        progressRepository.islandRating,
         timeSource.hourTick,
-    ) { viewOptions, friendshipScore, clock ->
-        Triple(viewOptions, friendshipScore, clock)
+    ) { viewOptions, friendshipScore, islandRating, clock ->
+        ViewPrefsSnapshot(
+            options = viewOptions,
+            friendshipScore = friendshipScore,
+            islandRating = islandRating,
+            clock = clock,
+        )
     }
 
     val uiState: StateFlow<IslandersUiState> = combine(
         loadState,
         progressSnapshot,
         viewPrefs,
-    ) { catalogState, snapshot, (viewOptions, friendshipScore, clock) ->
+    ) { catalogState, snapshot, prefs ->
         when (catalogState) {
             is LoadState.Loading -> IslandersUiState.Loading
             is LoadState.Failed -> IslandersUiState.Error(catalogState.message)
@@ -256,9 +276,10 @@ class IslandersViewModel @Inject constructor(
                 donatedCritters = snapshot.donatedCritters,
                 turnipWeek = snapshot.turnipWeek,
                 islandOrdinance = snapshot.islandOrdinance,
-                options = viewOptions,
-                friendshipMeterScore = friendshipScore,
-                clock = clock,
+                options = prefs.options,
+                friendshipMeterScore = prefs.friendshipScore,
+                islandRatingInput = prefs.islandRating,
+                clock = prefs.clock,
             )
         }
     }.stateIn(
@@ -539,6 +560,37 @@ class IslandersViewModel @Inject constructor(
         }
     }
 
+    fun toggleCritterDonated(critterId: String) {
+        viewModelScope.launch {
+            progressRepository.updateMuseum { current ->
+                current.copy(critters = toggleId(current.critters, critterId))
+            }
+        }
+    }
+
+    fun saveIslandRating(input: IslandRatingInput) {
+        viewModelScope.launch {
+            progressRepository.saveIslandRating(input)
+        }
+    }
+
+    fun toggleGuideTopic(topicName: String) {
+        val current = options.value
+        val next = if (topicName in current.expandedGuideTopics) {
+            current.expandedGuideTopics - topicName
+        } else {
+            current.expandedGuideTopics + topicName
+        }
+        options.value = current.copy(expandedGuideTopics = next)
+    }
+
+    fun expandGuideTopic(topicName: String) {
+        val current = options.value
+        if (topicName !in current.expandedGuideTopics) {
+            options.value = current.copy(expandedGuideTopics = current.expandedGuideTopics + topicName)
+        }
+    }
+
     private fun updateVillagerFilters(transform: (VillagerFilterState) -> VillagerFilterState) {
         val current = options.value
         options.value = current.copy(villagerFilters = transform(current.villagerFilters))
@@ -568,6 +620,7 @@ class IslandersViewModel @Inject constructor(
         islandOrdinance: IslandOrdinance,
         options: IslandersViewOptions,
         friendshipMeterScore: Int,
+        islandRatingInput: IslandRatingInput,
         clock: LocalDateTime,
     ): IslandersUiState.Ready {
         val today = clock.toLocalDate()
@@ -663,6 +716,7 @@ class IslandersViewModel @Inject constructor(
             npcAccess = catalog.npcAccess,
             eventGuide = catalog.eventGuide,
             friendshipMeterScore = friendshipMeterScore,
+            islandRatingInput = islandRatingInput,
             islandOrdinance = islandOrdinance,
             fishDonated = fishDonated,
             fishTotal = fishCritters.size,

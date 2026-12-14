@@ -91,7 +91,11 @@ internal fun FlowsTabContent(
     showPinnedControls: Boolean,
     onSelectFlowMode: (FlowGuideMode) -> Unit,
     onSetFriendshipMeterScore: (Int) -> Unit,
+    onSaveIslandRating: (IslandRatingInput) -> Unit = {},
+    onToggleGuideTopic: (String) -> Unit = {},
+    onExpandGuideTopic: (String) -> Unit = {},
     onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit = { _, _, _ -> },
     pendingFocusGuideTopic: String? = null,
     onConsumePendingFocusGuideTopic: () -> Unit = {},
     onOpenVillagerDetail: (Villager) -> Unit,
@@ -108,21 +112,8 @@ internal fun FlowsTabContent(
         }
     }
     val isabelleNpc = activeNpcsByNameEn["isabelle"]
-    var expandedGuideTopics by rememberSaveable {
-        mutableStateOf(
-            setOf(
-                IslandGuideTopic.Ordinances.name,
-                IslandGuideTopic.Facilities.name,
-            ),
-        )
-    }
-    var ratingInput by rememberSaveable(stateSaver = IslandRatingInputSaver) {
-        mutableStateOf(
-            IslandRatingCalculator.presetThreeStar(
-                villagers = state.residentVillagers.size.coerceAtLeast(8),
-            ),
-        )
-    }
+    val expandedGuideTopics = state.options.expandedGuideTopics
+    val ratingInput = state.islandRatingInput
     val ratingResult = remember(ratingInput) {
         IslandRatingCalculator.evaluate(ratingInput)
     }
@@ -131,7 +122,7 @@ internal fun FlowsTabContent(
         if (state.options.flowMode != FlowGuideMode.Guide) return@LaunchedEffect
         val targetTopic = IslandGuideTopic.entries.firstOrNull { it.name == targetName }
         if (targetTopic != null) {
-            expandedGuideTopics = expandedGuideTopics + targetTopic.name
+            onExpandGuideTopic(targetTopic.name)
             val headerOffset = if (!showPinnedControls) 2 else 1
             listState.animateScrollToItem(headerOffset + targetTopic.ordinal)
         }
@@ -556,23 +547,17 @@ internal fun FlowsTabContent(
                         fishTotal = state.fishTotal,
                         bugDonated = state.bugDonated,
                         bugTotal = state.bugTotal,
-                        onRatingInputChange = { ratingInput = it },
-                        onToggleTopic = { topic ->
-                            val key = topic.name
-                            expandedGuideTopics = if (key in expandedGuideTopics) {
-                                expandedGuideTopics - key
-                            } else {
-                                expandedGuideTopics + key
-                            }
-                        },
+                        onRatingInputChange = onSaveIslandRating,
+                        onToggleTopic = { topic -> onToggleGuideTopic(topic.name) },
                         onExpandTopic = { topic ->
-                            expandedGuideTopics = expandedGuideTopics + topic.name
+                            onExpandGuideTopic(topic.name)
                             val headerOffset = if (!showPinnedControls) 2 else 1
                             scope.launch {
                                 listState.animateScrollToItem(headerOffset + topic.ordinal)
                             }
                         },
                         onSelectOrdinance = onSetIslandOrdinance,
+                        onOpenMuseumCritters = onOpenMuseumCritters,
                         onOpenNpcDetail = onOpenNpcDetail,
                     )
                 }

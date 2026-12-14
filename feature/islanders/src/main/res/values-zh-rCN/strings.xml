@@ -104,7 +104,7 @@
     <string name="islanders_today_pill_leaving">未捐 · 下月离开 %1$d 种</string>
     <string name="islanders_today_pill_events">活动 %1$d 项</string>
     <string name="islanders_turnip_entry_title">本周大头菜行情预测</string>
-    <string name="islanders_turnip_entry_empty">本周尚未录入报价 · 录入周日价与半日报价即可预测</string>
+    <string name="islanders_turnip_entry_empty">尚未录入 · 填入周日价与半日报价即可预测</string>
     <string name="islanders_turnip_entry_cta">前往试算 →</string>
     <string name="islanders_today_shops_title">商店营业状态</string>
     <string name="islanders_today_shops_cta">营业时间</string>
@@ -127,6 +127,8 @@
     <string name="islanders_countdown_days">%1$d 天后</string>
     <string name="islanders_urgent_header">此刻可抓的未捐生物 (%1$d)</string>
     <string name="islanders_urgent_leaving_tag">下月离开 %1$d</string>
+    <string name="islanders_urgent_view_all">查看全部</string>
+    <string name="islanders_urgent_donate_cta">捐赠</string>
     <string name="islanders_urgent_empty">当前时段可出现的生物均已捐赠完成</string>
     <string name="islanders_live_events_header">当季进行中活动</string>
     <string name="islanders_tag_festival_live">节日进行中</string>
@@ -146,8 +148,13 @@
 
     <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
     <string name="islanders_turnip_clear_week">清空本周</string>
+    <string name="islanders_turnip_clear_dialog_title">清空本周大头菜报价</string>
+    <string name="islanders_turnip_clear_dialog_summary">将清除本周周日买入价、上周走势与周一至周六全部半日报价记录</string>
+    <string name="islanders_turnip_clear_dialog_confirm">确认清空</string>
+    <string name="islanders_turnip_clear_dialog_cancel">取消</string>
     <string name="islanders_turnip_setup_title">本周基础设置</string>
     <string name="islanders_turnip_sunday_label">周日曹卖买入价 (90–110)</string>
+    <string name="islanders_turnip_sunday_range_hint">周日买入价范围为 90–110 铃钱</string>
     <string name="islanders_turnip_prev_pattern_label">上周价格走势</string>
     <string name="islanders_turnip_pattern_unknown">未知</string>
     <string name="islanders_turnip_pattern_fluctuating">波动型</string>
@@ -160,6 +167,7 @@
     <string name="islanders_turnip_chart_legend">阴影为预测区间 · 圆点为实际报价</string>
     <string name="islanders_turnip_grid_header">周一至周六上午/下午报价录入</string>
     <string name="islanders_turnip_slot_entered">已填</string>
+    <string name="islanders_turnip_slot_now">当前</string>
     <string name="islanders_turnip_slot_placeholder">报价</string>
     <string name="islanders_turnip_slot_am">%1$s上午</string>
     <string name="islanders_turnip_slot_pm">%1$s下午</string>

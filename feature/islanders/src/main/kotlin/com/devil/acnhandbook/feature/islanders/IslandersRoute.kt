@@ -17,6 +17,7 @@ fun IslandersRoute(
     pendingOpenToday: Boolean = false,
     onConsumePendingOpenToday: () -> Unit = {},
     onOpenFavoriteSong: (String) -> Unit = {},
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit = { _, _, _ -> },
     viewModel: IslandersViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -67,12 +68,17 @@ fun IslandersRoute(
                 onClearTurnipWeek = viewModel::clearTurnipWeek,
                 onOpenSettings = onOpenSettings,
                 onSetFriendshipMeterScore = viewModel::setFriendshipMeterScore,
+                onSaveIslandRating = viewModel::saveIslandRating,
+                onToggleGuideTopic = viewModel::toggleGuideTopic,
+                onExpandGuideTopic = viewModel::expandGuideTopic,
+                onToggleCritterDonated = viewModel::toggleCritterDonated,
                 onSetIslandOrdinance = viewModel::setIslandOrdinance,
                 pendingVillagerId = pendingVillagerId,
                 onConsumePendingVillager = onConsumePendingVillager,
                 pendingOpenToday = pendingOpenToday,
                 onConsumePendingOpenToday = onConsumePendingOpenToday,
                 onOpenFavoriteSong = onOpenFavoriteSong,
+                onOpenMuseumCritters = onOpenMuseumCritters,
             )
         }
     }

@@ -2,6 +2,7 @@ package com.devil.acnhandbook.feature.islanders
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -46,13 +49,17 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.AcnhAlertDialog
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhEmptyState
@@ -78,6 +85,8 @@ import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.IslandersSave
 import com.devil.acnhandbook.domain.save.TurnipPattern
 import com.devil.acnhandbook.model.IslandOrdinance
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
 import com.devil.acnhandbook.domain.turnip.TurnipForecastResult
 import com.devil.acnhandbook.domain.turnip.TurnipSlotForecast
@@ -91,6 +100,10 @@ internal fun TodayTabContent(
     onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
     onOpenIslandGuide: () -> Unit = {},
+    onOpenEventsTab: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit = { _, _, _ -> },
+    onToggleCritterDonated: (String) -> Unit = {},
     onOpenOrdinancePicker: () -> Unit = {},
     onOpenVillagerDetail: (Villager) -> Unit,
     onSetTurnipSundayPrice: (Int?) -> Unit,
@@ -116,6 +129,10 @@ internal fun TodayTabContent(
                 onSelectTodayMode = onSelectTodayMode,
                 onOpenVillagersTabForResidents = onOpenVillagersTabForResidents,
                 onOpenIslandGuide = onOpenIslandGuide,
+                onOpenEventsTab = onOpenEventsTab,
+                onOpenSettings = onOpenSettings,
+                onOpenMuseumCritters = onOpenMuseumCritters,
+                onToggleCritterDonated = onToggleCritterDonated,
                 onOpenOrdinancePicker = onOpenOrdinancePicker,
                 onOpenVillagerDetail = onOpenVillagerDetail,
                 onOpenTurnipCalculator = { onSelectTodayMode(TodaySubMode.Turnips) },
@@ -141,6 +158,10 @@ private fun TodayDashboardSubTab(
     onSelectTodayMode: (TodaySubMode) -> Unit,
     onOpenVillagersTabForResidents: () -> Unit,
     onOpenIslandGuide: () -> Unit,
+    onOpenEventsTab: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit,
+    onToggleCritterDonated: (String) -> Unit,
     onOpenOrdinancePicker: () -> Unit,
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenTurnipCalculator: () -> Unit,
@@ -417,7 +438,13 @@ private fun TodayDashboardSubTab(
             items(dashboard.birthdayHighlights.take(8), key = { it.id }) { item ->
                 BirthdayHighlightRowCard(
                     item = item,
-                    onClick = { item.villager?.let(onOpenVillagerDetail) },
+                    onClick = {
+                        val villager = item.villager
+                        when {
+                            villager != null -> onOpenVillagerDetail(villager)
+                            item.isPlayer -> onOpenSettings()
+                        }
+                    },
                 )
             }
         }
@@ -428,16 +455,41 @@ private fun TodayDashboardSubTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.islanders_urgent_header, dashboard.urgentCatchableNowCount),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (dashboard.urgentLeavingSoonCount > 0) {
-                    AcnhStatusTag(
-                        text = stringResource(R.string.islanders_urgent_leaving_tag, dashboard.urgentLeavingSoonCount),
-                        tone = AcnhTagTone.Caution,
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.islanders_urgent_header, dashboard.urgentCatchableNowCount),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                    if (dashboard.urgentLeavingSoonCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(role = Role.Button) {
+                                    onOpenMuseumCritters(null, true, true)
+                                },
+                        ) {
+                            AcnhStatusTag(
+                                text = stringResource(R.string.islanders_urgent_leaving_tag, dashboard.urgentLeavingSoonCount),
+                                tone = AcnhTagTone.Caution,
+                            )
+                        }
+                    }
+                }
+                if (dashboard.urgentCritters.isNotEmpty()) {
+                    AcnhTextButton(
+                        onClick = {
+                            onOpenMuseumCritters(null, false, true)
+                        },
+                    ) {
+                        Text(stringResource(R.string.islanders_urgent_view_all))
+                    }
                 }
             }
         }
@@ -457,20 +509,34 @@ private fun TodayDashboardSubTab(
             }
         } else {
             items(dashboard.urgentCritters.take(12), key = { it.critter.id }) { item ->
-                UrgentCritterCard(item = item)
+                UrgentCritterCard(
+                    item = item,
+                    onClick = { onOpenMuseumCritters(item.kind, item.leavingSoon, true) },
+                    onDonate = { onToggleCritterDonated(item.critter.id) },
+                )
             }
         }
 
         if (dashboard.liveFestivals.isNotEmpty() || dashboard.liveShoppingEvents.isNotEmpty()) {
             item(key = "live_events_header") {
-                Text(
-                    text = stringResource(R.string.islanders_live_events_header),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.islanders_live_events_header),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    AcnhTextButton(onClick = onOpenEventsTab) {
+                        Text(stringResource(R.string.islanders_urgent_view_all))
+                    }
+                }
             }
             items(dashboard.liveFestivals, key = { "live_fest_${it.id}" }) { festival ->
                 AcnhCard(
+                    onClick = onOpenEventsTab,
                     cornerRadius = 16.dp,
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f),
                 ) {
@@ -489,6 +555,7 @@ private fun TodayDashboardSubTab(
                                 text = festival.name,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
                             )
                             AcnhStatusTag(
                                 text = stringResource(R.string.islanders_tag_festival_live),
@@ -506,7 +573,10 @@ private fun TodayDashboardSubTab(
                 }
             }
             items(dashboard.liveShoppingEvents, key = { "live_shop_${it.id}" }) { event ->
-                AcnhCard(cornerRadius = 16.dp) {
+                AcnhCard(
+                    onClick = onOpenEventsTab,
+                    cornerRadius = 16.dp,
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -826,7 +896,7 @@ private fun BirthdayHighlightRowCard(
         else -> stringResource(R.string.islanders_countdown_days, item.daysUntil)
     }
     AcnhCard(
-        onClick = if (item.villager != null) onClick else null,
+        onClick = if (item.villager != null || item.isPlayer) onClick else null,
         cornerRadius = 16.dp,
         containerColor = if (item.daysUntil == 0) {
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
@@ -886,14 +956,21 @@ private fun BirthdayHighlightRowCard(
 }
 
 @Composable
-private fun UrgentCritterCard(item: UrgentCritterItem) {
+private fun UrgentCritterCard(
+    item: UrgentCritterItem,
+    onClick: () -> Unit,
+    onDonate: () -> Unit,
+) {
     val critter = item.critter
-    AcnhCard(cornerRadius = 16.dp) {
+    AcnhCard(
+        onClick = onClick,
+        cornerRadius = 16.dp,
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
@@ -950,6 +1027,19 @@ private fun UrgentCritterCard(item: UrgentCritterItem) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            AcnhFilterChip(
+                selected = false,
+                onClick = onDonate,
+                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.heightIn(min = 40.dp),
+                label = {
+                    Text(
+                        text = stringResource(R.string.islanders_urgent_donate_cta),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                },
+            )
         }
     }
 }
@@ -966,10 +1056,19 @@ private fun TurnipForecastSubTab(
 ) {
     val week = state.turnipWeek
     val forecast = state.turnipForecast
+    val focusManager = LocalFocusManager.current
+    var showClearConfirm by rememberSaveable { mutableStateOf(false) }
     var sundayDraft by rememberSaveable {
         mutableStateOf(week.sundayBuyPrice?.toString().orEmpty())
     }
     var sundayFocused by remember { mutableStateOf(false) }
+    val hasAnyTurnipData = week.sundayBuyPrice != null ||
+        week.previousPattern != null ||
+        week.prices.any { it != null } ||
+        sundayDraft.isNotEmpty()
+    val currentSlotIndex = remember(state.today, state.currentHour) {
+        currentTurnipSlotIndex(state.today, state.currentHour)
+    }
     LaunchedEffect(week.sundayBuyPrice, sundayFocused) {
         if (!sundayFocused) {
             val normalized = week.sundayBuyPrice?.toString().orEmpty()
@@ -1001,14 +1100,15 @@ private fun TurnipForecastSubTab(
         item(key = "turnip_hero") {
             TurnipSummaryCard(
                 forecast = forecast,
-                onClearWeek = {
-                    sundayDraft = ""
-                    onClearTurnipWeek()
-                },
+                canClearWeek = hasAnyTurnipData,
+                onClearWeek = { showClearConfirm = true },
             )
         }
 
         item(key = "turnip_setup") {
+            val parsedSunday = sundayDraft.toIntOrNull()
+            val showSundayRangeHint = sundayDraft.isNotEmpty() &&
+                (parsedSunday == null || parsedSunday !in 90..110)
             AcnhCard(cornerRadius = 16.dp) {
                 Column(
                     modifier = Modifier
@@ -1026,16 +1126,33 @@ private fun TurnipForecastSubTab(
                         onValueChange = { raw ->
                             val digits = raw.filter { it.isDigit() }.take(3)
                             sundayDraft = digits
-                            onSetTurnipSundayPrice(digits.toIntOrNull())
+                            val parsed = digits.toIntOrNull()
+                            when {
+                                digits.isEmpty() -> onSetTurnipSundayPrice(null)
+                                parsed != null && parsed in 90..110 -> onSetTurnipSundayPrice(parsed)
+                            }
                         },
                         label = stringResource(R.string.islanders_turnip_sunday_label),
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Next,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag(AcnhTestTags.TURNIP_SUNDAY_INPUT)
                             .onFocusChanged { sundayFocused = it.isFocused },
                     )
+                    if (showSundayRangeHint) {
+                        Text(
+                            text = stringResource(R.string.islanders_turnip_sunday_range_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     Text(
                         text = stringResource(R.string.islanders_turnip_prev_pattern_label),
                         style = MaterialTheme.typography.labelLarge,
@@ -1068,7 +1185,10 @@ private fun TurnipForecastSubTab(
 
         if (forecast.isConsistent) {
             item(key = "turnip_chart") {
-                TurnipRangeChartCard(forecasts = forecast.slotForecasts)
+                TurnipRangeChartCard(
+                    forecasts = forecast.slotForecasts,
+                    referenceBuyPrice = week.sundayBuyPrice ?: 100,
+                )
             }
         }
 
@@ -1089,12 +1209,16 @@ private fun TurnipForecastSubTab(
                 TurnipHalfDaySlotField(
                     slotForecast = forecast.slotForecasts[amSlot],
                     observed = week.prices.getOrNull(amSlot),
+                    isCurrentSlot = amSlot == currentSlotIndex,
+                    isLastSlot = false,
                     onValueChange = { onSetTurnipHalfDayPrice(amSlot, it) },
                     modifier = Modifier.weight(1f),
                 )
                 TurnipHalfDaySlotField(
                     slotForecast = forecast.slotForecasts[pmSlot],
                     observed = week.prices.getOrNull(pmSlot),
+                    isCurrentSlot = pmSlot == currentSlotIndex,
+                    isLastSlot = pmSlot == 11,
                     onValueChange = { onSetTurnipHalfDayPrice(pmSlot, it) },
                     modifier = Modifier.weight(1f),
                 )
@@ -1105,11 +1229,42 @@ private fun TurnipForecastSubTab(
             Spacer(Modifier.height(16.dp))
         }
     }
+
+    if (showClearConfirm) {
+        AcnhAlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = stringResource(R.string.islanders_turnip_clear_dialog_title),
+            summary = stringResource(R.string.islanders_turnip_clear_dialog_summary),
+            confirmLabel = stringResource(R.string.islanders_turnip_clear_dialog_confirm),
+            onConfirm = {
+                showClearConfirm = false
+                focusManager.clearFocus(force = true)
+                sundayDraft = ""
+                onClearTurnipWeek()
+            },
+            dismissLabel = stringResource(R.string.islanders_turnip_clear_dialog_cancel),
+            isDestructive = true,
+        )
+    }
+}
+
+private fun currentTurnipSlotIndex(today: LocalDate, currentHour: Int): Int? {
+    val dayIndex = when (today.dayOfWeek) {
+        DayOfWeek.MONDAY -> 0
+        DayOfWeek.TUESDAY -> 1
+        DayOfWeek.WEDNESDAY -> 2
+        DayOfWeek.THURSDAY -> 3
+        DayOfWeek.FRIDAY -> 4
+        DayOfWeek.SATURDAY -> 5
+        DayOfWeek.SUNDAY -> return null
+    }
+    return dayIndex * 2 + if (currentHour < 12) 0 else 1
 }
 
 @Composable
 private fun TurnipSummaryCard(
     forecast: TurnipForecastResult,
+    canClearWeek: Boolean,
     onClearWeek: () -> Unit,
 ) {
     AcnhHeroSurface { palette ->
@@ -1124,11 +1279,13 @@ private fun TurnipSummaryCard(
                     palette = palette,
                     showAccentDot = true,
                 )
-                TextButton(
-                    onClick = onClearWeek,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                ) {
-                    Text(stringResource(R.string.islanders_turnip_clear_week), color = palette.content)
+                if (canClearWeek) {
+                    TextButton(
+                        onClick = onClearWeek,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                    ) {
+                        Text(stringResource(R.string.islanders_turnip_clear_week), color = palette.content)
+                    }
                 }
             }
             Text(
@@ -1190,10 +1347,13 @@ private fun TurnipSummaryCard(
 }
 
 @Composable
-private fun TurnipRangeChartCard(forecasts: List<TurnipSlotForecast>) {
+private fun TurnipRangeChartCard(
+    forecasts: List<TurnipSlotForecast>,
+    referenceBuyPrice: Int,
+) {
     val primary = MaterialTheme.colorScheme.primary
     val bandColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
 
     AcnhCard(cornerRadius = 16.dp) {
         Column(
@@ -1231,8 +1391,8 @@ private fun TurnipRangeChartCard(forecasts: List<TurnipSlotForecast>) {
                 val stepX = size.width / (forecasts.size - 1)
                 fun yFor(price: Int): Float = size.height * (1f - (price / maxY).coerceIn(0f, 1f))
 
-                // 100-bell reference line
-                val buyRefY = yFor(100)
+                // Sunday buy-price reference line (falls back to 100 Bells when unset)
+                val buyRefY = yFor(referenceBuyPrice)
                 drawLine(
                     color = gridColor,
                     start = Offset(0f, buyRefY),
@@ -1308,9 +1468,12 @@ private fun TurnipRangeChartCard(forecasts: List<TurnipSlotForecast>) {
 private fun TurnipHalfDaySlotField(
     slotForecast: TurnipSlotForecast,
     observed: Int?,
+    isCurrentSlot: Boolean,
+    isLastSlot: Boolean,
     onValueChange: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focusManager = LocalFocusManager.current
     var draft by rememberSaveable(slotForecast.slotIndex) {
         mutableStateOf(observed?.toString().orEmpty())
     }
@@ -1327,6 +1490,11 @@ private fun TurnipHalfDaySlotField(
     AcnhCard(
         modifier = modifier,
         cornerRadius = 12.dp,
+        border = if (isCurrentSlot) {
+            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
     ) {
         Column(
             modifier = Modifier.padding(10.dp),
@@ -1337,11 +1505,27 @@ private fun TurnipHalfDaySlotField(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = formatTurnipSlotLabel(slotForecast),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = formatTurnipSlotLabel(slotForecast),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isCurrentSlot) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                    if (isCurrentSlot) {
+                        AcnhStatusTag(
+                            text = stringResource(R.string.islanders_turnip_slot_now),
+                            tone = AcnhTagTone.Positive,
+                        )
+                    }
+                }
                 val hint = if (observed != null) {
                     stringResource(R.string.islanders_turnip_slot_entered)
                 } else if (slotForecast.maxPrice > 0) {
@@ -1364,7 +1548,14 @@ private fun TurnipHalfDaySlotField(
                 },
                 placeholder = stringResource(R.string.islanders_turnip_slot_placeholder),
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = if (isLastSlot) ImeAction.Done else ImeAction.Next,
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                    onDone = { focusManager.clearFocus() },
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(AcnhTestTags.turnipSlotInput(slotForecast.slotIndex))

@@ -118,6 +118,11 @@
     <string name="settings_about_snapshot_label">資料快照</string>
     <string name="settings_about_footer">內建 %1$d 種生物、%2$d 件藝術品、%3$d 件化石、%4$d 張唱片、%5$d 位島民與 %6$d 道料理食譜；全離線運作且零網路權限，進度僅儲存在本機</string>
     <string name="settings_dismiss_feedback">關閉提示</string>
+    <string name="settings_feedback_undo">復原</string>
+    <string name="settings_import_confirm_title">確認覆蓋%1$s記錄</string>
+    <string name="settings_import_confirm_summary">即將以備份中的 %2$d 筆記錄取代目前%1$s進度，匯入後可立即點擊復原</string>
+    <string name="settings_import_confirm_birthday_summary">即將將玩家生日取代為 %1$s，匯入後可立即點擊復原</string>
+    <string name="settings_import_confirm_action">確認覆蓋</string>
 
     <string name="feedback_birthday_saved">已儲存玩家生日：%1$s</string>
     <string name="feedback_birthday_cleared">已清除玩家生日記錄</string>
@@ -135,6 +140,7 @@
     <string name="feedback_clipboard_empty">剪貼簿中沒有可匯入的 JSON 內容</string>
     <string name="feedback_clipboard_import_fail">無法辨識剪貼簿中的%1$s JSON 內容</string>
     <string name="feedback_import_ok">已成功還原%1$s記錄</string>
+    <string name="feedback_import_undone">已復原本次%1$s匯入並還原原有記錄</string>
 
     <string name="share_header">動森小手冊進度概覽 (%1$s)</string>
     <string name="share_museum">博物館：%1$d / %2$d（生物 %3$d/%4$d · 藝術品 %5$d/%6$d · 化石 %7$d/%8$d）</string>

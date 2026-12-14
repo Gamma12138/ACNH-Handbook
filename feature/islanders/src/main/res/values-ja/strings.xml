@@ -127,6 +127,8 @@
     <string name="islanders_countdown_days">あと %1$d 日</string>
     <string name="islanders_urgent_header">今つかまえられる未寄贈 (%1$d)</string>
     <string name="islanders_urgent_leaving_tag">今月終了 %1$d</string>
+    <string name="islanders_urgent_view_all">すべて表示</string>
+    <string name="islanders_urgent_donate_cta">寄贈</string>
     <string name="islanders_urgent_empty">今の時間帯に出現する生き物はすべて寄贈済みです</string>
     <string name="islanders_live_events_header">開催中の季節イベント</string>
     <string name="islanders_tag_festival_live">開催中</string>
@@ -146,8 +148,13 @@
 
     <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
     <string name="islanders_turnip_clear_week">今週をクリア</string>
+    <string name="islanders_turnip_clear_dialog_title">今週のカブ価をクリアしますか？</string>
+    <string name="islanders_turnip_clear_dialog_summary">日曜の買値・先週のパターン・月〜土の入力値をすべて消去します</string>
+    <string name="islanders_turnip_clear_dialog_confirm">クリア</string>
+    <string name="islanders_turnip_clear_dialog_cancel">キャンセル</string>
     <string name="islanders_turnip_setup_title">今週の基本設定</string>
     <string name="islanders_turnip_sunday_label">日曜日の買値 (90〜110)</string>
+    <string name="islanders_turnip_sunday_range_hint">日曜の買値は 90〜110 ベルの範囲で入力してください</string>
     <string name="islanders_turnip_prev_pattern_label">先週のカブ価パターン</string>
     <string name="islanders_turnip_pattern_unknown">不明</string>
     <string name="islanders_turnip_pattern_fluctuating">波型</string>
@@ -160,6 +167,7 @@
     <string name="islanders_turnip_chart_legend">帯：予測範囲 · 点：入力したカブ価</string>
     <string name="islanders_turnip_grid_header">月〜土 午前/午後 カブ価入力</string>
     <string name="islanders_turnip_slot_entered">入力済</string>
+    <string name="islanders_turnip_slot_now">現在</string>
     <string name="islanders_turnip_slot_placeholder">カブ価</string>
     <string name="islanders_turnip_slot_am">%1$s 午前</string>
     <string name="islanders_turnip_slot_pm">%1$s 午後</string>

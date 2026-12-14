@@ -74,6 +74,7 @@ internal fun LazyListScope.islandGuideItems(
     onToggleTopic: (IslandGuideTopic) -> Unit,
     onExpandTopic: (IslandGuideTopic) -> Unit,
     onSelectOrdinance: (IslandOrdinance) -> Unit,
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit = { _, _, _ -> },
     onOpenNpcDetail: (Npc) -> Unit,
 ) {
     item(key = "ig_hero") {
@@ -217,6 +218,7 @@ internal fun LazyListScope.islandGuideItems(
                 fishTotal = fishTotal,
                 bugDonated = bugDonated,
                 bugTotal = bugTotal,
+                onOpenMuseumCritters = onOpenMuseumCritters,
             )
         }
     }

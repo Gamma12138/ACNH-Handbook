@@ -53,6 +53,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,8 +71,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -84,6 +87,7 @@ import com.devil.acnhandbook.designsystem.AcnhHemisphereGlobeIcon
 import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
+import com.devil.acnhandbook.designsystem.AcnhOrdinancePickerSheet
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhProgressBar
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
@@ -113,6 +117,7 @@ import com.devil.acnhandbook.model.ThemeColorMode
 import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -124,6 +129,8 @@ fun SettingsScreen(
     islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     summary: ArchiveSummaryUiState,
     feedback: BackupFeedback?,
+    pendingImport: PendingBackupImport? = null,
+    canUndoImport: Boolean = false,
     onSelectThemeColorMode: (ThemeColorMode) -> Unit,
     onSelectAppDesignStyle: (AppDesignStyle) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
@@ -139,6 +146,9 @@ fun SettingsScreen(
     onImportFromUri: (BackupModule, Uri, ContentResolver) -> Unit,
     onExportToClipboard: (BackupModule, (String) -> Unit) -> Unit,
     onImportFromRawText: (BackupModule, String?) -> Unit,
+    onConfirmPendingImport: () -> Unit = {},
+    onDismissPendingImport: () -> Unit = {},
+    onUndoLastImport: () -> Unit = {},
     onBuildShareText: () -> String,
     onResetAllData: () -> Unit,
     listState: LazyListState = rememberLazyListState(),
@@ -865,6 +875,13 @@ fun SettingsScreen(
         }
 
             val motionScheme = MaterialTheme.motionScheme
+            LaunchedEffect(feedback) {
+                val fb = feedback ?: return@LaunchedEffect
+                if (!fb.isError) {
+                    delay(4_500L)
+                    onDismissFeedback()
+                }
+            }
             AnimatedVisibility(
                 visible = feedback != null,
                 enter = fadeIn(motionScheme.defaultEffectsSpec()) +
@@ -880,7 +897,8 @@ fun SettingsScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .testTag(AcnhTestTags.SETTINGS_SNACKBAR),
+                            .testTag(AcnhTestTags.SETTINGS_SNACKBAR)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                         shape = acnhRoundedShape(16.dp),
                         shadowElevation = 6.dp,
                         color = if (fb.isError) {
@@ -907,6 +925,14 @@ fun SettingsScreen(
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.weight(1f),
                             )
+                            if (canUndoImport && fb is BackupFeedback.ImportSuccess) {
+                                AcnhTextButton(onClick = onUndoLastImport) {
+                                    Text(
+                                        text = stringResource(R.string.settings_feedback_undo),
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+                            }
                             AcnhIconButton(onClick = onDismissFeedback) {
                                 Icon(
                                     imageVector = Icons.Filled.Close,
@@ -937,9 +963,8 @@ fun SettingsScreen(
     }
 
     if (showOrdinanceSheet) {
-        OrdinancePickerSheet(
+        AcnhOrdinancePickerSheet(
             selectedOrdinance = islandOrdinance,
-            onDismiss = { showOrdinanceSheet = false },
             onSelect = { ordinance ->
                 showOrdinanceSheet = false
                 if (islandOrdinance != ordinance) {
@@ -947,6 +972,36 @@ fun SettingsScreen(
                     onSelectIslandOrdinance(ordinance)
                 }
             },
+            onDismiss = { showOrdinanceSheet = false },
+        )
+    }
+
+    pendingImport?.let { pending ->
+        val moduleName = stringResource(pending.module.labelRes)
+        val confirmSummary = if (pending.module == BackupModule.Birthday && pending.incomingBirthday != null) {
+            stringResource(
+                R.string.settings_import_confirm_birthday_summary,
+                BirthdayCalculator.formatMonthDay(
+                    pending.incomingBirthday.month,
+                    pending.incomingBirthday.day,
+                    activeLocale,
+                ),
+            )
+        } else {
+            stringResource(
+                R.string.settings_import_confirm_summary,
+                moduleName,
+                pending.incomingRecordCount,
+            )
+        }
+        AcnhAlertDialog(
+            onDismissRequest = onDismissPendingImport,
+            title = stringResource(R.string.settings_import_confirm_title, moduleName),
+            summary = confirmSummary,
+            confirmLabel = stringResource(R.string.settings_import_confirm_action),
+            onConfirm = onConfirmPendingImport,
+            dismissLabel = stringResource(R.string.settings_dialog_cancel),
+            isDestructive = true,
         )
     }
 
@@ -1396,51 +1451,6 @@ private fun LanguagePickerSheet(
                         selected = selectedLanguage == lang,
                         onClick = { onSelect(lang) },
                         modifier = Modifier.testTag(AcnhTestTags.settingsLanguageOption(lang.wire)),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun OrdinancePickerSheet(
-    selectedOrdinance: IslandOrdinance,
-    onDismiss: () -> Unit,
-    onSelect: (IslandOrdinance) -> Unit,
-) {
-    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_ordinance),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.settings_ordinance_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                IslandOrdinance.entries.forEach { ordinance ->
-                    UiStyleOptionRow(
-                        displayName = stringResource(ordinance.labelRes()),
-                        summary = stringResource(ordinance.summaryRes()),
-                        badgeText = null,
-                        selected = selectedOrdinance == ordinance,
-                        onClick = { onSelect(ordinance) },
-                        modifier = Modifier.testTag(AcnhTestTags.settingsOrdinanceOption(ordinance.wire)),
                     )
                 }
             }

@@ -1,6 +1,7 @@
 package com.devil.acnhandbook
 
 import androidx.activity.BackEventCompat
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -75,6 +76,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.feature.cooking.CookingRoute
 import com.devil.acnhandbook.feature.flowers.FlowersRoute
@@ -115,6 +117,8 @@ fun AcnhHandbookApp(
     val adaptiveLayout = rememberAcnhAdaptiveLayout()
     val archiveSummary by shellViewModel.archiveSummary.collectAsStateWithLifecycle()
     val backupFeedback by shellViewModel.backupFeedback.collectAsStateWithLifecycle()
+    val pendingImport by shellViewModel.pendingImport.collectAsStateWithLifecycle()
+    val canUndoImport by shellViewModel.canUndoImport.collectAsStateWithLifecycle()
     val themeColorMode by shellViewModel.themeColorMode.collectAsStateWithLifecycle()
     val appDesignStyle by shellViewModel.appDesignStyle.collectAsStateWithLifecycle()
     val dynamicColor by shellViewModel.dynamicColor.collectAsStateWithLifecycle()
@@ -127,6 +131,8 @@ fun AcnhHandbookApp(
     var pendingVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingSongQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingOpenToday by rememberSaveable { mutableStateOf(false) }
+    var pendingMuseumJump by rememberSaveable { mutableStateOf<String?>(null) }
+    var returnDestinationAfterCrossLink by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(initialOpenToday) {
         if (initialOpenToday) {
@@ -148,6 +154,7 @@ fun AcnhHandbookApp(
 
     LaunchedEffect(showSettingsPage) {
         if (showSettingsPage) {
+            settingsListState.scrollToItem(0)
             predictiveBackProgress.snapTo(0f)
             settingsReveal.animateTo(
                 targetValue = 1f,
@@ -159,6 +166,22 @@ fun AcnhHandbookApp(
                 animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
             )
             predictiveBackProgress.snapTo(0f)
+        }
+    }
+
+    val returnTargetDestination = remember(returnDestinationAfterCrossLink) {
+        AcnhDestination.entries.firstOrNull { it.route == returnDestinationAfterCrossLink }
+    }
+    BackHandler(
+        enabled = returnTargetDestination != null &&
+            returnTargetDestination != current &&
+            !showSettingsPage &&
+            !showHelpSheet,
+    ) {
+        val target = returnTargetDestination
+        returnDestinationAfterCrossLink = null
+        if (target != null) {
+            navController.navigateToTopLevel(target)
         }
     }
 
@@ -193,7 +216,7 @@ fun AcnhHandbookApp(
         TopAppBarDefaults.TopAppBarExpandedHeight
     }
 
-    val isMiuix = appDesignStyle == AppDesignStyle.Miuix
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     val navHostContent = remember(navController, openSettings) {
         movableContentOf {
             NavHost(
@@ -203,7 +226,12 @@ fun AcnhHandbookApp(
                 exitTransition = { fadeOut(animationSpec = tween(60)) },
             ) {
                 composable(AcnhDestination.Flowers.route) { FlowersRoute() }
-                composable(AcnhDestination.Museum.route) { MuseumRoute() }
+                composable(AcnhDestination.Museum.route) {
+                    MuseumRoute(
+                        pendingCritterJump = pendingMuseumJump,
+                        onConsumePendingCritterJump = { pendingMuseumJump = null },
+                    )
+                }
                 composable(AcnhDestination.Islanders.route) {
                     IslandersRoute(
                         onOpenSettings = openSettings,
@@ -213,7 +241,13 @@ fun AcnhHandbookApp(
                         onConsumePendingOpenToday = { pendingOpenToday = false },
                         onOpenFavoriteSong = { songQuery ->
                             pendingSongQuery = songQuery
+                            returnDestinationAfterCrossLink = AcnhDestination.Islanders.route
                             navController.navigateToTopLevel(AcnhDestination.Songs)
+                        },
+                        onOpenMuseumCritters = { kindWire, leavingSoonOnly, missingOnly ->
+                            pendingMuseumJump = "${kindWire.orEmpty()}|${if (leavingSoonOnly) 1 else 0}|${if (missingOnly) 1 else 0}"
+                            returnDestinationAfterCrossLink = AcnhDestination.Islanders.route
+                            navController.navigateToTopLevel(AcnhDestination.Museum)
                         },
                     )
                 }
@@ -223,6 +257,7 @@ fun AcnhHandbookApp(
                         onConsumePendingSongQuery = { pendingSongQuery = null },
                         onNavigateToVillager = { villagerId ->
                             pendingVillagerId = villagerId
+                            returnDestinationAfterCrossLink = AcnhDestination.Songs.route
                             navController.navigateToTopLevel(AcnhDestination.Islanders)
                         },
                     )
@@ -281,6 +316,7 @@ fun AcnhHandbookApp(
                                     val isSelected = current == destination
                                     val onSelectDest = {
                                         if (!isSelected) {
+                                            returnDestinationAfterCrossLink = null
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             navController.navigateToTopLevel(destination)
                                         }
@@ -333,6 +369,7 @@ fun AcnhHandbookApp(
                                 val isSelected = current == destination
                                 val onSelectDest = {
                                     if (!isSelected) {
+                                        returnDestinationAfterCrossLink = null
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         navController.navigateToTopLevel(destination)
                                     }
@@ -424,6 +461,7 @@ fun AcnhHandbookApp(
                                         selected = current == destination,
                                         onClick = {
                                             if (current != destination) {
+                                                returnDestinationAfterCrossLink = null
                                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                                 navController.navigateToTopLevel(destination)
                                             }
@@ -455,10 +493,12 @@ fun AcnhHandbookApp(
                         layoutType = adaptiveLayout.navigationSuiteType,
                         navigationSuiteItems = {
                             AcnhDestination.entries.forEach { destination ->
+                                val showRailLabel = !adaptiveLayout.isCompactHeight
                                 item(
                                     selected = current == destination,
                                     onClick = {
                                         if (current != destination) {
+                                            returnDestinationAfterCrossLink = null
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             navController.navigateToTopLevel(destination)
                                         }
@@ -467,10 +507,18 @@ fun AcnhHandbookApp(
                                     icon = {
                                         Icon(
                                             imageVector = destination.icon,
-                                            contentDescription = null,
+                                            contentDescription = if (showRailLabel) {
+                                                null
+                                            } else {
+                                                stringResource(destination.labelRes)
+                                            },
                                         )
                                     },
-                                    label = { Text(stringResource(destination.labelRes)) },
+                                    label = if (showRailLabel) {
+                                        { Text(stringResource(destination.labelRes)) }
+                                    } else {
+                                        null
+                                    },
                                 )
                             }
                         },
@@ -565,6 +613,8 @@ fun AcnhHandbookApp(
                             islandOrdinance = islandOrdinance,
                             summary = archiveSummary,
                             feedback = backupFeedback,
+                            pendingImport = pendingImport,
+                            canUndoImport = canUndoImport,
                             onSelectThemeColorMode = shellViewModel::setThemeColorMode,
                             onSelectAppDesignStyle = shellViewModel::setAppDesignStyle,
                             onToggleDynamicColor = shellViewModel::setDynamicColor,
@@ -580,9 +630,12 @@ fun AcnhHandbookApp(
                             onNotifyClipboardUnavailable = shellViewModel::notifyClipboardUnavailable,
                             onDismissFeedback = shellViewModel::clearBackupFeedback,
                             onExportToUri = shellViewModel::exportToUri,
-                            onImportFromUri = shellViewModel::importFromUri,
+                            onImportFromUri = shellViewModel::stageImportFromUri,
                             onExportToClipboard = shellViewModel::exportToClipboard,
-                            onImportFromRawText = shellViewModel::importFromRawText,
+                            onImportFromRawText = shellViewModel::stageImportFromRawText,
+                            onConfirmPendingImport = shellViewModel::confirmPendingImport,
+                            onDismissPendingImport = shellViewModel::dismissPendingImport,
+                            onUndoLastImport = shellViewModel::undoLastImport,
                             onBuildShareText = { shellViewModel.formatShareSummary(context, archiveSummary) },
                             onResetAllData = shellViewModel::resetAllData,
                             listState = settingsListState,

@@ -118,6 +118,11 @@
     <string name="settings_about_snapshot_label">データスナップショット</string>
     <string name="settings_about_footer">生き物 %1$d 種・美術品 %2$d 点・化石 %3$d 点・とたけけ曲 %4$d 曲・住民 %5$d 人・料理 %6$d 種を完全オフライン収録。通信権限ゼロで端末内のみに保存します。</string>
     <string name="settings_dismiss_feedback">通知を閉じる</string>
+    <string name="settings_feedback_undo">元に戻す</string>
+    <string name="settings_import_confirm_title">%1$s を上書きしますか？</string>
+    <string name="settings_import_confirm_summary">バックアップの %2$d 件で現在の %1$s データを置き換えます。復元直後に元に戻すこともできます。</string>
+    <string name="settings_import_confirm_birthday_summary">プレイヤーの誕生日を %1$s に置き換えます。復元直後に元に戻すこともできます。</string>
+    <string name="settings_import_confirm_action">上書き復元</string>
 
     <string name="feedback_birthday_saved">誕生日を保存しました：%1$s</string>
     <string name="feedback_birthday_cleared">誕生日を削除しました</string>
@@ -135,6 +140,7 @@
     <string name="feedback_clipboard_empty">クリップボードに読み込めるJSONがありません</string>
     <string name="feedback_clipboard_import_fail">クリップボード内の %1$s JSONを認識できませんでした</string>
     <string name="feedback_import_ok">%1$s の進行データを復元しました</string>
+    <string name="feedback_import_undone">%1$s の復元を取り消し、元の状態に戻しました</string>
 
     <string name="share_header">あつ森ハンドブック進行状況 (%1$s)</string>
     <string name="share_museum">博物館：%1$d / %2$d（生き物 %3$d/%4$d · 美術品 %5$d/%6$d · 化石 %7$d/%8$d）</string>

@@ -127,6 +127,8 @@
     <string name="islanders_countdown_days">%1$d 天後</string>
     <string name="islanders_urgent_header">目前可抓的未捐生物 (%1$d)</string>
     <string name="islanders_urgent_leaving_tag">下月離開 %1$d</string>
+    <string name="islanders_urgent_view_all">查看全部</string>
+    <string name="islanders_urgent_donate_cta">捐贈</string>
     <string name="islanders_urgent_empty">目前時段可出現的生物均已捐贈完成</string>
     <string name="islanders_live_events_header">當季進行中活動</string>
     <string name="islanders_tag_festival_live">節日進行中</string>
@@ -146,8 +148,13 @@
 
     <string name="islanders_turnip_eyebrow">STALK MARKET FORECAST</string>
     <string name="islanders_turnip_clear_week">清空本週</string>
+    <string name="islanders_turnip_clear_dialog_title">清空本週大頭菜報價</string>
+    <string name="islanders_turnip_clear_dialog_summary">將清除本週週日買入價、上週走勢與週一至週六全部半日報價記錄</string>
+    <string name="islanders_turnip_clear_dialog_confirm">確認清空</string>
+    <string name="islanders_turnip_clear_dialog_cancel">取消</string>
     <string name="islanders_turnip_setup_title">本週基礎設定</string>
     <string name="islanders_turnip_sunday_label">週日曹賣買入價 (90–110)</string>
+    <string name="islanders_turnip_sunday_range_hint">週日買入價範圍為 90–110 鈴錢</string>
     <string name="islanders_turnip_prev_pattern_label">上週價格走勢</string>
     <string name="islanders_turnip_pattern_unknown">未知</string>
     <string name="islanders_turnip_pattern_fluctuating">波動型</string>
@@ -160,6 +167,7 @@
     <string name="islanders_turnip_chart_legend">陰影為預測區間 · 圓點為實際報價</string>
     <string name="islanders_turnip_grid_header">週一至週六上午／下午報價輸入</string>
     <string name="islanders_turnip_slot_entered">已填</string>
+    <string name="islanders_turnip_slot_now">目前</string>
     <string name="islanders_turnip_slot_placeholder">報價</string>
     <string name="islanders_turnip_slot_am">%1$s上午</string>
     <string name="islanders_turnip_slot_pm">%1$s下午</string>

@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
@@ -147,6 +149,7 @@ private data class GoldenToolSpec(
     @param:StringRes val durabilityRes: Int,
     @param:StringRes val unlockRes: Int,
     val progress: Pair<Int, Int>? = null,
+    val museumKindWire: String? = null,
 )
 
 @Composable
@@ -155,6 +158,7 @@ internal fun ToolDurabilityAndGoldenToolsContent(
     fishTotal: Int,
     bugDonated: Int,
     bugTotal: Int,
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit = { _, _, _ -> },
 ) {
     val gold = rememberGoldenToolPalette()
     val tiers = listOf(
@@ -222,6 +226,7 @@ internal fun ToolDurabilityAndGoldenToolsContent(
             bugDonated = bugDonated,
             bugTotal = bugTotal,
             gold = gold,
+            onOpenMuseumCritters = onOpenMuseumCritters,
         )
     }
 }
@@ -233,6 +238,7 @@ private fun GoldenToolsUnlockShowcaseCard(
     bugDonated: Int,
     bugTotal: Int,
     gold: GoldenToolPalette,
+    onOpenMuseumCritters: (kindWire: String?, leavingSoonOnly: Boolean, missingOnly: Boolean) -> Unit,
 ) {
     val shimmerTransition = rememberInfiniteTransition(label = "golden_tools_shimmer")
     val shimmerProgress by shimmerTransition.animateFloat(
@@ -251,12 +257,14 @@ private fun GoldenToolsUnlockShowcaseCard(
             durabilityRes = R.string.islanders_guide_golden_uses_90,
             unlockRes = R.string.islanders_guide_golden_rod_unlock,
             progress = fishDonated to fishTotal,
+            museumKindWire = "fish",
         ),
         GoldenToolSpec(
             nameRes = R.string.islanders_guide_golden_net_name,
             durabilityRes = R.string.islanders_guide_golden_uses_90,
             unlockRes = R.string.islanders_guide_golden_net_unlock,
             progress = bugDonated to bugTotal,
+            museumKindWire = "bug",
         ),
         GoldenToolSpec(
             nameRes = R.string.islanders_guide_golden_axe_name,
@@ -362,6 +370,9 @@ private fun GoldenToolsUnlockShowcaseCard(
                         GoldenToolUnlockRow(
                             spec = spec,
                             gold = gold,
+                            onProgressClick = spec.museumKindWire?.let { kind ->
+                                { onOpenMuseumCritters(kind, false, true) }
+                            },
                         )
                     }
                 }
@@ -380,6 +391,7 @@ private fun GoldenToolsUnlockShowcaseCard(
 private fun GoldenToolUnlockRow(
     spec: GoldenToolSpec,
     gold: GoldenToolPalette,
+    onProgressClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -426,14 +438,26 @@ private fun GoldenToolUnlockRow(
             spec.progress?.let { (donated, total) ->
                 Spacer(Modifier.width(6.dp))
                 val completed = total > 0 && donated >= total
-                AcnhStatusTag(
-                    text = stringResource(
-                        R.string.islanders_guide_golden_museum_progress,
-                        donated,
-                        total,
-                    ),
-                    tone = if (completed) AcnhTagTone.Positive else AcnhTagTone.Accent,
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .then(
+                            if (onProgressClick != null) {
+                                Modifier.clickable(role = Role.Button, onClick = onProgressClick)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    AcnhStatusTag(
+                        text = stringResource(
+                            R.string.islanders_guide_golden_museum_progress,
+                            donated,
+                            total,
+                        ),
+                        tone = if (completed) AcnhTagTone.Positive else AcnhTagTone.Accent,
+                    )
+                }
             }
         }
 

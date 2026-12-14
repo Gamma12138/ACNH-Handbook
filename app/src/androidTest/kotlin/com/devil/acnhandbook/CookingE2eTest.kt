@@ -4,13 +4,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -42,7 +42,7 @@ class CookingE2eTest {
         // Search "磅蛋糕", open detail, increment portions, toggle learned.
         composeRule.performSearch("磅蛋糕")
         composeRule.openSearchResultCard(AcnhTestTags.COOKING_GRID, "磅蛋糕")
-        composeRule.waitUntilAtLeastOneExists(hasText("批量烹饪份数换算"), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(AcnhTestTags.RECIPE_PORTION_INC), timeoutMillis = 5_000)
 
         composeRule.onNodeWithTag(AcnhTestTags.RECIPE_PORTION_INC).performClick()
         composeRule.waitUntilAtLeastOneExists(hasText("2 份"), timeoutMillis = 5_000)

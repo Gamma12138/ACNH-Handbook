@@ -18,7 +18,12 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.devil.acnhandbook.designsystem.AcnhTestTags
+import com.devil.acnhandbook.domain.islanders.IslandRatingCalculator
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.navigation.AcnhDestination
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -38,6 +43,14 @@ class SettingsBackupAndPersistenceE2eTest {
 
     @Test
     fun fullBackupCopyResetRestoreInvalidJsonErrorAndRecreatePersistence() {
+        val repo = composeRule.activity.progressRepository
+        val rating = IslandRatingCalculator.presetFiveStar()
+        runBlocking {
+            repo.saveIslandRating(rating)
+            repo.saveFriendshipMeterScore(212)
+            repo.saveIslandOrdinance(IslandOrdinance.BellBoom)
+        }
+
         // 1. Mark one song as owned via its card toggle (excluding the selectable status filter tab).
         composeRule.navigateToTab(AcnhDestination.Songs)
         composeRule.waitUntilAtLeastOneExists(hasText("K.K. 唱片收藏"), timeoutMillis = 10_000)
@@ -52,6 +65,7 @@ class SettingsBackupAndPersistenceE2eTest {
 
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_LIST)
             .performScrollToNode(hasText("复制 JSON"))
+        resetRule.preserveClipboard()
         composeRule.onNodeWithText("复制 JSON").performScrollTo().performClick()
         composeRule.waitUntilAtLeastOneExists(hasText("已复制", substring = true), timeoutMillis = 5_000)
         composeRule.onNodeWithContentDescription("关闭提示").performClick()
@@ -61,7 +75,7 @@ class SettingsBackupAndPersistenceE2eTest {
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_LIST)
             .performScrollToNode(hasTestTag(AcnhTestTags.SETTINGS_RESET_BUTTON))
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_RESET_BUTTON).performScrollTo().performClick()
-        composeRule.waitUntilAtLeastOneExists(hasText("确定要从头开始吗"), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(hasText("确定要从头开始吗？"), timeoutMillis = 5_000)
         composeRule.onNodeWithText("花卉培育进度", substring = true).assertIsDisplayed()
         composeRule.clickClickableText("确认从头开始")
         composeRule.waitUntilAtLeastOneExists(hasText("已从头开始", substring = true), timeoutMillis = 5_000)
@@ -73,9 +87,17 @@ class SettingsBackupAndPersistenceE2eTest {
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_LIST)
             .performScrollToNode(hasText("剪贴板导入"))
         composeRule.onNodeWithText("剪贴板导入").performScrollTo().performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("确认覆盖"), timeoutMillis = 5_000)
+        composeRule.clickClickableText("确认覆盖")
         composeRule.waitUntilAtLeastOneExists(hasText("已成功恢复", substring = true), timeoutMillis = 5_000)
         composeRule.onNodeWithContentDescription("关闭提示").performClick()
         composeRule.waitUntilDoesNotExist(hasTestTag(AcnhTestTags.SETTINGS_SNACKBAR), timeoutMillis = 5_000)
+
+        runBlocking {
+            assertEquals(rating, repo.islandRating.first())
+            assertEquals(212, repo.friendshipMeterScore.first())
+            assertEquals(IslandOrdinance.BellBoom, repo.islandOrdinance.first())
+        }
 
         // 5. Inject corrupt JSON into clipboard and verify user-facing error snackbar.
         resetRule.setClipboardText("{invalid json payload")

@@ -2,6 +2,7 @@ package com.devil.acnhandbook
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -10,7 +11,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -34,7 +34,7 @@ class FlowersE2eTest {
         .around(composeRule)
 
     @Test
-    fun routesStepCheckNoteTrialInCalculatorSwapAndGuide() {
+    fun routesStepCheckNoteTrialInCalculatorMirrorAndGuide() {
         composeRule.navigateToTab(AcnhDestination.Flowers)
         composeRule.waitUntilAtLeastOneExists(hasText("花卉培育手册"), timeoutMillis = 10_000)
 
@@ -47,10 +47,10 @@ class FlowersE2eTest {
         composeRule.clickClickableText("保存")
         composeRule.waitUntilAtLeastOneExists(hasText("后山斜坡花圃", substring = true), timeoutMillis = 5_000)
 
-        // Check off step 1 ("打卡") and verify progress updates to "已完成".
+        // Check off step 1 ("标记完成") and verify progress updates to "已完成".
         composeRule.onNodeWithTag(AcnhTestTags.FLOWERS_ROUTES_LIST)
-            .performScrollToNode(hasText("打卡"))
-        composeRule.onAllNodes(hasText("打卡") and hasClickAction()).onFirst().performClick()
+            .performScrollToNode(hasText("标记完成"))
+        composeRule.onAllNodes(hasText("标记完成") and hasClickAction()).onFirst().performClick()
         composeRule.waitUntilAtLeastOneExists(hasText("已完成"), timeoutMillis = 5_000)
 
         // Jump from a route step directly into the breeding calculator ("试算此步").
@@ -59,11 +59,10 @@ class FlowersE2eTest {
         composeRule.onAllNodes(hasText("试算此步") and hasClickAction()).onFirst().performClick()
         composeRule.waitUntilAtLeastOneExists(hasTestTag(AcnhTestTags.FLOWERS_CALC_LIST), timeoutMillis = 5_000)
 
-        // Swap parents inside the calculator.
         composeRule.onNodeWithTag(AcnhTestTags.FLOWERS_CALC_LIST)
-            .performScrollToNode(hasText("交换亲本", substring = true))
-        composeRule.clickClickableText("交换亲本", substring = true)
-        composeRule.onAllNodesWithText("交换亲本", substring = true).onFirst().assertIsDisplayed()
+            .performScrollToNode(hasText("亲本 B 同亲本 A", substring = true))
+        composeRule.clickClickableText("亲本 B 同亲本 A", substring = true)
+        composeRule.onAllNodesWithText("亲本 B 同亲本 A", substring = true).onFirst().assertIsNotEnabled()
 
         // Switch to Guide and verify corrected R/Y/W/S genotype documentation.
         composeRule.clickClickableText("培育指南")

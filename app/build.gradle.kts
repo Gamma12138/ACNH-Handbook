@@ -12,7 +12,14 @@ android {
         versionName = "0.1.0"
     }
 
+    val isolatedTests = gradle.startParameter.taskNames.any {
+        it.substringAfterLast(':').startsWith("connected", ignoreCase = true)
+    } || providers.gradleProperty("acnh.e2e").orNull == "true"
+
     buildTypes {
+        debug {
+            if (isolatedTests) applicationIdSuffix = ".e2e"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

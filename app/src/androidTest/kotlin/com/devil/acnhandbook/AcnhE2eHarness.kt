@@ -36,10 +36,6 @@ import com.devil.acnhandbook.navigation.AcnhDestination
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
 
-/**
- * Clears DataStore progress and system clipboard strictly BEFORE [MainActivity] launches and AFTER
- * each test finishes, eliminating inter-test state contamination and `@Before` launch races.
- */
 class AcnhStateResetRule(
     private val initialLanguage: AppLanguage = AppLanguage.ZhHans,
     private val seedPreferences: (MutablePreferences.() -> Unit)? = null,
@@ -48,7 +44,13 @@ class AcnhStateResetRule(
     private val targetContext: Context
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
+    private var previousClip: ClipData? = null
+    private var restoreClipboard = false
+
     override fun before() {
+        check(targetContext.packageName == "com.devil.acnhandbook.e2e") {
+            "Run :app:connectedDebugAndroidTest or build with -Pacnh.e2e=true"
+        }
         runBlocking {
             targetContext.progressDataStore.edit { prefs ->
                 prefs.clear()
@@ -59,7 +61,6 @@ class AcnhStateResetRule(
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             AppLocaleManager.applyLanguage(targetContext, initialLanguage)
         }
-        clearClipboard()
     }
 
     override fun after() {
@@ -67,9 +68,17 @@ class AcnhStateResetRule(
             targetContext.progressDataStore.edit { it.clear() }
         }
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            if (restoreClipboard) {
+                val clipboard = checkNotNull(targetContext.getSystemService(ClipboardManager::class.java))
+                val previous = previousClip
+                when {
+                    previous != null -> clipboard.setPrimaryClip(previous)
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> clipboard.clearPrimaryClip()
+                    else -> clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+                }
+            }
             AppLocaleManager.applyLanguage(targetContext, AppLanguage.System)
         }
-        clearClipboard()
     }
 
     fun setClipboardText(text: String) {
@@ -79,14 +88,10 @@ class AcnhStateResetRule(
         }
     }
 
-    fun clearClipboard() {
+    fun preserveClipboard() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            val clipboard = targetContext.getSystemService(ClipboardManager::class.java) ?: return@runOnMainSync
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                clipboard.clearPrimaryClip()
-            } else {
-                clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
-            }
+            previousClip = checkNotNull(targetContext.getSystemService(ClipboardManager::class.java)).primaryClip
+            restoreClipboard = true
         }
     }
 
@@ -127,6 +132,7 @@ fun ComposeTestRule.navigateToTab(destination: AcnhDestination) {
     val matcher = hasTestTag(AcnhTestTags.navTab(destination.route))
     waitUntilAtLeastOneExists(matcher, timeoutMillis = 10_000)
     onAllNodesWithTag(AcnhTestTags.navTab(destination.route)).onFirst().performClick()
+    waitForIdle()
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -161,7 +167,13 @@ fun AndroidComposeTestRule<*, MainActivity>.hideKeyboard() {
 @OptIn(ExperimentalTestApi::class)
 fun AndroidComposeTestRule<*, MainActivity>.performSearch(query: String) {
     waitUntilAtLeastOneExists(hasTestTag(AcnhTestTags.SEARCH_FIELD), timeoutMillis = 10_000)
-    onNodeWithTag(AcnhTestTags.SEARCH_FIELD).performTextReplacement(query)
+    val field = onNodeWithTag(AcnhTestTags.SEARCH_FIELD)
+    field.performClick()
+    field.performTextReplacement(query)
+    waitUntilAtLeastOneExists(
+        hasTestTag(AcnhTestTags.SEARCH_FIELD) and hasText(query),
+        timeoutMillis = 5_000,
+    )
     hideKeyboard()
 }
 
@@ -219,6 +231,7 @@ fun ComposeTestRule.openSearchResultCard(
     onNodeWithTag(listTag).performScrollToNode(cardMatcher)
     waitUntilAtLeastOneExists(cardMatcher, timeoutMillis = 5_000)
     onAllNodes(cardMatcher).onFirst().performClick()
+    waitForIdle()
 }
 
 fun ComposeTestRule.hasTextNode(text: String, substring: Boolean = false): Boolean =

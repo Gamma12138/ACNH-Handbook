@@ -2,11 +2,9 @@ package com.devil.acnhandbook
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -56,10 +54,10 @@ class MuseumE2eTest {
         // Search a known painting with a fake ("雪中猎人") and toggle fake view inside detail.
         composeRule.performSearch("雪中猎人")
         composeRule.openSearchResultCard(AcnhTestTags.MUSEUM_GRID, "优美的名画")
-        composeRule.waitUntilAtLeastOneExists(hasText("赝品对比"), timeoutMillis = 5_000)
-        composeRule.clickClickableText("赝品对比")
+        composeRule.waitUntilAtLeastOneExists(hasText("全图对比"), timeoutMillis = 5_000)
+        composeRule.clickClickableText("全图对比")
         composeRule.pressSystemBack()
-        composeRule.waitUntilDoesNotExist(hasText("赝品对比"), timeoutMillis = 5_000)
+        composeRule.waitUntilDoesNotExist(hasText("全图对比"), timeoutMillis = 5_000)
     }
 
     @Test

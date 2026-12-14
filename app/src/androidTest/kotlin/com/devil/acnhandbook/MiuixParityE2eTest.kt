@@ -3,6 +3,7 @@ package com.devil.acnhandbook
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -37,6 +38,20 @@ class MiuixParityE2eTest {
         .around(composeRule)
 
     @Test
+    fun reselectCurrentTabThenReturnByTouch() {
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
+        fun tap(destination: AcnhDestination) {
+            composeRule.onNodeWithTag(AcnhTestTags.navTab(destination.route)).performTouchInput { click() }
+            composeRule.waitForIdle()
+        }
+        tap(AcnhDestination.Islanders)
+        tap(AcnhDestination.Museum)
+        composeRule.waitUntilAtLeastOneExists(longClickableCardMatcher, timeoutMillis = 5_000)
+        tap(AcnhDestination.Islanders)
+        composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 5_000)
+    }
+
+    @Test
     fun miuixFullShellNavigationPopupsSheetsDialogsLongPressBatchAndSwitchBack() {
         // Verify start screen under Miuix style (Center Island tab -> Today dashboard).
         composeRule.waitUntilAtLeastOneExists(hasText("今日岛务看板"), timeoutMillis = 10_000)
@@ -62,9 +77,9 @@ class MiuixParityE2eTest {
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_LIST)
             .performScrollToNode(hasTestTag(AcnhTestTags.SETTINGS_RESET_BUTTON))
         composeRule.onNodeWithTag(AcnhTestTags.SETTINGS_RESET_BUTTON).performScrollTo().performClick()
-        composeRule.waitUntilAtLeastOneExists(hasText("确定要从头开始吗"), timeoutMillis = 5_000)
+        composeRule.waitUntilAtLeastOneExists(hasText("确定要从头开始吗？"), timeoutMillis = 5_000)
         composeRule.clickClickableText("取消")
-        composeRule.waitUntilDoesNotExist(hasText("确定要从头开始吗"), timeoutMillis = 5_000)
+        composeRule.waitUntilDoesNotExist(hasText("确定要从头开始吗？"), timeoutMillis = 5_000)
         composeRule.closeSettings()
 
         // Navigate across MiuixNavigationBar: Museum long-press batch + Songs WindowListPopup dropdown.

@@ -31,7 +31,7 @@
     <string name="songs_card_tap_select">點按選取</string>
     <string name="songs_card_owned">已擁有</string>
     <string name="songs_card_missing">未擁有</string>
-    <string name="songs_detail_duration">時長 %1$s</string>
+    <string name="songs_detail_duration">曲目時長 %1$s</string>
     <string name="songs_detail_shelved">已收入唱片架</string>
     <string name="songs_detail_not_owned">尚未擁有</string>
     <string name="songs_detail_mood_title">週六點歌心情</string>
@@ -40,7 +40,7 @@
     <string name="songs_vinyl_pause">暫停唱盤</string>
     <string name="songs_vinyl_spin">旋轉唱盤</string>
     <string name="songs_detail_mark_owned">標為已擁有</string>
-    <string name="songs_spectrum_title">即時頻譜 · %1$d 頻段</string>
+    <string name="songs_spectrum_title">頻譜循環 · %1$d 頻段</string>
     <string name="songs_spectrum_loading">載入中</string>
     <string name="songs_spectrum_unavailable">暫無頻譜資料</string>
     <string name="songs_spectrum_scrubbing">拖曳預覽</string>

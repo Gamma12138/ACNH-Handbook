@@ -31,7 +31,7 @@
     <string name="songs_card_tap_select">Select</string>
     <string name="songs_card_owned">Owned</string>
     <string name="songs_card_missing">Missing</string>
-    <string name="songs_detail_duration">Length %1$s</string>
+    <string name="songs_detail_duration">Track length %1$s</string>
     <string name="songs_detail_shelved">In collection</string>
     <string name="songs_detail_not_owned">Not owned yet</string>
     <string name="songs_detail_mood_title">Saturday Request Mood</string>
@@ -40,7 +40,7 @@
     <string name="songs_vinyl_pause">Pause vinyl</string>
     <string name="songs_vinyl_spin">Spin vinyl</string>
     <string name="songs_detail_mark_owned">Mark owned</string>
-    <string name="songs_spectrum_title">Live Spectrum · %1$d bands</string>
+    <string name="songs_spectrum_title">Spectrum loop · %1$d bands</string>
     <string name="songs_spectrum_loading">Loading</string>
     <string name="songs_spectrum_unavailable">No spectrum data</string>
     <string name="songs_spectrum_scrubbing">Scrubbing</string>

@@ -123,7 +123,7 @@
     <plurals name="settings_import_confirm_summary">
         <item quantity="other">即将用备份中的 %2$d 条记录替换当前%1$s进度，导入后可立即点击撤销恢复</item>
     </plurals>
-    <string name="settings_import_confirm_birthday_summary">即将将玩家生日替换为 %1$s，导入后可立即点击撤销恢复</string>
+    <string name="settings_import_confirm_birthday_summary">玩家生日将改为 %1$s，导入后可立即点击撤销恢复</string>
     <string name="settings_import_confirm_action">确认覆盖</string>
 
     <string name="feedback_birthday_saved">已保存玩家生日：%1$s</string>

@@ -31,7 +31,7 @@
     <string name="songs_card_tap_select">選択</string>
     <string name="songs_card_owned">所持済</string>
     <string name="songs_card_missing">未所持</string>
-    <string name="songs_detail_duration">再生時間 %1$s</string>
+    <string name="songs_detail_duration">曲の長さ %1$s</string>
     <string name="songs_detail_shelved">コレクション済</string>
     <string name="songs_detail_not_owned">未所持</string>
     <string name="songs_detail_mood_title">土曜リクエストの気分</string>
@@ -40,7 +40,7 @@
     <string name="songs_vinyl_pause">一時停止</string>
     <string name="songs_vinyl_spin">レコードを回す</string>
     <string name="songs_detail_mark_owned">所持済みにする</string>
-    <string name="songs_spectrum_title">ライブスペクトラム · %1$d バンド</string>
+    <string name="songs_spectrum_title">スペクトラムのループ · %1$d バンド</string>
     <string name="songs_spectrum_loading">読み込み中</string>
     <string name="songs_spectrum_unavailable">スペクトラムデータなし</string>
     <string name="songs_spectrum_scrubbing">シーク中</string>

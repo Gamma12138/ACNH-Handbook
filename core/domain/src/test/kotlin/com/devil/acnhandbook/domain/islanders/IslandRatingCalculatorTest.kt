@@ -83,4 +83,30 @@ class IslandRatingCalculatorTest {
         val weedy = IslandRatingCalculator.evaluate(IslandRatingInput(under100Weeds = false))
         assertEquals(30, clean.developmentPoints - weedy.developmentPoints)
     }
+
+    @Test
+    fun `island rating input codec round-trips and rejects malformed json`() {
+        val sample = IslandRatingInput(
+            villagers = 9,
+            hasAbleSisters = true,
+            hasUpgradedNooks = true,
+            hasMuseum = true,
+            bridges = 3,
+            inclines = 3,
+            fences = 120,
+            standardFurniture = 42,
+            expensiveFurniture = 6,
+            diyFurniture = 18,
+            trees = 85,
+            flowersAndCrops = 140,
+            shrubs = 25,
+            under100Weeds = true,
+            hasExcessDroppedItems = false,
+            hasClutteredBlock = false,
+        )
+        val encoded = IslandRatingInputCodec.encode(sample)
+        assertEquals(sample, IslandRatingInputCodec.parseOrNull(encoded))
+        assertEquals(null, IslandRatingInputCodec.parseOrNull("not-json"))
+        assertEquals(null, IslandRatingInputCodec.parseOrNull(""))
+    }
 }

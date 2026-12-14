@@ -161,6 +161,16 @@ class GeneticsEngineTest {
         assertEquals("Red-Yellow", calcResult.outcomes.first { it.color == "orange" }.colorLabel)
     }
 
+    @Test
+    fun `blue rose intermediate steps carry specific target node labels matching next step parents`() {
+        val steps = GeneticsEngine.breedingRoute("rose", "blue", catalog, phenotypes)
+        assertEquals(4, steps.size)
+        assertEquals(steps[2].parentALabel, steps[1].targetNodeLabel)
+        assertEquals(steps[3].parentALabel, steps[2].targetNodeLabel)
+        assertTrue(steps[1].targetNodeLabel.startsWith("Special "))
+        assertTrue(steps[2].targetNodeLabel.startsWith("Special "))
+    }
+
     private fun readContentAsset(fileName: String): String {
         val candidates = listOf(
             Path.of("core/data/src/main/assets/content/$fileName"),

@@ -79,6 +79,7 @@ data class BreedingStep(
     val probability: Double,
     val targetGenotypes: Map<String, Double>,
     val isSpecialGoldStep: Boolean = false,
+    val targetNodeLabel: String = "",
 )
 
 interface FlowerLabelFormatter {
@@ -497,6 +498,11 @@ object GeneticsEngine {
             val stepProb = grouped[node.color]?.sumOf { it.probability } ?: 0.0
             val targetPool = resolveSource(speciesId, nodeId, species, phenotypes)
             val flowerColor = catalog.color(node.color)
+            val targetNodeLabel = if (index < orderedNodes.lastIndex || nodeId.startsWith("special")) {
+                sourceDisplayLabel(speciesId, nodeId, species, catalog, formatter)
+            } else {
+                ""
+            }
             BreedingStep(
                 stepNumber = index + 1,
                 targetNodeId = nodeId,
@@ -511,6 +517,7 @@ object GeneticsEngine {
                 parentBColor = sourceColor(parentBRef, species),
                 probability = stepProb,
                 targetGenotypes = targetPool,
+                targetNodeLabel = targetNodeLabel,
             )
         }
     }

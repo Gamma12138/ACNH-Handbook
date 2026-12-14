@@ -30,4 +30,5 @@ object ProgressKeys {
     val dynamicColor = booleanPreferencesKey("dynamic_color")
     val appLanguage = stringPreferencesKey("app_language")
     val islandOrdinance = stringPreferencesKey("island_ordinance")
+    val islandRating = stringPreferencesKey("island_rating")
 }

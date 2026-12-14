@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -51,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,9 +63,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
@@ -92,6 +101,18 @@ fun AcnhSearchField(
     shape: Shape = MaterialTheme.shapes.large,
     clearContentDescription: String = stringResource(R.string.ds_search_clear),
 ) {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val searchKeyboardOptions = remember { KeyboardOptions(imeAction = ImeAction.Search) }
+    val searchKeyboardActions = remember(focusManager, keyboardController) {
+        KeyboardActions(
+            onSearch = {
+                focusManager.clearFocus()
+                keyboardController?.hide()
+            },
+        )
+    }
+
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
         MiuixTextField(
             value = query,
@@ -105,6 +126,8 @@ fun AcnhSearchField(
             label = placeholder,
             useLabelAsPlaceholder = true,
             singleLine = true,
+            keyboardOptions = searchKeyboardOptions,
+            keyboardActions = searchKeyboardActions,
             leadingIcon = {
                 Icon(
                     imageVector = MiuixIcons.Basic.Search,
@@ -117,10 +140,10 @@ fun AcnhSearchField(
             },
             trailingIcon = if (query.isNotEmpty()) {
                 {
-                    MiuixIconButton(
+                    AcnhIconButton(
                         onClick = { onQueryChange("") },
                         modifier = Modifier
-                            .padding(end = 4.dp)
+                            .padding(end = 2.dp)
                             .testTag(AcnhTestTags.SEARCH_CLEAR),
                     ) {
                         Icon(
@@ -141,6 +164,8 @@ fun AcnhSearchField(
             onValueChange = onQueryChange,
             modifier = modifier.testTag(AcnhTestTags.SEARCH_FIELD),
             singleLine = true,
+            keyboardOptions = searchKeyboardOptions,
+            keyboardActions = searchKeyboardActions,
             shape = shape,
             leadingIcon = {
                 Icon(
@@ -241,7 +266,7 @@ fun AcnhFilterChip(
         FilterChip(
             selected = selected,
             onClick = onClick,
-            modifier = modifier,
+            modifier = modifier.semantics { this.role = role },
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             label = label,
@@ -314,9 +339,11 @@ fun <T> AcnhDropdownFilterChip(
                 onDismissRequest = { expanded = false },
             ) {
                 options.forEach { (value, text) ->
+                    val isSelectedOption = current == value
                     DropdownMenuItem(
                         text = { Text(text) },
-                        trailingIcon = if (current == value) {
+                        modifier = Modifier.semantics { this.selected = isSelectedOption },
+                        trailingIcon = if (isSelectedOption) {
                             {
                                 Icon(
                                     imageVector = AcnhIcons.Check,

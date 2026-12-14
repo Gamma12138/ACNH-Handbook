@@ -29,7 +29,7 @@ class SystemAcnhTimeSource(
     private val clockProvider: () -> LocalDateTime = { LocalDateTime.now() },
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : AcnhTimeSource, Closeable {
-    private val _hourTick = MutableStateFlow(truncatedToHour(clockProvider()))
+    private val _hourTick = MutableStateFlow(truncatedToHalfHour(clockProvider()))
     override val hourTick: StateFlow<LocalDateTime> = _hourTick.asStateFlow()
     private val tickJob: Job
 
@@ -37,8 +37,8 @@ class SystemAcnhTimeSource(
         tickJob = scope.launch {
             while (isActive) {
                 val current = clockProvider()
-                val nextHour = current.truncatedTo(ChronoUnit.HOURS).plusHours(1)
-                val waitMs = ChronoUnit.MILLIS.between(current, nextHour).coerceIn(1_000L, 3_600_000L)
+                val nextHalfHour = truncatedToHalfHour(current).plusMinutes(30)
+                val waitMs = ChronoUnit.MILLIS.between(current, nextHalfHour).coerceIn(1_000L, 1_800_000L)
                 delay(waitMs + 250L)
                 refresh()
             }
@@ -48,9 +48,9 @@ class SystemAcnhTimeSource(
     override fun now(): LocalDateTime = clockProvider()
 
     override fun refresh() {
-        val currentHour = truncatedToHour(clockProvider())
-        if (_hourTick.value != currentHour) {
-            _hourTick.value = currentHour
+        val currentSlot = truncatedToHalfHour(clockProvider())
+        if (_hourTick.value != currentSlot) {
+            _hourTick.value = currentSlot
         }
     }
 
@@ -59,6 +59,9 @@ class SystemAcnhTimeSource(
     }
 
     private companion object {
-        fun truncatedToHour(dt: LocalDateTime): LocalDateTime = dt.truncatedTo(ChronoUnit.HOURS)
+        fun truncatedToHalfHour(dt: LocalDateTime): LocalDateTime {
+            val halfHourMinute = if (dt.minute < 30) 0 else 30
+            return dt.truncatedTo(ChronoUnit.HOURS).withMinute(halfHourMinute)
+        }
     }
 }

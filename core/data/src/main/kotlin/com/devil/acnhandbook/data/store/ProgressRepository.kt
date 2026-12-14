@@ -4,6 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import com.devil.acnhandbook.domain.islanders.IslandRatingCalculator
+import com.devil.acnhandbook.domain.islanders.IslandRatingInput
+import com.devil.acnhandbook.domain.islanders.IslandRatingInputCodec
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.BirthdaySaveCodec
 import com.devil.acnhandbook.domain.save.CookingSave
@@ -106,6 +109,13 @@ class ProgressRepository(
     val islandOrdinance: Flow<IslandOrdinance> = preferences
         .map { IslandOrdinance.fromWire(it[ProgressKeys.islandOrdinance]) }
         .distinctUntilChanged()
+
+    val islandRating: Flow<IslandRatingInput> = preferences
+        .map { it[ProgressKeys.islandRating] }
+        .distinctUntilChanged()
+        .map { raw ->
+            raw?.let { IslandRatingInputCodec.parseOrNull(it) } ?: IslandRatingCalculator.presetThreeStar()
+        }
 
     suspend fun updateMuseum(transform: (MuseumSave) -> MuseumSave) {
         val known = knownIds()
@@ -264,6 +274,10 @@ class ProgressRepository(
         dataStore.edit { it[ProgressKeys.islandOrdinance] = ordinance.wire }
     }
 
+    suspend fun saveIslandRating(input: IslandRatingInput) {
+        dataStore.edit { it[ProgressKeys.islandRating] = IslandRatingInputCodec.encode(input) }
+    }
+
     /** Clears all island & collection progress ("Start Over") while keeping theme preferences. */
     suspend fun clearAllProgress() {
         dataStore.edit { prefs ->
@@ -276,8 +290,16 @@ class ProgressRepository(
             prefs.remove(ProgressKeys.birthday)
             prefs.remove(ProgressKeys.friendshipMeter)
             prefs.remove(ProgressKeys.islandOrdinance)
+            prefs.remove(ProgressKeys.islandRating)
         }
     }
+
+    suspend fun parseMuseumImport(text: String): MuseumSave = MuseumSaveCodec.parse(text, knownIds())
+    suspend fun parseSongsImport(text: String): MusicSave = MusicSaveCodec.parse(text, knownIds())
+    suspend fun parseIslandersImport(text: String): IslandersSave = IslandersSaveCodec.parse(text, knownIds())
+    suspend fun parseCookingImport(text: String): CookingSave = CookingSaveCodec.parse(text, knownIds())
+    fun parseBirthdayImport(text: String): BirthdaySave = BirthdaySaveCodec.parse(text)
+    suspend fun parseFullBundleImport(text: String): FullBackupBundle = FullBackupCodec.parse(text, knownIds())
 
     /** Import path: validates the raw backup text, then replaces the whole module atomically. */
     suspend fun importMuseum(text: String) {

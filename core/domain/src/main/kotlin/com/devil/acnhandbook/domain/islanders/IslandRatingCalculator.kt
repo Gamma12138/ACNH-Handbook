@@ -2,6 +2,8 @@ package com.devil.acnhandbook.domain.islanders
 
 import kotlin.math.floor
 import kotlin.math.min
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 /**
  * Pure JVM estimator for Animal Crossing: New Horizons (Ver. 2.0) island evaluations (1★–5★),
@@ -139,6 +141,7 @@ object IslandRatingCalculator {
     }
 }
 
+@Serializable
 data class IslandRatingInput(
     val villagers: Int = 8,
     val hasMuseum: Boolean = true,
@@ -169,6 +172,21 @@ data class IslandRatingInput(
         flowersAndCrops = flowersAndCrops.coerceIn(0, 500),
         shrubs = shrubs.coerceIn(0, 200),
     )
+}
+
+object IslandRatingInputCodec {
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+    fun encode(input: IslandRatingInput): String =
+        json.encodeToString(IslandRatingInput.serializer(), input.clamped())
+
+    fun parseOrNull(text: String): IslandRatingInput? =
+        runCatching {
+            json.decodeFromString(IslandRatingInput.serializer(), text).clamped()
+        }.getOrNull()
 }
 
 enum class IslandRatingBlocker {

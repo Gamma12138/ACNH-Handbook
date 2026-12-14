@@ -11,15 +11,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,10 +36,12 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -78,13 +81,16 @@ fun AcnhOrdinanceBookmarkRibbon(
     val switchCd = stringResource(R.string.ds_ordinance_switch_cd)
     val label = stringResource(labelRes)
 
-    Surface(
+    Box(
         modifier = modifier
-            .clip(ribbonShape)
             .then(
                 if (onClick != null) {
                     Modifier
-                        .semantics { contentDescription = "$label, $switchCd" }
+                        .heightIn(min = 48.dp)
+                        .clearAndSetSemantics {
+                            role = Role.Button
+                            contentDescription = "$label, $switchCd"
+                        }
                         .clickable(role = Role.Button) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onClick()
@@ -92,42 +98,48 @@ fun AcnhOrdinanceBookmarkRibbon(
                 } else {
                     Modifier
                 },
-            )
-            .drawWithContent {
-                drawContent()
-                // Subtle top tuck shadow so the ribbon reads as emerging from the top edge.
-                drawLine(
-                    color = Color.Black.copy(alpha = 0.16f),
-                    start = Offset(0f, 0.5.dp.toPx()),
-                    end = Offset(size.width, 0.5.dp.toPx()),
-                    strokeWidth = 1.dp.toPx(),
-                )
-            },
-        shape = ribbonShape,
-        color = ribbonColor,
-        contentColor = inkColor,
-        shadowElevation = 2.dp,
+            ),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Row(
-            modifier = Modifier.padding(start = 9.dp, end = 9.dp, top = 5.dp, bottom = 9.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            modifier = Modifier
+                .clip(ribbonShape)
+                .drawWithContent {
+                    drawContent()
+                    // Subtle top tuck shadow so the ribbon reads as emerging from the top edge.
+                    drawLine(
+                        color = Color.Black.copy(alpha = 0.16f),
+                        start = Offset(0f, 0.5.dp.toPx()),
+                        end = Offset(size.width, 0.5.dp.toPx()),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                },
+            shape = ribbonShape,
+            color = ribbonColor,
+            contentColor = inkColor,
+            shadowElevation = 2.dp,
         ) {
-            BookmarkGlyph(
-                color = inkColor.copy(alpha = 0.85f),
-                modifier = Modifier.size(width = 7.dp, height = 9.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
-                    letterSpacing = 0.1.sp,
-                ),
-                fontWeight = FontWeight.Bold,
-                color = inkColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                modifier = Modifier.padding(start = 9.dp, end = 9.dp, top = 5.dp, bottom = 9.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BookmarkGlyph(
+                    color = inkColor.copy(alpha = 0.85f),
+                    modifier = Modifier.size(width = 7.dp, height = 9.dp),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        letterSpacing = 0.1.sp,
+                    ),
+                    fontWeight = FontWeight.Bold,
+                    color = inkColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -156,13 +168,16 @@ fun AcnhOrdinanceBookmarkTag(
     val switchCd = stringResource(R.string.ds_ordinance_switch_cd)
     val label = stringResource(labelRes)
 
-    Surface(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
             .then(
                 if (onClick != null) {
                     Modifier
-                        .semantics { contentDescription = "$label, $switchCd" }
+                        .heightIn(min = 40.dp)
+                        .clearAndSetSemantics {
+                            role = Role.Button
+                            contentDescription = "$label, $switchCd"
+                        }
                         .clickable(role = Role.Button) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onClick()
@@ -171,27 +186,32 @@ fun AcnhOrdinanceBookmarkTag(
                     Modifier
                 },
             ),
-        shape = RoundedCornerShape(6.dp),
-        color = containerColor,
-        contentColor = contentColor,
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            modifier = Modifier.clip(RoundedCornerShape(6.dp)),
+            shape = RoundedCornerShape(6.dp),
+            color = containerColor,
+            contentColor = contentColor,
         ) {
-            BookmarkGlyph(
-                color = contentColor,
-                modifier = Modifier.size(width = 7.dp, height = 9.dp),
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BookmarkGlyph(
+                    color = contentColor,
+                    modifier = Modifier.size(width = 7.dp, height = 9.dp),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -218,24 +238,21 @@ private fun BookmarkGlyph(
  * Shared quick-switcher modal sheet launched when tapping any [AcnhOrdinanceBookmarkRibbon] or
  * [AcnhOrdinanceBookmarkTag] across feature pages.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AcnhOrdinancePickerSheet(
     selectedOrdinance: IslandOrdinance,
     onSelect: (IslandOrdinance) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberAcnhModalSheetState()
     val haptic = LocalHapticFeedback.current
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-    ) {
+    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .acnhVerticalScroll()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
@@ -253,13 +270,6 @@ fun AcnhOrdinancePickerSheet(
             IslandOrdinance.entries.forEach { ordinance ->
                 val selected = ordinance == selectedOrdinance
                 Surface(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        if (!selected) {
-                            onSelect(ordinance)
-                        }
-                        onDismiss()
-                    },
                     shape = MaterialTheme.shapes.medium,
                     color = if (selected) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
@@ -271,7 +281,21 @@ fun AcnhOrdinancePickerSheet(
                     } else {
                         BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .testTag(AcnhTestTags.settingsOrdinanceOption(ordinance.wire))
+                        .selectable(
+                            selected = selected,
+                            role = Role.RadioButton,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                if (!selected) {
+                                    onSelect(ordinance)
+                                }
+                                onDismiss()
+                            },
+                        ),
                 ) {
                     Row(
                         modifier = Modifier

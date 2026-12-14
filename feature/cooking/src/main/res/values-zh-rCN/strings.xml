@@ -81,5 +81,5 @@
     <string name="cooking_detail_ingredients_header">所需食材清单（点击食材筛选相关料理）</string>
     <string name="cooking_detail_qty_format">× %1$d</string>
     <string name="cooking_detail_done">完成</string>
-    <string name="cooking_bell_boom_tag" formatted="false">景气 +20%</string>
+    <string name="cooking_bell_boom_tag" formatted="false">经济复苏 +20%</string>
 </resources>

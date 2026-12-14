@@ -416,7 +416,7 @@ private fun SongsHeroHeader(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             AcnhHeroEyebrowPill(
-                text = "K.K. SLIDER AIRCHECKS",
+                text = stringResource(R.string.songs_hero_eyebrow),
                 palette = palette,
                 showAccentDot = true,
             )
@@ -449,7 +449,7 @@ private fun SongsHeroHeader(
 
                 AcnhAssetImage(
                     assetPath = "songs/kk.webp",
-                    contentDescription = "K.K.",
+                    contentDescription = stringResource(R.string.songs_hero_kk_cd),
                     modifier = Modifier.size(96.dp),
                 )
             }

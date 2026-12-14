@@ -117,8 +117,6 @@
     <string name="islanders_residents_mark_cta">住民を登録</string>
     <string name="islanders_residents_manage_cta">住民管理</string>
     <string name="islanders_residents_empty_title">現在の住民が未登録です</string>
-    <string name="islanders_residents_empty_subtitle">「住民」タブの詳細から現在の住民（最大10人）を登録すると、好みの色や安全なプレゼントをここで確認できます</string>
-    <string name="islanders_residents_empty_cta">住民リストへ</string>
     <string name="islanders_birthdays_header">今日ともうすぐの誕生日</string>
     <string name="islanders_birthdays_empty">今後2週間以内に該当する誕生日はありません</string>
     <string name="islanders_player_birthday_title">自分の誕生日</string>
@@ -209,11 +207,11 @@
     <string name="islanders_flow_case_arrival_campsite">%1$sは%2$sのためキャンプサイト最初の来訪者（6人目）になることがあります。以降は離島・amiibo・通信勧誘でも迎えられます</string>
     <string name="islanders_flow_case_arrival_later">%1$sは%2$sのため、主に7人目以降の離島・キャンプサイト・amiibo・通信勧誘で迎えられます</string>
     <string name="islanders_flow_case_greeting">%1$sの活動時間は %2$s。最初の数日は毎日会話だけでOK、30pt解放前は焦らず距離を縮めましょう</string>
-    <string name="islanders_flow_case_gifts">%1$sの好みは%2$s・%3$s系、好きな曲は『%4$s』。特産外フルーツや鑑定済み大型化石なら部屋を崩さず稼げます</string>
+    <string name="islanders_flow_case_gifts">%1$sの好みは%2$s・%3$s系、好きな曲は『%4$s』。特産外フルーツ・鑑定済み大型化石・壁掛け家具なら部屋を崩さず稼げます</string>
     <string name="islanders_flow_case_favors">毎日あいさつしてから%1$sのお願い事をこなしましょう。突発イベントとプレゼントは両立します</string>
     <string name="islanders_flow_case_photo">%1$sのしゃしん獲得後も交流は続き、条件を満たせば2枚目以降をもらうこともあります</string>
     <string name="islanders_flow_gifts_title">プレゼント親密度ボーナス</string>
-    <string name="islanders_flow_cautions_title">親密度が下がる行動</string>
+    <string name="islanders_flow_cautions_title">親密度が下がる行動・注意点</string>
     <string name="islanders_caution_trash">ゴミをプレゼント</string>
     <string name="islanders_caution_treasure">宝探し失敗</string>
     <string name="islanders_caution_push">押す・アミで叩く</string>
@@ -362,7 +360,7 @@
     <string name="islanders_npc_label_photo_source">写真の入手先</string>
     <string name="islanders_npc_photo_source_sep">・</string>
     <string name="islanders_npc_source_hhp">ハッピーホームパラダイス (amiibo 別荘)</string>
-    <string name="islanders_npc_source_roost">喫茶ハトの巣 (マスターの贈り物)</string>
+    <string name="islanders_npc_source_roost">喫茶ハトの巣解放依頼 (フータから受取)</string>
     <string name="islanders_npc_source_nooklink">タヌポータル (タヌポイント交換)</string>
     <string name="islanders_npc_source_toyday">クリスマスイブ (くつした)</string>
     <string name="islanders_npc_source_mayday">メーデーツアー (迷路報酬)</string>
@@ -414,7 +412,7 @@
     <string name="islanders_guide_ordinance_beautiful_name">美しい島条例</string>
     <string name="islanders_guide_ordinance_beautiful_desc">雑草の繁殖が緩やかになり、部屋のゴキブリや釣りのゴミが出なくなります。住民の水やりも増えるため花の増えすぎに注意</string>
     <string name="islanders_guide_ordinance_bell_name">景気アップ条例</string>
-    <string name="islanders_guide_ordinance_bell_desc">お店や訪問商人の購入・買取価格がすべて20%アップします（カブ価・マイル交換は対象外）</string>
+    <string name="islanders_guide_ordinance_bell_desc">お店やたぬきショッピングの売買価格が20%アップします（カブ価・マイル交換・ジャスティン／レックスの買取は対象外）</string>
 
     <string name="islanders_guide_hours_title">施設の営業時間</string>
     <string name="islanders_guide_hours_shifted_badge">%1$s反映</string>
@@ -467,21 +465,21 @@
     <string name="islanders_guide_harv_harriet_desc">お店を1つ開くたびに広場中央で限定ヘアスタイルを無料で1種教えてもらえます（全7種）</string>
 
     <string name="islanders_guide_katrina_title">ハッケミィの占い効果（パニーの島）</string>
-    <string name="islanders_guide_katrina_intro">1日1回1,000ベル。悪い運勢が出た場合はその場で10,000ベルでお祓いでき、翌日限定の開運アイテムが手紙で届きます</string>
+    <string name="islanders_guide_katrina_intro">1日1回1,000ベル。悪い運勢が出た場合はその場で10,000ベルでお祓いでき、翌日、限定の開運アイテムが手紙で届きます</string>
     <string name="islanders_guide_katrina_good">上昇</string>
     <string name="islanders_guide_katrina_bad">下降</string>
     <string name="islanders_guide_katrina_money_title">金運</string>
     <string name="islanders_guide_katrina_money_good">光る地面が5,000ベルに増加。木・風船・ベル岩の収入増＋きんこうせき出現率アップ</string>
-    <string name="islanders_guide_katrina_money_bad">光る地面が300ベルに減少。ベル岩から出るベルも少なくなる</string>
+    <string name="islanders_guide_katrina_money_bad">光る地面やベル岩からベルが出なくなり、岩からきんこうせきも出なくなる</string>
     <string name="islanders_guide_katrina_items_title">持ち物運</string>
-    <string name="islanders_guide_katrina_items_good">1日中道具が壊れなくなり、かっぺいのボートツアーでレア離島を引きやすくなる</string>
-    <string name="islanders_guide_katrina_items_bad">道具の耐久消耗が2倍速になり壊れやすくなる</string>
+    <string name="islanders_guide_katrina_items_good">1日中道具が壊れなくなり、かっぺいのボートツアーでレア離島が確定。住民からプレゼントももらいやすい</string>
+    <string name="islanders_guide_katrina_items_bad">道具使用時に約30%の確率で追加消耗し、レア離島やはにわのかけらが出なくなる</string>
     <string name="islanders_guide_katrina_friendship_title">友情運</string>
-    <string name="islanders_guide_katrina_friendship_good">ランダムな住民1人の親密度が＋1され、当日は親密度が下がらなくなる</string>
+    <string name="islanders_guide_katrina_friendship_good">ランダムな住民1人の親密度が＋1され、住民から話しかけられたりプレゼントをもらいやすくなる</string>
     <string name="islanders_guide_katrina_friendship_bad">ランダムな住民1人の親密度が−3される</string>
     <string name="islanders_guide_katrina_health_title">健康運</string>
     <string name="islanders_guide_katrina_health_good">フルーツや料理を食べた時のパワー増加量が2倍（フルーツ1個＝2パワー）</string>
-    <string name="islanders_guide_katrina_health_bad">走ると転びやすくなり、風船を持っていると手放して飛んでしまう</string>
+    <string name="islanders_guide_katrina_health_bad">食べ物のパワー回復量が半減。走ると転びやすくなり、風船を持っていると手放して飛んでしまう</string>
 
     <string name="islanders_guide_five_star_title">島評価計算機・★5 達成基準</string>
     <string name="islanders_rating_badge_stars">目安 ★%1$d</string>
@@ -510,7 +508,7 @@
     <string name="islanders_rating_count_unit">%1$d 本</string>
     <string name="islanders_rating_building_museum">博物館 +15</string>
     <string name="islanders_rating_building_nooks">商店改装 +15</string>
-    <string name="islanders_rating_building_ables">仕立て屋 +15</string>
+    <string name="islanders_rating_building_ables">エイブルシスターズ +15</string>
     <string name="islanders_rating_fences_label">さく（+0.2／個）</string>
     <string name="islanders_rating_std_furn_label">屋外の通常家具（+1／個）</string>
     <string name="islanders_rating_exp_furn_label">高額家具 2,000ベル以上（+2／個）</string>
@@ -522,20 +520,11 @@
     <string name="islanders_rating_shrubs_label">育った低木（+0.5／株）</string>
     <string name="islanders_rating_check_weeds">雑草が 100 本未満（発展 +30）</string>
     <string name="islanders_rating_check_dropped">地面の落ちているアイテムが 15 個以上（★4 上限）</string>
-    <string name="islanders_rating_check_clutter">8×8 区画に 45 マス超の家具（★4 上限）</string>
+    <string name="islanders_rating_check_clutter">8×8 区画に 45 マス以上の家具（★4 上限）</string>
     <string name="islanders_rating_blocker_dropped_chip">散らかりすぎ（★4 上限）</string>
     <string name="islanders_rating_blocker_trees_chip">木が多すぎ（★4 上限）</string>
     <string name="islanders_rating_blocker_clutter_chip">区画の過密（★4 上限）</string>
-    <string name="islanders_rating_formula_note">あつ森 Ver.2.0 の発展・景観ポイント基準による目安計算です。8×8 区画ごとの家具の種類ボーナスや大型家具の加点により、実際の評価がやや高くなる場合があります</string>
-    <string name="islanders_guide_five_star_threshold_title">基本スコア条件</string>
-    <string name="islanders_guide_five_star_threshold_body">発展ポイント 665 以上（家具・DIY・さく・橋や坂）＋ 景観ポイント 450 以上（花・低木・木・屋外DIY）、さらに住民 8 人以上が必要</string>
-    <string name="islanders_guide_five_star_blockers_title">減点ペナルティ（1つでも該当すると★5不可）</string>
-    <string name="islanders_guide_five_star_blocker_1_tag">落ちている物 15 個以上</string>
-    <string name="islanders_guide_five_star_blocker_1_body">「飾る」ではなく地面に置いたレシピ・カブ・素材など。自然発生する木の枝・貝殻・石・キノコ・ほしのかけらは対象外</string>
-    <string name="islanders_guide_five_star_blocker_2_tag">木が 220 本超</string>
-    <string name="islanders_guide_five_star_blocker_2_body">果樹・広葉樹・針葉樹・ヤシの木・竹をすべて合算した本数</string>
-    <string name="islanders_guide_five_star_blocker_3_tag">8×8 区画の過密</string>
-    <string name="islanders_guide_five_star_blocker_3_body">1つの 8×8 エリアに 45 マス以上家具などを密集させると通行妨害判定になります</string>
+    <string name="islanders_rating_formula_note">あつ森の発展・景観ポイント基準による目安計算です。8×8 区画ごとの家具の種類ボーナスや大型家具の加点により、実際の評価がやや高くなる場合があります</string>
     <string name="islanders_guide_five_star_reward">達成特典：しずえから「きんのジョウロ」レシピを獲得でき、南向きの崖にレア花「スズラン」が自生します</string>
 
     <string name="islanders_guide_house_title">マイホームローン＆収納拡張</string>
@@ -556,8 +545,8 @@
     <string name="islanders_guide_house_cost_7">1,248,000 ベル</string>
     <string name="islanders_guide_house_stage_8">地下室増築（収納 1,600）</string>
     <string name="islanders_guide_house_cost_8">2,498,000 ベル</string>
-    <string name="islanders_guide_house_storage_title">Ver.2.0 収納拡張（先払い）</string>
-    <string name="islanders_guide_house_storage_body">500,000 → 2,400枠 · 700,000 → 3,200枠 · 900,000 → 4,000枠 · 1,200,000 → 5,000枠（最大）</string>
+    <string name="islanders_guide_house_storage_title">収納拡張（Ver.2.0／3.0・先払い）</string>
+    <string name="islanders_guide_house_storage_body">500,000 → 2,400枠 · 700,000 → 3,200枠 · 900,000 → 4,000枠 · 1,200,000 → 5,000枠 · 1,500,000 → 7,000枠 · 1,800,000 → 9,000枠（Ver.3.0 上限）</string>
 
     <string name="islanders_guide_tools_title">道具の耐久と「きんシリーズ」解放条件</string>
     <string name="islanders_guide_tools_flimsy_title">しょぼいシリーズ</string>

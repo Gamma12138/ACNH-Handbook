@@ -626,10 +626,17 @@ private fun RecipesFilterStrip(
             onSelect = onSelectedIngredientChange,
         )
 
+        val isEnglishLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales.let { list ->
+            val locale = if (!list.isEmpty) list[0] else java.util.Locale.getDefault()
+            locale.language.equals("en", ignoreCase = true)
+        }
+        val sortOptions = CookingSortOrder.entries
+            .filterNot { isEnglishLocale && it == CookingSortOrder.NameEn }
+            .map { it to stringResource(it.labelRes) }
         AcnhDropdownFilterChip(
             label = stringResource(state.filters.sort.labelRes),
             selected = state.filters.sort != CookingSortOrder.NameZh,
-            options = CookingSortOrder.entries.map { it to stringResource(it.labelRes) },
+            options = sortOptions,
             current = state.filters.sort,
             onSelect = onSortOrderChange,
         )

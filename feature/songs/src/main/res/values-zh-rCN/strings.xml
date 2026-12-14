@@ -2,6 +2,8 @@
     <string name="songs_loading">正在整理 K.K. 唱片架…</string>
     <string name="songs_load_error">无法加载 K.K. 唱片数据</string>
     <string name="songs_search_placeholder">搜索唱片中文名或英文名</string>
+    <string name="songs_hero_eyebrow">K.K. SLIDER AIRCHECKS</string>
+    <string name="songs_hero_kk_cd">K.K.</string>
     <string name="songs_hero_title">K.K. 唱片收藏</string>
     <string name="songs_hero_subtitle">收集岛上现场旋律，填满你的唱片架</string>
     <string name="songs_hero_owned">已拥有 %1$d / %2$d</string>

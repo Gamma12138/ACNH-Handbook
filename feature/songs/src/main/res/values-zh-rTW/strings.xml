@@ -2,6 +2,8 @@
     <string name="songs_loading">正在整理 K.K. 唱片架…</string>
     <string name="songs_load_error">無法載入 K.K. 唱片資料</string>
     <string name="songs_search_placeholder">搜尋唱片名稱或英文名</string>
+    <string name="songs_hero_eyebrow">K.K. SLIDER AIRCHECKS</string>
+    <string name="songs_hero_kk_cd">K.K.</string>
     <string name="songs_hero_title">K.K. 唱片收藏</string>
     <string name="songs_hero_subtitle">收集島上現場旋律，填滿你的唱片架</string>
     <string name="songs_hero_owned">已擁有 %1$d / %2$d</string>
@@ -26,7 +28,7 @@
     <string name="songs_cover_cd">%1$s專輯封面</string>
     <string name="songs_fan_count">%1$d 位島民喜歡</string>
     <string name="songs_card_selected">已選取</string>
-    <string name="songs_card_tap_select">點擊選取</string>
+    <string name="songs_card_tap_select">點按選取</string>
     <string name="songs_card_owned">已擁有</string>
     <string name="songs_card_missing">未擁有</string>
     <string name="songs_detail_duration">時長 %1$s</string>

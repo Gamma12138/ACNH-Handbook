@@ -470,10 +470,10 @@
     <string name="islanders_guide_katrina_bad">Bad</string>
     <string name="islanders_guide_katrina_money_title">Money Luck</string>
     <string name="islanders_guide_katrina_money_good">Glowing spots yield 5,000 Bells; higher Bells from trees, balloons, and rocks plus better gold nugget odds.</string>
-    <string name="islanders_guide_katrina_money_bad">No Bells from glowing spots or money rocks; 0% gold nugget drop rate from rocks.</string>
+    <string name="islanders_guide_katrina_money_bad" formatted="false">No Bells from glowing spots or money rocks; 0% gold nugget drop rate from rocks.</string>
     <string name="islanders_guide_katrina_items_title">Belongings Luck</string>
     <string name="islanders_guide_katrina_items_good">Tools never break all day; guarantees a rare Kapp\'n boat tour island and extra villager gifts.</string>
-    <string name="islanders_guide_katrina_items_bad">Tools have a ~30% chance per use to lose extra durability; no rare Kapp\'n islands or gyroid fragments.</string>
+    <string name="islanders_guide_katrina_items_bad" formatted="false">Tools have a ~30% chance per use to lose extra durability; no rare Kapp\'n islands or gyroid fragments.</string>
     <string name="islanders_guide_katrina_friendship_title">Friendship Luck</string>
     <string name="islanders_guide_katrina_friendship_good">Grants +1 friendship to a random villager; villagers approach and offer gifts more often.</string>
     <string name="islanders_guide_katrina_friendship_bad">Randomly deducts 3 friendship points from one villager.</string>

@@ -626,10 +626,7 @@ private fun RecipesFilterStrip(
             onSelect = onSelectedIngredientChange,
         )
 
-        val isEnglishLocale = androidx.compose.ui.platform.LocalConfiguration.current.locales.let { list ->
-            val locale = if (!list.isEmpty) list[0] else java.util.Locale.getDefault()
-            locale.language.equals("en", ignoreCase = true)
-        }
+        val isEnglishLocale = androidx.compose.ui.text.intl.Locale.current.language == "en"
         val sortOptions = CookingSortOrder.entries
             .filterNot { isEnglishLocale && it == CookingSortOrder.NameEn }
             .map { it to stringResource(it.labelRes) }

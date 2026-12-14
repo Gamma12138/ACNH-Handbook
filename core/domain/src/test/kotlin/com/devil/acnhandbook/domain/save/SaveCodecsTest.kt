@@ -316,8 +316,17 @@ class FullBackupCodecTest {
             ),
             birthday = BirthdaySave(month = 5, day = 20),
         )
+        assertEquals(17, bundle.recordCount)
         val raw = FullBackupCodec.encode(bundle)
         assertEquals(bundle, FullBackupCodec.parse(raw, KNOWN))
+    }
+
+    @Test
+    fun `rejects invalid optional island preferences`() {
+        val prefix = FullBackupCodec.encode(FullBackupBundle()).dropLast(1)
+        for (field in listOf(""""friendshipMeter":256""", """"islandOrdinance":"unknown"""", """"islandRating":{"trees":-1}""")) {
+            assertFailsWith<SaveFormatException> { FullBackupCodec.parse("$prefix,$field}", KNOWN) }
+        }
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.devil.acnhandbook.domain.save
 
+import com.devil.acnhandbook.domain.islanders.IslandRatingInput
+import com.devil.acnhandbook.model.IslandOrdinance
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -346,7 +348,25 @@ object FullBackupCodec {
             val obj = birthdayElement as? JsonObject ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
             BirthdaySaveCodec.parse(obj.toString())
         }
+        val rating = root["islandRating"]?.let {
+            val input = runCatching { JSON.decodeFromJsonElement(IslandRatingInput.serializer(), it) }
+                .getOrElse { throw SaveFormatException(SaveErrorCode.InvalidFullBackup, cause = it) }
+            if (input != input.clamped()) throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
+            input
+        }
+        val score = root["friendshipMeter"]?.let {
+            root.int("friendshipMeter")?.takeIf { score -> score in 0..255 }
+                ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
+        }
+        val ordinance = root["islandOrdinance"]?.let {
+            val wire = (it as? JsonPrimitive)?.contentOrNull
+            IslandOrdinance.entries.firstOrNull { value -> value.wire == wire }
+                ?: throw SaveFormatException(SaveErrorCode.InvalidFullBackup)
+        }
         return FullBackupBundle(
+            islandRating = rating,
+            friendshipMeter = score,
+            islandOrdinance = ordinance,
             museum = MuseumSaveCodec.parse(museumObj.toString(), known),
             songs = MusicSaveCodec.parse(songsObj.toString(), known),
             islanders = IslandersSaveCodec.parse(islandersObj.toString(), known),
@@ -362,6 +382,9 @@ object FullBackupCodec {
         FullBackupDto(
             version = FullBackupBundle.VERSION,
             app = FullBackupBundle.APP_ID,
+            islandRating = bundle.islandRating,
+            friendshipMeter = bundle.friendshipMeter,
+            islandOrdinance = bundle.islandOrdinance?.wire,
             museum = MuseumV3Dto(
                 version = MuseumSave.VERSION,
                 hemisphere = bundle.museum.hemisphere.wire,
@@ -507,4 +530,7 @@ private data class FullBackupDto(
     val flowers: FlowerProgressDto? = null,
     val turnips: TurnipWeekDto? = null,
     val birthday: BirthdayDto? = null,
+    val islandRating: IslandRatingInput? = null,
+    val friendshipMeter: Int? = null,
+    val islandOrdinance: String? = null,
 )

@@ -523,13 +523,7 @@ class AppShellViewModel @Inject constructor(
     ): PendingBackupImport = when (module) {
         BackupModule.All -> {
             val bundle = progressRepository.parseFullBundleImport(rawText)
-            val count = bundle.museum.artworks.size +
-                bundle.museum.critters.size +
-                bundle.museum.fossils.size +
-                bundle.songs.owned.size +
-                bundle.islanders.metIds(IslandersGroup.Villagers).size +
-                bundle.islanders.photoIds(IslandersGroup.Villagers).size +
-                bundle.cooking.learned.size
+            val count = bundle.recordCount
             PendingBackupImport(
                 module = module,
                 rawText = rawText,
@@ -558,9 +552,7 @@ class AppShellViewModel @Inject constructor(
         }
         BackupModule.Islanders -> {
             val save = progressRepository.parseIslandersImport(rawText)
-            val count = save.metIds(IslandersGroup.Villagers).size +
-                save.photoIds(IslandersGroup.Villagers).size +
-                save.residents.size
+            val count = save.recordCount
             PendingBackupImport(
                 module = module,
                 rawText = rawText,

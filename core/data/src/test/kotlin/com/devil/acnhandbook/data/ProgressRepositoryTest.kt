@@ -6,9 +6,12 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.devil.acnhandbook.data.store.ProgressKeys
 import com.devil.acnhandbook.data.store.ProgressRepository
+import com.devil.acnhandbook.domain.islanders.IslandRatingCalculator
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.CookingSave
 import com.devil.acnhandbook.domain.save.FlowerProgressSave
+import com.devil.acnhandbook.domain.save.FullBackupBundle
+import com.devil.acnhandbook.domain.save.FullBackupCodec
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.domain.save.KnownIds
 import com.devil.acnhandbook.domain.save.MuseumSave
@@ -17,6 +20,7 @@ import com.devil.acnhandbook.domain.save.SaveFormatException
 import com.devil.acnhandbook.domain.save.TurnipPattern
 import com.devil.acnhandbook.domain.save.TurnipWeekSave
 import com.devil.acnhandbook.model.AppDesignStyle
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.ThemeColorMode
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -162,6 +166,8 @@ class ProgressRepositoryTest {
         }
         repository.saveBirthday(BirthdaySave(month = 8, day = 15))
         repository.saveFriendshipMeterScore(200)
+        repository.saveIslandRating(IslandRatingCalculator.presetFiveStar())
+        repository.saveIslandOrdinance(IslandOrdinance.BellBoom)
 
         val bundleJson = repository.exportFullBundle()
         repository.clearAllProgress()
@@ -185,6 +191,14 @@ class ProgressRepositoryTest {
         assertEquals(listOf(1), repository.flowerProgress.first().completedRouteSteps["rose:blue"])
         assertEquals(100, repository.turnipWeek.first().sundayBuyPrice)
         assertEquals(BirthdaySave(month = 8, day = 15), repository.birthday.first())
+        assertEquals(200, repository.friendshipMeterScore.first())
+        assertEquals(IslandRatingCalculator.presetFiveStar(), repository.islandRating.first())
+        assertEquals(IslandOrdinance.BellBoom, repository.islandOrdinance.first())
+
+        repository.importFullBundle(FullBackupCodec.encode(FullBackupBundle()))
+        assertEquals(200, repository.friendshipMeterScore.first())
+        assertEquals(IslandRatingCalculator.presetFiveStar(), repository.islandRating.first())
+        assertEquals(IslandOrdinance.BellBoom, repository.islandOrdinance.first())
     }
 
     private class InMemoryPreferencesDataStore(

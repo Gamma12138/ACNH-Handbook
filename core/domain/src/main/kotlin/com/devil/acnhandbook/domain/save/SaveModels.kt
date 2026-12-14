@@ -1,5 +1,8 @@
 package com.devil.acnhandbook.domain.save
 
+import com.devil.acnhandbook.domain.islanders.IslandRatingInput
+import com.devil.acnhandbook.model.IslandOrdinance
+
 enum class SaveErrorCode {
     InvalidMuseum,
     UnsupportedMuseumVersion,
@@ -116,6 +119,9 @@ data class IslandersSave(
     val photos: Map<IslandersGroup, List<String>> = emptyTrack(),
     val residents: List<String> = emptyList(),
 ) {
+    val recordCount: Int
+        get() = met.values.sumOf { it.size } + photos.values.sumOf { it.size } + residents.size
+
     fun metIds(group: IslandersGroup): List<String> = met[group].orEmpty()
     fun photoIds(group: IslandersGroup): List<String> = photos[group].orEmpty()
 
@@ -197,7 +203,18 @@ data class FullBackupBundle(
     val flowers: FlowerProgressSave? = null,
     val turnips: TurnipWeekSave? = null,
     val birthday: BirthdaySave? = null,
+    val islandRating: IslandRatingInput? = null,
+    val friendshipMeter: Int? = null,
+    val islandOrdinance: IslandOrdinance? = null,
 ) {
+    val recordCount: Int
+        get() = museum.artworks.size + museum.critters.size + museum.fossils.size +
+            songs.owned.size + islanders.recordCount + cooking.learned.size +
+            (flowers?.completedRouteSteps?.values?.sumOf { it.size } ?: 0) +
+            (flowers?.routeNotes?.size ?: 0) + (turnips?.prices?.count { it != null } ?: 0) +
+            listOfNotNull(turnips?.sundayBuyPrice, turnips?.previousPattern, birthday,
+                islandRating, friendshipMeter, islandOrdinance).size
+
     companion object {
         const val VERSION = 1
         const val APP_ID = "Island Field Notes"

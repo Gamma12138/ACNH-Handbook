@@ -331,6 +331,10 @@ class ProgressRepository(
         val snapshot = preferences.first()
         val known = knownIds()
         val bundle = FullBackupBundle(
+            islandRating = snapshot[ProgressKeys.islandRating]?.let(IslandRatingInputCodec::parseOrNull)
+                ?: IslandRatingCalculator.presetThreeStar(),
+            friendshipMeter = (snapshot[ProgressKeys.friendshipMeter] ?: DEFAULT_FRIENDSHIP_METER_SCORE).coerceIn(0, 255),
+            islandOrdinance = IslandOrdinance.fromWire(snapshot[ProgressKeys.islandOrdinance]),
             museum = decodeOrDefault(snapshot[ProgressKeys.museum], MuseumSave.empty()) {
                 MuseumSaveCodec.parse(it, known)
             },
@@ -366,6 +370,9 @@ class ProgressRepository(
         val encodedTurnips = bundle.turnips?.let { TurnipWeekSaveCodec.encode(it) }
         val encodedBirthday = bundle.birthday?.let { BirthdaySaveCodec.encode(it) }
         dataStore.edit { prefs ->
+            bundle.islandRating?.let { prefs[ProgressKeys.islandRating] = IslandRatingInputCodec.encode(it) }
+            bundle.friendshipMeter?.let { prefs[ProgressKeys.friendshipMeter] = it }
+            bundle.islandOrdinance?.let { prefs[ProgressKeys.islandOrdinance] = it.wire }
             prefs[ProgressKeys.museum] = encodedMuseum
             prefs[ProgressKeys.songs] = encodedSongs
             prefs[ProgressKeys.islanders] = encodedIslanders

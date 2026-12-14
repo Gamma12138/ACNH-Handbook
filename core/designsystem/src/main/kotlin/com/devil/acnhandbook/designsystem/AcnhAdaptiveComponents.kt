@@ -1,6 +1,5 @@
 package com.devil.acnhandbook.designsystem
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
@@ -8,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -32,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.FilledTonalToggleButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -49,15 +50,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onLongClick as semanticsOnLongClick
 import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
@@ -73,6 +80,7 @@ import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
+import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour as MiuixTabRowWithContour
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.extra.WindowBottomSheet
@@ -162,7 +170,7 @@ fun AcnhCard(
                 cornerRadius = cornerRadius,
                 insideMargin = contentPadding,
                 colors = colors,
-                pressFeedbackType = PressFeedbackType.Sink,
+                pressFeedbackType = if (border == null) PressFeedbackType.Sink else PressFeedbackType.None,
                 showIndication = true,
                 onClick = onClick ?: {},
                 onLongPress = longPressCallback,
@@ -212,6 +220,19 @@ fun AcnhCard(
     }
 }
 
+@Composable
+fun acnhCardBorder(color: Color): BorderStroke? =
+    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) null else BorderStroke(1.dp, color)
+
+@Composable
+fun AcnhHorizontalDivider(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.outlineVariant,
+) {
+    val thickness = if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) 0.75.dp else 1.dp
+    HorizontalDivider(modifier = modifier, thickness = thickness, color = color)
+}
+
 /** Style-adaptive primary action button matching Miuix capsule pills or Material 3 [Button]. */
 @Composable
 fun AcnhButton(
@@ -236,7 +257,7 @@ fun AcnhButton(
             insideMargin = contentPadding,
         ) {
             CompositionLocalProvider(LocalContentColor provides resolvedContentColor) {
-                content()
+                ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
             }
         }
     } else {
@@ -280,7 +301,7 @@ fun AcnhOutlinedButton(
             insideMargin = contentPadding,
         ) {
             CompositionLocalProvider(LocalContentColor provides resolvedContentColor) {
-                content()
+                ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
             }
         }
     } else {
@@ -319,6 +340,15 @@ fun AcnhSegmentedTabs(
             maxWidth = 220.dp,
             height = if (compact) 38.dp else 44.dp,
             cornerRadius = if (compact) 8.dp else 10.dp,
+            colors = TabRowDefaults.tabRowColors(
+                backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                selectedBackgroundColor = if (MiuixTheme.colorScheme.surface.luminance() < 0.5f) {
+                    MiuixTheme.colorScheme.surfaceContainerHighest
+                } else {
+                    MiuixTheme.colorScheme.surfaceContainer
+                },
+                selectedContentColor = MiuixTheme.colorScheme.primary,
+            ),
         )
     } else {
         val dense = compact || options.size >= 5
@@ -383,10 +413,6 @@ fun AcnhSegmentedTabs(
     }
 }
 
-/**
- * Style-adaptive secondary category tab bar: Miuix contoured capsule [MiuixTabRowWithContour]
- * under HyperOS, and Material 3 underline [SecondaryTabRow] otherwise.
- */
 @Composable
 fun AcnhSecondaryTabs(
     options: List<String>,
@@ -395,37 +421,27 @@ fun AcnhSecondaryTabs(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 16.dp,
 ) {
-    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
-        MiuixTabRowWithContour(
-            tabs = options,
-            selectedTabIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
-            onTabSelected = onSelect,
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = horizontalPadding, vertical = 4.dp),
-            minWidth = 48.dp,
-            maxWidth = 220.dp,
-            height = 40.dp,
-        )
-    } else {
-        SecondaryTabRow(
-            selectedTabIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
-            containerColor = Color.Transparent,
-            modifier = modifier,
-        ) {
-            options.forEachIndexed { index, label ->
-                Tab(
-                    selected = selectedIndex == index,
-                    onClick = { onSelect(index) },
-                    text = {
-                        Text(
-                            text = label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                )
-            }
+    if (options.isEmpty()) return
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    SecondaryTabRow(
+        selectedTabIndex = selectedIndex.coerceIn(options.indices),
+        containerColor = Color.Transparent,
+        modifier = if (isMiuix) modifier.padding(horizontal = horizontalPadding) else modifier,
+    ) {
+        options.forEachIndexed { index, label ->
+            Tab(
+                selected = selectedIndex == index,
+                onClick = { onSelect(index) },
+                selectedContentColor = MaterialTheme.colorScheme.primary,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = {
+                    Text(
+                        text = label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+            )
         }
     }
 }
@@ -443,13 +459,14 @@ fun AcnhModalBottomSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
-        BackHandler(enabled = true, onBack = onDismissRequest)
+        var visible by remember { mutableStateOf(true) }
         WindowBottomSheet(
-            show = true,
+            show = visible,
             modifier = modifier,
             title = title,
             insideMargin = DpSize(0.dp, 0.dp),
-            onDismissRequest = onDismissRequest,
+            onDismissRequest = { visible = false },
+            onDismissFinished = onDismissRequest,
         ) {
             Column(
                 modifier = Modifier
@@ -503,13 +520,17 @@ fun AcnhAlertDialog(
     body: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
-        BackHandler(enabled = true, onBack = onDismissRequest)
+        var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+        fun dismiss(action: () -> Unit) {
+            if (pendingAction == null) pendingAction = action
+        }
         WindowDialog(
-            show = true,
+            show = pendingAction == null,
             modifier = modifier,
             title = title,
             summary = summary,
-            onDismissRequest = onDismissRequest,
+            onDismissRequest = { dismiss(onDismissRequest) },
+            onDismissFinished = { pendingAction?.invoke() },
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (body != null) {
@@ -517,13 +538,13 @@ fun AcnhAlertDialog(
                     Spacer(Modifier.height(16.dp))
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (dismissLabel != null && onDismissButton != null) {
                         MiuixTextButton(
                             text = dismissLabel,
-                            onClick = onDismissButton,
+                            onClick = { dismiss(onDismissButton) },
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp),
@@ -531,7 +552,7 @@ fun AcnhAlertDialog(
                     }
                     MiuixTextButton(
                         text = confirmLabel,
-                        onClick = onConfirm,
+                        onClick = { dismiss(onConfirm) },
                         enabled = confirmEnabled,
                         colors = when {
                             isDestructive -> MiuixButtonDefaults.textButtonColors(
@@ -636,7 +657,8 @@ fun AcnhTextField(
             value = value,
             onValueChange = onValueChange,
             modifier = modifier,
-            insideMargin = DpSize(12.dp, 10.dp),
+            insideMargin = DpSize(12.dp, if (label == null) 10.dp else 16.dp),
+            labelColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             cornerRadius = 14.dp,
             label = label ?: placeholder,
@@ -736,10 +758,14 @@ fun AcnhIconButton(
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
         MiuixIconButton(
             onClick = onClick,
-            modifier = modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+            modifier = modifier
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .then(if (enabled) Modifier else Modifier.semantics { disabled() }),
             enabled = enabled,
-            content = content,
-        )
+        ) {
+            val tint = if (enabled) LocalContentColor.current else MiuixTheme.colorScheme.disabledOnSurface
+            CompositionLocalProvider(LocalContentColor provides tint, content = content)
+        }
     } else {
         IconButton(
             onClick = onClick,

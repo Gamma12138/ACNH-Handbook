@@ -74,6 +74,21 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
     override val isAvailable: Boolean = true
 
     private val lightMiuixColors = miuixLightColorScheme(
+        background = Color(0xFFFFFFFF),
+        surfaceContainer = Color(0xFFFFFFFF),
+        surfaceContainerHigh = Color(0xFFECEEEE),
+        surfaceContainerHighest = Color(0xFFE0E3E2),
+        onSurfaceVariantSummary = Color(0xFF5C625F),
+        onBackgroundVariant = Color(0xFF5C625F),
+        onSecondaryContainer = Color(0xFF5C625F),
+        disabledOnSurface = Color(0xFF909692),
+        disabledPrimary = Color(0xFFDCEAE0),
+        disabledOnPrimary = Color(0xFF637969),
+        disabledPrimaryButton = Color(0xFFDCEAE0),
+        disabledOnPrimaryButton = Color(0xFF637969),
+        disabledPrimarySlider = Color(0xFFDCEAE0),
+        sliderKeyPoint = Color(0xFF637969),
+        sliderKeyPointForeground = Color(0xFF637969),
         primary = BrandGreen,
         onPrimary = Color.White,
         primaryVariant = Color(0xFF2D5640),
@@ -89,6 +104,21 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
     )
 
     private val darkMiuixColors = miuixDarkColorScheme(
+        background = Color(0xFF1C1C1E),
+        surfaceContainer = Color(0xFF1C1C1E),
+        surfaceContainerHigh = Color(0xFF2C2C2E),
+        surfaceContainerHighest = Color(0xFF3A3A3C),
+        onSurfaceVariantSummary = Color(0xFFB5B9B6),
+        onBackgroundVariant = Color(0xFFB5B9B6),
+        onSecondaryContainer = Color(0xFFB5B9B6),
+        disabledOnSurface = Color(0xFF777C79),
+        disabledPrimary = Color(0xFF2B4236),
+        disabledOnPrimary = Color(0xFF9AAFA2),
+        disabledPrimaryButton = Color(0xFF2B4236),
+        disabledOnPrimaryButton = Color(0xFF9AAFA2),
+        disabledPrimarySlider = Color(0xFF2B4236),
+        sliderKeyPoint = Color(0xFF9AAFA2),
+        sliderKeyPointForeground = Color(0xFF9AAFA2),
         primary = Color(0xFF7FD19C),
         onPrimary = Color(0xFF00391F),
         primaryVariant = Color(0xFF9DD5AE),
@@ -129,8 +159,6 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
             val miuixIndication = LocalIndication.current
             val miuixShapes = rememberMiuixShapes()
             val baseScheme = if (darkTheme) DarkColors else LightColors
-            val darkCardInset = Color(0xFF2C2C2E)
-            val darkCardHighest = Color(0xFF3A3A3C)
             val bridgedScheme = baseScheme.copy(
                 primary = mc.primary,
                 onPrimary = mc.onPrimary,
@@ -156,13 +184,13 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
                 onBackground = mc.onSurface,
                 surface = mc.surface,
                 onSurface = mc.onSurface,
-                surfaceVariant = if (darkTheme) darkCardInset else mc.surfaceContainerHigh,
+                surfaceVariant = mc.surfaceContainerHighest,
                 onSurfaceVariant = mc.onSurfaceVariantSummary,
                 surfaceContainerLowest = mc.surfaceContainer,
                 surfaceContainerLow = mc.surfaceContainer,
                 surfaceContainer = mc.surfaceContainer,
-                surfaceContainerHigh = if (darkTheme) darkCardInset else mc.surfaceContainerHigh,
-                surfaceContainerHighest = if (darkTheme) darkCardHighest else mc.surfaceContainerHighest,
+                surfaceContainerHigh = mc.surfaceContainerHigh,
+                surfaceContainerHighest = mc.surfaceContainerHighest,
                 outline = mc.outline,
                 outlineVariant = mc.dividerLine,
             )
@@ -174,6 +202,7 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
             ) {
                 CompositionLocalProvider(
                     LocalContentColor provides bridgedScheme.onBackground,
+                    top.yukonga.miuix.kmp.theme.LocalContentColor provides mc.onSurface,
                     LocalIndication provides miuixIndication,
                     content = content,
                 )

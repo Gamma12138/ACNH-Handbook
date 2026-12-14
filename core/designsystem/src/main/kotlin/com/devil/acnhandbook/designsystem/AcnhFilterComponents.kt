@@ -51,6 +51,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,6 +64,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -77,6 +81,8 @@ import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.model.AppDesignStyle
@@ -86,7 +92,6 @@ import top.yukonga.miuix.kmp.basic.ListPopupDefaults
 import top.yukonga.miuix.kmp.extra.WindowListPopup
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.basic.Search
-import top.yukonga.miuix.kmp.icon.basic.SearchCleanup
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
@@ -119,8 +124,10 @@ fun AcnhSearchField(
             onValueChange = onQueryChange,
             modifier = modifier
                 .fillMaxWidth()
+                .heightIn(min = 48.dp)
                 .testTag(AcnhTestTags.SEARCH_FIELD),
             insideMargin = DpSize(12.dp, 11.dp),
+            labelColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             backgroundColor = MiuixTheme.colorScheme.surfaceContainer,
             cornerRadius = 16.dp,
             label = placeholder,
@@ -132,7 +139,7 @@ fun AcnhSearchField(
                 Icon(
                     imageVector = MiuixIcons.Basic.Search,
                     contentDescription = null,
-                    tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier
                         .padding(start = 12.dp, end = 6.dp)
                         .size(18.dp),
@@ -147,9 +154,9 @@ fun AcnhSearchField(
                             .testTag(AcnhTestTags.SEARCH_CLEAR),
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Basic.SearchCleanup,
+                            imageVector = Icons.Filled.Close,
                             contentDescription = clearContentDescription,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(18.dp),
                         )
                     }
@@ -315,6 +322,7 @@ fun <T> AcnhDropdownFilterChip(
             BackHandler(enabled = expanded) { expanded = false }
             WindowListPopup(
                 show = expanded,
+                popupModifier = Modifier.padding(horizontal = 12.dp),
                 popupPositionProvider = ListPopupDefaults.DropdownPositionProvider,
                 onDismissRequest = { expanded = false },
             ) {
@@ -409,6 +417,7 @@ object AcnhSelectableCardDefaults {
     @Composable
     fun containerColor(selected: Boolean): Color = when {
         selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
+                .compositeOver(MaterialTheme.colorScheme.surfaceContainer)
         LocalAppDesignStyle.current == AppDesignStyle.Miuix -> MiuixTheme.colorScheme.surfaceContainer
         else -> CardDefaults.outlinedCardColors().containerColor
     }
@@ -523,6 +532,22 @@ fun AcnhCollectionCountHeader(
     }
 }
 
+@Stable
+class BatchBarLayout internal constructor(private val density: Density) {
+    private var height by mutableStateOf(0.dp)
+
+    fun bottomPadding(visible: Boolean, defaultPadding: Dp): Dp =
+        if (visible) height + 8.dp else defaultPadding
+
+    val modifier = Modifier.onSizeChanged { height = with(density) { it.height.toDp() } }
+}
+
+@Composable
+fun rememberBatchBarLayout(): BatchBarLayout {
+    val density = LocalDensity.current
+    return remember(density) { BatchBarLayout(density) }
+}
+
 /** Describes an action button rendered inside [AcnhBatchSelectionBar]. */
 data class AcnhBatchAction(
     val label: String,
@@ -552,11 +577,7 @@ fun AcnhBatchSelectionBar(
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
     val isCompactHeight = rememberAcnhAdaptiveLayout().isCompactHeight
     val motionScheme = MaterialTheme.motionScheme
-    val containerColor = if (isMiuix) {
-        MiuixTheme.colorScheme.surfaceContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val borderColor = if (isMiuix) {
         MaterialTheme.colorScheme.outlineVariant
     } else {

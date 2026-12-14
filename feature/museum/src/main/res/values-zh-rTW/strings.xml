@@ -127,6 +127,7 @@
     <string name="museum_window_gain_badge">+%1$d 種</string>
     <string name="museum_window_active_badge">可抓 %1$d 種</string>
     <string name="museum_window_cumulative_meta">累計涵蓋 %1$d / %2$d 種未捐</string>
+    <string name="museum_window_cumulative_with_total_meta">%1$s · 該時段共 %2$d 種未捐</string>
     <string name="museum_window_duration_meta">持續 %1$d 小時連續時段</string>
     <string name="museum_window_rain_note">含 %1$d 種雨天限定</string>
     <string name="museum_window_expand_names">+%1$d 種</string>
@@ -144,6 +145,12 @@
     <string name="museum_art_detail_has_fake">存在贗品</string>
     <string name="museum_art_tab_genuine">真品外觀</string>
     <string name="museum_art_tab_fake">贗品對照</string>
+    <string name="museum_art_compare_detail">細節對照</string>
+    <string name="museum_art_compare_full">全圖對照</string>
+    <string name="museum_art_tap_to_zoom_hint">點按任一圖片可全螢幕縮放細看</string>
+    <string name="museum_art_zoom_close">關閉大圖</string>
+    <string name="museum_hemi_toggle_to_south">目前北半球，點按切換為南半球</string>
+    <string name="museum_hemi_toggle_to_north">目前南半球，點按切換為北半球</string>
     <string name="museum_art_detail_crop_cd">%1$s 細節</string>
     <string name="museum_art_detail_crop_label">細節局部</string>
     <string name="museum_art_clue_title">真偽鑑別要點</string>
@@ -166,6 +173,7 @@
     <string name="museum_critter_meta_this_month">當月時段</string>
     <string name="museum_critter_not_this_month">本月不出沒</string>
     <string name="museum_critter_calendar_title">出沒月份日曆 (%1$s)</string>
+    <string name="museum_critter_calendar_hours_summary">出沒時段：%1$s</string>
 
     <string name="museum_fossil_sell_label">商店售價：%1$s 鈴錢</string>
     <string name="museum_fossil_group_title">所屬骨架組 · %1$s (%2$d/%3$d)</string>

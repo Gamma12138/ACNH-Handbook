@@ -127,6 +127,7 @@
     <string name="museum_window_gain_badge">+%1$d 種</string>
     <string name="museum_window_active_badge">%1$d 種出現</string>
     <string name="museum_window_cumulative_meta">累計カバー %1$d / %2$d 種</string>
+    <string name="museum_window_cumulative_with_total_meta">%1$s · この時間帯に計 %2$d 種</string>
     <string name="museum_window_duration_meta">連続 %1$d 時間のウィンドウ</string>
     <string name="museum_window_rain_note">雨・雪限定 %1$d 種</string>
     <string name="museum_window_expand_names">他 %1$d 種</string>
@@ -144,6 +145,12 @@
     <string name="museum_art_detail_has_fake">偽物あり</string>
     <string name="museum_art_tab_genuine">本物</string>
     <string name="museum_art_tab_fake">偽物</string>
+    <string name="museum_art_compare_detail">拡大比較</string>
+    <string name="museum_art_compare_full">全体比較</string>
+    <string name="museum_art_tap_to_zoom_hint">画像をタップすると全画面で拡大できます</string>
+    <string name="museum_art_zoom_close">拡大を閉じる</string>
+    <string name="museum_hemi_toggle_to_south">現在北半球・タップして南半球へ切替</string>
+    <string name="museum_hemi_toggle_to_north">現在南半球・タップして北半球へ切替</string>
     <string name="museum_art_detail_crop_cd">%1$s の拡大</string>
     <string name="museum_art_detail_crop_label">拡大ポイント</string>
     <string name="museum_art_clue_title">本物・偽物の見分け方</string>
@@ -166,6 +173,7 @@
     <string name="museum_critter_meta_this_month">今月の時間帯</string>
     <string name="museum_critter_not_this_month">今月は出現しません</string>
     <string name="museum_critter_calendar_title">出現時期カレンダー (%1$s)</string>
+    <string name="museum_critter_calendar_hours_summary">出現時間帯：%1$s</string>
 
     <string name="museum_fossil_sell_label">売値：%1$s ベル</string>
     <string name="museum_fossil_group_title">骨格セット · %1$s (%2$d/%3$d)</string>

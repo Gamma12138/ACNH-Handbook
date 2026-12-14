@@ -1,10 +1,15 @@
 package com.devil.acnhandbook.feature.museum
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -13,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,23 +27,35 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhButton
 import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
+import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
 import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
@@ -53,6 +72,12 @@ import com.devil.acnhandbook.model.IslandOrdinance
 import java.text.NumberFormat
 import java.util.Locale
 
+private data class ArtworkZoomTarget(
+    val assetPath: String,
+    val badgeLabel: String,
+    val isFake: Boolean,
+)
+
 @Composable
 internal fun ArtworkDetailSheet(
     artwork: Artwork,
@@ -60,7 +85,10 @@ internal fun ArtworkDetailSheet(
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var showFake by rememberSaveable(artwork.id) { mutableStateOf(false) }
+    val hasFakeComparison = !artwork.isAlwaysGenuine && artwork.fakeIcon != null
+    val hasBothDetailCrops = artwork.detailIcon != null && artwork.fakeDetailIcon != null
+    var showDetailCrops by rememberSaveable(artwork.id) { mutableStateOf(hasBothDetailCrops) }
+    var zoomTarget by remember(artwork.id) { mutableStateOf<ArtworkZoomTarget?>(null) }
 
     AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -116,66 +144,86 @@ internal fun ArtworkDetailSheet(
                 )
             }
 
-            if (!artwork.isAlwaysGenuine && artwork.fakeIcon != null) {
-                AcnhSegmentedTabs(
-                    options = listOf(
-                        stringResource(R.string.museum_art_tab_genuine),
-                        stringResource(R.string.museum_art_tab_fake),
-                    ),
-                    selectedIndex = if (showFake) 1 else 0,
-                    onSelect = { showFake = it == 1 },
-                    modifier = Modifier.fillMaxWidth(),
-                    compact = true,
-                )
-            }
-
-            val mainImage = if (showFake) artwork.fakeIcon ?: artwork.icon else artwork.icon
-            val detailImage = if (showFake) artwork.fakeDetailIcon else artwork.detailIcon
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(172.dp),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ) {
-                    AcnhAssetImage(
-                        assetPath = mainImage,
-                        contentDescription = artwork.name,
-                        modifier = Modifier.padding(12.dp),
+            if (hasFakeComparison) {
+                if (hasBothDetailCrops) {
+                    AcnhSegmentedTabs(
+                        options = listOf(
+                            stringResource(R.string.museum_art_compare_detail),
+                            stringResource(R.string.museum_art_compare_full),
+                        ),
+                        selectedIndex = if (showDetailCrops) 0 else 1,
+                        onSelect = { showDetailCrops = it == 0 },
+                        modifier = Modifier.fillMaxWidth(),
+                        compact = true,
                     )
                 }
 
-                if (detailImage != null) {
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(172.dp),
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            AcnhAssetImage(
-                                assetPath = detailImage,
-                                contentDescription = stringResource(R.string.museum_art_detail_crop_cd, artwork.name),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth(),
-                            )
-                            Text(
-                                text = stringResource(R.string.museum_art_detail_crop_label),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                val genuinePath = if (showDetailCrops && hasBothDetailCrops) {
+                    artwork.detailIcon ?: artwork.icon
+                } else {
+                    artwork.icon
+                }
+                val fakePath = if (showDetailCrops && hasBothDetailCrops) {
+                    artwork.fakeDetailIcon ?: artwork.fakeIcon ?: artwork.icon
+                } else {
+                    artwork.fakeIcon ?: artwork.icon
+                }
+                val genuineLabel = stringResource(R.string.museum_art_tab_genuine)
+                val fakeLabel = stringResource(R.string.museum_art_tab_fake)
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    ArtworkCompareTile(
+                        assetPath = genuinePath,
+                        badgeLabel = genuineLabel,
+                        isFake = false,
+                        contentDescription = "${artwork.name} · $genuineLabel",
+                        onClick = { zoomTarget = ArtworkZoomTarget(genuinePath, genuineLabel, false) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    ArtworkCompareTile(
+                        assetPath = fakePath,
+                        badgeLabel = fakeLabel,
+                        isFake = true,
+                        contentDescription = "${artwork.name} · $fakeLabel",
+                        onClick = { zoomTarget = ArtworkZoomTarget(fakePath, fakeLabel, true) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.museum_art_tap_to_zoom_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                val genuineLabel = stringResource(R.string.museum_art_tab_genuine)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ArtworkCompareTile(
+                        assetPath = artwork.icon,
+                        badgeLabel = genuineLabel,
+                        isFake = false,
+                        contentDescription = artwork.name,
+                        onClick = { zoomTarget = ArtworkZoomTarget(artwork.icon, genuineLabel, false) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    artwork.detailIcon?.let { detailImage ->
+                        val cropLabel = stringResource(R.string.museum_art_detail_crop_label)
+                        ArtworkCompareTile(
+                            assetPath = detailImage,
+                            badgeLabel = cropLabel,
+                            isFake = false,
+                            contentDescription = stringResource(R.string.museum_art_detail_crop_cd, artwork.name),
+                            onClick = { zoomTarget = ArtworkZoomTarget(detailImage, cropLabel, false) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
@@ -262,6 +310,143 @@ internal fun ArtworkDetailSheet(
             )
         }
     }
+
+    zoomTarget?.let { target ->
+        ArtworkZoomDialog(
+            artworkName = artwork.name,
+            target = target,
+            onDismiss = { zoomTarget = null },
+        )
+    }
+}
+
+@Composable
+private fun ArtworkCompareTile(
+    assetPath: String,
+    badgeLabel: String,
+    isFake: Boolean,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val borderColor = if (isFake) {
+        MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+    } else {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.40f)
+    }
+    Surface(
+        modifier = modifier
+            .height(186.dp)
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, borderColor),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            AcnhAssetImage(
+                assetPath = assetPath,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            )
+            AcnhStatusTag(
+                text = badgeLabel,
+                tone = if (isFake) AcnhTagTone.Caution else AcnhTagTone.Positive,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ArtworkZoomDialog(
+    artworkName: String,
+    target: ArtworkZoomTarget,
+    onDismiss: () -> Unit,
+) {
+    var scale by remember(target.assetPath) { mutableFloatStateOf(1f) }
+    var offset by remember(target.assetPath) { mutableStateOf(Offset.Zero) }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.90f)),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(target.assetPath) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            val nextScale = (scale * zoom).coerceIn(1f, 4f)
+                            scale = nextScale
+                            offset = if (nextScale <= 1.01f) Offset.Zero else offset + pan
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                AcnhAssetImage(
+                    assetPath = target.assetPath,
+                    contentDescription = "$artworkName · ${target.badgeLabel}",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                            translationX = offset.x
+                            translationY = offset.y
+                        },
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = artworkName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    AcnhStatusTag(
+                        text = target.badgeLabel,
+                        tone = if (target.isFake) AcnhTagTone.Caution else AcnhTagTone.Positive,
+                    )
+                }
+                AcnhIconButton(onClick = onDismiss) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.museum_art_zoom_close),
+                        tint = Color.White,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -270,14 +455,18 @@ internal fun CritterDetailSheet(
     scientificName: String?,
     hemisphere: Hemisphere,
     currentMonth: Int,
-    currentHour: Int,
+    currentHour: Int?,
     islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     isDonated: Boolean,
     onToggleDonated: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val schedule = CritterSchedule.scheduleFor(critter, hemisphere)
-    val availableNow = CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
+    val availableNow = if (currentHour == null) {
+        schedule.getOrNull(currentMonth - 1)?.isNotBlank() == true
+    } else {
+        CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
+    }
     val kindLabel = when (critter.kind) {
         "fish" -> stringResource(R.string.museum_critter_kind_fish)
         "bug" -> stringResource(R.string.museum_critter_kind_bug)
@@ -426,6 +615,18 @@ internal fun CritterDetailSheet(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            val distinctActiveSpecs = schedule.filter { it.isNotBlank() }.distinct()
+            if (distinctActiveSpecs.isNotEmpty()) {
+                val formattedSummary = distinctActiveSpecs
+                    .map { formatScheduleSpec(it) }
+                    .distinct()
+                    .joinToString(" / ")
+                Text(
+                    text = stringResource(R.string.museum_critter_calendar_hours_summary, formattedSummary),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (row in 0 until 3) {
@@ -453,7 +654,7 @@ internal fun CritterDetailSheet(
                                 },
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(2.dp),
                                 ) {
@@ -467,14 +668,15 @@ internal fun CritterDetailSheet(
                                         },
                                     )
                                     Text(
-                                        text = if (active) formatScheduleSpec(spec) else "—",
+                                        text = if (active) formatCompactCellSpec(spec) else "—",
                                         style = MaterialTheme.typography.labelSmall,
+                                        textAlign = TextAlign.Center,
                                         color = if (active) {
                                             MaterialTheme.colorScheme.onPrimaryContainer
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant
                                         },
-                                        maxLines = 1,
+                                        maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
@@ -548,8 +750,15 @@ internal fun FossilDetailSheet(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                    val adjustedSell = islandOrdinance.applyBellPrice(fossil.sell)
+                    val headerSellLabel = stringResource(R.string.museum_fossil_sell_label, formatBells(adjustedSell)) +
+                        if (islandOrdinance == IslandOrdinance.BellBoom) {
+                            " · ${stringResource(R.string.museum_bell_boom_tag)}"
+                        } else {
+                            ""
+                        }
                     Text(
-                        text = stringResource(R.string.museum_fossil_sell_label, formatBells(fossil.sell)),
+                        text = headerSellLabel,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -905,6 +1114,24 @@ internal fun formatScheduleSpec(spec: String): String {
     } else {
         trimmed
     }
+}
+
+@Composable
+internal fun formatCompactCellSpec(spec: String): String {
+    val trimmed = spec.trim()
+    if (
+        trimmed == "全天" ||
+        trimmed.equals("ALL_DAY", ignoreCase = true) ||
+        trimmed.equals("All day", ignoreCase = true)
+    ) {
+        return stringResource(R.string.museum_schedule_all_day)
+    }
+    return trimmed
+        .replace(":00", "")
+        .replace(" ", "")
+        .replace(",", "\n")
+        .replace("&", "\n")
+        .replace("/", "\n")
 }
 
 internal fun formatBells(amount: Int): String =

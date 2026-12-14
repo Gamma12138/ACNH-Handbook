@@ -127,6 +127,7 @@
     <string name="museum_window_gain_badge">+%1$d new</string>
     <string name="museum_window_active_badge">%1$d active</string>
     <string name="museum_window_cumulative_meta">Covers %1$d / %2$d missing</string>
+    <string name="museum_window_cumulative_with_total_meta">%1$s · %2$d active in window</string>
     <string name="museum_window_duration_meta">%1$d-hour continuous window</string>
     <string name="museum_window_rain_note">%1$d rain/snow only</string>
     <string name="museum_window_expand_names">+%1$d more</string>
@@ -144,6 +145,12 @@
     <string name="museum_art_detail_has_fake">Has Fake</string>
     <string name="museum_art_tab_genuine">Genuine</string>
     <string name="museum_art_tab_fake">Fake</string>
+    <string name="museum_art_compare_detail">Close-up</string>
+    <string name="museum_art_compare_full">Full View</string>
+    <string name="museum_art_tap_to_zoom_hint">Tap either image to zoom &amp; compare closely</string>
+    <string name="museum_art_zoom_close">Close zoom</string>
+    <string name="museum_hemi_toggle_to_south">Northern Hemisphere, tap to switch to Southern</string>
+    <string name="museum_hemi_toggle_to_north">Southern Hemisphere, tap to switch to Northern</string>
     <string name="museum_art_detail_crop_cd">%1$s close-up</string>
     <string name="museum_art_detail_crop_label">Close-up</string>
     <string name="museum_art_clue_title">How to Spot the Fake</string>
@@ -166,6 +173,7 @@
     <string name="museum_critter_meta_this_month">This Month</string>
     <string name="museum_critter_not_this_month">Not active this month</string>
     <string name="museum_critter_calendar_title">Availability Calendar (%1$s)</string>
+    <string name="museum_critter_calendar_hours_summary">Active hours: %1$s</string>
 
     <string name="museum_fossil_sell_label">Sell Price: %1$s Bells</string>
     <string name="museum_fossil_group_title">Skeleton Set · %1$s (%2$d/%3$d)</string>

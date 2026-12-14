@@ -7,10 +7,14 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,10 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
+import com.devil.acnhandbook.designsystem.AcnhHemisphereGlobeIcon
 import com.devil.acnhandbook.designsystem.AcnhHeroEyebrowPill
 import com.devil.acnhandbook.designsystem.AcnhHeroPalette
 import com.devil.acnhandbook.designsystem.AcnhHeroSurface
@@ -96,12 +103,14 @@ internal fun ArtHeroHeader(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CritterHeroHeader(
     progress: MuseumProgressSummary,
     selectedKind: CritterKindFilter = CritterKindFilter.All,
     allCritters: List<Critter> = emptyList(),
     onSelectKind: ((CritterKindFilter) -> Unit)? = null,
+    onToggleHemisphere: (() -> Unit)? = null,
     bellBoomActive: Boolean = false,
     onOpenOrdinancePicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -175,14 +184,27 @@ internal fun CritterHeroHeader(
                             )
                         }
 
-                        AcnhHeroEyebrowPill(
-                            text = stringResource(
-                                R.string.museum_hero_donated_progress,
-                                progress.crittersDonated,
-                                progress.crittersTotal,
-                            ),
-                            palette = palette,
-                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            AcnhHeroEyebrowPill(
+                                text = stringResource(
+                                    R.string.museum_hero_donated_progress,
+                                    progress.crittersDonated,
+                                    progress.crittersTotal,
+                                ),
+                                palette = palette,
+                            )
+                            if (onToggleHemisphere != null) {
+                                HeroHemisphereTogglePill(
+                                    hemisphere = progress.hemisphere,
+                                    label = hemiText,
+                                    palette = palette,
+                                    onClick = onToggleHemisphere,
+                                )
+                            }
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -221,6 +243,9 @@ internal fun CritterHeroHeader(
                     subtitle = stringResource(R.string.museum_hero_fish_subtitle, hemiText),
                     donated = progress.fishDonated,
                     total = progress.fishTotal,
+                    hemisphere = progress.hemisphere,
+                    hemiLabel = hemiText,
+                    onToggleHemisphere = onToggleHemisphere,
                     artworkPath = dailyFish?.let { MuseumViewModel.critterPortraitAsset(it.id) }
                         ?: "images/critters/portraits/fish-2257.webp",
                     artworkCd = dailyFish?.name ?: stringResource(R.string.museum_hero_fish_title),
@@ -233,6 +258,9 @@ internal fun CritterHeroHeader(
                     subtitle = stringResource(R.string.museum_hero_bug_subtitle, hemiText),
                     donated = progress.bugDonated,
                     total = progress.bugTotal,
+                    hemisphere = progress.hemisphere,
+                    hemiLabel = hemiText,
+                    onToggleHemisphere = onToggleHemisphere,
                     artworkPath = dailyBug?.let { MuseumViewModel.critterPortraitAsset(it.id) }
                         ?: "images/critters/portraits/bug-627.webp",
                     artworkCd = dailyBug?.name ?: stringResource(R.string.museum_hero_bug_title),
@@ -245,6 +273,9 @@ internal fun CritterHeroHeader(
                     subtitle = stringResource(R.string.museum_hero_sea_subtitle, hemiText),
                     donated = progress.seaDonated,
                     total = progress.seaTotal,
+                    hemisphere = progress.hemisphere,
+                    hemiLabel = hemiText,
+                    onToggleHemisphere = onToggleHemisphere,
                     artworkPath = dailySea?.let { MuseumViewModel.critterPortraitAsset(it.id) }
                         ?: "images/critters/portraits/sea-2854.webp",
                     artworkCd = dailySea?.name ?: stringResource(R.string.museum_hero_sea_title),
@@ -269,6 +300,7 @@ private fun pickDailyCritter(
     return pool[Random(seed).nextInt(pool.size)]
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CritterCategoryHeroBody(
     eyebrow: String,
@@ -276,6 +308,9 @@ private fun CritterCategoryHeroBody(
     subtitle: String,
     donated: Int,
     total: Int,
+    hemisphere: Hemisphere,
+    hemiLabel: String,
+    onToggleHemisphere: (() -> Unit)?,
     artworkPath: String,
     artworkCd: String,
     onArtworkClick: () -> Unit,
@@ -311,14 +346,27 @@ private fun CritterCategoryHeroBody(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.content.copy(alpha = 0.88f),
                 )
-                AcnhHeroEyebrowPill(
-                    text = stringResource(
-                        R.string.museum_hero_donated_progress,
-                        donated,
-                        total,
-                    ),
-                    palette = palette,
-                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    AcnhHeroEyebrowPill(
+                        text = stringResource(
+                            R.string.museum_hero_donated_progress,
+                            donated,
+                            total,
+                        ),
+                        palette = palette,
+                    )
+                    if (onToggleHemisphere != null) {
+                        HeroHemisphereTogglePill(
+                            hemisphere = hemisphere,
+                            label = hemiLabel,
+                            palette = palette,
+                            onClick = onToggleHemisphere,
+                        )
+                    }
+                }
             }
 
             AnimatedContent(
@@ -406,6 +454,50 @@ internal fun FossilHeroHeader(
                     modifier = Modifier.size(92.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun HeroHemisphereTogglePill(
+    hemisphere: Hemisphere,
+    label: String,
+    palette: AcnhHeroPalette,
+    onClick: () -> Unit,
+) {
+    val cd = stringResource(
+        if (hemisphere == Hemisphere.North) {
+            R.string.museum_hemi_toggle_to_south
+        } else {
+            R.string.museum_hemi_toggle_to_north
+        },
+    )
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = palette.pill,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = cd },
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 28.dp)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            AcnhHemisphereGlobeIcon(
+                isNorth = hemisphere == Hemisphere.North,
+                tint = palette.content,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = palette.content,
+            )
         }
     }
 }

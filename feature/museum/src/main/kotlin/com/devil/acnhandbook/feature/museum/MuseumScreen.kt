@@ -5,6 +5,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
@@ -27,7 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,6 +77,7 @@ import com.devil.acnhandbook.model.Artwork
 import com.devil.acnhandbook.model.Critter
 import com.devil.acnhandbook.model.Fossil
 import com.devil.acnhandbook.model.IslandOrdinance
+import kotlinx.coroutines.launch
 
 @Composable
 fun MuseumScreen(
@@ -102,9 +108,22 @@ fun MuseumScreen(
     onResetFossilFilters: () -> Unit,
     onToggleFossilDonated: (String) -> Unit,
     onBatchFossilDonated: (Set<String>, Boolean) -> Unit,
+    onSetHemisphere: (Hemisphere) -> Unit = {},
     onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
+    val artworksGridState = rememberLazyGridState()
+    val crittersGridState = rememberLazyGridState()
+    val fossilsGridState = rememberLazyGridState()
+    val toggleHemisphere = {
+        val next = if (state.progress.hemisphere == Hemisphere.North) {
+            Hemisphere.South
+        } else {
+            Hemisphere.North
+        }
+        onSetHemisphere(next)
+    }
     var selectedArtworkId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedCritterId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedFossilId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -268,14 +287,25 @@ fun MuseumScreen(
             MuseumTab.Fossils -> state.fossils.isEmpty()
         }
         val critterDisplayMonth = state.filters.critterMonth ?: state.currentMonth
-        val critterDisplayHour = state.filters.critterHour ?: state.currentHour
+        val critterDisplayHour: Int? = when {
+            state.filters.critterHour != null -> state.filters.critterHour
+            state.filters.critterMonth != null -> null
+            else -> state.currentHour
+        }
+        val activeGridState = when (state.filters.selectedTab) {
+            MuseumTab.Artworks -> artworksGridState
+            MuseumTab.Critters -> crittersGridState
+            MuseumTab.Fossils -> fossilsGridState
+        }
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
         ) {
+            key(state.filters.selectedTab) {
             LazyVerticalGrid(
+                state = activeGridState,
                 columns = columns,
                 modifier = Modifier
                     .fillMaxSize()
@@ -310,6 +340,7 @@ fun MuseumScreen(
                             selectedKind = state.filters.critterKind,
                             allCritters = state.allCritters,
                             onSelectKind = onCritterKindChange,
+                            onToggleHemisphere = toggleHemisphere,
                             bellBoomActive = bellBoomActive,
                             onOpenOrdinancePicker = { showOrdinancePicker = true },
                         )
@@ -412,10 +443,10 @@ fun MuseumScreen(
                     ) { critter ->
                         CritterCard(
                             critter = critter,
-                            scientificName = state.scientificNames.forCritter(critter.kind, critter.num),
                             hemisphere = state.progress.hemisphere,
                             currentMonth = critterDisplayMonth,
                             currentHour = critterDisplayHour,
+                            islandOrdinance = state.islandOrdinance,
                             isDonated = critter.id in state.donatedCritterIds,
                             batchMode = batchMode,
                             selected = critter.id in selectedBatchIds,
@@ -449,6 +480,7 @@ fun MuseumScreen(
                         )
                     }
                 }
+            }
             }
             }
 
@@ -519,12 +551,18 @@ fun MuseumScreen(
 
     selectedCritterId?.let { id ->
         state.allCritters.firstOrNull { it.id == id }?.let { critter ->
+            val detailMonth = state.filters.critterMonth ?: state.currentMonth
+            val detailHour: Int? = when {
+                state.filters.critterHour != null -> state.filters.critterHour
+                state.filters.critterMonth != null -> null
+                else -> state.currentHour
+            }
             CritterDetailSheet(
                 critter = critter,
                 scientificName = state.scientificNames.forCritter(critter.kind, critter.num),
                 hemisphere = state.progress.hemisphere,
-                currentMonth = state.currentMonth,
-                currentHour = state.currentHour,
+                currentMonth = detailMonth,
+                currentHour = detailHour,
                 islandOrdinance = state.islandOrdinance,
                 isDonated = critter.id in state.donatedCritterIds,
                 onToggleDonated = { onToggleCritterDonated(critter.id) },
@@ -566,7 +604,15 @@ fun MuseumScreen(
             allCritters = state.allCritters,
             initialKind = state.filters.critterKind,
             hemisphere = state.progress.hemisphere,
-            onApplyWindow = onApplyCritterWindow,
+            onToggleHemisphere = toggleHemisphere,
+            onOpenCritter = { critterId ->
+                showCritterWindowSheet = false
+                selectedCritterId = critterId
+            },
+            onApplyWindow = { kind, month, hour ->
+                onApplyCritterWindow(kind, month, hour)
+                scope.launch { crittersGridState.scrollToItem(0) }
+            },
             onDismiss = { showCritterWindowSheet = false },
         )
     }
@@ -877,13 +923,14 @@ private fun ArtworkCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CritterCard(
     critter: Critter,
-    scientificName: String?,
     hemisphere: Hemisphere,
     currentMonth: Int,
-    currentHour: Int,
+    currentHour: Int?,
+    islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     isDonated: Boolean,
     batchMode: Boolean,
     selected: Boolean,
@@ -893,7 +940,11 @@ private fun CritterCard(
 ) {
     val schedule = CritterSchedule.scheduleFor(critter, hemisphere)
     val monthSpec = schedule.getOrNull(currentMonth - 1).orEmpty()
-    val availableNow = CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
+    val availableNow = if (currentHour == null) {
+        monthSpec.isNotBlank()
+    } else {
+        CritterSchedule.isActive(critter, hemisphere, currentMonth, currentHour)
+    }
     val leavingSoon = CritterSchedule.isLeavingNextMonth(critter, hemisphere, currentMonth)
     val kindLabel = when (critter.kind) {
         "fish" -> stringResource(R.string.museum_critter_kind_fish)
@@ -929,7 +980,7 @@ private fun CritterCard(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = critter.name,
@@ -941,31 +992,29 @@ private fun CritterCard(
                 val shadowLabel = critter.shadow?.takeIf { it.isNotBlank() }?.let {
                     stringResource(R.string.museum_critter_shadow_prefix, it)
                 }
+                val priceLabel = critter.sell.takeIf { it > 0 }?.let { raw ->
+                    val adjusted = islandOrdinance.applyBellPrice(raw)
+                    stringResource(R.string.museum_bells_format, formatBells(adjusted))
+                }
                 val infoLine = listOfNotNull(
                     kindLabel,
                     critter.place,
-                    critter.weather?.takeIf { it.isNotBlank() },
                     shadowLabel,
                     critter.speed?.takeIf { it.isNotBlank() },
+                    critter.weather?.takeIf { it.isNotBlank() },
+                    priceLabel,
                 ).joinToString(" · ")
                 Text(
                     text = infoLine,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!scientificName.isNullOrBlank()) {
-                    Text(
-                        text = scientificName,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontStyle = FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     val monthLabel = formatShortMonth(currentMonth)
                     AcnhStatusTag(
                         text = if (monthSpec.isNotBlank()) {

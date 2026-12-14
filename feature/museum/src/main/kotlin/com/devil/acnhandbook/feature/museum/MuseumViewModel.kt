@@ -244,6 +244,25 @@ class MuseumViewModel @Inject constructor(
         }
     }
 
+    /** Opens Critters tab with a preset filter from external jump links (Today dashboard / Golden Tools). */
+    fun openCrittersPreset(
+        kind: CritterKindFilter,
+        leavingSoonOnly: Boolean,
+        missingOnly: Boolean,
+    ) {
+        updateFilters {
+            copy(
+                selectedTab = MuseumTab.Critters,
+                critterKind = kind,
+                critterMonth = null,
+                critterHour = null,
+                critterLeavingSoonOnly = leavingSoonOnly,
+                critterStatus = if (missingOnly) DonationFilter.Missing else DonationFilter.All,
+                critterQuery = "",
+            )
+        }
+    }
+
     /** Jumps directly to a planned missing-critter hunting window. */
     fun applyCritterWindow(
         kind: CritterKindFilter,

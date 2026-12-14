@@ -32,11 +32,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhButton
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
+import com.devil.acnhandbook.designsystem.AcnhHemisphereGlobeIcon
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
@@ -189,6 +192,8 @@ internal fun CritterWindowPlannerSheet(
     allCritters: List<Critter>,
     initialKind: CritterKindFilter,
     hemisphere: Hemisphere,
+    onToggleHemisphere: (() -> Unit)? = null,
+    onOpenCritter: ((String) -> Unit)? = null,
     onApplyWindow: (kind: CritterKindFilter, month: Int, hour: Int?) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -240,16 +245,53 @@ internal fun CritterWindowPlannerSheet(
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(8.dp))
-                AcnhStatusTag(
-                    text = stringResource(
-                        if (hemisphere == Hemisphere.North) {
-                            R.string.museum_hero_hemi_north
-                        } else {
-                            R.string.museum_hero_hemi_south
-                        },
-                    ),
-                    tone = AcnhTagTone.Positive,
+                val hemiLabel = stringResource(
+                    if (hemisphere == Hemisphere.North) {
+                        R.string.museum_hero_hemi_north
+                    } else {
+                        R.string.museum_hero_hemi_south
+                    },
                 )
+                val hemiCd = stringResource(
+                    if (hemisphere == Hemisphere.North) {
+                        R.string.museum_hemi_toggle_to_south
+                    } else {
+                        R.string.museum_hemi_toggle_to_north
+                    },
+                )
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .then(
+                            if (onToggleHemisphere != null) {
+                                Modifier
+                                    .clickable(role = Role.Button, onClick = onToggleHemisphere)
+                                    .semantics(mergeDescendants = true) { contentDescription = hemiCd }
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        AcnhHemisphereGlobeIcon(
+                            isNorth = hemisphere == Hemisphere.North,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = hemiLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
             }
 
             AcnhSegmentedTabs(
@@ -349,6 +391,7 @@ internal fun CritterWindowPlannerSheet(
                             plan = activePlan,
                             cumulativeCovered = cumulative,
                             critterById = critterById,
+                            onOpenCritter = onOpenCritter,
                             onApply = {
                                 onApplyWindow(
                                     targetKindFilter,
@@ -374,6 +417,7 @@ private fun WindowStopCard(
     plan: CritterWindowPlan,
     cumulativeCovered: Int,
     critterById: Map<String, Critter>,
+    onOpenCritter: ((String) -> Unit)? = null,
     onApply: () -> Unit,
 ) {
     var expandedNames by rememberSaveable(
@@ -397,14 +441,14 @@ private fun WindowStopCard(
             if (window.endHourExclusive == 24) 24 else window.endHourExclusive,
         )
     }
-    val names = remember(window.critterIds, critterById) {
-        window.critterIds.mapNotNull { critterById[it]?.name }
+    val critters = remember(window.critterIds, critterById) {
+        window.critterIds.mapNotNull { critterById[it] }
     }
     val collapsedLimit = 6
-    val visibleNames = if (expandedNames || names.size <= collapsedLimit) {
-        names
+    val visibleCritters = if (expandedNames || critters.size <= collapsedLimit) {
+        critters
     } else {
-        names.take(collapsedLimit)
+        critters.take(collapsedLimit)
     }
 
     Surface(
@@ -458,11 +502,22 @@ private fun WindowStopCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val metaText = when (mode) {
-                    WindowPlannerMode.MinimalRoute -> stringResource(
-                        R.string.museum_window_cumulative_meta,
-                        cumulativeCovered,
-                        plan.missingCount,
-                    )
+                    WindowPlannerMode.MinimalRoute -> {
+                        val cumulativeText = stringResource(
+                            R.string.museum_window_cumulative_meta,
+                            cumulativeCovered,
+                            plan.missingCount,
+                        )
+                        if (window.totalActiveMissingCount > window.critterIds.size) {
+                            stringResource(
+                                R.string.museum_window_cumulative_with_total_meta,
+                                cumulativeText,
+                                window.totalActiveMissingCount,
+                            )
+                        } else {
+                            cumulativeText
+                        }
+                    }
                     WindowPlannerMode.TopWindows -> stringResource(
                         R.string.museum_window_duration_meta,
                         window.durationHours,
@@ -482,26 +537,37 @@ private fun WindowStopCard(
                 }
             }
 
-            if (names.isNotEmpty()) {
+            if (critters.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    visibleNames.forEach { name ->
+                    visibleCritters.forEach { critter ->
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .then(
+                                    if (onOpenCritter != null) {
+                                        Modifier.clickable(role = Role.Button) {
+                                            onOpenCritter(critter.id)
+                                        }
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
                         ) {
                             Text(
-                                text = name,
+                                text = critter.name,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             )
                         }
                     }
-                    if (names.size > collapsedLimit) {
-                        val extraCount = names.size - collapsedLimit
+                    if (critters.size > collapsedLimit) {
+                        val extraCount = critters.size - collapsedLimit
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = MaterialTheme.colorScheme.secondaryContainer,

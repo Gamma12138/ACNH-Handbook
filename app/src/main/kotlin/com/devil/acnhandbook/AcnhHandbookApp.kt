@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -315,7 +317,7 @@ fun AcnhHandbookApp(
                                     val navLabel = stringResource(destination.labelRes)
                                     val isSelected = current == destination
                                     val onSelectDest = {
-                                        if (!isSelected) {
+                                        if (navController.currentDestination?.route != destination.route) {
                                             returnDestinationAfterCrossLink = null
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             navController.navigateToTopLevel(destination)
@@ -345,7 +347,9 @@ fun AcnhHandbookApp(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding),
+                                .padding(innerPadding)
+                                .consumeWindowInsets(innerPadding)
+                                .imePadding(),
                         ) {
                             navHostContent()
                         }
@@ -368,7 +372,7 @@ fun AcnhHandbookApp(
                                 val navLabel = stringResource(destination.labelRes)
                                 val isSelected = current == destination
                                 val onSelectDest = {
-                                    if (!isSelected) {
+                                    if (navController.currentDestination?.route != destination.route) {
                                         returnDestinationAfterCrossLink = null
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         navController.navigateToTopLevel(destination)
@@ -451,7 +455,6 @@ fun AcnhHandbookApp(
                     )
                 }
                 if (adaptiveLayout.navigationSuiteType == NavigationSuiteType.NavigationBar) {
-                    // Single Scaffold lets innerPadding resolve max(bottomBar, ime) without double-counting bottom insets.
                     Scaffold(
                         topBar = md3TopBar,
                         bottomBar = {
@@ -483,7 +486,9 @@ fun AcnhHandbookApp(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding),
+                                .padding(innerPadding)
+                                .consumeWindowInsets(innerPadding)
+                                .imePadding(),
                         ) {
                             navHostContent()
                         }

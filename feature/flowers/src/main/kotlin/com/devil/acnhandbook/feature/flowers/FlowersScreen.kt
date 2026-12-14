@@ -47,7 +47,7 @@ fun FlowersScreen(
     onSelectSpecies: (String) -> Unit,
     onSelectTargetColor: (String) -> Unit,
     onSelectParent: (ParentSlot, String, String) -> Unit,
-    onSwapParents: () -> Unit,
+    onMirrorParentAToB: () -> Unit,
     onTryStepInCalculator: (BreedingStep) -> Unit,
     onOpenRouteForColor: (String) -> Unit,
     onToggleExpandedOutcome: (String) -> Unit,
@@ -118,7 +118,7 @@ fun FlowersScreen(
             FlowersTab.Calculator -> CalculatorTabContent(
                 state = state,
                 onOpenPicker = { slot -> activePickerSlot = slot },
-                onSwapParents = onSwapParents,
+                onMirrorParentAToB = onMirrorParentAToB,
                 onOpenRouteForColor = onOpenRouteForColor,
                 onToggleExpandedOutcome = onToggleExpandedOutcome,
             )

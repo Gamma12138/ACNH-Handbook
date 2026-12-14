@@ -444,7 +444,9 @@ private fun BreedingStepCard(
                 )
                 StepFlowerBadge(
                     assetPath = FlowersViewModel.flowerImageAsset(speciesId, step.targetColor),
-                    label = stringResource(R.string.flowers_full_name_format, step.targetColorLabel, speciesName),
+                    label = step.targetNodeLabel.ifBlank {
+                        stringResource(R.string.flowers_full_name_format, step.targetColorLabel, speciesName)
+                    },
                     highlight = true,
                     modifier = Modifier.weight(1f),
                 )

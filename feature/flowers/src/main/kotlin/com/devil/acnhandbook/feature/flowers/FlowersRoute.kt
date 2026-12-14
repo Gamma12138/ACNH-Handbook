@@ -28,7 +28,7 @@ fun FlowersRoute(
                 onSelectSpecies = viewModel::selectSpecies,
                 onSelectTargetColor = viewModel::selectTargetColor,
                 onSelectParent = viewModel::selectParent,
-                onSwapParents = viewModel::swapParents,
+                onMirrorParentAToB = viewModel::mirrorParentAToB,
                 onTryStepInCalculator = viewModel::tryStepInCalculator,
                 onOpenRouteForColor = viewModel::openRouteForColor,
                 onToggleExpandedOutcome = viewModel::toggleExpandedOutcome,

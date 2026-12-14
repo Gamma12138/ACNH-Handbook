@@ -62,7 +62,7 @@ import com.devil.acnhandbook.model.FlowerCatalog
 internal fun CalculatorTabContent(
     state: FlowersUiState.Ready,
     onOpenPicker: (ParentSlot) -> Unit,
-    onSwapParents: () -> Unit,
+    onMirrorParentAToB: () -> Unit,
     onOpenRouteForColor: (String) -> Unit,
     onToggleExpandedOutcome: (String) -> Unit,
 ) {
@@ -86,7 +86,7 @@ internal fun CalculatorTabContent(
                 ParentPairSection(
                     state = state,
                     onOpenPicker = onOpenPicker,
-                    onSwapParents = onSwapParents,
+                    onMirrorParentAToB = onMirrorParentAToB,
                 )
             }
 
@@ -119,7 +119,7 @@ internal fun CalculatorTabContent(
                 ParentPairSection(
                     state = state,
                     onOpenPicker = onOpenPicker,
-                    onSwapParents = onSwapParents,
+                    onMirrorParentAToB = onMirrorParentAToB,
                 )
             }
             calculatorResultItems(
@@ -186,9 +186,11 @@ private fun LazyListScope.calculatorResultItems(
 private fun ParentPairSection(
     state: FlowersUiState.Ready,
     onOpenPicker: (ParentSlot) -> Unit,
-    onSwapParents: () -> Unit,
+    onMirrorParentAToB: () -> Unit,
 ) {
     val compactHeight = rememberAcnhAdaptiveLayout().isCompactHeight
+    val alreadyIdentical = state.parentA.source.color == state.parentB.source.color &&
+        state.parentA.source.key == state.parentB.source.key
     Column(verticalArrangement = Arrangement.spacedBy(if (compactHeight) 6.dp else 8.dp)) {
         ParentSelectorCard(
             slot = ParentSlot.A,
@@ -205,17 +207,18 @@ private fun ParentPairSection(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AcnhOutlinedButton(
-                onClick = onSwapParents,
+                onClick = onMirrorParentAToB,
+                enabled = !alreadyIdentical,
                 modifier = Modifier.heightIn(min = 44.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 Icon(
-                    imageVector = AcnhIcons.SwapHoriz,
+                    imageVector = AcnhIcons.Flower,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.flowers_swap_parents))
+                Text(stringResource(R.string.flowers_mirror_parent_a_to_b))
             }
         }
 

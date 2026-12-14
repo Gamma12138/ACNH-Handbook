@@ -108,10 +108,18 @@ class FlowersViewModel @Inject constructor(
         ) : LoadState
     }
 
+    private data class SavedParentPair(
+        val aColor: String,
+        val aSource: String,
+        val bColor: String,
+        val bSource: String,
+    )
+
     private val loadState = MutableStateFlow<LoadState>(LoadState.Loading)
     private val viewVersion = MutableStateFlow(0L)
     private var loadJob: Job? = null
     private val variantsCache = mutableMapOf<String, Pair<List<String>, Map<String, List<ParentVariant>>>>()
+    private val speciesParentMemory = mutableMapOf<String, SavedParentPair>()
 
     val uiState: StateFlow<FlowersUiState> = combine(
         loadState,
@@ -148,10 +156,19 @@ class FlowersViewModel @Inject constructor(
     fun selectSpecies(speciesId: String) {
         val cat = loadedCatalog() ?: return
         val species = cat.species[speciesId] ?: return
+        rememberCurrentSpeciesParents()
         savedStateHandle[KEY_SPECIES] = speciesId
         val nextTarget = species.targets.firstOrNull().orEmpty()
         savedStateHandle[KEY_TARGET_COLOR] = nextTarget
-        resetParentsForSpecies(speciesId, cat)
+        val remembered = speciesParentMemory[speciesId]
+        if (remembered != null) {
+            savedStateHandle[KEY_PARENT_A_COLOR] = remembered.aColor
+            savedStateHandle[KEY_PARENT_A_SOURCE] = remembered.aSource
+            savedStateHandle[KEY_PARENT_B_COLOR] = remembered.bColor
+            savedStateHandle[KEY_PARENT_B_SOURCE] = remembered.bSource
+        } else {
+            resetParentsForSpecies(speciesId, cat)
+        }
         savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
         viewVersion.value += 1
     }
@@ -173,7 +190,28 @@ class FlowersViewModel @Inject constructor(
             }
         }
         savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
+        rememberCurrentSpeciesParents()
         viewVersion.value += 1
+    }
+
+    fun mirrorParentAToB() {
+        val ready = uiState.value as? FlowersUiState.Ready
+        val aColor = savedStateHandle.get<String>(KEY_PARENT_A_COLOR) ?: ready?.parentA?.source?.color ?: return
+        val aSource = savedStateHandle.get<String>(KEY_PARENT_A_SOURCE) ?: ready?.parentA?.source?.key ?: return
+        savedStateHandle[KEY_PARENT_B_COLOR] = aColor
+        savedStateHandle[KEY_PARENT_B_SOURCE] = aSource
+        savedStateHandle[KEY_EXPANDED_COLORS] = emptyList<String>()
+        rememberCurrentSpeciesParents()
+        viewVersion.value += 1
+    }
+
+    private fun rememberCurrentSpeciesParents() {
+        val currentSpecies = savedStateHandle.get<String>(KEY_SPECIES) ?: return
+        val aColor = savedStateHandle.get<String>(KEY_PARENT_A_COLOR) ?: return
+        val aSource = savedStateHandle.get<String>(KEY_PARENT_A_SOURCE) ?: return
+        val bColor = savedStateHandle.get<String>(KEY_PARENT_B_COLOR) ?: return
+        val bSource = savedStateHandle.get<String>(KEY_PARENT_B_SOURCE) ?: return
+        speciesParentMemory[currentSpecies] = SavedParentPair(aColor, aSource, bColor, bSource)
     }
 
     fun swapParents() {

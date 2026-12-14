@@ -64,6 +64,7 @@
     <string name="flowers_calc_range_hint">含未知来源，展示最小 ~ 最大可能概率</string>
     <string name="flowers_calc_exact_hint">点击花色查看基因型明细</string>
     <string name="flowers_swap_parents">交换亲本 A / B</string>
+    <string name="flowers_mirror_parent_a_to_b">亲本 B 同亲本 A（自交）</string>
     <string name="flowers_change_parent">更换</string>
     <string name="flowers_collapse_genes">收起基因明细</string>
     <string name="flowers_expand_genes">展开基因明细</string>

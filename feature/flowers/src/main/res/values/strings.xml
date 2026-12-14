@@ -64,6 +64,7 @@
     <string name="flowers_calc_range_hint">Includes unknown lineage; showing min–max probability range.</string>
     <string name="flowers_calc_exact_hint">Tap a color to inspect genotype breakdown.</string>
     <string name="flowers_swap_parents">Swap Parent A / B</string>
+    <string name="flowers_mirror_parent_a_to_b">Match Parent B to A (Self-Cross)</string>
     <string name="flowers_change_parent">Change</string>
     <string name="flowers_collapse_genes">Collapse genotype details</string>
     <string name="flowers_expand_genes">Expand genotype details</string>

@@ -64,6 +64,7 @@
     <string name="flowers_calc_range_hint">由来不明を含むため、最小〜最大の確率範囲を表示</string>
     <string name="flowers_calc_exact_hint">色をタップして遺伝子型の内訳を表示</string>
     <string name="flowers_swap_parents">親株 A / B を入れ替え</string>
+    <string name="flowers_mirror_parent_a_to_b">親株 B を A と同じにする（自家交配）</string>
     <string name="flowers_change_parent">変更</string>
     <string name="flowers_collapse_genes">遺伝子の内訳を閉じる</string>
     <string name="flowers_expand_genes">遺伝子の内訳を開く</string>

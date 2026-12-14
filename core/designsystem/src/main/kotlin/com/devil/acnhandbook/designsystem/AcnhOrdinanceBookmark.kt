@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.GenericShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.IslandOrdinance
 
 /**
@@ -188,9 +189,10 @@ fun AcnhOrdinanceBookmarkTag(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        val tagShape = acnhRoundedShape(6.dp)
         Surface(
-            modifier = Modifier.clip(RoundedCornerShape(6.dp)),
-            shape = RoundedCornerShape(6.dp),
+            modifier = Modifier.clip(tagShape),
+            shape = tagShape,
             color = containerColor,
             contentColor = contentColor,
         ) {
@@ -245,22 +247,19 @@ fun AcnhOrdinancePickerSheet(
     onDismiss: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
+    val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
+    AcnhModalBottomSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.ds_ordinance_picker_title),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = stringResource(R.string.ds_ordinance_picker_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
             Text(
                 text = stringResource(R.string.ds_ordinance_picker_subtitle),
                 style = MaterialTheme.typography.bodySmall,
@@ -269,18 +268,25 @@ fun AcnhOrdinancePickerSheet(
             Spacer(Modifier.height(2.dp))
             IslandOrdinance.entries.forEach { ordinance ->
                 val selected = ordinance == selectedOrdinance
+                val itemColor = if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                        .compositeOver(MaterialTheme.colorScheme.surfaceContainer)
+                } else if (isMiuix) {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                }
+                val itemBorder = if (isMiuix) {
+                    null
+                } else if (selected) {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+                } else {
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                }
                 Surface(
                     shape = MaterialTheme.shapes.medium,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                    border = if (selected) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
-                    } else {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
-                    },
+                    color = itemColor,
+                    border = itemBorder,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(MaterialTheme.shapes.medium)

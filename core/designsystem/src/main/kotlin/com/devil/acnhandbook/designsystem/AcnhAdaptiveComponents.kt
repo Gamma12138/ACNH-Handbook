@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -547,6 +548,7 @@ fun AcnhAlertDialog(
                             onClick = { dismiss(onDismissButton) },
                             modifier = Modifier
                                 .weight(1f)
+                                .fillMaxHeight()
                                 .heightIn(min = 48.dp),
                         )
                     }
@@ -564,6 +566,7 @@ fun AcnhAlertDialog(
                         },
                         modifier = Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .heightIn(min = 48.dp),
                     )
                 }

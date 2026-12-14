@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -41,6 +40,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
@@ -54,6 +54,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -298,7 +299,7 @@ fun AcnhLoadingState(
         verticalArrangement = Arrangement.Center,
     ) {
         if (isMiuix) {
-            CircularProgressIndicator()
+            top.yukonga.miuix.kmp.basic.CircularProgressIndicator()
         } else {
             ContainedLoadingIndicator(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -349,15 +350,34 @@ fun AcnhErrorState(
                     textAlign = TextAlign.Center,
                 )
                 if (onRetry != null) {
-                    OutlinedButton(
-                        onClick = onRetry,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.5f)),
-                    ) {
-                        Text(stringResource(R.string.ds_action_retry))
+                    if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+                        val retryContentColor = MaterialTheme.colorScheme.onErrorContainer
+                        top.yukonga.miuix.kmp.basic.Button(
+                            onClick = onRetry,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            cornerRadius = 16.dp,
+                            colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.buttonColors(
+                                color = retryContentColor.copy(alpha = 0.14f),
+                                contentColor = retryContentColor,
+                            ),
+                        ) {
+                            CompositionLocalProvider(LocalContentColor provides retryContentColor) {
+                                ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                                    Text(stringResource(R.string.ds_action_retry))
+                                }
+                            }
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = onRetry,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.5f)),
+                        ) {
+                            Text(stringResource(R.string.ds_action_retry))
+                        }
                     }
                 }
             }

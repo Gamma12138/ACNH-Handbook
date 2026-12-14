@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,8 +14,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.devil.acnhandbook.designsystem.AcnhCard
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
-import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.navigation.AcnhDestination
 
 @Composable
@@ -29,21 +28,16 @@ fun HelpBottomSheet(
 
     AcnhModalBottomSheet(
         onDismissRequest = onDismiss,
+        title = content.title,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = content.title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
             Text(
                 text = content.summary,
                 style = MaterialTheme.typography.bodyMedium,
@@ -76,7 +70,7 @@ fun HelpBottomSheet(
                         )
                     }
                     if (index < content.tips.lastIndex) {
-                        HorizontalDivider(
+                        AcnhHorizontalDivider(
                             color = MaterialTheme.colorScheme.outlineVariant,
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )

@@ -46,7 +46,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -85,6 +84,7 @@ import com.devil.acnhandbook.designsystem.AcnhCard
 import com.devil.acnhandbook.designsystem.AcnhContentContainer
 import com.devil.acnhandbook.designsystem.AcnhFilterChip
 import com.devil.acnhandbook.designsystem.AcnhHemisphereGlobeIcon
+import com.devil.acnhandbook.designsystem.AcnhHorizontalDivider
 import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhModalBottomSheet
@@ -101,6 +101,7 @@ import com.devil.acnhandbook.designsystem.AcnhTextButton
 import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
 import com.devil.acnhandbook.designsystem.acnhRoundedShape
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
+import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
 import top.yukonga.miuix.kmp.basic.Button as MiuixButton
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -207,14 +208,17 @@ fun SettingsScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+            val rowPadding = if (isMiuix) Modifier.padding(horizontal = 16.dp) else Modifier
             item(key = "section_appearance") {
                 SettingsSectionCard(
                     title = stringResource(R.string.settings_section_appearance),
                     icon = AcnhIcons.Palette,
+                    fullWidthRows = true,
                 ) {
                     Text(
                         text = stringResource(R.string.settings_color_mode),
-                        style = MaterialTheme.typography.titleSmall,
+                        modifier = rowPadding,
+                        style = if (isMiuix) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     AcnhSegmentedTabs(
@@ -228,17 +232,17 @@ fun SettingsScreen(
                             }
                         },
                         leadingIcons = ThemeColorMode.entries.map { it.iconVector() },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = rowPadding.fillMaxWidth(),
                     )
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     if (isMiuix) {
                         SuperArrow(
                             title = stringResource(R.string.settings_language),
                             summary = currentLanguageValue,
                             onClick = { showLanguageSheet = true },
-                            insideMargin = PaddingValues(vertical = 4.dp),
+                            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                             modifier = Modifier.testTag(AcnhTestTags.SETTINGS_LANGUAGE_ACTION),
                         )
                     } else {
@@ -280,7 +284,7 @@ fun SettingsScreen(
                     }
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         if (isMiuix) {
                             SuperSwitch(
                                 checked = false,
@@ -288,7 +292,10 @@ fun SettingsScreen(
                                 enabled = false,
                                 title = stringResource(R.string.settings_dynamic_color),
                                 summary = stringResource(R.string.settings_dynamic_color_miuix_summary),
-                                insideMargin = PaddingValues(vertical = 4.dp),
+                                summaryColor = BasicComponentDefaults.summaryColor(
+                                    disabledColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                ),
+                                insideMargin = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                                 modifier = Modifier
                                     .testTag(AcnhTestTags.SETTINGS_DYNAMIC_COLOR)
                                     .semantics { disabled() },
@@ -328,12 +335,12 @@ fun SettingsScreen(
                         }
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(modifier = rowPadding, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             text = stringResource(R.string.settings_design_style),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = if (isMiuix) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         AcnhStyleRegistry.renderers.forEach { renderer ->
@@ -383,8 +390,9 @@ fun SettingsScreen(
                 SettingsSectionCard(
                     title = stringResource(R.string.settings_section_island),
                     icon = AcnhIcons.CalendarToday,
+                    fullWidthRows = true,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = rowPadding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -452,7 +460,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     val birthdaySummaryText = summary.birthday?.let {
                         BirthdayCalculator.formatMonthDay(it.month, it.day, activeLocale)
@@ -462,7 +470,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_birthday),
                             summary = birthdaySummaryText,
                             onClick = { showBirthdayDialog = true },
-                            insideMargin = PaddingValues(vertical = 4.dp),
+                            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                             modifier = Modifier.testTag(AcnhTestTags.SETTINGS_BIRTHDAY_ACTION),
                         )
                     } else {
@@ -515,7 +523,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     val ordinanceSummaryText = stringResource(islandOrdinance.labelRes())
                     if (isMiuix) {
@@ -523,7 +531,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_ordinance),
                             summary = ordinanceSummaryText,
                             onClick = { showOrdinanceSheet = true },
-                            insideMargin = PaddingValues(vertical = 4.dp),
+                            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                             modifier = Modifier.testTag(AcnhTestTags.SETTINGS_ORDINANCE_ACTION),
                         )
                     } else {
@@ -574,6 +582,7 @@ fun SettingsScreen(
                 SettingsSectionCard(
                     title = stringResource(R.string.settings_section_backup),
                     icon = AcnhIcons.Archive,
+                    fullWidthRows = false,
                 ) {
                     ProgressRow(
                         label = stringResource(R.string.settings_progress_museum, hemiLabel),
@@ -589,13 +598,13 @@ fun SettingsScreen(
                             summary.fossilsTotal,
                         ),
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ProgressRow(
                         label = stringResource(R.string.settings_progress_songs),
                         current = summary.songsOwned,
                         total = summary.songsTotal,
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ProgressRow(
                         label = stringResource(R.string.settings_progress_islanders),
                         current = summary.villagersMet,
@@ -608,14 +617,14 @@ fun SettingsScreen(
                             summary.villagersTotal,
                         ),
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     ProgressRow(
                         label = stringResource(R.string.settings_progress_cooking),
                         current = summary.cookingLearned,
                         total = summary.recipesTotal,
                     )
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
@@ -833,27 +842,28 @@ fun SettingsScreen(
                 SettingsSectionCard(
                     title = stringResource(R.string.settings_section_about),
                     icon = AcnhIcons.Info,
+                    fullWidthRows = false,
                 ) {
                     AboutKeyValueRow(
                         label = stringResource(R.string.settings_about_app_label),
                         value = stringResource(R.string.settings_about_app_value),
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     AboutKeyValueRow(
                         label = stringResource(R.string.settings_about_author_label),
                         value = "Gamma12138",
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     AboutKeyValueRow(
                         label = stringResource(R.string.settings_about_version_label),
                         value = "v${BuildConfig.VERSION_NAME}",
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     AboutKeyValueRow(
                         label = stringResource(R.string.settings_about_snapshot_label),
                         value = summary.sourceCommit,
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
                         text = stringResource(
                             R.string.settings_about_footer,
@@ -1038,6 +1048,7 @@ fun SettingsScreen(
 private fun SettingsSectionCard(
     title: String,
     icon: ImageVector,
+    fullWidthRows: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
@@ -1047,7 +1058,7 @@ private fun SettingsSectionCard(
                 insideMargin = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
             )
             MiuixCard(
-                insideMargin = PaddingValues(16.dp),
+                insideMargin = if (fullWidthRows) PaddingValues(vertical = 16.dp) else PaddingValues(16.dp),
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -1115,7 +1126,7 @@ private fun UiStyleOptionRow(
     Surface(
         shape = acnhRoundedShape(14.dp),
         color = containerColor,
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
+        border = if (isMiuix) null else BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
         modifier = modifier
             .fillMaxWidth()
             .selectable(
@@ -1275,7 +1286,6 @@ private fun BirthdayPickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -1411,7 +1421,10 @@ private fun LanguagePickerSheet(
     onDismiss: () -> Unit,
     onSelect: (AppLanguage) -> Unit,
 ) {
-    AcnhModalBottomSheet(onDismissRequest = onDismiss) {
+    AcnhModalBottomSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.settings_language),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1420,19 +1433,11 @@ private fun LanguagePickerSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.settings_language),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.settings_language_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = stringResource(R.string.settings_language_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppLanguage.entries.forEach { lang ->

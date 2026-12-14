@@ -76,6 +76,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.devil.acnhandbook.designsystem.AcnhIconButton
 import com.devil.acnhandbook.designsystem.AcnhIcons
 import com.devil.acnhandbook.designsystem.AcnhTestTags
 import com.devil.acnhandbook.designsystem.LocalAppDesignStyle
@@ -89,7 +90,6 @@ import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.navigation.AcnhDestination
 import kotlinx.coroutines.CancellationException
-import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.NavigationBar as MiuixNavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarDisplayMode
@@ -278,7 +278,7 @@ fun AcnhHandbookApp(
             if (isMiuix) {
                 val topBarActions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
                     val iconTint = MiuixTheme.colorScheme.onBackgroundVariant
-                    MiuixIconButton(
+                    AcnhIconButton(
                         onClick = { showHelpSheet = true },
                         modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_HELP),
                     ) {
@@ -288,9 +288,9 @@ fun AcnhHandbookApp(
                             tint = iconTint,
                         )
                     }
-                    MiuixIconButton(
+                    AcnhIconButton(
                         onClick = openSettings,
-                        modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_SETTINGS),
+                        modifier = Modifier.padding(end = 8.dp).testTag(AcnhTestTags.TOP_BAR_SETTINGS),
                     ) {
                         Icon(
                             imageVector = AcnhIcons.Settings,
@@ -650,11 +650,14 @@ fun AcnhHandbookApp(
                 }
                 if (isMiuix) {
                     val settingsScrollBehavior = MiuixScrollBehavior()
+                    LaunchedEffect(showSettingsPage) {
+                        if (showSettingsPage) settingsScrollBehavior.state.heightOffset = 0f
+                    }
                     val useLargeSettingsBar = !adaptiveLayout.isCompactHeight
                     MiuixScaffold(
                         topBar = {
                             val navIcon: @Composable () -> Unit = {
-                                MiuixIconButton(
+                                AcnhIconButton(
                                     onClick = {
                                         backSwipeEdge = BackEventCompat.EDGE_LEFT
                                         closeSettings()

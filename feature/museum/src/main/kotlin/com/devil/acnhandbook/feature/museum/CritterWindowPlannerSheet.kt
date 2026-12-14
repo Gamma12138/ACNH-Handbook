@@ -1,6 +1,5 @@
 package com.devil.acnhandbook.feature.museum
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -543,7 +542,7 @@ private fun WindowStopCard(
                     visibleCritters.forEach { critter ->
                         Surface(
                             shape = acnhRoundedShape(8.dp),
-                            color = MaterialTheme.colorScheme.surface,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
                             modifier = Modifier
                                 .clip(acnhRoundedShape(8.dp))
                                 .then(

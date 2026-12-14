@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -37,10 +36,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,7 +60,6 @@ import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhStringSetSaver
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.AcnhTestTags
-import com.devil.acnhandbook.designsystem.AcnhWidthClass
 import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import com.devil.acnhandbook.designsystem.rememberBatchBarLayout
@@ -165,13 +161,7 @@ fun MuseumScreen(
         selectedBatchIds = selectedBatchIds + id
     }
 
-    val adaptive = rememberAcnhAdaptiveLayout()
-    val compactHeight = adaptive.isCompactHeight
-    val columns = when (adaptive.widthClass) {
-        AcnhWidthClass.Compact -> GridCells.Fixed(1)
-        AcnhWidthClass.Medium -> GridCells.Fixed(2)
-        AcnhWidthClass.Expanded -> GridCells.Fixed(3)
-    }
+    val compactHeight = rememberAcnhAdaptiveLayout().isCompactHeight
 
     val searchQuery = when (state.filters.selectedTab) {
         MuseumTab.Artworks -> state.filters.artworkQuery
@@ -308,7 +298,7 @@ fun MuseumScreen(
             key(state.filters.selectedTab) {
             LazyVerticalGrid(
                 state = activeGridState,
-                columns = columns,
+                columns = GridCells.Adaptive(minSize = 320.dp),
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag(AcnhTestTags.MUSEUM_GRID)
@@ -871,7 +861,7 @@ private fun ArtworkCard(
                     text = artwork.name,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
@@ -881,7 +871,10 @@ private fun ArtworkCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     AcnhStatusTag(
                         text = stringResource(
                             if (artwork.kind == "painting") {

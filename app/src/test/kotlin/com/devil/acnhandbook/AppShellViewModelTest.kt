@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import com.devil.acnhandbook.data.ContentDataSource
 import com.devil.acnhandbook.data.store.ProgressRepository
+import com.devil.acnhandbook.domain.islanders.IslandRatingCalculator
 import com.devil.acnhandbook.domain.save.BirthdaySave
 import com.devil.acnhandbook.domain.save.CookingSave
 import com.devil.acnhandbook.domain.save.Hemisphere
@@ -16,6 +17,7 @@ import com.devil.acnhandbook.domain.save.MusicSave
 import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.ContentCatalog
 import com.devil.acnhandbook.model.ContentManifest
+import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.ThemeColorMode
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -147,6 +149,9 @@ class AppShellViewModelTest {
             ),
         )
         repo.saveCooking(CookingSave(learned = listOf("recipe-1")))
+        repo.saveIslandRating(IslandRatingCalculator.presetFiveStar())
+        repo.saveFriendshipMeterScore(212)
+        repo.saveIslandOrdinance(IslandOrdinance.BellBoom)
         vm.saveBirthday(12, 10)
         advanceUntilIdle()
 
@@ -202,6 +207,9 @@ class AppShellViewModelTest {
         assertEquals(Hemisphere.South, repo.museum.first().hemisphere)
         assertEquals(listOf("song-1"), repo.songs.first().owned)
         assertEquals(BirthdaySave(12, 10), repo.birthday.first())
+        assertEquals(IslandRatingCalculator.presetFiveStar(), repo.islandRating.first())
+        assertEquals(212, repo.friendshipMeterScore.first())
+        assertEquals(IslandOrdinance.BellBoom, repo.islandOrdinance.first())
     }
 
     @Test

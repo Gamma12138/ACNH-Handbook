@@ -1,5 +1,12 @@
 package com.devil.acnhandbook.feature.flowers
 
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.devil.acnhandbook.designsystem.rememberAcnhAdaptiveLayout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,6 +64,7 @@ import com.devil.acnhandbook.domain.flowers.GeneticsEngine
 @Composable
 internal fun RoutesTabContent(
     state: FlowersUiState.Ready,
+    listState: LazyListState,
     onSelectTargetColor: (String) -> Unit,
     onTryStepInCalculator: (BreedingStep) -> Unit,
     onToggleStepCompleted: (Int) -> Unit,
@@ -80,6 +88,7 @@ internal fun RoutesTabContent(
     }
 
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .testTag(AcnhTestTags.FLOWERS_ROUTES_LIST)
@@ -274,32 +283,60 @@ internal fun RoutesTabContent(
             selectedTarget.label,
             state.selectedSpecies.name,
         )
+        val dismiss = { showNoteDialog = false }
+        val save = {
+            onSaveRouteNote(draft)
+            dismiss()
+        }
+        val edit: (String) -> Unit = { if (it.length <= 120) draft = it }
+        if (rememberAcnhAdaptiveLayout().isCompactHeight) {
+            Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(0.94f),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val focus = remember { FocusRequester() }
+                        AcnhTextField(
+                            value = draft,
+                            onValueChange = edit,
+                            modifier = Modifier.weight(1f).focusRequester(focus),
+                            placeholder = noteFlowerTitle,
+                            singleLine = false,
+                            maxLines = 2,
+                        )
+                        LaunchedEffect(focus) { focus.requestFocus() }
+                        AcnhTextButton(onClick = { draft = "" }, enabled = draft.isNotEmpty()) {
+                            Text(stringResource(R.string.flowers_note_clear))
+                        }
+                        AcnhTextButton(onClick = dismiss) { Text(stringResource(R.string.flowers_cancel)) }
+                        AcnhTextButton(onClick = save) { Text(stringResource(R.string.flowers_save)) }
+                    }
+                }
+            }
+            return
+        }
         AcnhAlertDialog(
-            onDismissRequest = { showNoteDialog = false },
+            onDismissRequest = dismiss,
             title = stringResource(R.string.flowers_note_dialog_title, noteFlowerTitle),
             confirmLabel = stringResource(R.string.flowers_save),
-            onConfirm = {
-                onSaveRouteNote(draft)
-                showNoteDialog = false
-            },
+            onConfirm = save,
             dismissLabel = stringResource(R.string.flowers_cancel),
             body = {
                 AcnhTextField(
                     value = draft,
-                    onValueChange = { if (it.length <= 120) draft = it },
+                    onValueChange = edit,
                     placeholder = stringResource(R.string.flowers_note_placeholder),
                     singleLine = false,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (state.routeNote.isNotBlank()) {
-                    AcnhTextButton(
-                        onClick = {
-                            onSaveRouteNote("")
-                            showNoteDialog = false
-                        },
-                        isDestructive = true,
-                    ) {
+                if (draft.isNotEmpty()) {
+                    AcnhTextButton(onClick = { draft = "" }) {
                         Text(stringResource(R.string.flowers_note_clear))
                     }
                 }

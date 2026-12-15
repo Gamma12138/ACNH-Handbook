@@ -46,7 +46,7 @@
     <string name="flowers_note_display">Plot note: %1$s</string>
     <string name="flowers_note_dialog_title">%1$s · Plot Note</string>
     <string name="flowers_note_placeholder">e.g. Back cliff left rose bed</string>
-    <string name="flowers_note_clear">Clear existing note</string>
+    <string name="flowers_note_clear">Clear text</string>
     <string name="flowers_save">Save</string>
     <string name="flowers_cancel">Cancel</string>
 
@@ -95,4 +95,5 @@
     <string name="flowers_guide_expand">Expand</string>
     <string name="flowers_punnett_caption">Punnett Square for Aa × Aa</string>
     <string name="flowers_punnett_gamete">Allele</string>
+    <string name="flowers_trial_return">Back to step %1$d · %2$s · %3$s</string>
 </resources>

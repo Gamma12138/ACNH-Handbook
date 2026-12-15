@@ -1,5 +1,7 @@
 package com.devil.acnhandbook.feature.flowers
 
+import com.devil.acnhandbook.domain.flowers.BreedingStep
+import com.devil.acnhandbook.designsystem.AcnhTextButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -60,6 +62,8 @@ import com.devil.acnhandbook.model.FlowerCatalog
 
 @Composable
 internal fun CalculatorTabContent(
+    trial: BreedingStep?,
+    onReturnToRoute: () -> Unit,
     state: FlowersUiState.Ready,
     onOpenPicker: (ParentSlot) -> Unit,
     onMirrorParentAToB: () -> Unit,
@@ -68,6 +72,25 @@ internal fun CalculatorTabContent(
 ) {
     val adaptive = rememberAcnhAdaptiveLayout()
     val useTwoColumns = adaptive.widthClass == AcnhWidthClass.Expanded
+
+    val trialSummary: @Composable () -> Unit = {
+        if (trial != null) {
+            val goal = trial.targetNodeLabel.ifBlank {
+                stringResource(R.string.flowers_full_name_format, trial.targetColorLabel, state.selectedSpecies.name)
+            }
+            val chance = GeneticsEngine.formatFractionHint(trial.probability)
+                ?: GeneticsEngine.formatPercent(trial.probability)
+            AcnhTextButton(onClick = onReturnToRoute, modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    Text(stringResource(R.string.flowers_trial_return, trial.stepNumber, goal, chance))
+                    Text(
+                        stringResource(R.string.flowers_target_gene_prefix, trial.targetGenotypes.keys.joinToString(" / ")),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
+    }
 
     if (useTwoColumns) {
         Row(
@@ -100,6 +123,7 @@ internal fun CalculatorTabContent(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (trial != null) item(key = "trial") { trialSummary() }
                 calculatorResultItems(
                     state = state,
                     onOpenRouteForColor = onOpenRouteForColor,
@@ -116,6 +140,7 @@ internal fun CalculatorTabContent(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (trial != null) item(key = "trial") { trialSummary() }
             item(key = "parents") {
                 ParentPairSection(
                     state = state,

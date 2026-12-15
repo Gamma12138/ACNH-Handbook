@@ -47,6 +47,13 @@ class FlowersE2eTest {
         composeRule.clickClickableText("保存")
         composeRule.waitUntilAtLeastOneExists(hasText("后山斜坡花圃", substring = true), timeoutMillis = 5_000)
 
+        composeRule.clickClickableText("编辑花圃备注")
+        composeRule.clickClickableText("清空文本")
+        composeRule.clickClickableText("取消")
+        composeRule.clickClickableText("编辑花圃备注")
+        composeRule.onNode(hasSetTextAction() and hasText("后山斜坡花圃")).assertIsDisplayed()
+        composeRule.clickClickableText("取消")
+
         // Check off step 1 ("标记完成") and verify progress updates to "已完成".
         composeRule.onNodeWithTag(AcnhTestTags.FLOWERS_ROUTES_LIST)
             .performScrollToNode(hasText("标记完成"))

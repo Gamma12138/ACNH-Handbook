@@ -46,7 +46,7 @@
     <string name="flowers_note_display">花圃备注：%1$s</string>
     <string name="flowers_note_dialog_title">%1$s · 花圃备注</string>
     <string name="flowers_note_placeholder">例如：后山左侧斜坡玫瑰田</string>
-    <string name="flowers_note_clear">清空已有备注</string>
+    <string name="flowers_note_clear">清空文本</string>
     <string name="flowers_save">保存</string>
     <string name="flowers_cancel">取消</string>
 
@@ -95,4 +95,5 @@
     <string name="flowers_guide_expand">展开</string>
     <string name="flowers_punnett_caption">Aa × Aa 的遗传方格</string>
     <string name="flowers_punnett_gamete">配子</string>
+    <string name="flowers_trial_return">返回第 %1$d 步 · %2$s · %3$s</string>
 </resources>

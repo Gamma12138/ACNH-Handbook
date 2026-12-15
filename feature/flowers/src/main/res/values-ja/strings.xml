@@ -46,7 +46,7 @@
     <string name="flowers_note_display">花壇メモ：%1$s</string>
     <string name="flowers_note_dialog_title">%1$s · 花壇メモ</string>
     <string name="flowers_note_placeholder">例：裏山左側のバラ花壇</string>
-    <string name="flowers_note_clear">メモを削除</string>
+    <string name="flowers_note_clear">入力をクリア</string>
     <string name="flowers_save">保存</string>
     <string name="flowers_cancel">キャンセル</string>
 
@@ -95,4 +95,5 @@
     <string name="flowers_guide_expand">開く</string>
     <string name="flowers_punnett_caption">Aa × Aa の交配表</string>
     <string name="flowers_punnett_gamete">配偶子</string>
+    <string name="flowers_trial_return">ステップ %1$d に戻る · %2$s · %3$s</string>
 </resources>

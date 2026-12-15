@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.flowers
 
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,12 @@ fun FlowersScreen(
     var activePickerSlot by rememberSaveable { mutableStateOf<ParentSlot?>(null) }
     var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
     val adaptive = rememberAcnhAdaptiveLayout()
+    val routeList = rememberSaveable(state.selectedSpeciesId, state.selectedTargetColor, saver = LazyListState.Saver) {
+        LazyListState()
+    }
+    var trialStep by rememberSaveable(state.selectedSpeciesId, state.selectedTargetColor) {
+        mutableStateOf<Int?>(null)
+    }
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -109,7 +116,11 @@ fun FlowersScreen(
             FlowersTab.Routes -> RoutesTabContent(
                 state = state,
                 onSelectTargetColor = onSelectTargetColor,
-                onTryStepInCalculator = onTryStepInCalculator,
+                listState = routeList,
+                onTryStepInCalculator = { step ->
+                    trialStep = step.stepNumber
+                    onTryStepInCalculator(step)
+                },
                 onToggleStepCompleted = onToggleStepCompleted,
                 onSaveRouteNote = onSaveRouteNote,
                 onOpenGuide = { onSelectTab(FlowersTab.Guide) },
@@ -118,7 +129,12 @@ fun FlowersScreen(
             FlowersTab.Calculator -> CalculatorTabContent(
                 state = state,
                 onOpenPicker = { slot -> activePickerSlot = slot },
-                onMirrorParentAToB = onMirrorParentAToB,
+                trial = state.routeSteps.firstOrNull { it.stepNumber == trialStep },
+                onReturnToRoute = { onSelectTab(FlowersTab.Routes) },
+                onMirrorParentAToB = {
+                    trialStep = null
+                    onMirrorParentAToB()
+                },
                 onOpenRouteForColor = onOpenRouteForColor,
                 onToggleExpandedOutcome = onToggleExpandedOutcome,
             )
@@ -143,6 +159,7 @@ fun FlowersScreen(
             variantsByColor = state.pickerVariantsByColor,
             currentVariant = currentParent,
             onConfirm = { color, sourceKey ->
+                trialStep = null
                 onSelectParent(slot, color, sourceKey)
                 activePickerSlot = null
             },

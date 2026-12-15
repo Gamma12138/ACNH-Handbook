@@ -65,15 +65,14 @@ class CookingE2eTest {
         composeRule.waitUntilAtLeastOneExists(hasText("全部料理", substring = true), timeoutMillis = 5_000)
         composeRule.onAllNodesWithText("面粉").onFirst().assertIsDisplayed()
 
-        // Switch to Pantry Match: select 面粉 + 砂糖 -> verify 立即可做 includes 磅蛋糕 -> clear.
         composeRule.clickClickableText("冰箱反查")
         composeRule.waitUntilAtLeastOneExists(hasText("冰箱现有食材反查"), timeoutMillis = 5_000)
         composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("面粉"))
         composeRule.clickClickableText("面粉")
         composeRule.clickClickableText("砂糖")
         composeRule.onNode(verticalScrollListMatcher)
-            .performScrollToNode(hasText("材料齐备 · 立即可做", substring = true))
-        composeRule.waitUntilAtLeastOneExists(hasText("材料齐备 · 立即可做", substring = true), timeoutMillis = 5_000)
+            .performScrollToNode(hasText("食材种类匹配", substring = true))
+        composeRule.waitUntilAtLeastOneExists(hasText("食材种类匹配", substring = true), timeoutMillis = 5_000)
         composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("清空 (2)"))
         composeRule.clickClickableText("清空 (2)")
         composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("先勾选手头拥有的食材"))

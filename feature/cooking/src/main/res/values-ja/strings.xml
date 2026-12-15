@@ -57,18 +57,18 @@
 
     <string name="cooking_pantry_eyebrow">SMART PANTRY MATCH</string>
     <string name="cooking_pantry_title">手持ちの食材から検索</string>
-    <string name="cooking_pantry_subtitle">手持ちや収納にある食材を選ぶと、すぐ作れる料理とあと1種類で作れる料理を表示します</string>
+    <string name="cooking_pantry_subtitle">食材の種類のみ照合します。必要な個数はレシピで確認してください</string>
     <string name="cooking_pantry_selected_pill">選択中 %1$d 種</string>
-    <string name="cooking_pantry_ready_pill">今すぐ作れる %1$d 品</string>
+    <string name="cooking_pantry_ready_pill">種類が一致 %1$d 品</string>
     <string name="cooking_pantry_picker_title">手持ちの食材を選択</string>
     <string name="cooking_pantry_clear_count">クリア (%1$d)</string>
     <string name="cooking_pantry_empty_title">まず手持ちの食材を選びましょう</string>
-    <string name="cooking_pantry_empty_subtitle">上のこむぎこ、さとう、トマト、魚介などを選ぶと作れる料理が自動で表示されます</string>
-    <string name="cooking_pantry_no_match_title">作れる料理が見つかりません</string>
-    <string name="cooking_pantry_no_match_subtitle">もう少し食材を追加すると、今すぐ作れる料理やあと1種類で作れる料理が表示されます</string>
+    <string name="cooking_pantry_empty_subtitle">上の食材を選んでレシピを検索できます</string>
+    <string name="cooking_pantry_no_match_title">該当するレシピがありません</string>
+    <string name="cooking_pantry_no_match_subtitle">食材を追加すると、あと1種類で揃うレシピも表示できます</string>
     <string name="cooking_pantry_clear_selected">選択をクリア</string>
-    <string name="cooking_pantry_ready_header">すぐ作れる料理 (%1$d 品)</string>
-    <string name="cooking_pantry_ready_tag">すぐ作れる</string>
+    <string name="cooking_pantry_ready_header">食材が一致 · 習得済み（%1$d 品）</string>
+    <string name="cooking_pantry_ready_tag">個数を確認</string>
     <string name="cooking_pantry_almost_header">あと1種類で作れる (%1$d 品)</string>
     <string name="cooking_pantry_missing_tag">不足: %1$s</string>
 
@@ -82,4 +82,5 @@
     <string name="cooking_detail_qty_format">× %1$d</string>
     <string name="cooking_detail_done">閉じる</string>
     <string name="cooking_bell_boom_tag" formatted="false">景気アップ +20%</string>
+    <string name="cooking_pantry_unlearned_header">食材が一致 · 未習得（%1$d 品）</string>
 </resources>

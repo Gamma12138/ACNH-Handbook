@@ -57,18 +57,18 @@
 
     <string name="cooking_pantry_eyebrow">SMART PANTRY MATCH</string>
     <string name="cooking_pantry_title">冰箱现有食材反查</string>
-    <string name="cooking_pantry_subtitle">勾选包里或收纳里的现有食材，立刻算出可直接下锅和只差 1 种材料的料理</string>
+    <string name="cooking_pantry_subtitle">只匹配食材种类，请在食谱中核对所需数量</string>
     <string name="cooking_pantry_selected_pill">已选 %1$d 种食材</string>
-    <string name="cooking_pantry_ready_pill">立即可做 %1$d 道</string>
+    <string name="cooking_pantry_ready_pill">种类匹配 %1$d 道</string>
     <string name="cooking_pantry_picker_title">点选已有食材</string>
     <string name="cooking_pantry_clear_count">清空 (%1$d)</string>
     <string name="cooking_pantry_empty_title">先勾选手头拥有的食材</string>
-    <string name="cooking_pantry_empty_subtitle">点选上方的面粉、砂糖、番茄或海鲜等食材，系统会自动匹配可制作的料理</string>
-    <string name="cooking_pantry_no_match_title">暂未匹配到可制作的料理</string>
-    <string name="cooking_pantry_no_match_subtitle">当前已选食材还不足以配出立即可做或仅差 1 种材料的食谱，试试再多勾选几种常见食材</string>
+    <string name="cooking_pantry_empty_subtitle">勾选上方食材，查看匹配的食谱</string>
+    <string name="cooking_pantry_no_match_title">暂无匹配的食谱</string>
+    <string name="cooking_pantry_no_match_subtitle">再勾选几种食材，也可查找只差一种食材的食谱</string>
     <string name="cooking_pantry_clear_selected">清空已选食材</string>
-    <string name="cooking_pantry_ready_header">材料齐备 · 立即可做 (%1$d 道)</string>
-    <string name="cooking_pantry_ready_tag">材料齐备</string>
+    <string name="cooking_pantry_ready_header">食材种类匹配 · 已学会 (%1$d 道)</string>
+    <string name="cooking_pantry_ready_tag">需核对数量</string>
     <string name="cooking_pantry_almost_header">仅差 1 种材料 (%1$d 道)</string>
     <string name="cooking_pantry_missing_tag">缺 %1$s</string>
 
@@ -82,4 +82,5 @@
     <string name="cooking_detail_qty_format">× %1$d</string>
     <string name="cooking_detail_done">完成</string>
     <string name="cooking_bell_boom_tag" formatted="false">经济复苏 +20%</string>
+    <string name="cooking_pantry_unlearned_header">食材种类匹配 · 未学会 (%1$d 道)</string>
 </resources>

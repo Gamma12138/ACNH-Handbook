@@ -105,6 +105,7 @@ internal fun CookingScreen(
     onBatchSetLearned: (Set<String>, Boolean) -> Unit,
     onTogglePantryIngredient: (String) -> Unit,
     onClearPantryIngredients: () -> Unit,
+    onOpenRelatedRecipes: (String) -> Unit,
     onInspectRecipesUsingIngredient: (String) -> Unit,
     onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
 ) {
@@ -209,10 +210,7 @@ internal fun CookingScreen(
             learned = recipe.id in state.learnedIds,
             islandOrdinance = state.islandOrdinance,
             onToggleLearned = { onToggleLearned(recipe.id) },
-            onFilterByIngredient = { nameEn ->
-                selectedRecipeId = null
-                onInspectRecipesUsingIngredient(nameEn)
-            },
+            onFilterByIngredient = onOpenRelatedRecipes,
             onDismiss = { selectedRecipeId = null },
         )
     }
@@ -1011,7 +1009,7 @@ private fun PantryMatchTabContent(
                             palette = palette,
                         )
                         AcnhHeroEyebrowPill(
-                            text = stringResource(R.string.cooking_pantry_ready_pill, state.readyToCook.size),
+                            text = stringResource(R.string.cooking_pantry_ready_pill, state.ingredientMatches.size),
                             palette = palette,
                         )
                     }
@@ -1081,7 +1079,7 @@ private fun PantryMatchTabContent(
                     icon = AcnhIcons.Cooking,
                 )
             }
-        } else if (state.readyToCook.isEmpty() && state.oneMissingRecipes.isEmpty()) {
+        } else if (state.ingredientMatches.isEmpty() && state.oneMissingRecipes.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_no_match") {
                 AcnhEmptyState(
                     title = stringResource(R.string.cooking_pantry_no_match_title),
@@ -1092,17 +1090,22 @@ private fun PantryMatchTabContent(
                 )
             }
         } else {
-            if (state.readyToCook.isNotEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_ready_head") {
+            val (learned, unlearned) = state.ingredientMatches.partition { it.recipe.id in state.learnedIds }
+            listOf(
+                R.string.cooking_pantry_ready_header to learned,
+                R.string.cooking_pantry_unlearned_header to unlearned,
+            ).forEach { (header, matches) ->
+                if (matches.isEmpty()) return@forEach
+                item(span = { GridItemSpan(maxLineSpan) }, key = "pantry_$header") {
                     Text(
-                        text = stringResource(R.string.cooking_pantry_ready_header, state.readyToCook.size),
+                        text = stringResource(header, matches.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 items(
-                    items = state.readyToCook,
+                    items = matches,
                     key = { "ready_${it.recipe.id}" },
                     contentType = { "recipe_card" },
                 ) { match ->
@@ -1114,7 +1117,7 @@ private fun PantryMatchTabContent(
                         batchMode = false,
                         selected = false,
                         onToggleLearned = { onToggleLearned(match.recipe.id) },
-                        tagTone = AcnhTagTone.Positive,
+                        tagTone = AcnhTagTone.Neutral,
                         onClick = { onOpenRecipe(match.recipe) },
                     )
                 }
@@ -1184,7 +1187,7 @@ private fun RecipeDetailSheet(
     onDismiss: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    var portions by remember(recipe.id) { mutableIntStateOf(1) }
+    var portions by rememberSaveable(recipe.id) { mutableIntStateOf(1) }
 
     AcnhModalBottomSheet(onDismissRequest = onDismiss) {
         Column(

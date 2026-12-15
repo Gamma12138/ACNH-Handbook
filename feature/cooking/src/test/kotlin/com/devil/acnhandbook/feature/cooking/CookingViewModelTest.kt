@@ -77,7 +77,7 @@ class CookingViewModelTest {
         viewModel.togglePantryIngredient("sugar")
         advanceUntilIdle()
         val matched = assertIs<CookingUiState.Ready>(viewModel.uiState.value)
-        assertTrue(matched.readyToCook.any { it.recipe.nameZh == "磅蛋糕" })
+        assertTrue(matched.ingredientMatches.any { it.recipe.nameZh == "磅蛋糕" })
         job.cancel()
     }
 

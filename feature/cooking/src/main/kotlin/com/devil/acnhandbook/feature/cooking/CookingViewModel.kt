@@ -91,7 +91,7 @@ sealed interface CookingUiState {
         val totalCount: Int,
         val atlasGroups: List<IngredientAtlasGroupUi>,
         val ingredientsByNameEn: Map<String, Ingredient>,
-        val readyToCook: List<FridgeMatchResult>,
+        val ingredientMatches: List<FridgeMatchResult>,
         val oneMissingRecipes: List<FridgeMatchResult>,
         val islandOrdinance: IslandOrdinance = IslandOrdinance.None,
     ) : CookingUiState
@@ -339,7 +339,7 @@ class CookingViewModel @Inject constructor(
         val atlasGroups = loaded.atlasGroups
 
         val selectedPantry = filters.pantryIngredientNames
-        val readyToCook = mutableListOf<FridgeMatchResult>()
+        val ingredientMatches = mutableListOf<FridgeMatchResult>()
         val oneMissing = mutableListOf<FridgeMatchResult>()
         if (selectedPantry.isNotEmpty()) {
             cooking.recipes.forEach { recipe ->
@@ -348,7 +348,7 @@ class CookingViewModel @Inject constructor(
                     if (en != null && en !in selectedPantry) ing.nameZh ?: en else null
                 }
                 when (missing.size) {
-                    0 -> readyToCook += FridgeMatchResult(recipe, emptyList())
+                    0 -> ingredientMatches += FridgeMatchResult(recipe, emptyList())
                     1 -> oneMissing += FridgeMatchResult(recipe, missing)
                 }
             }
@@ -364,19 +364,19 @@ class CookingViewModel @Inject constructor(
             totalCount = cooking.recipes.size,
             atlasGroups = atlasGroups,
             ingredientsByNameEn = ingredientMap,
-            readyToCook = readyToCook.sortedByDescending { it.recipe.sell },
+            ingredientMatches = ingredientMatches.sortedByDescending { it.recipe.sell },
             oneMissingRecipes = oneMissing.sortedBy { it.recipe.nameZh },
             islandOrdinance = islandOrdinance,
         )
     }
 
-    private companion object {
-        const val KEY_TAB = "cooking_tab"
-        const val KEY_QUERY = "cooking_query"
-        const val KEY_CATEGORY = "cooking_category"
-        const val KEY_STATUS = "cooking_status"
+    companion object {
+        private const val KEY_TAB = "cooking_tab"
+        private const val KEY_QUERY = "cooking_query"
+        private const val KEY_CATEGORY = "cooking_category"
+        private const val KEY_STATUS = "cooking_status"
         const val KEY_INGREDIENT = "cooking_ingredient"
-        const val KEY_SORT = "cooking_sort"
-        const val KEY_PANTRY = "cooking_pantry"
+        private const val KEY_SORT = "cooking_sort"
+        private const val KEY_PANTRY = "cooking_pantry"
     }
 }

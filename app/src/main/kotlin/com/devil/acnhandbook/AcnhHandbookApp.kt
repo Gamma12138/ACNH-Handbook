@@ -1,5 +1,6 @@
 package com.devil.acnhandbook
 
+import com.devil.acnhandbook.feature.cooking.CookingViewModel
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
@@ -115,8 +116,10 @@ fun AcnhHandbookApp(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val current = AcnhDestination.entries.firstOrNull { it.route == currentRoute }
-        ?: AcnhDestination.Islanders
+    val current = when (currentRoute) {
+        RELATED_RECIPES -> AcnhDestination.Cooking
+        else -> AcnhDestination.entries.firstOrNull { it.route == currentRoute } ?: AcnhDestination.Islanders
+    }
     val adaptiveLayout = rememberAcnhAdaptiveLayout()
     val archiveSummary by shellViewModel.archiveSummary.collectAsStateWithLifecycle()
     val backupFeedback by shellViewModel.backupFeedback.collectAsStateWithLifecycle()
@@ -265,7 +268,16 @@ fun AcnhHandbookApp(
                         },
                     )
                 }
-                composable(AcnhDestination.Cooking.route) { CookingRoute() }
+                val openRelated: (String) -> Unit = { ingredient ->
+                    navController.navigate("related/${android.net.Uri.encode(ingredient)}")
+                }
+                composable(AcnhDestination.Cooking.route) {
+                    BackHandler(enabled = !showSettingsPage && !showHelpSheet) {
+                        navController.navigateToTopLevel(AcnhDestination.Islanders)
+                    }
+                    CookingRoute(onOpenRelatedRecipes = openRelated)
+                }
+                composable(RELATED_RECIPES) { CookingRoute(onOpenRelatedRecipes = openRelated) }
             }
         }
     }
@@ -749,6 +761,8 @@ fun AcnhHandbookApp(
         )
     }
 }
+
+private const val RELATED_RECIPES = "related/{${CookingViewModel.KEY_INGREDIENT}}"
 
 private fun NavHostController.navigateToTopLevel(destination: AcnhDestination) {
     navigate(destination.route) {

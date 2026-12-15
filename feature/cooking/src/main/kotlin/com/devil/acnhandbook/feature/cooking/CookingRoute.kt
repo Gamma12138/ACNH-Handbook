@@ -11,6 +11,7 @@ import com.devil.acnhandbook.designsystem.AcnhLoadingState
 
 @Composable
 fun CookingRoute(
+    onOpenRelatedRecipes: (String) -> Unit,
     viewModel: CookingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -35,6 +36,7 @@ fun CookingRoute(
                 onBatchSetLearned = viewModel::batchSetLearned,
                 onTogglePantryIngredient = viewModel::togglePantryIngredient,
                 onClearPantryIngredients = viewModel::clearPantryIngredients,
+                onOpenRelatedRecipes = onOpenRelatedRecipes,
                 onInspectRecipesUsingIngredient = viewModel::inspectRecipesUsingIngredient,
                 onSetIslandOrdinance = viewModel::setIslandOrdinance,
             )

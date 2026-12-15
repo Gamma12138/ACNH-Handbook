@@ -576,4 +576,11 @@
     <string name="islanders_guide_golden_shovel_name">金色鏟子</string>
     <string name="islanders_guide_golden_shovel_unlock">累計幫助普通呂遊完成 30 次零件救援後，隔日信箱收到 DIY 方程式（注意：海盜呂遊任務不計入這 30 次）</string>
     <string name="islanders_guide_golden_footnote">註：所有金色工具用盡後仍會損壞，且不可用改造重設耐久；金色釣竿與金色捕蟲網的博物館進度僅供參考</string>
+    <string name="islanders_turnip_using_previous">請輸入 90–110，預測仍按 %1$d 鈴錢計算</string>
+    <string name="islanders_turnip_check_prices">報價組合與走勢不符，請核對本週記錄</string>
+    <string name="islanders_unmark_keep_resident">將取消所選 %1$d 位島民的相遇紀錄，現居鄰居仍保留在島上和送禮速查中</string>
+    <string name="islanders_add_resident">新增鄰居</string>
+    <string name="islanders_resident_list">現居鄰居 (%1$d)</string>
+    <string name="islanders_resident_search">搜尋中英文姓名</string>
+    <string name="islanders_resident_add_hint">新增鄰居時會同時標記已相遇</string>
 </resources>

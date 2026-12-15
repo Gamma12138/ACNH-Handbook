@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.devil.acnhandbook.designsystem.acnhImeVisible
 import com.devil.acnhandbook.designsystem.AcnhAssetImage
 import com.devil.acnhandbook.designsystem.AcnhBatchAction
 import com.devil.acnhandbook.designsystem.AcnhBatchSelectionBar
@@ -99,6 +100,7 @@ internal fun VillagersTabContent(
     onOpenVillagerDetail: (Villager) -> Unit,
     onOpenOrdinancePicker: () -> Unit = {},
 ) {
+    val searching = acnhImeVisible()
     val filters = state.options.villagerFilters
     val heroVillager = remember(state.allVillagers, state.today) {
         VillagerFlowCasePicker.pickDailyVillagerHero(state.allVillagers, state.today)
@@ -160,7 +162,7 @@ internal fun VillagersTabContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (!showPinnedControls) {
+                if (!showPinnedControls && !searching) {
                     item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_inline_controls") {
                         VillagerFilterControls(
                             filters = filters,
@@ -175,16 +177,18 @@ internal fun VillagersTabContent(
                     }
                 }
 
-                item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_hero") {
-                    VillagersHeroHeader(
-                        progress = state.progress,
-                        spotlight = heroVillager,
-                        islandOrdinance = state.islandOrdinance,
-                        onOpenOrdinancePicker = onOpenOrdinancePicker,
-                        onSpotlightClick = onOpenVillagerDetail,
-                    )
-                }
+                if (!searching) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_hero") {
+                        VillagersHeroHeader(
+                            progress = state.progress,
+                            spotlight = heroVillager,
+                            islandOrdinance = state.islandOrdinance,
+                            onOpenOrdinancePicker = onOpenOrdinancePicker,
+                            onSpotlightClick = onOpenVillagerDetail,
+                        )
+                    }
 
+                }
                 item(span = { GridItemSpan(maxLineSpan) }, key = "villagers_count") {
                     AcnhCollectionCountHeader(
                         title = stringResource(R.string.islanders_villagers_title),
@@ -409,6 +413,7 @@ private fun VillagerFilterControls(
             )
         }
 
+        if (acnhImeVisible()) return@Column
         val activeExtraCount = listOfNotNull(
             filters.speciesEn,
             filters.personalityEn,

@@ -1,5 +1,6 @@
 package com.devil.acnhandbook.feature.islanders
 
+import com.devil.acnhandbook.designsystem.AcnhAlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,6 +87,15 @@ internal fun IslandersScreen(
     val adaptive = rememberAcnhAdaptiveLayout()
     val compactHeight = adaptive.isCompactHeight
 
+    var manageResidents by rememberSaveable { mutableStateOf(false) }
+    var pendingUnmark by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val toggleMet: (String) -> Unit = { id ->
+        if (id in state.residentVillagers && id in state.metVillagers) {
+            pendingUnmark = listOf(id)
+        } else {
+            onToggleMet(IslandersGroup.Villagers, id)
+        }
+    }
     var selectedVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedNpcId by rememberSaveable { mutableStateOf<String?>(null) }
     var showVillagerFilterSheet by rememberSaveable { mutableStateOf(false) }
@@ -185,9 +195,15 @@ internal fun IslandersScreen(
                     onPhotoFilterChange = onVillagerPhotoFilterChange,
                     onOpenFilterSheet = { showVillagerFilterSheet = true },
                     onResetFilters = onResetVillagerFilters,
-                    onToggleMet = { id -> onToggleMet(IslandersGroup.Villagers, id) },
+                    onToggleMet = toggleMet,
                     onTogglePhoto = { id -> onTogglePhoto(IslandersGroup.Villagers, id) },
-                    onBatchSetMet = { ids, met -> onBatchSetMet(IslandersGroup.Villagers, ids, met) },
+                    onBatchSetMet = { ids, met ->
+                        if (!met && ids.any { it in state.residentVillagers && it in state.metVillagers }) {
+                            pendingUnmark = ids.toList()
+                        } else {
+                            onBatchSetMet(IslandersGroup.Villagers, ids, met)
+                        }
+                    },
                     onBatchSetPhoto = { ids, hasPhoto -> onBatchSetPhoto(IslandersGroup.Villagers, ids, hasPhoto) },
                     onOpenVillagerDetail = { selectedVillagerId = it.id },
                     onOpenOrdinancePicker = { showOrdinancePicker = true },
@@ -197,7 +213,7 @@ internal fun IslandersScreen(
                     state = state,
                     compactHeight = compactHeight,
                     onSelectTodayMode = onSelectTodayMode,
-                    onOpenVillagersTabForResidents = { onSelectTab(IslandersTab.Villagers) },
+                    onOpenVillagersTabForResidents = { manageResidents = true },
                     onOpenIslandGuide = {
                         pendingFocusGuideTopic = IslandGuideTopic.Facilities.name
                         onSelectTab(IslandersTab.Flows)
@@ -279,6 +295,15 @@ internal fun IslandersScreen(
         )
     }
 
+    if (manageResidents && selectedVillager == null) {
+        ResidentManager(
+            state = state,
+            onAdd = { id -> onToggleResident(id, null) },
+            onOpen = { selectedVillagerId = it },
+            onDismiss = { manageResidents = false },
+        )
+    }
+
     selectedVillager?.let { villager ->
         VillagerDetailSheet(
             villager = villager,
@@ -292,13 +317,27 @@ internal fun IslandersScreen(
             met = villager.id in state.metVillagers,
             hasPhoto = villager.id in state.photoVillagers,
             onToggleResident = { replaceId -> onToggleResident(villager.id, replaceId) },
-            onToggleMet = { onToggleMet(IslandersGroup.Villagers, villager.id) },
+            onToggleMet = { toggleMet(villager.id) },
             onTogglePhoto = { onTogglePhoto(IslandersGroup.Villagers, villager.id) },
             onOpenFavoriteSong = { query ->
                 selectedVillagerId = null
                 onOpenFavoriteSong(query)
             },
             onDismiss = { selectedVillagerId = null },
+        )
+    }
+
+    if (pendingUnmark.isNotEmpty()) {
+        AcnhAlertDialog(
+            title = stringResource(R.string.islanders_batch_unmark_met),
+            summary = stringResource(R.string.islanders_unmark_keep_resident, pendingUnmark.size),
+            confirmLabel = stringResource(R.string.islanders_batch_unmark_met),
+            dismissLabel = stringResource(android.R.string.cancel),
+            onDismissRequest = { pendingUnmark = emptyList() },
+            onConfirm = {
+                onBatchSetMet(IslandersGroup.Villagers, pendingUnmark.toSet(), false)
+                pendingUnmark = emptyList()
+            },
         )
     }
 

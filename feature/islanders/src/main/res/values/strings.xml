@@ -576,4 +576,11 @@
     <string name="islanders_guide_golden_shovel_name">Golden Shovel</string>
     <string name="islanders_guide_golden_shovel_unlock">Help regular sailor Gulliver 30 times; mailed the next day. Note: pirate Gullivarrr rescues do not count toward these 30.</string>
     <string name="islanders_guide_golden_footnote">Note: Golden tools still break and cannot be customized; museum counts for the Rod and Net are shown for reference.</string>
+    <string name="islanders_turnip_using_previous">Enter 90–110. Forecast still uses %1$d</string>
+    <string name="islanders_turnip_check_prices">No matching trend. Check this and other prices</string>
+    <string name="islanders_unmark_keep_resident">Clear encounter records for %1$d selected villagers? Residents will stay on the island and in the gift guide</string>
+    <string name="islanders_add_resident">Add resident</string>
+    <string name="islanders_resident_list">Residents (%1$d)</string>
+    <string name="islanders_resident_search">Search by name</string>
+    <string name="islanders_resident_add_hint">Adding a resident also records an encounter</string>
 </resources>

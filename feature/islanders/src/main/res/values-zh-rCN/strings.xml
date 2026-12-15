@@ -576,4 +576,11 @@
     <string name="islanders_guide_golden_shovel_name">金色铲子</string>
     <string name="islanders_guide_golden_shovel_unlock">累计帮助普通吕游完成 30 次零件救援后，次日信箱收到 DIY 配方（注意：海盗吕游任务不计入这 30 次）</string>
     <string name="islanders_guide_golden_footnote">注：所有金色工具用尽后仍会损坏，且不可用改造重置耐久；金色钓竿与金色捕虫网的博物馆进度仅供参考</string>
+    <string name="islanders_turnip_using_previous">请输入 90–110，预测仍按 %1$d 铃钱计算</string>
+    <string name="islanders_turnip_check_prices">报价组合与走势不符，请核对本周记录</string>
+    <string name="islanders_unmark_keep_resident">将取消所选 %1$d 位岛民的相遇记录，现居邻居仍保留在岛上和送礼速查中</string>
+    <string name="islanders_add_resident">添加邻居</string>
+    <string name="islanders_resident_list">现居邻居 (%1$d)</string>
+    <string name="islanders_resident_search">搜索中英文姓名</string>
+    <string name="islanders_resident_add_hint">添加邻居时会同时标记已相遇</string>
 </resources>

@@ -11,7 +11,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.devil.acnhandbook.designsystem.AcnhTestTags
@@ -56,16 +58,14 @@ class IslandersE2eTest {
         composeRule.clickClickableText("大头菜预测")
         composeRule.waitUntilAtLeastOneExists(hasText("本周基础设置"), timeoutMillis = 5_000)
 
-        composeRule.onNode(verticalScrollListMatcher)
-            .performScrollToNode(androidx.compose.ui.test.hasTestTag(AcnhTestTags.TURNIP_SUNDAY_INPUT))
-        composeRule.onNodeWithTag(AcnhTestTags.TURNIP_SUNDAY_INPUT).performTextReplacement("100")
+        composeRule.onNodeWithTag(AcnhTestTags.TURNIP_SUNDAY_INPUT)
+            .performScrollTo().performClick().performTextReplacement("96").performImeAction()
+        composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(0))
+            .assertIsFocused().performTextReplacement("77").performImeAction()
+        composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(1)).assertIsFocused()
         composeRule.hideKeyboard()
-
-        composeRule.onNode(verticalScrollListMatcher)
-            .performScrollToNode(androidx.compose.ui.test.hasTestTag(AcnhTestTags.turnipSlotInput(0)))
-        composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(0)).performTextReplacement("88")
-        composeRule.hideKeyboard()
-        composeRule.waitUntilAtLeastOneExists(hasText("88", substring = true), timeoutMillis = 5_000)
+        composeRule.onNodeWithTag(AcnhTestTags.TURNIP_SUNDAY_INPUT).assertTextContains("96")
+        composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(0)).assertTextContains("77")
 
         // Switch to NPC, Flow/Island Guide, and Events tabs to confirm clean rendering.
         composeRule.clickClickableText("NPC")

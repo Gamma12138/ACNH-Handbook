@@ -38,7 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -1078,156 +1080,152 @@ private fun TurnipForecastSubTab(
         }
     }
 
-    LazyColumn(
+    val slotFocus = remember { List(12) { FocusRequester() } }
+    var lastEdited by rememberSaveable { mutableStateOf<Int?>(null) }
+    val conflict = if (forecast.isConsistent) null else {
+        lastEdited?.takeIf { week.prices.getOrNull(it) != null }
+            ?: week.prices.indexOfLast { it != null }
+    }
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .acnhVerticalScroll(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            .acnhVerticalScroll()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (showInlineSubTabs) {
-            item(key = "turnip_inline_tabs") {
-                AcnhSecondaryTabs(
-                    options = TodaySubMode.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = state.options.todayMode.ordinal,
-                    onSelect = { index ->
-                        TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
-                    },
-                    horizontalPadding = 0.dp,
-                )
-            }
-        }
-        item(key = "turnip_hero") {
-            TurnipSummaryCard(
-                forecast = forecast,
-                canClearWeek = hasAnyTurnipData,
-                onClearWeek = { showClearConfirm = true },
+            AcnhSecondaryTabs(
+                options = TodaySubMode.entries.map { stringResource(it.labelRes) },
+                selectedIndex = state.options.todayMode.ordinal,
+                onSelect = { index ->
+                    TodaySubMode.entries.getOrNull(index)?.let(onSelectTodayMode)
+                },
+                horizontalPadding = 0.dp,
             )
         }
+        TurnipSummaryCard(
+            forecast = forecast,
+            canClearWeek = hasAnyTurnipData,
+            onClearWeek = { showClearConfirm = true },
+        )
 
-        item(key = "turnip_setup") {
-            val parsedSunday = sundayDraft.toIntOrNull()
-            val showSundayRangeHint = sundayDraft.isNotEmpty() &&
-                (parsedSunday == null || parsedSunday !in 90..110)
-            AcnhCard(cornerRadius = 16.dp) {
-                Column(
+        val parsedSunday = sundayDraft.toIntOrNull()
+        val showSundayRangeHint = sundayDraft.isNotEmpty() &&
+            (parsedSunday == null || parsedSunday !in 90..110)
+        AcnhCard(cornerRadius = 16.dp) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.islanders_turnip_setup_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (showSundayRangeHint) {
+                    Text(
+                        text = week.sundayBuyPrice?.let {
+                            stringResource(R.string.islanders_turnip_using_previous, it)
+                        } ?: stringResource(R.string.islanders_turnip_sunday_range_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                AcnhTextField(
+                    value = sundayDraft,
+                    onValueChange = { raw ->
+                        val digits = raw.filter { it.isDigit() }.take(3)
+                        sundayDraft = digits
+                        val parsed = digits.toIntOrNull()
+                        when {
+                            digits.isEmpty() -> onSetTurnipSundayPrice(null)
+                            parsed != null && parsed in 90..110 -> onSetTurnipSundayPrice(parsed)
+                        }
+                    },
+                    label = stringResource(R.string.islanders_turnip_sunday_label),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next,
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = { if (!showSundayRangeHint) slotFocus.first().requestFocus() },
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .testTag(AcnhTestTags.TURNIP_SUNDAY_INPUT)
+                        .onFocusChanged { sundayFocused = it.isFocused },
+                )
+                Text(
+                    text = stringResource(R.string.islanders_turnip_prev_pattern_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.islanders_turnip_setup_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                    AcnhFilterChip(
+                        selected = week.previousPattern == null,
+                        onClick = { onSetTurnipPreviousPattern(null) },
+                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        label = { Text(stringResource(R.string.islanders_turnip_pattern_unknown)) },
                     )
-                    AcnhTextField(
-                        value = sundayDraft,
-                        onValueChange = { raw ->
-                            val digits = raw.filter { it.isDigit() }.take(3)
-                            sundayDraft = digits
-                            val parsed = digits.toIntOrNull()
-                            when {
-                                digits.isEmpty() -> onSetTurnipSundayPrice(null)
-                                parsed != null && parsed in 90..110 -> onSetTurnipSundayPrice(parsed)
-                            }
-                        },
-                        label = stringResource(R.string.islanders_turnip_sunday_label),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
-                            imeAction = ImeAction.Next,
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = { focusManager.moveFocus(FocusDirection.Down) },
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(AcnhTestTags.TURNIP_SUNDAY_INPUT)
-                            .onFocusChanged { sundayFocused = it.isFocused },
-                    )
-                    if (showSundayRangeHint) {
-                        Text(
-                            text = stringResource(R.string.islanders_turnip_sunday_range_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.islanders_turnip_prev_pattern_label),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                    TurnipPattern.entries.forEach { pattern ->
                         AcnhFilterChip(
-                            selected = week.previousPattern == null,
-                            onClick = { onSetTurnipPreviousPattern(null) },
+                            selected = week.previousPattern == pattern,
+                            onClick = { onSetTurnipPreviousPattern(pattern) },
                             unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            label = { Text(stringResource(R.string.islanders_turnip_pattern_unknown)) },
+                            label = { Text(stringResource(pattern.labelRes())) },
                         )
-                        TurnipPattern.entries.forEach { pattern ->
-                            AcnhFilterChip(
-                                selected = week.previousPattern == pattern,
-                                onClick = { onSetTurnipPreviousPattern(pattern) },
-                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                label = { Text(stringResource(pattern.labelRes())) },
-                            )
-                        }
                     }
                 }
             }
         }
 
         if (forecast.isConsistent) {
-            item(key = "turnip_chart") {
-                TurnipRangeChartCard(
-                    forecasts = forecast.slotForecasts,
-                    referenceBuyPrice = week.sundayBuyPrice ?: 100,
-                )
-            }
-        }
-
-        item(key = "turnip_grid_header") {
-            Text(
-                text = stringResource(R.string.islanders_turnip_grid_header),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+            TurnipRangeChartCard(
+                forecasts = forecast.slotForecasts,
+                referenceBuyPrice = week.sundayBuyPrice ?: 100,
             )
         }
 
+        Text(
+            text = stringResource(R.string.islanders_turnip_grid_header),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+
         val dayPairs = (0 until 6).map { day -> day * 2 to day * 2 + 1 }
-        items(dayPairs, key = { "${it.first}_${it.second}" }) { (amSlot, pmSlot) ->
+        dayPairs.forEach { (amSlot, pmSlot) ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                TurnipHalfDaySlotField(
-                    slotForecast = forecast.slotForecasts[amSlot],
-                    observed = week.prices.getOrNull(amSlot),
-                    isCurrentSlot = amSlot == currentSlotIndex,
-                    isLastSlot = false,
-                    onValueChange = { onSetTurnipHalfDayPrice(amSlot, it) },
-                    modifier = Modifier.weight(1f),
-                )
-                TurnipHalfDaySlotField(
-                    slotForecast = forecast.slotForecasts[pmSlot],
-                    observed = week.prices.getOrNull(pmSlot),
-                    isCurrentSlot = pmSlot == currentSlotIndex,
-                    isLastSlot = pmSlot == 11,
-                    onValueChange = { onSetTurnipHalfDayPrice(pmSlot, it) },
-                    modifier = Modifier.weight(1f),
-                )
+                for (slot in amSlot..pmSlot) {
+                    TurnipHalfDaySlotField(
+                        slotForecast = forecast.slotForecasts[slot],
+                        observed = week.prices.getOrNull(slot),
+                        isCurrentSlot = slot == currentSlotIndex,
+                        requester = slotFocus[slot],
+                        next = slotFocus.getOrNull(slot + 1),
+                        conflict = conflict == slot,
+                        onValueChange = {
+                            lastEdited = slot
+                            onSetTurnipHalfDayPrice(slot, it)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
 
-        item(key = "turnip_bottom_spacer") {
-            Spacer(Modifier.height(16.dp))
-        }
+        Spacer(Modifier.height(16.dp))
     }
 
     if (showClearConfirm) {
@@ -1469,7 +1467,9 @@ private fun TurnipHalfDaySlotField(
     slotForecast: TurnipSlotForecast,
     observed: Int?,
     isCurrentSlot: Boolean,
-    isLastSlot: Boolean,
+    requester: FocusRequester,
+    next: FocusRequester?,
+    conflict: Boolean,
     onValueChange: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1539,6 +1539,13 @@ private fun TurnipHalfDaySlotField(
                     color = if (observed != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (conflict) {
+                Text(
+                    text = stringResource(R.string.islanders_turnip_check_prices),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             AcnhTextField(
                 value = draft,
                 onValueChange = { raw ->
@@ -1550,14 +1557,15 @@ private fun TurnipHalfDaySlotField(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
-                    imeAction = if (isLastSlot) ImeAction.Done else ImeAction.Next,
+                    imeAction = if (next == null) ImeAction.Done else ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Next) },
+                    onNext = { next?.requestFocus() },
                     onDone = { focusManager.clearFocus() },
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .focusRequester(requester)
                     .testTag(AcnhTestTags.turnipSlotInput(slotForecast.slotIndex))
                     .onFocusChanged { isFocused = it.isFocused },
             )

@@ -576,4 +576,11 @@
     <string name="islanders_guide_golden_shovel_name">きんのスコップ</string>
     <string name="islanders_guide_golden_shovel_unlock">通常のジョニーを累計 30 回助けると翌日に手紙で届く（海賊ジョニーはカウント対象外）</string>
     <string name="islanders_guide_golden_footnote">※ 金の道具も耐久が尽きると壊れ、リメイクでの耐久回復は不可です。つりざお・あみの博物館寄贈数は参考表示です</string>
+    <string name="islanders_turnip_using_previous">90～110 を入力してください。予測には %1$d ベルを使用中です</string>
+    <string name="islanders_turnip_check_prices">推移と一致しません。今週の記録を確認してください</string>
+    <string name="islanders_unmark_keep_resident">選択した %1$d 人の出会いの記録を解除します。住民とプレゼント一覧は変わりません</string>
+    <string name="islanders_add_resident">住民を追加</string>
+    <string name="islanders_resident_list">住民（%1$d 人）</string>
+    <string name="islanders_resident_search">名前で検索</string>
+    <string name="islanders_resident_add_hint">住民に追加すると出会いも記録されます</string>
 </resources>

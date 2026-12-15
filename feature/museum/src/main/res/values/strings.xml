@@ -146,6 +146,11 @@
     <string name="museum_art_detail_has_fake">Has Fake</string>
     <string name="museum_art_tab_genuine">Genuine</string>
     <string name="museum_art_tab_fake">Fake</string>
+    <string name="museum_art_tab_fake_variant">Fake · %1$s</string>
+    <string name="museum_art_fake_variant_label">Fake state</string>
+    <string name="museum_art_fake_variant_day">Day</string>
+    <string name="museum_art_fake_variant_night">Night</string>
+    <string name="museum_art_fake_variant_indexed">Variant %1$d</string>
     <string name="museum_art_compare_detail">Close-up</string>
     <string name="museum_art_compare_full">Full View</string>
     <string name="museum_art_tap_to_zoom_hint">Tap either image to zoom &amp; compare closely</string>
@@ -156,7 +161,7 @@
     <string name="museum_art_detail_crop_label">Close-up</string>
     <string name="museum_art_clue_title">How to Spot the Fake</string>
     <string name="museum_art_clue_always_real">This piece has no fake version in the game—safe to buy and donate anytime.</string>
-    <string name="museum_art_fake_variants_note">Note: This piece has %1$d different fake versions.</string>
+    <string name="museum_art_fake_variants_note">Note: This piece has %1$d fake states—switch above to compare.</string>
     <string name="museum_art_original_title">Real-World Artwork</string>
     <string name="museum_unknown">Unknown</string>
     <string name="museum_art_artist_unknown">Artist unknown</string>

@@ -25,10 +25,14 @@
     "originalTitle": "Ōtani Oniji the 3rd as Yakko Edobei",
     "originalTitleZh": "三代大谷鬼次之奴江户兵卫",
     "artist": "Tōshūsai Sharaku, 1794, Woodblock print",
-    "forgeryClue": "演员眉毛上扬显得悲伤，有时还会露出笑容",
+    "forgeryClue": "演员眉毛呈八字下垂显得悲伤，夜晚还会露出笑容",
     "forgeryVariants": 2,
     "detailIcon": "artworks/art-66-detail.webp",
-    "fakeDetailIcon": "artworks/art-66-fake-detail.webp"
+    "fakeDetailIcon": "artworks/art-66-fake-detail.webp",
+    "fakeDetailIcons": [
+      "artworks/art-66-fake-detail.webp",
+      "artworks/art-66-fake-2-detail.webp"
+    ]
   },
   {
     "id": "art-12624",
@@ -281,10 +285,14 @@
     "originalTitle": "Girl with a Pearl Earring",
     "originalTitleZh": "戴珍珠耳环的少女",
     "artist": "Johannes Vermeer, circa 1665, Oil on canvas",
-    "forgeryClue": "珍珠变成银色星形耳环，夜里还会睁眼",
+    "forgeryClue": "珍珠变成银色星形耳环，夜晚还会闭上眼睛",
     "forgeryVariants": 2,
     "detailIcon": "artworks/art-28-detail.webp",
-    "fakeDetailIcon": "artworks/art-28-fake-detail.webp"
+    "fakeDetailIcon": "artworks/art-28-fake-detail.webp",
+    "fakeDetailIcons": [
+      "artworks/art-28-fake-detail.webp",
+      "artworks/art-28-fake-2-detail.webp"
+    ]
   },
   {
     "id": "art-46",
@@ -357,10 +365,14 @@
     "originalTitle": "Beauty Looking Back",
     "originalTitleZh": "见返美人图",
     "artist": "Hishikawa Moronobu, 17th century, Color on silk",
-    "forgeryClue": "女子没有白色衣领，而且会转错方向",
+    "forgeryClue": "画中女子身形偏大几乎占满画框，夜晚还会转头朝左（画布背面有人影）",
     "forgeryVariants": 2,
     "detailIcon": "artworks/art-6-detail.webp",
-    "fakeDetailIcon": "artworks/art-6-fake-detail.webp"
+    "fakeDetailIcon": "artworks/art-6-fake-detail.webp",
+    "fakeDetailIcons": [
+      "artworks/art-6-fake-detail.webp",
+      "artworks/art-6-fake-2-detail.webp"
+    ]
   },
   {
     "id": "art-76",

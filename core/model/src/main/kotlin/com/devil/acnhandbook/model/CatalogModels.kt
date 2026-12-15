@@ -115,8 +115,15 @@ data class Artwork(
     val forgeryVariants: Int? = null,
     val detailIcon: String? = null,
     val fakeDetailIcon: String? = null,
+    val fakeDetailIcons: List<String> = emptyList(),
 ) {
     val isAlwaysGenuine: Boolean get() = fakeIcon == null
+    val allFakeDetailIcons: List<String>
+        get() = when {
+            fakeDetailIcons.isNotEmpty() -> fakeDetailIcons
+            fakeDetailIcon != null -> listOf(fakeDetailIcon)
+            else -> emptyList()
+        }
 }
 
 @Serializable

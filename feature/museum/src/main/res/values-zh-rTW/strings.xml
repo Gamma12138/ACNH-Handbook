@@ -146,6 +146,11 @@
     <string name="museum_art_detail_has_fake">有贗品</string>
     <string name="museum_art_tab_genuine">真品</string>
     <string name="museum_art_tab_fake">贗品</string>
+    <string name="museum_art_tab_fake_variant">贗品 · %1$s</string>
+    <string name="museum_art_fake_variant_label">贗品樣式</string>
+    <string name="museum_art_fake_variant_day">白天</string>
+    <string name="museum_art_fake_variant_night">夜晚</string>
+    <string name="museum_art_fake_variant_indexed">樣式 %1$d</string>
     <string name="museum_art_compare_detail">細節對照</string>
     <string name="museum_art_compare_full">全圖對照</string>
     <string name="museum_art_tap_to_zoom_hint">點按任一圖片可全螢幕縮放細看</string>
@@ -156,7 +161,7 @@
     <string name="museum_art_detail_crop_label">細節局部</string>
     <string name="museum_art_clue_title">真偽鑑別要點</string>
     <string name="museum_art_clue_always_real">此作品在遊戲內不存在贗品，遇到即可放心購買並捐贈</string>
-    <string name="museum_art_fake_variants_note">註：此作品有 %1$d 種不同的贗品樣式</string>
+    <string name="museum_art_fake_variants_note">註：此作品有 %1$d 種贗品樣式，可在上方切換對照</string>
     <string name="museum_art_original_title">原作檔案</string>
     <string name="museum_unknown">未知</string>
     <string name="museum_art_artist_unknown">作者資訊未知</string>

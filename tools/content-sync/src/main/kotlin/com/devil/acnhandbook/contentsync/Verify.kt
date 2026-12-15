@@ -99,7 +99,13 @@ private fun checkImages(catalog: ContentCatalog, assets: Path): List<String> {
 
     catalog.villagers.forEach { check(it.icon); check(it.photo); check(it.house) }
     catalog.npcs.forEach { check(it.icon); check(it.photo) }
-    catalog.artworks.forEach { check(it.icon); check(it.fakeIcon); check(it.detailIcon); check(it.fakeDetailIcon) }
+    catalog.artworks.forEach {
+        check(it.icon)
+        check(it.fakeIcon)
+        check(it.detailIcon)
+        check(it.fakeDetailIcon)
+        it.fakeDetailIcons.forEach(::check)
+    }
     catalog.fossils.forEach { check(it.icon) }
     catalog.songs.forEach { check(it.icon) }
     catalog.cooking.recipes.forEach { check(it.image) }

@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -86,8 +87,12 @@ internal fun ArtworkDetailSheet(
     onDismiss: () -> Unit,
 ) {
     val hasFakeComparison = !artwork.isAlwaysGenuine && artwork.fakeIcon != null
-    val hasBothDetailCrops = artwork.detailIcon != null && artwork.fakeDetailIcon != null
+    val fakeDetailVariants = artwork.allFakeDetailIcons
+    val hasBothDetailCrops = artwork.detailIcon != null && fakeDetailVariants.isNotEmpty()
+    val hasMultipleFakeVariants = fakeDetailVariants.size > 1
     var showDetailCrops by rememberSaveable(artwork.id) { mutableStateOf(hasBothDetailCrops) }
+    var selectedFakeVariantIndex by rememberSaveable(artwork.id) { mutableIntStateOf(0) }
+    val clampedFakeVariantIndex = selectedFakeVariantIndex.coerceIn(0, (fakeDetailVariants.size - 1).coerceAtLeast(0))
     var zoomTarget by remember(artwork.id) { mutableStateOf<ArtworkZoomTarget?>(null) }
 
     AcnhModalBottomSheet(onDismissRequest = onDismiss) {
@@ -157,18 +162,47 @@ internal fun ArtworkDetailSheet(
                     )
                 }
 
+                if (hasMultipleFakeVariants) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.museum_art_fake_variant_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        fakeDetailVariants.indices.forEach { index ->
+                            AcnhFilterChip(
+                                selected = showDetailCrops && clampedFakeVariantIndex == index,
+                                onClick = {
+                                    selectedFakeVariantIndex = index
+                                    showDetailCrops = true
+                                },
+                                label = { Text(artworkFakeVariantLabel(index)) },
+                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            )
+                        }
+                    }
+                }
+
                 val genuinePath = if (showDetailCrops && hasBothDetailCrops) {
                     artwork.detailIcon ?: artwork.icon
                 } else {
                     artwork.icon
                 }
                 val fakePath = if (showDetailCrops && hasBothDetailCrops) {
-                    artwork.fakeDetailIcon ?: artwork.fakeIcon ?: artwork.icon
+                    fakeDetailVariants.getOrNull(clampedFakeVariantIndex) ?: artwork.fakeIcon ?: artwork.icon
                 } else {
                     artwork.fakeIcon ?: artwork.icon
                 }
                 val genuineLabel = stringResource(R.string.museum_art_tab_genuine)
-                val fakeLabel = stringResource(R.string.museum_art_tab_fake)
+                val fakeLabel = if (showDetailCrops && hasMultipleFakeVariants) {
+                    stringResource(R.string.museum_art_tab_fake_variant, artworkFakeVariantLabel(clampedFakeVariantIndex))
+                } else {
+                    stringResource(R.string.museum_art_tab_fake)
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -317,6 +351,13 @@ internal fun ArtworkDetailSheet(
             onDismiss = { zoomTarget = null },
         )
     }
+}
+
+@Composable
+private fun artworkFakeVariantLabel(index: Int): String = when (index) {
+    0 -> stringResource(R.string.museum_art_fake_variant_day)
+    1 -> stringResource(R.string.museum_art_fake_variant_night)
+    else -> stringResource(R.string.museum_art_fake_variant_indexed, index + 1)
 }
 
 @Composable

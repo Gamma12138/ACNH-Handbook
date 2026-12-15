@@ -146,6 +146,11 @@
     <string name="museum_art_detail_has_fake">有赝品</string>
     <string name="museum_art_tab_genuine">真品</string>
     <string name="museum_art_tab_fake">赝品</string>
+    <string name="museum_art_tab_fake_variant">赝品 · %1$s</string>
+    <string name="museum_art_fake_variant_label">赝品形态</string>
+    <string name="museum_art_fake_variant_day">白天</string>
+    <string name="museum_art_fake_variant_night">夜晚</string>
+    <string name="museum_art_fake_variant_indexed">形态 %1$d</string>
     <string name="museum_art_compare_detail">细节对比</string>
     <string name="museum_art_compare_full">全图对比</string>
     <string name="museum_art_tap_to_zoom_hint">点击任意图片可全屏缩放细看</string>
@@ -156,7 +161,7 @@
     <string name="museum_art_detail_crop_label">细节局部</string>
     <string name="museum_art_clue_title">真伪鉴别要点</string>
     <string name="museum_art_clue_always_real">该作品在游戏内不存在赝品，遇到即可放心购买并捐赠</string>
-    <string name="museum_art_fake_variants_note">注：该作品有 %1$d 种不同的赝品形态</string>
+    <string name="museum_art_fake_variants_note">注：该作品有 %1$d 种赝品形态，可在上方切换对比</string>
     <string name="museum_art_original_title">原作档案</string>
     <string name="museum_unknown">未知</string>
     <string name="museum_art_artist_unknown">作者信息未知</string>

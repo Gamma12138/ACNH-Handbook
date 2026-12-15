@@ -9,7 +9,7 @@
         "festivals": 12,
         "flowerSpecies": 8,
         "fossils": 73,
-        "images": 2338,
+        "images": 2341,
         "ingredients": 42,
         "npc-access": 48,
         "npcPhases": 3,
@@ -26,7 +26,7 @@
         "villagers": 417
     },
     "files": {
-        "artworks.json": "sha256-d9fa0f3b1bf01c7e5f525e67454221004a35efdb95bf2858c8ec380918b9a468",
+        "artworks.json": "sha256-831835df6dfd2b2bcb0bdeb692709a62725e72fe911980107fb9fc8b04312a9f",
         "cooking-groups.json": "sha256-b967700636b4f2e0470cebfafe62229198548be42ceb7774e407387ccd9ae928",
         "cooking.json": "sha256-7cf70da5e7a8a96cdfa69a1155ed314b6314b7a623cbf239a459b538cc26dc8c",
         "critters.json": "sha256-e8aa9a3511f9082d290c8bc5b37701cd03f7dd51e9c3f0117f0b3ec4dddfe32f",

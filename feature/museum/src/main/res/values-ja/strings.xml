@@ -146,6 +146,11 @@
     <string name="museum_art_detail_has_fake">偽物あり</string>
     <string name="museum_art_tab_genuine">本物</string>
     <string name="museum_art_tab_fake">偽物</string>
+    <string name="museum_art_tab_fake_variant">偽物 · %1$s</string>
+    <string name="museum_art_fake_variant_label">偽物の姿</string>
+    <string name="museum_art_fake_variant_day">昼</string>
+    <string name="museum_art_fake_variant_night">夜</string>
+    <string name="museum_art_fake_variant_indexed">パターン %1$d</string>
     <string name="museum_art_compare_detail">拡大比較</string>
     <string name="museum_art_compare_full">全体比較</string>
     <string name="museum_art_tap_to_zoom_hint">画像をタップすると全画面で拡大できます</string>
@@ -156,7 +161,7 @@
     <string name="museum_art_detail_crop_label">拡大ポイント</string>
     <string name="museum_art_clue_title">本物・偽物の見分け方</string>
     <string name="museum_art_clue_always_real">この美術品に偽物は存在しないため、見かけたら安心して購入・寄贈できます</string>
-    <string name="museum_art_fake_variants_note">※ 偽物のバリエーションが %1$d パターンあります</string>
+    <string name="museum_art_fake_variants_note">※ 偽物には %1$d パターンの変化があり、上で切り替えて比較できます</string>
     <string name="museum_art_original_title">原画・原作データ</string>
     <string name="museum_unknown">不明</string>
     <string name="museum_art_artist_unknown">作者不明</string>

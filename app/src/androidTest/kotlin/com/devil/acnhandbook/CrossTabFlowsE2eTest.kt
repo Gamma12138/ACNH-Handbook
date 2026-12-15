@@ -59,6 +59,9 @@ class CrossTabFlowsE2eTest {
         )
         composeRule.pressSystemBack()
 
+        composeRule.waitUntilAtLeastOneExists(hasText("旋转唱盘"), timeoutMillis = 5_000)
+        composeRule.pressSystemBack()
+
         // 3. Switch hemisphere to South in Settings -> verify Museum critters reflects 南半球 immediately.
         composeRule.openSettings()
         composeRule.clickClickableText("南半球")

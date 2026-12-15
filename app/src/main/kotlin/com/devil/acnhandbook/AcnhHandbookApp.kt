@@ -243,6 +243,10 @@ fun AcnhHandbookApp(
                         onOpenSettings = openSettings,
                         pendingVillagerId = pendingVillagerId,
                         onConsumePendingVillager = { pendingVillagerId = null },
+                        onDismissLinkedVillager = {
+                            returnDestinationAfterCrossLink = null
+                            navController.navigateToTopLevel(AcnhDestination.Songs)
+                        },
                         pendingOpenToday = pendingOpenToday,
                         onConsumePendingOpenToday = { pendingOpenToday = false },
                         onOpenFavoriteSong = { songQuery ->

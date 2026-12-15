@@ -400,10 +400,7 @@ internal fun SongsScreen(
             owned = song.id in state.ownedIds,
             fans = state.fansBySongId[song.id].orEmpty(),
             onToggleOwned = { onToggleOwned(song.id) },
-            onOpenVillager = { villagerId ->
-                selectedSongId = null
-                onNavigateToVillager(villagerId)
-            },
+            onOpenVillager = onNavigateToVillager,
             onDismiss = { selectedSongId = null },
         )
     }
@@ -738,9 +735,9 @@ private fun SongVinylDetailSheet(
     val haptic = LocalHapticFeedback.current
     val animatorsEnabled = remember { ValueAnimator.areAnimatorsEnabled() }
     val spectrum = (spectrumState as? SongSpectrumUiState.Ready)?.spectrum
-    var spinning by remember(song.id) { mutableStateOf(animatorsEnabled) }
-    var turntableAngle by remember(song.id) { mutableFloatStateOf(0f) }
-    var playbackMs by remember(song.id) { mutableFloatStateOf(0f) }
+    var spinning by rememberSaveable(song.id) { mutableStateOf(animatorsEnabled) }
+    var turntableAngle by rememberSaveable(song.id) { mutableFloatStateOf(0f) }
+    var playbackMs by rememberSaveable(song.id) { mutableFloatStateOf(0f) }
     var isScrubbing by remember(song.id) { mutableStateOf(false) }
     var spectrumTick by remember(song.id) { mutableLongStateOf(0L) }
 

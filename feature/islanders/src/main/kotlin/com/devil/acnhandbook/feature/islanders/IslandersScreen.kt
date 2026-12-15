@@ -79,6 +79,7 @@ internal fun IslandersScreen(
     onSetIslandOrdinance: (IslandOrdinance) -> Unit = {},
     pendingVillagerId: String? = null,
     onConsumePendingVillager: () -> Unit = {},
+    onDismissLinkedVillager: () -> Unit = {},
     pendingOpenToday: Boolean = false,
     onConsumePendingOpenToday: () -> Unit = {},
     onOpenFavoriteSong: (String) -> Unit = {},
@@ -96,6 +97,7 @@ internal fun IslandersScreen(
             onToggleMet(IslandersGroup.Villagers, id)
         }
     }
+    var linkedVillager by rememberSaveable { mutableStateOf(false) }
     var selectedVillagerId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedNpcId by rememberSaveable { mutableStateOf<String?>(null) }
     var showVillagerFilterSheet by rememberSaveable { mutableStateOf(false) }
@@ -107,6 +109,7 @@ internal fun IslandersScreen(
         if (state.allVillagers.any { it.id == targetId }) {
             selectedNpcId = null
             showVillagerFilterSheet = false
+            linkedVillager = true
             selectedVillagerId = targetId
         }
         onConsumePendingVillager()
@@ -321,9 +324,16 @@ internal fun IslandersScreen(
             onTogglePhoto = { onTogglePhoto(IslandersGroup.Villagers, villager.id) },
             onOpenFavoriteSong = { query ->
                 selectedVillagerId = null
+                linkedVillager = false
                 onOpenFavoriteSong(query)
             },
-            onDismiss = { selectedVillagerId = null },
+            onDismiss = {
+                selectedVillagerId = null
+                if (linkedVillager) {
+                    linkedVillager = false
+                    onDismissLinkedVillager()
+                }
+            },
         )
     }
 

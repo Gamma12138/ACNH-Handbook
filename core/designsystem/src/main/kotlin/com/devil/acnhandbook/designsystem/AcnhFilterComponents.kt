@@ -1,5 +1,7 @@
 package com.devil.acnhandbook.designsystem
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -572,10 +574,16 @@ fun AcnhBatchSelectionBar(
     onExitBatchMode: () -> Unit,
     actions: List<AcnhBatchAction>,
     modifier: Modifier = Modifier,
+    visibleSelectedCount: Int = selectedCount,
 ) {
     BackHandler(enabled = visible, onBack = onExitBatchMode)
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
-    val isCompactHeight = rememberAcnhAdaptiveLayout().isCompactHeight
+    val isCompactHeight = rememberAcnhAdaptiveLayout().isCompactHeight || acnhImeVisible()
+    val selectionLabel = if (visibleSelectedCount < selectedCount) {
+        stringResource(R.string.ds_batch_selected_visible, selectedCount, visibleSelectedCount)
+    } else {
+        stringResource(R.string.ds_batch_selected_count, selectedCount)
+    }
     val motionScheme = MaterialTheme.motionScheme
     val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val borderColor = if (isMiuix) {
@@ -626,7 +634,7 @@ fun AcnhBatchSelectionBar(
                             )
                         }
                         Text(
-                            text = stringResource(R.string.ds_batch_selected_count, selectedCount),
+                            text = selectionLabel,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -691,7 +699,7 @@ fun AcnhBatchSelectionBar(
                             )
                         }
                         Text(
-                            text = stringResource(R.string.ds_batch_selected_count, selectedCount),
+                            text = selectionLabel,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -731,7 +739,7 @@ fun AcnhBatchSelectionBar(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
@@ -746,7 +754,7 @@ fun AcnhBatchSelectionBar(
                                 )
                             }
                             Text(
-                                text = stringResource(R.string.ds_batch_selected_count, selectedCount),
+                                text = selectionLabel,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -822,3 +830,6 @@ private fun BatchActionButtons(
         }
     }
 }
+
+@Composable
+fun acnhImeVisible(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0

@@ -29,4 +29,5 @@
     <string name="ds_ordinance_bookmark_beautiful">Beautiful · Hybrids</string>
     <string name="ds_ordinance_bookmark_bell">Bell Boom · +20%</string>
     <string name="ds_ordinance_switch_cd">Switch island ordinance</string>
+    <string name="ds_batch_selected_visible">%1$d selected · %2$d visible</string>
 </resources>

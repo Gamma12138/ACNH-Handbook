@@ -27,7 +27,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import com.devil.acnhandbook.designsystem.acnhImeVisible
+import com.devil.acnhandbook.designsystem.AcnhAlertDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -128,31 +129,20 @@ fun MuseumScreen(
     var showCritterWindowSheet by rememberSaveable { mutableStateOf(false) }
     var showOrdinancePicker by rememberSaveable { mutableStateOf(false) }
     val batchBar = rememberBatchBarLayout()
-    var batchMode by rememberSaveable { mutableStateOf(false) }
-    var selectedBatchIds by rememberSaveable(stateSaver = AcnhStringSetSaver) {
+    val tab = state.filters.selectedTab
+    val searching = acnhImeVisible()
+    var batchMode by rememberSaveable(tab) { mutableStateOf(false) }
+    var selectedBatchIds by rememberSaveable(tab, stateSaver = AcnhStringSetSaver) {
         mutableStateOf(emptySet())
     }
-    var lastSelectedTab by rememberSaveable { mutableStateOf(state.filters.selectedTab) }
-
-    LaunchedEffect(state.filters.selectedTab) {
-        if (lastSelectedTab != state.filters.selectedTab) {
-            lastSelectedTab = state.filters.selectedTab
-            batchMode = false
-            selectedBatchIds = emptySet()
-        }
-    }
+    var pendingDonation by rememberSaveable(tab) { mutableStateOf<Boolean?>(null) }
 
     val visibleBatchIds: List<String> = when (state.filters.selectedTab) {
         MuseumTab.Artworks -> state.artworks.map { it.id }
         MuseumTab.Critters -> state.critters.map { it.id }
         MuseumTab.Fossils -> state.fossils.map { it.id }
     }
-    val visibleIdSet = visibleBatchIds.toHashSet()
-    LaunchedEffect(visibleBatchIds, batchMode) {
-        if (batchMode && selectedBatchIds.any { it !in visibleIdSet }) {
-            selectedBatchIds = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
-        }
-    }
+    val visibleSelectedCount = visibleBatchIds.count { it in selectedBatchIds }
     val toggleBatchId: (String) -> Unit = { id ->
         selectedBatchIds = if (id in selectedBatchIds) selectedBatchIds - id else selectedBatchIds + id
     }
@@ -270,7 +260,7 @@ fun MuseumScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 2.dp),
             )
-            tabFiltersContent(16.dp)
+            if (!searching) tabFiltersContent(16.dp)
         }
 
         val isTabEmpty = when (state.filters.selectedTab) {
@@ -312,7 +302,7 @@ fun MuseumScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (compactHeight) {
+                if (compactHeight && !searching) {
                     item(
                         key = "compact_filters_${state.filters.selectedTab.name}",
                         span = { GridItemSpan(maxLineSpan) },
@@ -320,39 +310,41 @@ fun MuseumScreen(
                         tabFiltersContent(0.dp)
                     }
                 }
-                item(
-                    key = "hero_${state.filters.selectedTab.name}",
-                    span = { GridItemSpan(maxLineSpan) },
-                ) {
-                    val bellBoomActive = state.islandOrdinance == IslandOrdinance.BellBoom
-                    when (state.filters.selectedTab) {
-                        MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
-                        MuseumTab.Critters -> CritterHeroHeader(
-                            progress = state.progress,
-                            selectedKind = state.filters.critterKind,
-                            allCritters = state.allCritters,
-                            onSelectKind = onCritterKindChange,
-                            onToggleHemisphere = toggleHemisphere,
-                            bellBoomActive = bellBoomActive,
-                            onOpenOrdinancePicker = { showOrdinancePicker = true },
-                        )
-                        MuseumTab.Fossils -> FossilHeroHeader(
-                            progress = state.progress,
-                            bellBoomActive = bellBoomActive,
-                            onOpenOrdinancePicker = { showOrdinancePicker = true },
-                        )
-                    }
-                }
-                if (state.filters.selectedTab == MuseumTab.Critters && state.critterWindowPlans != null) {
+                if (!searching) {
                     item(
-                        key = "critter_window_planner_entry",
+                        key = "hero_${state.filters.selectedTab.name}",
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
-                        CritterWindowPlannerEntryBar(
-                            plans = state.critterWindowPlans,
-                            selectedKind = state.filters.critterKind,
-                            onClick = { showCritterWindowSheet = true },
-                        )
+                        val bellBoomActive = state.islandOrdinance == IslandOrdinance.BellBoom
+                        when (state.filters.selectedTab) {
+                            MuseumTab.Artworks -> ArtHeroHeader(progress = state.progress)
+                            MuseumTab.Critters -> CritterHeroHeader(
+                                progress = state.progress,
+                                selectedKind = state.filters.critterKind,
+                                allCritters = state.allCritters,
+                                onSelectKind = onCritterKindChange,
+                                onToggleHemisphere = toggleHemisphere,
+                                bellBoomActive = bellBoomActive,
+                                onOpenOrdinancePicker = { showOrdinancePicker = true },
+                            )
+                            MuseumTab.Fossils -> FossilHeroHeader(
+                                progress = state.progress,
+                                bellBoomActive = bellBoomActive,
+                                onOpenOrdinancePicker = { showOrdinancePicker = true },
+                            )
+                        }
+                    }
+                    if (state.filters.selectedTab == MuseumTab.Critters && state.critterWindowPlans != null) {
+                        item(
+                            key = "critter_window_planner_entry",
+                            span = { GridItemSpan(maxLineSpan) },
+                        ) {
+                            CritterWindowPlannerEntryBar(
+                                plans = state.critterWindowPlans,
+                                selectedKind = state.filters.critterKind,
+                                onClick = { showCritterWindowSheet = true },
+                            )
+                        }
                     }
                 }
                 item(
@@ -478,7 +470,7 @@ fun MuseumScreen(
 
             val allVisibleSelected = visibleBatchIds.isNotEmpty() && visibleBatchIds.all { it in selectedBatchIds }
             val applyBatchDonated: (Boolean) -> Unit = { donated ->
-                val targets = selectedBatchIds.filterTo(LinkedHashSet()) { it in visibleIdSet }
+                val targets = selectedBatchIds
                 if (targets.isNotEmpty()) {
                     when (state.filters.selectedTab) {
                         MuseumTab.Artworks -> onBatchArtworkDonated(targets, donated)
@@ -489,8 +481,33 @@ fun MuseumScreen(
                     batchMode = false
                 }
             }
+            val requestDonation: (Boolean) -> Unit = { donated ->
+                if (visibleSelectedCount < selectedBatchIds.size) pendingDonation = donated
+                else applyBatchDonated(donated)
+            }
+            pendingDonation?.let { donated ->
+                val label = stringResource(
+                    if (donated) R.string.museum_batch_mark_donated else R.string.museum_batch_mark_undonated,
+                )
+                AcnhAlertDialog(
+                    onDismissRequest = { pendingDonation = null },
+                    title = label,
+                    summary = stringResource(
+                        R.string.museum_batch_hidden,
+                        selectedBatchIds.size,
+                        selectedBatchIds.size - visibleSelectedCount,
+                    ),
+                    confirmLabel = label,
+                    dismissLabel = stringResource(android.R.string.cancel),
+                    onConfirm = {
+                        pendingDonation = null
+                        applyBatchDonated(donated)
+                    },
+                )
+            }
             AcnhBatchSelectionBar(
                 visible = batchMode,
+                visibleSelectedCount = visibleSelectedCount,
                 selectedCount = selectedBatchIds.size,
                 totalVisibleCount = visibleBatchIds.size,
                 allVisibleSelected = allVisibleSelected,
@@ -510,11 +527,11 @@ fun MuseumScreen(
                     AcnhBatchAction(
                         label = stringResource(R.string.museum_batch_mark_donated),
                         emphasized = true,
-                        onClick = { applyBatchDonated(true) },
+                        onClick = { requestDonation(true) },
                     ),
                     AcnhBatchAction(
                         label = stringResource(R.string.museum_batch_mark_undonated),
-                        onClick = { applyBatchDonated(false) },
+                        onClick = { requestDonation(false) },
                     ),
                 ),
                 modifier = Modifier.align(Alignment.BottomCenter).then(batchBar.modifier),

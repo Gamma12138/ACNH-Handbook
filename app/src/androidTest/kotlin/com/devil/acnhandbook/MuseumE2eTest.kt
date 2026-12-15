@@ -43,6 +43,18 @@ class MuseumE2eTest {
         composeRule.waitUntilDoesNotExist(hasText("已选 1 项"), timeoutMillis = 5_000)
         composeRule.waitUntilAtLeastOneExists(hasText("1 / 43", substring = true), timeoutMillis = 5_000)
 
+        composeRule.clickClickableText("名画")
+        composeRule.clickClickableText("多选")
+        composeRule.onNodeWithTag(AcnhTestTags.BATCH_SELECT_ALL).performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("已选 30 项"), timeoutMillis = 5_000)
+        composeRule.clickClickableText("雕塑")
+        composeRule.waitUntilAtLeastOneExists(hasText("共选 30 · 可见 0"), timeoutMillis = 5_000)
+        composeRule.onNodeWithTag(AcnhTestTags.BATCH_SELECT_ALL).performClick()
+        composeRule.waitUntilAtLeastOneExists(hasText("共选 43 · 可见 13"), timeoutMillis = 5_000)
+        composeRule.clickClickableText("全部")
+        composeRule.waitUntilAtLeastOneExists(hasText("已选 43 项"), timeoutMillis = 5_000)
+        composeRule.onNodeWithTag(AcnhTestTags.BATCH_EXIT).performClick()
+
         // Enter batch via header button, select all visible, exit cleanly.
         composeRule.clickClickableText("多选")
         composeRule.waitUntilAtLeastOneExists(hasText("已选 0 项"), timeoutMillis = 5_000)

@@ -29,4 +29,5 @@
     <string name="ds_ordinance_bookmark_beautiful">優美島 · 雜交↑</string>
     <string name="ds_ordinance_bookmark_bell" formatted="false">經濟復甦 · +20%</string>
     <string name="ds_ordinance_switch_cd">切換島嶼條例</string>
+    <string name="ds_batch_selected_visible">共選 %1$d · 可見 %2$d</string>
 </resources>

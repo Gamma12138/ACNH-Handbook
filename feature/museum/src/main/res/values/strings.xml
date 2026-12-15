@@ -194,4 +194,6 @@
     <string name="museum_action_donated_undo">Donated to Museum (Tap to undo)</string>
     <string name="museum_action_mark_donated">Mark as Donated</string>
     <string name="museum_bell_boom_tag" formatted="false">Bell Boom +20%</string>
+    <string name="museum_art_full_shared">Full images are shared. Switch to details to compare day and night</string>
+    <string name="museum_batch_hidden">Apply to all %1$d selections, including %2$d hidden by filters?</string>
 </resources>

@@ -29,4 +29,5 @@
     <string name="ds_ordinance_bookmark_beautiful">优美岛 · 杂交↑</string>
     <string name="ds_ordinance_bookmark_bell" formatted="false">经济复苏 · +20%</string>
     <string name="ds_ordinance_switch_cd">切换岛屿条例</string>
+    <string name="ds_batch_selected_visible">共选 %1$d · 可见 %2$d</string>
 </resources>

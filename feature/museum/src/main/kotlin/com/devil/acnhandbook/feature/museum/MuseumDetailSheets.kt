@@ -162,7 +162,14 @@ internal fun ArtworkDetailSheet(
                     )
                 }
 
-                if (hasMultipleFakeVariants) {
+                if (hasMultipleFakeVariants && !showDetailCrops) {
+                    Text(
+                        text = stringResource(R.string.museum_art_full_shared),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (hasMultipleFakeVariants && showDetailCrops) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -175,11 +182,8 @@ internal fun ArtworkDetailSheet(
                         )
                         fakeDetailVariants.indices.forEach { index ->
                             AcnhFilterChip(
-                                selected = showDetailCrops && clampedFakeVariantIndex == index,
-                                onClick = {
-                                    selectedFakeVariantIndex = index
-                                    showDetailCrops = true
-                                },
+                                selected = clampedFakeVariantIndex == index,
+                                onClick = { selectedFakeVariantIndex = index },
                                 label = { Text(artworkFakeVariantLabel(index)) },
                                 unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             )

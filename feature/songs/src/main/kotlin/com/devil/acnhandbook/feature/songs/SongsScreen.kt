@@ -235,14 +235,13 @@ internal fun SongsScreen(
                     onQueryChange = onQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                SongsControlsRow(
-                    filters = state.filters,
-                    moodCounts = state.moodCounts,
-                    onStatusFilterChange = onStatusFilterChange,
-                    onMoodFilterChange = onMoodFilterChange,
-                    onSortOrderChange = onSortOrderChange,
-                    onOpenRandom = openRandomSong,
-                    onReset = onResetFilters,
+                AcnhSegmentedTabs(
+                    options = SongStatusFilter.entries.map { stringResource(it.labelRes) },
+                    selectedIndex = state.filters.status.ordinal,
+                    onSelect = { index ->
+                        SongStatusFilter.entries.getOrNull(index)?.let(onStatusFilterChange)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
@@ -267,26 +266,26 @@ internal fun SongsScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (compactHeight) {
-                    item(span = { GridItemSpan(maxLineSpan) }, key = "songs_compact_controls") {
-                        SongsControlsRow(
-                            filters = state.filters,
-                            moodCounts = state.moodCounts,
-                            onStatusFilterChange = onStatusFilterChange,
-                            onMoodFilterChange = onMoodFilterChange,
-                            onSortOrderChange = onSortOrderChange,
-                            onOpenRandom = openRandomSong,
-                            onReset = onResetFilters,
-                            includeStatusBar = false,
-                        )
-                    }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "songs_secondary_controls") {
+                    SongsControlsRow(
+                        filters = state.filters,
+                        moodCounts = state.moodCounts,
+                        onStatusFilterChange = onStatusFilterChange,
+                        onMoodFilterChange = onMoodFilterChange,
+                        onSortOrderChange = onSortOrderChange,
+                        onOpenRandom = openRandomSong,
+                        onReset = onResetFilters,
+                        includeStatusBar = false,
+                    )
                 }
 
-                item(span = { GridItemSpan(maxLineSpan) }, key = "songs_hero") {
-                    SongsHeroHeader(
-                        ownedCount = state.ownedCount,
-                        totalCount = state.totalCount,
-                    )
+                if (!compactHeight) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "songs_hero") {
+                        SongsHeroHeader(
+                            ownedCount = state.ownedCount,
+                            totalCount = state.totalCount,
+                        )
+                    }
                 }
 
                 item(span = { GridItemSpan(maxLineSpan) }, key = "songs_heading") {
@@ -683,16 +682,25 @@ private fun SongAlbumCard(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp),
+                    .heightIn(min = 40.dp),
                 shape = MaterialTheme.shapes.small,
                 color = toggleBg,
             ) {
                 Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (batchMode) {
-                        AcnhCheckbox(checked = selected, onCheckedChange = null, modifier = Modifier.size(20.dp))
+                        if (selected) {
+                            Icon(
+                                imageVector = AcnhIcons.Check,
+                                contentDescription = null,
+                                tint = toggleFg,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(5.dp))
+                        }
                     } else {
                         Icon(
                             imageVector = if (owned) AcnhIcons.Check else AcnhIcons.Songs,
@@ -700,8 +708,8 @@ private fun SongAlbumCard(
                             tint = toggleFg,
                             modifier = Modifier.size(15.dp),
                         )
+                        Spacer(Modifier.width(5.dp))
                     }
-                    Spacer(Modifier.width(5.dp))
                     Text(
                         text = stringResource(
                             when {
@@ -714,6 +722,8 @@ private fun SongAlbumCard(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (owned || selected) FontWeight.SemiBold else FontWeight.Medium,
                         color = toggleFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -964,7 +974,7 @@ private fun SongVinylDetailSheet(
                                 Surface(
                                     onClick = { onOpenVillager(villager.id) },
                                     shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                                     border = acnhCardBorder(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                                 ) {
                                     Row(
@@ -1636,7 +1646,7 @@ private fun formatSpectrumTime(seconds: Int): String {
     val safe = seconds.coerceAtLeast(0)
     val mins = safe / 60
     val secs = safe % 60
-    return "%02d:%02d".format(mins, secs)
+    return String.format(java.util.Locale.US, "%02d:%02d", mins, secs)
 }
 
 private fun SongMood.labelRes(): Int = when (this) {

@@ -383,12 +383,12 @@ internal fun FlowsTabContent(
 
                 if (state.villagerFlow.gifts.isNotEmpty()) {
                     item(key = "vf_gifts") {
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        AcnhCard(
+                            cornerRadius = 16.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            contentPadding = PaddingValues(14.dp),
                         ) {
                             Column(
-                                modifier = Modifier.padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
@@ -429,12 +429,12 @@ internal fun FlowsTabContent(
                         val penaltyRules = remember(state.villagerFlow.cautions) {
                             state.villagerFlow.cautions.mapIndexed(::parseCautionRule)
                         }
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        AcnhCard(
+                            cornerRadius = 16.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            contentPadding = PaddingValues(14.dp),
                         ) {
                             Column(
-                                modifier = Modifier.padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(

@@ -5,7 +5,7 @@
     <string name="songs_hero_eyebrow">K.K. SLIDER AIRCHECKS</string>
     <string name="songs_hero_kk_cd">K.K. Slider</string>
     <string name="songs_hero_title">K.K. Slider Collection</string>
-    <string name="songs_hero_subtitle">Collect Saturday live airchecks to fill your shelf</string>
+    <string name="songs_hero_subtitle">Collect Saturday live airchecks to fill your shelf.</string>
     <string name="songs_hero_owned">Owned %1$d / %2$d</string>
     <string name="songs_status_all">All</string>
     <string name="songs_status_owned">Owned</string>
@@ -52,13 +52,13 @@
     <string name="song_mood_good_hint">Tell K.K. "I feel good!" during a Saturday show for a chance to receive this song.</string>
     <string name="song_mood_grumpy">Grumpy</string>
     <string name="song_mood_grumpy_tag">Saturday · Grumpy</string>
-    <string name="song_mood_grumpy_hint">Tell K.K. "A little grumpy..." during a Saturday show for a chance to receive this song.</string>
+    <string name="song_mood_grumpy_hint">Tell K.K. "A little grumpy…" during a Saturday show for a chance to receive this song.</string>
     <string name="song_mood_lazy">Laid-back</string>
     <string name="song_mood_lazy_tag">Saturday · Laid-back</string>
     <string name="song_mood_lazy_hint">Tell K.K. "Laid-back." during a Saturday show for a chance to receive this song.</string>
     <string name="song_mood_blue">Blue</string>
     <string name="song_mood_blue_tag">Saturday · Blue</string>
-    <string name="song_mood_blue_hint">Tell K.K. "A little blue..." during a Saturday show for a chance to receive this song.</string>
+    <string name="song_mood_blue_hint">Tell K.K. "A little blue…" during a Saturday show for a chance to receive this song.</string>
     <string name="song_mood_unsure">Hard to say</string>
     <string name="song_mood_unsure_tag">Saturday · Hard to say</string>
     <string name="song_mood_unsure_hint">Tell K.K. "It\'s hard to say." during a Saturday show for a chance to receive this song.</string>

@@ -112,7 +112,7 @@
     <string name="islanders_today_shop_ables_name">服装店</string>
     <string name="islanders_today_shop_status_open">营业中 · %1$02d:00 打烊</string>
     <string name="islanders_today_shop_status_closed">已打烊 · %1$02d:00 开门</string>
-    <string name="islanders_residents_empty_compact_sub">在「岛民」页标记最多 10 位现居邻居，此处即可查看送礼偏好与实时作息</string>
+    <string name="islanders_residents_empty_compact_sub">添加最多 10 位现居邻居，查看送礼偏好与实时作息</string>
     <string name="islanders_residents_gift_header">现居邻居送礼速查 (%1$d/%2$d)</string>
     <string name="islanders_residents_mark_cta">去标记现居</string>
     <string name="islanders_residents_manage_cta">管理现居</string>
@@ -583,4 +583,6 @@
     <string name="islanders_resident_list">现居邻居 (%1$d)</string>
     <string name="islanders_resident_search">搜索中英文姓名</string>
     <string name="islanders_resident_add_hint">添加邻居时会同时标记已相遇</string>
+    <string name="islanders_resident_replace_short">替换邻居</string>
+    <string name="islanders_resident_view_detail">查看详情</string>
 </resources>

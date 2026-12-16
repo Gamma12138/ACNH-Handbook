@@ -337,15 +337,17 @@ private fun RecipesTabContent(
                     )
                 }
 
-                item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_hero") {
-                    CookingHeroHeader(
-                        learnedCount = state.learnedCount,
-                        totalCount = state.totalCount,
-                        heroDishes = heroDishes,
-                        bellBoomActive = state.islandOrdinance == IslandOrdinance.BellBoom,
-                        onOpenOrdinancePicker = onOpenOrdinancePicker,
-                        onDishClick = onOpenRecipe,
-                    )
+                if (!compactHeight) {
+                    item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_hero") {
+                        CookingHeroHeader(
+                            learnedCount = state.learnedCount,
+                            totalCount = state.totalCount,
+                            heroDishes = heroDishes,
+                            bellBoomActive = state.islandOrdinance == IslandOrdinance.BellBoom,
+                            onOpenOrdinancePicker = onOpenOrdinancePicker,
+                            onDishClick = onOpenRecipe,
+                        )
+                    }
                 }
 
                 item(span = { GridItemSpan(maxLineSpan) }, key = "cooking_count") {
@@ -629,14 +631,19 @@ private fun RecipesFilterStrip(
         )
 
         val isEnglishLocale = LocalLocale.current.language == "en"
+        val effectiveSort = if (isEnglishLocale && state.filters.sort == CookingSortOrder.NameEn) {
+            CookingSortOrder.NameZh
+        } else {
+            state.filters.sort
+        }
         val sortOptions = CookingSortOrder.entries
             .filterNot { isEnglishLocale && it == CookingSortOrder.NameEn }
             .map { it to stringResource(it.labelRes) }
         AcnhDropdownFilterChip(
-            label = stringResource(state.filters.sort.labelRes),
-            selected = state.filters.sort != CookingSortOrder.NameZh,
+            label = stringResource(effectiveSort.labelRes),
+            selected = effectiveSort != CookingSortOrder.NameZh,
             options = sortOptions,
-            current = state.filters.sort,
+            current = effectiveSort,
             onSelect = onSortOrderChange,
         )
 
@@ -1260,11 +1267,13 @@ private fun RecipeDetailSheet(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
                 Row(
-                    modifier = Modifier.padding(14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.cooking_detail_batch_title),
                             style = MaterialTheme.typography.titleSmall,

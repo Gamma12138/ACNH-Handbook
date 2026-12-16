@@ -1150,10 +1150,11 @@ private fun BirthdayDetailRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(68.dp),
         )
-        Row(
+        FlowRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = dateText,

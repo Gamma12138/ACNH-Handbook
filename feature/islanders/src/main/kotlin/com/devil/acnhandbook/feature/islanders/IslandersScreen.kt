@@ -216,7 +216,7 @@ internal fun IslandersScreen(
                     state = state,
                     compactHeight = compactHeight,
                     onSelectTodayMode = onSelectTodayMode,
-                    onOpenVillagersTabForResidents = { manageResidents = true },
+                    onManageResidents = { manageResidents = true },
                     onOpenIslandGuide = {
                         pendingFocusGuideTopic = IslandGuideTopic.Facilities.name
                         onSelectTab(IslandersTab.Flows)

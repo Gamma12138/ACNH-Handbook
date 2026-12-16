@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -544,9 +545,9 @@ private fun VillagerGridCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val locale = currentUiLocale()
-                    Row(
+                    androidx.compose.foundation.layout.FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (resident) {
                             AcnhStatusTag(
@@ -1146,14 +1147,15 @@ private fun NpcFilterControls(
             )
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (!isArchive && categories.isNotEmpty()) {
+        if (!com.devil.acnhandbook.designsystem.acnhImeVisible()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (!isArchive && categories.isNotEmpty()) {
                 val allCategories = stringResource(R.string.islanders_npc_filter_all_categories)
                 AcnhDropdownFilterChip(
                     label = filters.category ?: allCategories,
@@ -1201,6 +1203,7 @@ private fun NpcFilterControls(
 
             AnimatedVisibility(visible = filters.hasAnyFilter) {
                 AcnhResetFiltersChip(onClick = onResetFilters)
+            }
             }
         }
     }
@@ -1428,7 +1431,7 @@ private fun ProgressTogglePill(
 
     Row(
         modifier = modifier
-            .height(38.dp)
+            .heightIn(min = 38.dp)
             .clip(MaterialTheme.shapes.small)
             .background(bgColor)
             .clickable {

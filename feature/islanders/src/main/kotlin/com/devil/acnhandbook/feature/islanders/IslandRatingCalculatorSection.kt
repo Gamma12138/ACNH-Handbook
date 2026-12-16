@@ -19,7 +19,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
@@ -57,19 +60,23 @@ internal fun IslandRatingCalculatorContent(
     markedResidentsCount: Int,
     onInputChange: (IslandRatingInput) -> Unit,
 ) {
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val isDark = com.devil.acnhandbook.designsystem.LocalAcnhDarkTheme.current
+    var draftInput by androidx.compose.runtime.remember(input) { androidx.compose.runtime.mutableStateOf(input) }
+    val liveResult = androidx.compose.runtime.remember(draftInput, input, result) {
+        if (draftInput == input) result else IslandRatingCalculator.evaluate(draftInput)
+    }
     val starGold = if (isDark) Color(0xFFF3C84B) else Color(0xFFD99A14)
     val starEmpty = MaterialTheme.colorScheme.outlineVariant
 
     val summaryContainer = when {
-        result.stars == 5 -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        result.activeBlockers.isNotEmpty() || result.villagerCapStar != null ->
+        liveResult.stars == 5 -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        liveResult.activeBlockers.isNotEmpty() || liveResult.villagerCapStar != null ->
             MaterialTheme.colorScheme.errorContainer.copy(alpha = if (isDark) 0.42f else 0.52f)
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
     val summaryBorder = when {
-        result.stars == 5 -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
-        result.activeBlockers.isNotEmpty() || result.villagerCapStar != null ->
+        liveResult.stars == 5 -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+        liveResult.activeBlockers.isNotEmpty() || liveResult.villagerCapStar != null ->
             BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f))
         else -> null
     }
@@ -91,7 +98,7 @@ internal fun IslandRatingCalculatorContent(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.islanders_rating_stars_title, result.stars),
+                    text = stringResource(R.string.islanders_rating_stars_title, liveResult.stars),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -99,17 +106,17 @@ internal fun IslandRatingCalculatorContent(
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     for (star in 1..5) {
                         Text(
-                            text = if (star <= result.stars) "★" else "☆",
+                            text = if (star <= liveResult.stars) "★" else "☆",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (star <= result.stars) starGold else starEmpty,
+                            color = if (star <= liveResult.stars) starGold else starEmpty,
                         )
                     }
                 }
             }
 
             Text(
-                text = ratingDiagnosisText(input, result),
+                text = ratingDiagnosisText(draftInput, liveResult),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -117,21 +124,21 @@ internal fun IslandRatingCalculatorContent(
             // Development & Scenery progress toward 5-star thresholds
             ScoreProgressRow(
                 label = stringResource(R.string.islanders_rating_dev_label),
-                current = result.developmentPoints,
+                current = liveResult.developmentPoints,
                 target = IslandRatingCalculator.FIVE_STAR_DEV_TARGET,
             )
             ScoreProgressRow(
                 label = stringResource(R.string.islanders_rating_scenery_label),
-                current = result.sceneryPoints,
+                current = liveResult.sceneryPoints,
                 target = IslandRatingCalculator.FIVE_STAR_SCENERY_TARGET,
             )
 
-            if (result.activeBlockers.isNotEmpty()) {
+            if (liveResult.activeBlockers.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    result.activeBlockers.forEach { blocker ->
+                    liveResult.activeBlockers.forEach { blocker ->
                         val chipRes = when (blocker) {
                             IslandRatingBlocker.ExcessDroppedItems -> R.string.islanders_rating_blocker_dropped_chip
                             IslandRatingBlocker.TooManyTrees -> R.string.islanders_rating_blocker_trees_chip
@@ -253,31 +260,35 @@ internal fun IslandRatingCalculatorContent(
     RatingSectionCard(titleRes = R.string.islanders_rating_section_decor) {
         RatingSliderRow(
             label = stringResource(R.string.islanders_rating_fences_label),
-            value = input.fences,
+            value = draftInput.fences,
             max = 250,
             step = 5,
-            onValueChange = { onInputChange(input.copy(fences = it)) },
+            onDraftChange = { draftInput = draftInput.copy(fences = it) },
+            onCommit = { onInputChange(draftInput.copy(fences = it)) },
         )
         RatingSliderRow(
             label = stringResource(R.string.islanders_rating_std_furn_label),
-            value = input.standardFurniture,
+            value = draftInput.standardFurniture,
             max = 300,
             step = 5,
-            onValueChange = { onInputChange(input.copy(standardFurniture = it)) },
+            onDraftChange = { draftInput = draftInput.copy(standardFurniture = it) },
+            onCommit = { onInputChange(draftInput.copy(standardFurniture = it)) },
         )
         RatingSliderRow(
             label = stringResource(R.string.islanders_rating_exp_furn_label),
-            value = input.expensiveFurniture,
+            value = draftInput.expensiveFurniture,
             max = 200,
             step = 5,
-            onValueChange = { onInputChange(input.copy(expensiveFurniture = it)) },
+            onDraftChange = { draftInput = draftInput.copy(expensiveFurniture = it) },
+            onCommit = { onInputChange(draftInput.copy(expensiveFurniture = it)) },
         )
         RatingSliderRow(
             label = stringResource(R.string.islanders_rating_diy_furn_label),
-            value = input.diyFurniture,
+            value = draftInput.diyFurniture,
             max = 200,
             step = 5,
-            onValueChange = { onInputChange(input.copy(diyFurniture = it)) },
+            onDraftChange = { draftInput = draftInput.copy(diyFurniture = it) },
+            onCommit = { onInputChange(draftInput.copy(diyFurniture = it)) },
         )
     }
 
@@ -285,36 +296,39 @@ internal fun IslandRatingCalculatorContent(
     RatingSectionCard(titleRes = R.string.islanders_rating_section_nature) {
         RatingSliderRow(
             label = stringResource(R.string.islanders_rating_trees_label),
-            value = input.trees,
+            value = draftInput.trees,
             max = 250,
             step = 5,
             badgeText = when {
-                input.trees > IslandRatingCalculator.TREE_OVERABUNDANCE_LIMIT ->
+                draftInput.trees > IslandRatingCalculator.TREE_OVERABUNDANCE_LIMIT ->
                     stringResource(R.string.islanders_rating_trees_over)
-                input.trees > IslandRatingCalculator.TREE_POINTS_CAP ->
+                draftInput.trees > IslandRatingCalculator.TREE_POINTS_CAP ->
                     stringResource(R.string.islanders_rating_trees_capped)
                 else -> null
             },
-            badgeTone = if (input.trees > IslandRatingCalculator.TREE_OVERABUNDANCE_LIMIT) {
+            badgeTone = if (draftInput.trees > IslandRatingCalculator.TREE_OVERABUNDANCE_LIMIT) {
                 AcnhTagTone.Caution
             } else {
                 AcnhTagTone.Accent
             },
-            onValueChange = { onInputChange(input.copy(trees = it)) },
+            onDraftChange = { draftInput = draftInput.copy(trees = it) },
+            onCommit = { onInputChange(draftInput.copy(trees = it)) },
         )
         RatingSliderRow(
             label = stringResource(R.string.islanders_rating_flowers_label),
-            value = input.flowersAndCrops,
+            value = draftInput.flowersAndCrops,
             max = 400,
             step = 10,
-            onValueChange = { onInputChange(input.copy(flowersAndCrops = it)) },
+            onDraftChange = { draftInput = draftInput.copy(flowersAndCrops = it) },
+            onCommit = { onInputChange(draftInput.copy(flowersAndCrops = it)) },
         )
         RatingSliderRow(
             label = stringResource(R.string.islanders_rating_shrubs_label),
-            value = input.shrubs,
+            value = draftInput.shrubs,
             max = 150,
             step = 5,
-            onValueChange = { onInputChange(input.copy(shrubs = it)) },
+            onDraftChange = { draftInput = draftInput.copy(shrubs = it) },
+            onCommit = { onInputChange(draftInput.copy(shrubs = it)) },
         )
     }
 
@@ -486,7 +500,7 @@ private fun CompactStepperRow(
             ) {
                 Icon(
                     imageVector = AcnhIcons.Remove,
-                    contentDescription = null,
+                    contentDescription = "$label -",
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -512,7 +526,7 @@ private fun CompactStepperRow(
             ) {
                 Icon(
                     imageVector = AcnhIcons.Add,
-                    contentDescription = null,
+                    contentDescription = "$label +",
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -529,7 +543,8 @@ private fun RatingSliderRow(
     step: Int,
     badgeText: String? = null,
     badgeTone: AcnhTagTone = AcnhTagTone.Accent,
-    onValueChange: (Int) -> Unit,
+    onDraftChange: (Int) -> Unit,
+    onCommit: (Int) -> Unit,
 ) {
     val sliderState = remember(max) {
         SliderState(
@@ -537,8 +552,9 @@ private fun RatingSliderRow(
             trackRange = 0f..max.toFloat(),
         )
     }
-    LaunchedEffect(value) {
-        if (!sliderState.isDragging && sliderState.value.roundToInt() != value) {
+    var isDragging by remember { androidx.compose.runtime.mutableStateOf(false) }
+    LaunchedEffect(value, isDragging) {
+        if (!isDragging && !sliderState.isDragging && sliderState.value.roundToInt() != value) {
             sliderState.value = value.toFloat().coerceIn(0f, max.toFloat())
         }
     }
@@ -575,18 +591,19 @@ private fun RatingSliderRow(
         AcnhCompactSlider(
             state = sliderState,
             onValueChange = { raw ->
+                isDragging = true
                 sliderState.value = raw
                 val snapped = ((raw / step).roundToInt() * step).coerceIn(0, max)
                 if (snapped != value) {
-                    onValueChange(snapped)
+                    onDraftChange(snapped)
                 }
             },
             onValueChangeFinished = {
+                isDragging = false
                 val snapped = ((sliderState.value / step).roundToInt() * step).coerceIn(0, max)
                 sliderState.value = snapped.toFloat()
-                if (snapped != value) {
-                    onValueChange(snapped)
-                }
+                onDraftChange(snapped)
+                onCommit(snapped)
             },
             trackHeight = 6.dp,
             thumbSize = 16.dp,
@@ -620,46 +637,3 @@ private fun RatingCheckRow(
         )
     }
 }
-
-internal val IslandRatingInputSaver: Saver<IslandRatingInput, Any> = listSaver(
-    save = {
-        listOf(
-            it.villagers,
-            it.hasMuseum,
-            it.hasUpgradedNooks,
-            it.hasAbleSisters,
-            it.bridges,
-            it.inclines,
-            it.fences,
-            it.standardFurniture,
-            it.expensiveFurniture,
-            it.diyFurniture,
-            it.trees,
-            it.flowersAndCrops,
-            it.shrubs,
-            it.under100Weeds,
-            it.hasExcessDroppedItems,
-            it.hasClutteredBlock,
-        )
-    },
-    restore = { list ->
-        IslandRatingInput(
-            villagers = list[0] as Int,
-            hasMuseum = list[1] as Boolean,
-            hasUpgradedNooks = list[2] as Boolean,
-            hasAbleSisters = list[3] as Boolean,
-            bridges = list[4] as Int,
-            inclines = list[5] as Int,
-            fences = list[6] as Int,
-            standardFurniture = list[7] as Int,
-            expensiveFurniture = list[8] as Int,
-            diyFurniture = list[9] as Int,
-            trees = list[10] as Int,
-            flowersAndCrops = list[11] as Int,
-            shrubs = list[12] as Int,
-            under100Weeds = list[13] as Boolean,
-            hasExcessDroppedItems = list[14] as Boolean,
-            hasClutteredBlock = list[15] as Boolean,
-        )
-    },
-)

@@ -1,5 +1,9 @@
 package com.devil.acnhandbook.feature.islanders
 
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.withFrameNanos
+import com.devil.acnhandbook.domain.save.TurnipWeekSave
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -99,7 +103,7 @@ internal fun TodayTabContent(
     state: IslandersUiState.Ready,
     compactHeight: Boolean = false,
     onSelectTodayMode: (TodaySubMode) -> Unit,
-    onOpenVillagersTabForResidents: () -> Unit,
+    onManageResidents: () -> Unit,
     onOpenIslandGuide: () -> Unit = {},
     onOpenEventsTab: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -128,7 +132,7 @@ internal fun TodayTabContent(
                 state = state,
                 showInlineSubTabs = compactHeight,
                 onSelectTodayMode = onSelectTodayMode,
-                onOpenVillagersTabForResidents = onOpenVillagersTabForResidents,
+                onManageResidents = onManageResidents,
                 onOpenIslandGuide = onOpenIslandGuide,
                 onOpenEventsTab = onOpenEventsTab,
                 onOpenSettings = onOpenSettings,
@@ -157,7 +161,7 @@ private fun TodayDashboardSubTab(
     state: IslandersUiState.Ready,
     showInlineSubTabs: Boolean,
     onSelectTodayMode: (TodaySubMode) -> Unit,
-    onOpenVillagersTabForResidents: () -> Unit,
+    onManageResidents: () -> Unit,
     onOpenIslandGuide: () -> Unit,
     onOpenEventsTab: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -329,7 +333,7 @@ private fun TodayDashboardSubTab(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
-                AcnhTextButton(onClick = onOpenVillagersTabForResidents) {
+                AcnhTextButton(onClick = onManageResidents) {
                     Text(
                         stringResource(
                             if (dashboard.residentVillagers.isEmpty()) {
@@ -346,7 +350,7 @@ private fun TodayDashboardSubTab(
         if (dashboard.residentGiftGuides.isEmpty()) {
             item(key = "residents_gift_empty") {
                 AcnhCard(
-                    onClick = onOpenVillagersTabForResidents,
+                    onClick = onManageResidents,
                     cornerRadius = 16.dp,
                 ) {
                     Row(
@@ -512,6 +516,7 @@ private fun TodayDashboardSubTab(
             items(dashboard.urgentCritters.take(12), key = { it.critter.id }) { item ->
                 UrgentCritterCard(
                     item = item,
+                    islandOrdinance = state.islandOrdinance,
                     onClick = { onOpenMuseumCritters(item.kind, item.leavingSoon, true) },
                     onDonate = { onToggleCritterDonated(item.critter.id) },
                 )
@@ -823,6 +828,7 @@ private fun ResidentGiftCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (isAwake != null) {
                             if (isAwake) {
@@ -935,6 +941,9 @@ private fun BirthdayHighlightRowCard(
                         text = displayTitle,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (item.isResident) {
                         AcnhStatusTag(text = stringResource(R.string.islanders_tag_resident), tone = AcnhTagTone.Positive)
@@ -960,6 +969,7 @@ private fun BirthdayHighlightRowCard(
 @Composable
 private fun UrgentCritterCard(
     item: UrgentCritterItem,
+    islandOrdinance: IslandOrdinance,
     onClick: () -> Unit,
     onDonate: () -> Unit,
 ) {
@@ -1000,6 +1010,7 @@ private fun UrgentCritterCard(
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     val kindLabel = when (item.kind) {
                         "fish" -> stringResource(R.string.islanders_critter_kind_fish)
@@ -1016,10 +1027,11 @@ private fun UrgentCritterCard(
                     }
                 }
                 val scheduleText = item.monthSchedule.takeIf { it.isNotBlank() }?.let { formatScheduleSpec(it) }
+                val adjustedSell = islandOrdinance.applyBellPrice(critter.sell)
                 val meta = listOfNotNull(
                     critter.place,
                     scheduleText,
-                    stringResource(R.string.islanders_bells_format, formatIslanderBells(critter.sell)),
+                    stringResource(R.string.islanders_bells_format, formatIslanderBells(adjustedSell)),
                 ).joinToString(" · ")
                 Text(
                     text = meta,
@@ -1080,7 +1092,7 @@ private fun TurnipForecastSubTab(
         }
     }
 
-    val slotFocus = remember { List(12) { FocusRequester() } }
+    val slotFocus = remember { List(TurnipWeekSave.SLOT_COUNT) { FocusRequester() } }
     var lastEdited by rememberSaveable { mutableStateOf<Int?>(null) }
     val conflict = if (forecast.isConsistent) null else {
         lastEdited?.takeIf { week.prices.getOrNull(it) != null }
@@ -1164,11 +1176,10 @@ private fun TurnipForecastSubTab(
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     AcnhFilterChip(
                         selected = week.previousPattern == null,
@@ -1201,13 +1212,12 @@ private fun TurnipForecastSubTab(
             fontWeight = FontWeight.Bold,
         )
 
-        val dayPairs = (0 until 6).map { day -> day * 2 to day * 2 + 1 }
-        dayPairs.forEach { (amSlot, pmSlot) ->
+        for (amSlot in slotFocus.indices step 2) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                for (slot in amSlot..pmSlot) {
+                for (slot in amSlot..amSlot + 1) {
                     TurnipHalfDaySlotField(
                         slotForecast = forecast.slotForecasts[slot],
                         observed = week.prices.getOrNull(slot),
@@ -1238,6 +1248,7 @@ private fun TurnipForecastSubTab(
                 showClearConfirm = false
                 focusManager.clearFocus(force = true)
                 sundayDraft = ""
+                lastEdited = null
                 onClearTurnipWeek()
             },
             dismissLabel = stringResource(R.string.islanders_turnip_clear_dialog_cancel),
@@ -1298,7 +1309,10 @@ private fun TurnipSummaryCard(
                 color = palette.content.copy(alpha = 0.9f),
             )
             if (forecast.isConsistent) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     AcnhHeroEyebrowPill(
                         text = stringResource(R.string.islanders_turnip_guaranteed, forecast.guaranteedMinPrice),
                         palette = palette,
@@ -1362,13 +1376,16 @@ private fun TurnipRangeChartCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = stringResource(R.string.islanders_turnip_chart_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = stringResource(R.string.islanders_turnip_chart_legend),
@@ -1487,8 +1504,15 @@ private fun TurnipHalfDaySlotField(
         }
     }
 
+    val card = remember { BringIntoViewRequester() }
+    LaunchedEffect(isFocused, conflict) {
+        if (isFocused) {
+            withFrameNanos { }
+            card.bringIntoView()
+        }
+    }
     AcnhCard(
-        modifier = modifier,
+        modifier = modifier.bringIntoViewRequester(card),
         cornerRadius = 16.dp,
         border = if (isCurrentSlot) {
             BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
@@ -1502,10 +1526,11 @@ private fun TurnipHalfDaySlotField(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
+                    modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -1513,11 +1538,14 @@ private fun TurnipHalfDaySlotField(
                         text = formatTurnipSlotLabel(slotForecast),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = if (isCurrentSlot) {
                             MaterialTheme.colorScheme.primary
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (isCurrentSlot) {
                         AcnhStatusTag(
@@ -1536,6 +1564,8 @@ private fun TurnipHalfDaySlotField(
                 Text(
                     text = hint,
                     style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    softWrap = false,
                     color = if (observed != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -1551,7 +1581,12 @@ private fun TurnipHalfDaySlotField(
                 onValueChange = { raw ->
                     val digits = raw.filter { it.isDigit() }.take(3)
                     draft = digits
-                    onValueChange(digits.toIntOrNull())
+                    val parsed = digits.toIntOrNull()
+                    if (digits.isEmpty()) {
+                        onValueChange(null)
+                    } else if (parsed != null && parsed in 1..999) {
+                        onValueChange(parsed)
+                    }
                 },
                 placeholder = stringResource(R.string.islanders_turnip_slot_placeholder),
                 singleLine = true,

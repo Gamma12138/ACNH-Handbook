@@ -478,7 +478,7 @@ class IslandersViewModel @Inject constructor(
     }
 
     fun setTurnipSundayPrice(price: Int?) {
-        val sanitized = price?.takeIf { it in 1..999 }
+        val sanitized = price?.takeIf { it in 90..110 }
         viewModelScope.launch {
             progressRepository.updateTurnipWeek { current ->
                 current.copy(sundayBuyPrice = sanitized)

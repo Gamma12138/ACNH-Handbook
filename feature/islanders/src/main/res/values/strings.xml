@@ -112,7 +112,7 @@
     <string name="islanders_today_shop_ables_name">Able Sisters</string>
     <string name="islanders_today_shop_status_open">Open · Until %1$02d:00</string>
     <string name="islanders_today_shop_status_closed">Closed · Opens %1$02d:00</string>
-    <string name="islanders_residents_empty_compact_sub">Mark up to 10 residents in Villagers to see gift picks and live awake status here</string>
+    <string name="islanders_residents_empty_compact_sub">Add up to 10 residents to see their gift preferences and current schedules</string>
     <string name="islanders_residents_gift_header">Resident Gift Cheat Sheet (%1$d/%2$d)</string>
     <string name="islanders_residents_mark_cta">Mark Residents</string>
     <string name="islanders_residents_manage_cta">Manage</string>
@@ -293,7 +293,7 @@
     <string name="islanders_bday_all_this_month">This Month (%1$s)</string>
     <string name="islanders_bday_all_year">All Year</string>
     <string name="islanders_bday_today_tag">Today!</string>
-    <string name="islanders_bday_day_tag">%1$s</string>
+    <string name="islanders_bday_day_tag">Day %1$s</string>
 
     <string-array name="islanders_months_short">
         <item>Jan</item>
@@ -576,11 +576,13 @@
     <string name="islanders_guide_golden_shovel_name">Golden Shovel</string>
     <string name="islanders_guide_golden_shovel_unlock">Help regular sailor Gulliver 30 times; mailed the next day. Note: pirate Gullivarrr rescues do not count toward these 30.</string>
     <string name="islanders_guide_golden_footnote">Note: Golden tools still break and cannot be customized; museum counts for the Rod and Net are shown for reference.</string>
-    <string name="islanders_turnip_using_previous">Enter 90–110. Forecast still uses %1$d</string>
-    <string name="islanders_turnip_check_prices">No matching trend. Check this and other prices</string>
-    <string name="islanders_unmark_keep_resident">Clear encounter records for %1$d selected villagers? Residents will stay on the island and in the gift guide</string>
+    <string name="islanders_turnip_using_previous">Enter 90–110. Forecast still uses %1$d.</string>
+    <string name="islanders_turnip_check_prices">No matching trend. Check this and other prices.</string>
+    <string name="islanders_unmark_keep_resident">Clear encounter records for %1$d selected villagers? Residents will stay on the island and in the gift guide.</string>
     <string name="islanders_add_resident">Add resident</string>
     <string name="islanders_resident_list">Residents (%1$d)</string>
     <string name="islanders_resident_search">Search by name</string>
-    <string name="islanders_resident_add_hint">Adding a resident also records an encounter</string>
+    <string name="islanders_resident_add_hint">Adding a resident also records an encounter.</string>
+    <string name="islanders_resident_replace_short">Replace resident</string>
+    <string name="islanders_resident_view_detail">Details</string>
 </resources>

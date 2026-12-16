@@ -689,6 +689,9 @@ private fun HarvsPlazaContent(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     AcnhStatusTag(
                         text = stringResource(R.string.islanders_guide_harv_harriet_badge),
@@ -811,6 +814,7 @@ private fun HarvVendorGroup(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
                             )
                             if (spec.priorityUnlock) {
                                 AcnhStatusTag(

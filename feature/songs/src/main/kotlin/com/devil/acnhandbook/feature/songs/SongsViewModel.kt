@@ -273,12 +273,16 @@ class SongsViewModel @Inject constructor(
     }
 
     private fun indexSongFans(catalog: ContentCatalog): Map<String, List<Villager>> {
-        val byEn = catalog.villagers.groupBy { normalizeKey(it.favoriteSongEn) }
-        val byZh = catalog.villagers.groupBy { normalizeKey(it.favoriteSong) }
+        val byEn = catalog.villagers
+            .mapNotNull { v -> normalizeKey(v.favoriteSongEn).takeIf { it.isNotEmpty() }?.let { it to v } }
+            .groupBy({ it.first }, { it.second })
+        val byZh = catalog.villagers
+            .mapNotNull { v -> normalizeKey(v.favoriteSong).takeIf { it.isNotEmpty() }?.let { it to v } }
+            .groupBy({ it.first }, { it.second })
         return catalog.songs.associate { song ->
             val matched = buildList {
-                byEn[normalizeKey(song.nameEn)]?.let(::addAll)
-                byZh[normalizeKey(song.name)]?.let(::addAll)
+                normalizeKey(song.nameEn).takeIf { it.isNotEmpty() }?.let { byEn[it]?.let(::addAll) }
+                normalizeKey(song.name).takeIf { it.isNotEmpty() }?.let { byZh[it]?.let(::addAll) }
             }.distinctBy { it.id }
             song.id to matched
         }

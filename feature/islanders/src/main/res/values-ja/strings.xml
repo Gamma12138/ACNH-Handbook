@@ -112,7 +112,7 @@
     <string name="islanders_today_shop_ables_name">エイブルシスターズ</string>
     <string name="islanders_today_shop_status_open">営業中 · %1$02d:00 まで</string>
     <string name="islanders_today_shop_status_closed">閉店中 · %1$02d:00 開店</string>
-    <string name="islanders_residents_empty_compact_sub">「住民」タブで最大10人を登録すると、好みと現在の活動状況を表示します</string>
+    <string name="islanders_residents_empty_compact_sub">住民を最大10人登録すると、好みと現在の活動状況を表示します</string>
     <string name="islanders_residents_gift_header">住民プレゼント早見表 (%1$d/%2$d)</string>
     <string name="islanders_residents_mark_cta">住民を登録</string>
     <string name="islanders_residents_manage_cta">住民管理</string>
@@ -583,4 +583,6 @@
     <string name="islanders_resident_list">住民（%1$d 人）</string>
     <string name="islanders_resident_search">名前で検索</string>
     <string name="islanders_resident_add_hint">住民に追加すると出会いも記録されます</string>
+    <string name="islanders_resident_replace_short">住民を入れ替える</string>
+    <string name="islanders_resident_view_detail">詳細</string>
 </resources>

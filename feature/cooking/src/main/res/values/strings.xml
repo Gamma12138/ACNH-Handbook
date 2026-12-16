@@ -57,7 +57,7 @@
 
     <string name="cooking_pantry_eyebrow">SMART PANTRY MATCH</string>
     <string name="cooking_pantry_title">Pantry Match</string>
-    <string name="cooking_pantry_subtitle">Matches ingredient types only. Check the amounts in each recipe</string>
+    <string name="cooking_pantry_subtitle">Matches ingredient types only. Check the amounts in each recipe.</string>
     <string name="cooking_pantry_selected_pill">%1$d selected</string>
     <string name="cooking_pantry_ready_pill">%1$d matches</string>
     <string name="cooking_pantry_picker_title">Select available ingredients</string>

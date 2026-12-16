@@ -1,7 +1,32 @@
+import java.io.StringReader
+import java.util.Properties
+
 plugins {
     id("acnh.android.application")
     id("acnh.android.hilt")
 }
+
+val localProps = Properties().apply {
+    val content = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull
+    if (!content.isNullOrBlank()) {
+        load(StringReader(content))
+    }
+}
+
+fun signingProp(propKey: String, envKey: String): String? =
+    providers.gradleProperty(propKey).orNull?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable(envKey).orNull?.takeIf { it.isNotBlank() }
+        ?: localProps.getProperty(propKey)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFilePath = signingProp("acnh.release.storeFile", "ACNH_RELEASE_STORE_FILE")
+val releaseStorePassword = signingProp("acnh.release.storePassword", "ACNH_RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = signingProp("acnh.release.keyAlias", "ACNH_RELEASE_KEY_ALIAS")
+val releaseKeyPassword = signingProp("acnh.release.keyPassword", "ACNH_RELEASE_KEY_PASSWORD")
+val hasReleaseSigning =
+    releaseStoreFilePath != null &&
+        releaseStorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
 
 android {
     namespace = "com.devil.acnhandbook"
@@ -22,11 +47,25 @@ android {
         }
     }
 
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
             if (isolatedTests) applicationIdSuffix = ".e2e"
         }
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

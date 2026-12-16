@@ -87,7 +87,7 @@ class AppShellViewModelTest {
                 ),
             )
         }
-        return AppShellViewModel(content, repository) to repository
+        return AppShellViewModel(content, repository, testDispatcher) to repository
     }
 
     @Test
@@ -130,6 +130,7 @@ class AppShellViewModelTest {
     @Test
     fun `exports and imports all six backup modules via clipboard including bom json`() = runTest(testDispatcher) {
         val (vm, repo) = createViewModel()
+        val undoJob = launch { vm.canUndoImport.collect {} }
 
         // Exporting birthday before setting one yields an error feedback.
         var copiedBirthday: String? = null
@@ -179,7 +180,7 @@ class AppShellViewModelTest {
         assertEquals(AppDesignStyle.Miuix, repo.appDesignStyle.first())
         assertEquals(true, repo.dynamicColor.first())
 
-        // Re-import each single module, prepending a UTF-8 BOM to verify resilience.
+        // Re-import each single module via the real staged-import + confirm flow, with UTF-8 BOM.
         listOf(
             BackupModule.Museum,
             BackupModule.Songs,
@@ -187,7 +188,10 @@ class AppShellViewModelTest {
             BackupModule.Cooking,
             BackupModule.Birthday,
         ).forEach { module ->
-            vm.importFromRawText(module, "\uFEFF" + exportedByModule.getValue(module))
+            vm.stageImportFromRawText(module, "\uFEFF" + exportedByModule.getValue(module))
+            advanceUntilIdle()
+            assertEquals(module, vm.pendingImport.value?.module)
+            vm.confirmPendingImport()
             advanceUntilIdle()
             assertFalse(vm.backupFeedback.value?.isError ?: true, "Failed importing $module")
         }
@@ -198,31 +202,53 @@ class AppShellViewModelTest {
         assertEquals(listOf("recipe-1"), repo.cooking.first().learned)
         assertEquals(BirthdaySave(12, 10), repo.birthday.first())
 
-        // Reset again and restore everything from BackupModule.All.
+        // Reset again (verifies undo snapshot is cleared) and restore via staged import + undo.
         vm.resetAllData()
         advanceUntilIdle()
-        vm.importFromRawText(BackupModule.All, exportedByModule.getValue(BackupModule.All))
+        assertFalse(vm.canUndoImport.value)
+
+        vm.stageImportFromRawText(BackupModule.All, exportedByModule.getValue(BackupModule.All))
+        advanceUntilIdle()
+        vm.confirmPendingImport()
         advanceUntilIdle()
         assertFalse(vm.backupFeedback.value?.isError ?: true)
+        assertTrue(vm.canUndoImport.value)
         assertEquals(Hemisphere.South, repo.museum.first().hemisphere)
         assertEquals(listOf("song-1"), repo.songs.first().owned)
         assertEquals(BirthdaySave(12, 10), repo.birthday.first())
         assertEquals(IslandRatingCalculator.presetFiveStar(), repo.islandRating.first())
         assertEquals(212, repo.friendshipMeterScore.first())
         assertEquals(IslandOrdinance.BellBoom, repo.islandOrdinance.first())
+
+        // Undo restores the empty pre-import snapshot (including clearing birthday).
+        vm.undoLastImport()
+        advanceUntilIdle()
+        assertFalse(vm.canUndoImport.value)
+        assertEquals(MusicSave.empty(), repo.songs.first())
+        assertNull(repo.birthday.first())
+        undoJob.cancel()
     }
 
     @Test
-    fun `rejects blank or malformed clipboard json and reports unavailable clipboard`() = runTest(testDispatcher) {
+    fun `rejects blank, oversized, or malformed clipboard json and supports dismiss`() = runTest(testDispatcher) {
         val (vm, _) = createViewModel()
 
-        vm.importFromRawText(BackupModule.All, "   ")
+        vm.stageImportFromRawText(BackupModule.All, "   ")
         assertTrue(vm.backupFeedback.value?.isError == true)
         assertIs<BackupFeedback.ClipboardEmpty>(vm.backupFeedback.value)
 
-        vm.importFromRawText(BackupModule.Songs, """{"version":1,"owned":["unknown-song"]}""")
+        vm.stageImportFromRawText(BackupModule.Songs, "x".repeat(5 * 1024 * 1024 + 1))
+        assertIs<BackupFeedback.ImportTooLarge>(vm.backupFeedback.value)
+
+        vm.stageImportFromRawText(BackupModule.Songs, """{"version":1,"owned":["unknown-song"]}""")
         advanceUntilIdle()
         assertTrue(vm.backupFeedback.value?.isError == true)
+
+        vm.stageImportFromRawText(BackupModule.Songs, """{"version":1,"owned":["song-1"]}""")
+        advanceUntilIdle()
+        assertEquals(1, vm.pendingImport.value?.incomingRecordCount)
+        vm.dismissPendingImport()
+        assertNull(vm.pendingImport.value)
 
         vm.notifyClipboardUnavailable()
         assertTrue(vm.backupFeedback.value?.isError == true)

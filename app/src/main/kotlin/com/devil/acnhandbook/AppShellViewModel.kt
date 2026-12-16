@@ -21,6 +21,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 enum class BackupModule(
@@ -197,10 +200,16 @@ private data class UndoImportSnapshot(
 )
 
 @HiltViewModel
-class AppShellViewModel @Inject constructor(
+class AppShellViewModel internal constructor(
     private val contentRepository: ContentDataSource,
     private val progressRepository: ProgressRepository,
+    private val computeDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
+    @Inject
+    constructor(
+        contentRepository: ContentDataSource,
+        progressRepository: ProgressRepository,
+    ) : this(contentRepository, progressRepository, Dispatchers.Default)
     private val totals = MutableStateFlow(ContentTotals())
     private val _backupFeedback = MutableStateFlow<BackupFeedback?>(null)
     val backupFeedback: StateFlow<BackupFeedback?> = _backupFeedback.asStateFlow()
@@ -363,10 +372,16 @@ class AppShellViewModel @Inject constructor(
         }
     }
 
+    private val backupMutex = Mutex()
+
     fun resetAllData() {
         viewModelScope.launch {
-            progressRepository.clearAllProgress()
-            _backupFeedback.value = BackupFeedback.ResetDone
+            backupMutex.withLock {
+                _pendingImport.value = null
+                _lastImportSnapshot.value = null
+                progressRepository.clearAllProgress()
+                _backupFeedback.value = BackupFeedback.ResetDone
+            }
         }
     }
 
@@ -424,11 +439,13 @@ class AppShellViewModel @Inject constructor(
                 when (readResult) {
                     ImportReadResult.TooLarge -> _backupFeedback.value = BackupFeedback.ImportTooLarge
                     ImportReadResult.ReadError -> _backupFeedback.value = BackupFeedback.ImportReadFailed
-                    is ImportReadResult.Success -> _pendingImport.value = validatePendingImport(
-                        module = module,
-                        rawText = readResult.text,
-                        fromClipboard = false,
-                    )
+                    is ImportReadResult.Success -> _pendingImport.value = withContext(computeDispatcher) {
+                        validatePendingImport(
+                            module = module,
+                            rawText = readResult.text,
+                            fromClipboard = false,
+                        )
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -445,13 +462,19 @@ class AppShellViewModel @Inject constructor(
             _backupFeedback.value = BackupFeedback.ClipboardEmpty
             return
         }
+        if (rawText.toByteArray(Charsets.UTF_8).size > MAX_IMPORT_BYTES) {
+            _backupFeedback.value = BackupFeedback.ImportTooLarge
+            return
+        }
         viewModelScope.launch {
             try {
-                _pendingImport.value = validatePendingImport(
-                    module = module,
-                    rawText = rawText,
-                    fromClipboard = true,
-                )
+                _pendingImport.value = withContext(computeDispatcher) {
+                    validatePendingImport(
+                        module = module,
+                        rawText = rawText,
+                        fromClipboard = true,
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (error: SaveFormatException) {
@@ -470,19 +493,25 @@ class AppShellViewModel @Inject constructor(
         val pending = _pendingImport.value ?: return
         _pendingImport.value = null
         viewModelScope.launch {
-            try {
-                val previousJson = snapshotCurrentModuleJson(pending.module)
-                applyImportedJson(pending.module, pending.rawText)
-                _lastImportSnapshot.value = UndoImportSnapshot(
-                    module = pending.module,
-                    previousJson = previousJson,
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (error: SaveFormatException) {
-                _backupFeedback.value = BackupFeedback.SaveError(error)
-            } catch (_: Throwable) {
-                _backupFeedback.value = BackupFeedback.ImportFailure(pending.module, fromClipboard = pending.fromClipboard)
+            backupMutex.withLock {
+                try {
+                    val previousJson = withContext(computeDispatcher) {
+                        snapshotCurrentModuleJson(pending.module)
+                    }
+                    withContext(computeDispatcher) {
+                        applyImportedJson(pending.module, pending.rawText)
+                    }
+                    _lastImportSnapshot.value = UndoImportSnapshot(
+                        module = pending.module,
+                        previousJson = previousJson,
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (error: SaveFormatException) {
+                    _backupFeedback.value = BackupFeedback.SaveError(error)
+                } catch (_: Throwable) {
+                    _backupFeedback.value = BackupFeedback.ImportFailure(pending.module, fromClipboard = pending.fromClipboard)
+                }
             }
         }
     }
@@ -491,27 +520,31 @@ class AppShellViewModel @Inject constructor(
         val snapshot = _lastImportSnapshot.value ?: return
         _lastImportSnapshot.value = null
         viewModelScope.launch {
-            try {
-                when (snapshot.module) {
-                    BackupModule.All -> snapshot.previousJson?.let { progressRepository.importFullBundle(it) }
-                    BackupModule.Museum -> snapshot.previousJson?.let { progressRepository.importMuseum(it) }
-                    BackupModule.Songs -> snapshot.previousJson?.let { progressRepository.importSongs(it) }
-                    BackupModule.Islanders -> snapshot.previousJson?.let { progressRepository.importIslanders(it) }
-                    BackupModule.Cooking -> snapshot.previousJson?.let { progressRepository.importCooking(it) }
-                    BackupModule.Birthday -> {
-                        val prev = snapshot.previousJson
-                        if (prev == null) {
-                            progressRepository.clearBirthday()
-                        } else {
-                            progressRepository.importBirthday(prev)
+            backupMutex.withLock {
+                try {
+                    withContext(computeDispatcher) {
+                        when (snapshot.module) {
+                            BackupModule.All -> snapshot.previousJson?.let { progressRepository.importFullBundle(it) }
+                            BackupModule.Museum -> snapshot.previousJson?.let { progressRepository.importMuseum(it) }
+                            BackupModule.Songs -> snapshot.previousJson?.let { progressRepository.importSongs(it) }
+                            BackupModule.Islanders -> snapshot.previousJson?.let { progressRepository.importIslanders(it) }
+                            BackupModule.Cooking -> snapshot.previousJson?.let { progressRepository.importCooking(it) }
+                            BackupModule.Birthday -> {
+                                val prev = snapshot.previousJson
+                                if (prev == null) {
+                                    progressRepository.clearBirthday()
+                                } else {
+                                    progressRepository.importBirthday(prev)
+                                }
+                            }
                         }
                     }
+                    _backupFeedback.value = BackupFeedback.ImportUndone(snapshot.module)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    _backupFeedback.value = BackupFeedback.ImportFailure(snapshot.module, fromClipboard = false)
                 }
-                _backupFeedback.value = BackupFeedback.ImportUndone(snapshot.module)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Throwable) {
-                _backupFeedback.value = BackupFeedback.ImportFailure(snapshot.module, fromClipboard = false)
             }
         }
     }
@@ -590,70 +623,18 @@ class AppShellViewModel @Inject constructor(
         BackupModule.Birthday -> progressRepository.exportBirthday()
     }
 
-    fun importFromUri(module: BackupModule, uri: Uri, contentResolver: ContentResolver) {
-        viewModelScope.launch {
-            try {
-                val readResult = withContext(Dispatchers.IO) {
-                    val stream = contentResolver.openInputStream(uri) ?: return@withContext ImportReadResult.ReadError
-                    stream.use { input ->
-                        val buffer = ByteArray(8 * 1024)
-                        val out = ByteArrayOutputStream()
-                        var total = 0
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read <= 0) break
-                            total += read
-                            if (total > MAX_IMPORT_BYTES) {
-                                return@withContext ImportReadResult.TooLarge
-                            }
-                            out.write(buffer, 0, read)
-                        }
-                        ImportReadResult.Success(out.toString(Charsets.UTF_8.name()))
-                    }
-                }
-                when (readResult) {
-                    ImportReadResult.TooLarge -> _backupFeedback.value = BackupFeedback.ImportTooLarge
-                    ImportReadResult.ReadError -> _backupFeedback.value = BackupFeedback.ImportReadFailed
-                    is ImportReadResult.Success -> applyImportedJson(module, readResult.text)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (error: SaveFormatException) {
-                _backupFeedback.value = BackupFeedback.SaveError(error)
-            } catch (_: Throwable) {
-                _backupFeedback.value = BackupFeedback.ImportFailure(module, fromClipboard = false)
-            }
-        }
-    }
-
     fun exportToClipboard(module: BackupModule, onReadyCopy: (String) -> Unit) {
         viewModelScope.launch {
             try {
-                val json = prepareExportJson(module) ?: return@launch
+                val json = withContext(computeDispatcher) {
+                    prepareExportJson(module)
+                } ?: return@launch
                 onReadyCopy(json)
                 _backupFeedback.value = BackupFeedback.CopySuccess(module)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
                 _backupFeedback.value = BackupFeedback.CopyFailure(module)
-            }
-        }
-    }
-
-    fun importFromRawText(module: BackupModule, rawText: String?) {
-        if (rawText.isNullOrBlank()) {
-            _backupFeedback.value = BackupFeedback.ClipboardEmpty
-            return
-        }
-        viewModelScope.launch {
-            try {
-                applyImportedJson(module, rawText)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (error: SaveFormatException) {
-                _backupFeedback.value = BackupFeedback.SaveError(error)
-            } catch (_: Throwable) {
-                _backupFeedback.value = BackupFeedback.ImportFailure(module, fromClipboard = true)
             }
         }
     }

@@ -175,9 +175,14 @@ internal fun buildTodayWidgetSummary(
 class AcnhTodayWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val localizedContext = AppLocaleManager.localizedWidgetContext(context.applicationContext)
+        val appContext = context.applicationContext
+        val localizedContext = AppLocaleManager.localizedWidgetContext(appContext)
         val summary = withContext(Dispatchers.IO) {
-            runCatching { loadSummary(localizedContext) }.getOrElse {
+            try {
+                loadSummary(appContext, localizedContext)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Throwable) {
                 TodayWidgetSummary(
                     title = localizedContext.getString(R.string.widget_today_title),
                     dateLine = localizedContext.getString(R.string.app_name),
@@ -211,8 +216,8 @@ class AcnhTodayWidget : GlanceAppWidget() {
         }
     }
 
-    private suspend fun loadSummary(localizedContext: Context): TodayWidgetSummary {
-        val entryPoint = EntryPointAccessors.fromApplication(localizedContext.applicationContext, AcnhWidgetEntryPoint::class.java)
+    private suspend fun loadSummary(appContext: Context, localizedContext: Context): TodayWidgetSummary {
+        val entryPoint = EntryPointAccessors.fromApplication(appContext, AcnhWidgetEntryPoint::class.java)
         val timeSource = entryPoint.timeSource()
         timeSource.refresh()
         val now = timeSource.now()
@@ -258,8 +263,12 @@ class AcnhTodayWidget : GlanceAppWidget() {
         const val EXTRA_OPEN_TODAY = "com.devil.acnhandbook.extra.OPEN_TODAY"
 
         suspend fun refreshAll(context: Context) {
-            runCatching {
+            try {
                 AcnhTodayWidget().updateAll(context.applicationContext)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                Unit
             }
         }
     }

@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -64,11 +63,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -347,7 +350,9 @@ fun AcnhHandbookApp(
                                         label = navLabel,
                                         modifier = Modifier
                                             .testTag(AcnhTestTags.navTab(destination.route))
-                                            .semantics(mergeDescendants = true) {
+                                            .clearAndSetSemantics {
+                                                role = Role.Tab
+                                                contentDescription = navLabel
                                                 semanticsSelected = isSelected
                                                 onClick {
                                                     onSelectDest()
@@ -402,7 +407,9 @@ fun AcnhHandbookApp(
                                     label = navLabel,
                                     modifier = Modifier
                                         .testTag(AcnhTestTags.navTab(destination.route))
-                                        .semantics(mergeDescendants = true) {
+                                        .clearAndSetSemantics {
+                                            role = Role.Tab
+                                            contentDescription = navLabel
                                             semanticsSelected = isSelected
                                             onClick {
                                                 onSelectDest()
@@ -431,7 +438,8 @@ fun AcnhHandbookApp(
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(innerPadding),
+                                    .padding(innerPadding)
+                                    .consumeWindowInsets(innerPadding),
                             ) {
                                 navHostContent()
                             }
@@ -449,7 +457,7 @@ fun AcnhHandbookApp(
                         },
                         expandedHeight = topBarExpandedHeight,
                         actions = {
-                            IconButton(
+                            AcnhIconButton(
                                 onClick = { showHelpSheet = true },
                                 modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_HELP),
                             ) {
@@ -458,7 +466,7 @@ fun AcnhHandbookApp(
                                     contentDescription = stringResource(R.string.action_help),
                                 )
                             }
-                            IconButton(
+                            AcnhIconButton(
                                 onClick = openSettings,
                                 modifier = Modifier.testTag(AcnhTestTags.TOP_BAR_SETTINGS),
                             ) {
@@ -484,7 +492,7 @@ fun AcnhHandbookApp(
                                     NavigationBarItem(
                                         selected = current == destination,
                                         onClick = {
-                                            if (current != destination) {
+                                            if (navController.currentDestination?.route != destination.route) {
                                                 returnDestinationAfterCrossLink = null
                                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                                 navController.navigateToTopLevel(destination)
@@ -497,7 +505,13 @@ fun AcnhHandbookApp(
                                                 contentDescription = null,
                                             )
                                         },
-                                        label = { Text(stringResource(destination.labelRes)) },
+                                        label = {
+                                            Text(
+                                                text = stringResource(destination.labelRes),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
                                     )
                                 }
                             }
@@ -523,7 +537,7 @@ fun AcnhHandbookApp(
                                 item(
                                     selected = current == destination,
                                     onClick = {
-                                        if (current != destination) {
+                                        if (navController.currentDestination?.route != destination.route) {
                                             returnDestinationAfterCrossLink = null
                                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                             navController.navigateToTopLevel(destination)
@@ -541,7 +555,13 @@ fun AcnhHandbookApp(
                                         )
                                     },
                                     label = if (showRailLabel) {
-                                        { Text(stringResource(destination.labelRes)) }
+                                        {
+                                            Text(
+                                                text = stringResource(destination.labelRes),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
                                     } else {
                                         null
                                     },
@@ -556,7 +576,8 @@ fun AcnhHandbookApp(
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(innerPadding),
+                                    .padding(innerPadding)
+                                    .consumeWindowInsets(innerPadding),
                             ) {
                                 navHostContent()
                             }
@@ -726,7 +747,7 @@ fun AcnhHandbookApp(
                                     )
                                 },
                                 navigationIcon = {
-                                    IconButton(
+                                    AcnhIconButton(
                                         onClick = {
                                             backSwipeEdge = BackEventCompat.EDGE_LEFT
                                             closeSettings()

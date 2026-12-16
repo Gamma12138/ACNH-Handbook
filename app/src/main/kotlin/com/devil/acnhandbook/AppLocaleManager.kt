@@ -3,8 +3,10 @@ package com.devil.acnhandbook
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
+import androidx.core.content.edit
 import com.devil.acnhandbook.domain.save.IslandersSave
 import com.devil.acnhandbook.domain.save.SaveErrorCode
 import com.devil.acnhandbook.domain.save.SaveField
@@ -36,10 +38,9 @@ object AppLocaleManager {
     }
 
     fun applyLanguage(context: Context, language: AppLanguage): Boolean {
-        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_LANGUAGE_WIRE, language.wire)
-            .apply()
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit {
+            putString(KEY_LANGUAGE_WIRE, language.wire)
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val localeManager = context.getSystemService(LocaleManager::class.java)
@@ -55,12 +56,21 @@ object AppLocaleManager {
         return true
     }
 
+    fun systemLocale(): Locale {
+        val locales = Resources.getSystem().configuration.locales
+        return if (!locales.isEmpty) locales[0] else Locale.getDefault()
+    }
+
     fun wrapBaseContext(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
         val wire = base.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .getString(KEY_LANGUAGE_WIRE, null)
         val language = AppLanguage.fromWire(wire)
-        val tag = language.languageTag ?: return base
+        val tag = language.languageTag
+        if (tag == null) {
+            Locale.setDefault(systemLocale())
+            return base
+        }
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
@@ -71,7 +81,7 @@ object AppLocaleManager {
 
     fun currentLocale(context: Context): Locale {
         val locales = context.resources.configuration.locales
-        return if (!locales.isEmpty) locales[0] else Locale.getDefault()
+        return if (!locales.isEmpty) locales[0] else systemLocale()
     }
 
     fun resolveOverlayKey(context: Context, language: AppLanguage? = null): String {
@@ -93,7 +103,14 @@ object AppLocaleManager {
             }
             return context
         }
-        return wrapBaseContext(context)
+        val wire = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_LANGUAGE_WIRE, null)
+        val tag = AppLanguage.fromWire(wire).languageTag ?: return context
+        val locale = Locale.forLanguageTag(tag)
+        val config = Configuration(context.resources.configuration)
+        config.setLocale(locale)
+        config.setLocales(LocaleList(locale))
+        return context.createConfigurationContext(config)
     }
 
     fun formatSaveFormatError(context: Context, error: SaveFormatException): String {

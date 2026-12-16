@@ -16,6 +16,12 @@ android {
         it.substringAfterLast(':').startsWith("connected", ignoreCase = true)
     } || providers.gradleProperty("acnh.e2e").orNull == "true"
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     buildTypes {
         debug {
             if (isolatedTests) applicationIdSuffix = ".e2e"
@@ -27,7 +33,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }

@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
                     },
                     onApplyAppLanguage = { language ->
                         val overlayKey = language.overlayKey
-                            ?: AppLanguage.resolveOverlayKey(resources.configuration.locales[0])
+                            ?: AppLanguage.resolveOverlayKey(AppLocaleManager.systemLocale())
                         contentRepository.setLocale(overlayKey)
                         val needsRecreate = AppLocaleManager.applyLanguage(this@MainActivity, language)
                         val appScope = (application as? AcnhApplication)?.applicationScope ?: lifecycleScope

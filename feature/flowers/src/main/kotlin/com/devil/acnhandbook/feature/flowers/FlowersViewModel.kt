@@ -119,6 +119,8 @@ class FlowersViewModel @Inject constructor(
     private val viewVersion = MutableStateFlow(0L)
     private var loadJob: Job? = null
     private val variantsCache = mutableMapOf<String, Pair<List<String>, Map<String, List<ParentVariant>>>>()
+    private val routeStepsCache = mutableMapOf<String, List<BreedingStep>>()
+    private val calculationCache = mutableMapOf<String, CrossCalculationResult>()
     private val speciesParentMemory = mutableMapOf<String, SavedParentPair>()
 
     val uiState: StateFlow<FlowersUiState> = combine(
@@ -400,11 +402,16 @@ class FlowersViewModel @Inject constructor(
             colorOption(speciesId, color, cat, formatter)
         }
         val routeSteps = if (targetColor.isNotEmpty()) {
-            GeneticsEngine.breedingRoute(speciesId, targetColor, cat, table, formatter)
+            routeStepsCache.getOrPut("${loaded.localeKey}:$speciesId:$targetColor") {
+                GeneticsEngine.breedingRoute(speciesId, targetColor, cat, table, formatter)
+            }
         } else {
             emptyList()
         }
-        val calculation = GeneticsEngine.calculate(speciesId, parentA, parentB, cat, table, formatter)
+        val calcKey = "${loaded.localeKey}:$speciesId:${parentA.source.key}:${parentB.source.key}"
+        val calculation = calculationCache.getOrPut(calcKey) {
+            GeneticsEngine.calculate(speciesId, parentA, parentB, cat, table, formatter)
+        }
         val expanded = savedStateHandle.get<List<String>>(KEY_EXPANDED_COLORS).orEmpty().toSet()
 
         return FlowersUiState.Ready(

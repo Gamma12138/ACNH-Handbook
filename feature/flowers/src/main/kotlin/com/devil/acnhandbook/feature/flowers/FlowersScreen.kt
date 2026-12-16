@@ -70,7 +70,7 @@ fun FlowersScreen(
     Column(
         modifier = modifier.fillMaxSize(),
     ) {
-        if (adaptive.isCompactHeight && state.selectedTab != FlowersTab.Guide) {
+        if (adaptive.isCompactHeight && adaptive.isLandscape && state.selectedTab != FlowersTab.Guide) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -82,14 +82,14 @@ fun FlowersScreen(
                     selectedTab = state.selectedTab,
                     onSelectTab = onSelectTab,
                     compact = true,
-                    modifier = Modifier.weight(0.42f),
+                    modifier = Modifier.weight(0.48f),
                 )
                 SpeciesSelectorRow(
                     speciesOptions = state.speciesOptions,
                     selectedSpeciesId = state.selectedSpeciesId,
                     onSelectSpecies = onSelectSpecies,
                     compact = true,
-                    modifier = Modifier.weight(0.58f),
+                    modifier = Modifier.weight(0.52f),
                 )
             }
         } else {

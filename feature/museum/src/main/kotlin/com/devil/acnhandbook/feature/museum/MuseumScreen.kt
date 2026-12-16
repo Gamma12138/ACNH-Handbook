@@ -747,6 +747,7 @@ private fun CritterFilterRow(
                 AcnhFilterChip(
                     selected = filters.critterMonth != null || filters.critterHour != null,
                     onClick = onOpenScheduleSheet,
+                    role = androidx.compose.ui.semantics.Role.Button,
                     label = { Text(scheduleLabel) },
                     trailingIcon = {
                         Icon(
@@ -992,7 +993,7 @@ private fun CritterCard(
                     text = critter.name,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 val shadowLabel = critter.shadow?.takeIf { it.isNotBlank() }?.let {
@@ -1108,7 +1109,7 @@ private fun FossilCard(
                 )
                 val sellBells = islandOrdinance.applyBellPrice(fossil.sell)
                 val meta = listOfNotNull(
-                    fossil.group?.takeIf { it.isNotBlank() },
+                    fossil.group?.takeIf { it.isNotBlank() && !it.equals(fossil.name, ignoreCase = true) },
                     stringResource(R.string.museum_bells_format, formatBells(sellBells)),
                     if (islandOrdinance == IslandOrdinance.BellBoom) {
                         stringResource(R.string.museum_bell_boom_tag)
@@ -1120,7 +1121,7 @@ private fun FossilCard(
                     text = meta,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -105,7 +105,7 @@
     <string name="museum_hero_bug_subtitle">%1$s · 树干、花丛与草地捕捉清单</string>
     <string name="museum_hero_sea_eyebrow">DEEP-SEA GUIDE</string>
     <string name="museum_hero_sea_title">海洋生物图鉴</string>
-    <string name="museum_hero_sea_subtitle">%1$s · 穿潜水服下海捕捞清单</string>
+    <string name="museum_hero_sea_subtitle">%1$s · 穿潜水衣下海捕捞清单</string>
 
     <string name="museum_window_entry_title">未捐生物最佳时段推算</string>
     <string name="museum_window_entry_category_summary">剩余 %1$d 种未捐 · 最少 %2$d 个时间点可全清</string>
@@ -195,5 +195,6 @@
     <string name="museum_action_mark_donated">标记为已捐赠</string>
     <string name="museum_bell_boom_tag" formatted="false">经济复苏 +20%</string>
     <string name="museum_art_full_shared">全图不区分昼夜，切换到细节对比可查看昼夜变化</string>
+    <string name="museum_schedule_list_separator">、</string>
     <string name="museum_batch_hidden">将更新全部 %1$d 项，包括当前筛选隐藏的 %2$d 项</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,7 @@ import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
 import com.devil.acnhandbook.designsystem.acnhCardBorder
 import com.devil.acnhandbook.designsystem.acnhRoundedShape
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.museum.CritterKindFilter
 import com.devil.acnhandbook.domain.museum.CritterTimeWindow
 import com.devil.acnhandbook.domain.museum.CritterWindowCategory
@@ -222,6 +224,7 @@ internal fun CritterWindowPlannerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -258,6 +261,7 @@ internal fun CritterWindowPlannerSheet(
                     shape = RoundedCornerShape(999.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier
+                        .then(if (onToggleHemisphere != null) Modifier.minimumInteractiveComponentSize() else Modifier)
                         .clip(RoundedCornerShape(999.dp))
                         .then(
                             if (onToggleHemisphere != null) {
@@ -435,7 +439,7 @@ private fun WindowStopCard(
             Locale.US,
             "%02d:00–%02d:00",
             window.startHour,
-            if (window.endHourExclusive == 24) 24 else window.endHourExclusive,
+            window.endHourExclusive,
         )
     }
     val critters = remember(window.critterIds, critterById) {

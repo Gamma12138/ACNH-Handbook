@@ -31,13 +31,14 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -140,11 +141,12 @@ class MuseumViewModel @Inject constructor(
         val month: Int,
     )
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private val windowPlans = combine(catalogState, progressRepository.museum, timeSource.hourTick) { load, save, now ->
         val catalog = (load as? CatalogLoadState.Loaded)?.catalog ?: return@combine null
         PlanInput(catalog.critters, save.critters.toSet(), save.hemisphere, now.monthValue)
-    }.distinctUntilChanged().map { input ->
-        if (input == null) return@map null
+    }.distinctUntilChanged().mapLatest { input ->
+        if (input == null) return@mapLatest null
         input to withContext(Dispatchers.Default) {
             CritterWindowPlanner.planAll(input.critters, input.donated, input.hemisphere, input.month)
         }
@@ -165,9 +167,11 @@ class MuseumViewModel @Inject constructor(
     }.combine(windowPlans) { state, computed ->
         if (state !is MuseumUiState.Ready || computed == null) return@combine state
         val (input, plans) = computed
-        if (input.month == state.currentMonth && input.hemisphere == state.progress.hemisphere &&
-            input.donated == state.donatedCritterIds && input.critters == state.allCritters
-        ) state.copy(critterWindowPlans = plans) else state
+        if (input.critters === state.allCritters) {
+            state.copy(critterWindowPlans = plans)
+        } else {
+            state
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),

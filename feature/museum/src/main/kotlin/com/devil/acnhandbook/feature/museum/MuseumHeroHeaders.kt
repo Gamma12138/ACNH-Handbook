@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -476,6 +477,7 @@ private fun HeroHemisphereTogglePill(
         shape = RoundedCornerShape(999.dp),
         color = palette.pill,
         modifier = Modifier
+            .minimumInteractiveComponentSize()
             .clip(RoundedCornerShape(999.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = cd },
@@ -514,6 +516,7 @@ private fun CritterSpecimenBadge(
         modifier = modifier.then(
             if (onClick != null) {
                 Modifier
+                    .minimumInteractiveComponentSize()
                     .clip(MaterialTheme.shapes.small)
                     .clickable(role = Role.Button, onClick = onClick)
             } else {

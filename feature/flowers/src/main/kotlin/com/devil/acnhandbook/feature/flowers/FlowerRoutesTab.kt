@@ -202,7 +202,7 @@ internal fun RoutesTabContent(
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -214,6 +214,7 @@ internal fun RoutesTabContent(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(1f),
                                 )
                                 AcnhTextButton(
                                     onClick = { showNoteDialog = true },
@@ -289,7 +290,8 @@ internal fun RoutesTabContent(
             dismiss()
         }
         val edit: (String) -> Unit = { if (it.length <= 120) draft = it }
-        if (rememberAcnhAdaptiveLayout().isCompactHeight) {
+        val noteAdaptive = rememberAcnhAdaptiveLayout()
+        if (noteAdaptive.isCompactHeight && noteAdaptive.isLandscape) {
             Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(0.94f),
@@ -305,7 +307,7 @@ internal fun RoutesTabContent(
                             value = draft,
                             onValueChange = edit,
                             modifier = Modifier.weight(1f).focusRequester(focus),
-                            placeholder = noteFlowerTitle,
+                            placeholder = stringResource(R.string.flowers_note_placeholder),
                             singleLine = false,
                             maxLines = 2,
                         )
@@ -385,10 +387,11 @@ private fun BreedingStepCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
+            androidx.compose.foundation.layout.FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(
                     shape = MaterialTheme.shapes.small,
@@ -398,6 +401,8 @@ private fun BreedingStepCard(
                         text = stringResource(R.string.flowers_step_badge, step.stepNumber),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
@@ -415,6 +420,8 @@ private fun BreedingStepCard(
                         text = probLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
@@ -443,6 +450,7 @@ private fun BreedingStepCard(
                                 if (completed) R.string.flowers_step_done else R.string.flowers_step_check_in,
                             ),
                             maxLines = 1,
+                            softWrap = false,
                         )
                     },
                 )

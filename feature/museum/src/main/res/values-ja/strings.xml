@@ -194,6 +194,7 @@
     <string name="museum_action_donated_undo">博物館に寄贈済み（タップで解除）</string>
     <string name="museum_action_mark_donated">寄贈済みにする</string>
     <string name="museum_bell_boom_tag" formatted="false">景気アップ +20%</string>
-    <string name="museum_art_full_shared">全体画像は昼夜共通です。昼夜の違いは細部の比較で確認できます</string>
+    <string name="museum_art_full_shared">全体画像は昼夜共通です。昼夜の違いは拡大比較で確認できます</string>
+    <string name="museum_schedule_list_separator">、</string>
     <string name="museum_batch_hidden">絞り込みで非表示の %2$d 件を含む、選択した全 %1$d 件を更新しますか？</string>
 </resources>

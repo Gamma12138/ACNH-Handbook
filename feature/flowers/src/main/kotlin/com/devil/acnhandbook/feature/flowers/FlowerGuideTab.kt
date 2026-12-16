@@ -245,14 +245,14 @@ internal fun GuideTabContent(state: FlowersUiState.Ready) {
         }
 
         item(key = "guide_references") {
-            Surface(
+            AcnhCard(
+                cornerRadius = 16.dp,
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                contentPadding = PaddingValues(16.dp),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(

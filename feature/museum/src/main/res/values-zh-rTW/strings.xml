@@ -194,6 +194,7 @@
     <string name="museum_action_donated_undo">已捐贈到博物館（點按取消）</string>
     <string name="museum_action_mark_donated">標記為已捐贈</string>
     <string name="museum_bell_boom_tag" formatted="false">經濟復甦 +20%</string>
-    <string name="museum_art_full_shared">全圖不區分晝夜，切換到細節對比可查看晝夜變化</string>
+    <string name="museum_art_full_shared">全圖不區分晝夜，切換到細節對照可查看晝夜變化</string>
+    <string name="museum_schedule_list_separator">、</string>
     <string name="museum_batch_hidden">將更新全部 %1$d 項，包括目前篩選隱藏的 %2$d 項</string>
 </resources>

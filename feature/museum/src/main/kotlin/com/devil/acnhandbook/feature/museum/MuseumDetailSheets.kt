@@ -3,18 +3,21 @@ package com.devil.acnhandbook.feature.museum
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -40,6 +43,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -63,7 +68,9 @@ import com.devil.acnhandbook.designsystem.AcnhOutlinedButton
 import com.devil.acnhandbook.designsystem.AcnhSegmentedTabs
 import com.devil.acnhandbook.designsystem.AcnhStatusTag
 import com.devil.acnhandbook.designsystem.AcnhTagTone
+import com.devil.acnhandbook.designsystem.LocalAcnhSemanticColors
 import com.devil.acnhandbook.designsystem.acnhCardBorder
+import com.devil.acnhandbook.designsystem.acnhVerticalScroll
 import com.devil.acnhandbook.domain.museum.CritterSchedule
 import com.devil.acnhandbook.domain.save.Hemisphere
 import com.devil.acnhandbook.model.Artwork
@@ -99,6 +106,7 @@ internal fun ArtworkDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -106,7 +114,7 @@ internal fun ArtworkDetailSheet(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(
@@ -265,17 +273,18 @@ internal fun ArtworkDetailSheet(
                 }
             }
 
+            val semanticColors = LocalAcnhSemanticColors.current
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = if (artwork.isAlwaysGenuine) {
-                    MaterialTheme.colorScheme.primaryContainer
+                    semanticColors.positiveContainer
                 } else {
-                    MaterialTheme.colorScheme.errorContainer
+                    semanticColors.cautionContainer
                 },
                 border = if (artwork.isAlwaysGenuine) {
                     null
                 } else {
-                    BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.28f))
+                    BorderStroke(1.dp, semanticColors.caution.copy(alpha = 0.28f))
                 },
             ) {
                 Column(
@@ -285,9 +294,9 @@ internal fun ArtworkDetailSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val clueTextColor = if (artwork.isAlwaysGenuine) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                        semanticColors.onPositiveContainer
                     } else {
-                        MaterialTheme.colorScheme.onErrorContainer
+                        semanticColors.onCautionContainer
                     }
                     Text(
                         text = stringResource(R.string.museum_art_clue_title),
@@ -373,10 +382,11 @@ private fun ArtworkCompareTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val semanticColors = LocalAcnhSemanticColors.current
     val borderColor = if (isFake) {
-        MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+        semanticColors.caution.copy(alpha = 0.45f)
     } else {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.40f)
+        semanticColors.positive.copy(alpha = 0.40f)
     }
     Surface(
         modifier = modifier
@@ -418,6 +428,7 @@ private fun ArtworkZoomDialog(
 ) {
     var scale by remember(target.assetPath) { mutableFloatStateOf(1f) }
     var offset by remember(target.assetPath) { mutableStateOf(Offset.Zero) }
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -426,16 +437,39 @@ private fun ArtworkZoomDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.90f)),
+                .background(Color.Black.copy(alpha = 0.90f))
+                .onSizeChanged { containerSize = it },
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .pointerInput(target.assetPath) {
+                        detectTapGestures(
+                            onDoubleTap = {
+                                if (scale > 1.05f) {
+                                    scale = 1f
+                                    offset = Offset.Zero
+                                } else {
+                                    scale = 2.2f
+                                }
+                            },
+                        )
+                    }
+                    .pointerInput(target.assetPath, containerSize) {
                         detectTransformGestures { _, pan, zoom, _ ->
                             val nextScale = (scale * zoom).coerceIn(1f, 4f)
                             scale = nextScale
-                            offset = if (nextScale <= 1.01f) Offset.Zero else offset + pan
+                            if (nextScale <= 1.01f) {
+                                offset = Offset.Zero
+                            } else {
+                                val maxX = (containerSize.width * (nextScale - 1f) / 2f).coerceAtLeast(0f)
+                                val maxY = (containerSize.height * (nextScale - 1f) / 2f).coerceAtLeast(0f)
+                                val next = offset + pan
+                                offset = Offset(
+                                    x = next.x.coerceIn(-maxX, maxX),
+                                    y = next.y.coerceIn(-maxY, maxY),
+                                )
+                            }
                         }
                     },
                 contentAlignment = Alignment.Center,
@@ -445,8 +479,8 @@ private fun ArtworkZoomDialog(
                     contentDescription = "$artworkName · ${target.badgeLabel}",
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp)
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp, vertical = 72.dp)
                         .graphicsLayer {
                             scaleX = scale
                             scaleY = scale
@@ -460,7 +494,9 @@ private fun ArtworkZoomDialog(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                    .statusBarsPadding()
+                    .displayCutoutPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -475,6 +511,7 @@ private fun ArtworkZoomDialog(
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     AcnhStatusTag(
                         text = target.badgeLabel,
@@ -518,6 +555,7 @@ internal fun CritterDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -552,6 +590,9 @@ internal fun CritterDetailSheet(
                             text = critter.name,
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (availableNow) {
                             AcnhStatusTag(
@@ -748,6 +789,7 @@ internal fun FossilDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
@@ -901,6 +943,7 @@ internal fun CritterScheduleSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -1093,6 +1136,8 @@ private fun MetadataLine(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f, fill = false),
         )
     }
 }
@@ -1149,7 +1194,8 @@ internal fun formatScheduleSpec(spec: String): String {
     ) {
         stringResource(R.string.museum_schedule_all_day)
     } else {
-        trimmed
+        val separator = stringResource(R.string.museum_schedule_list_separator)
+        trimmed.replace("、", separator)
     }
 }
 
@@ -1166,6 +1212,7 @@ internal fun formatCompactCellSpec(spec: String): String {
     return trimmed
         .replace(":00", "")
         .replace(" ", "")
+        .replace("、", "\n")
         .replace(",", "\n")
         .replace("&", "\n")
         .replace("/", "\n")

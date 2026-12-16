@@ -83,9 +83,13 @@ internal fun CalculatorTabContent(
             AcnhTextButton(onClick = onReturnToRoute, modifier = Modifier.fillMaxWidth()) {
                 Column {
                     Text(stringResource(R.string.flowers_trial_return, trial.stepNumber, goal, chance))
+                    val targetFormulaText = trial.targetGenotypes.keys.joinToString(" / ") { code ->
+                        "$code (${GeneticsEngine.alleleFormula(code)})"
+                    }
                     Text(
-                        stringResource(R.string.flowers_target_gene_prefix, trial.targetGenotypes.keys.joinToString(" / ")),
+                        text = stringResource(R.string.flowers_target_gene_prefix, targetFormulaText),
                         style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
                     )
                 }
             }
@@ -302,15 +306,15 @@ private fun ParentSelectorCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                Text(
+                    text = stringResource(slot.titleRes),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(
-                        text = stringResource(slot.titleRes),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
                     if (flowerColor != null) {
                         FlowerColorDot(hex = flowerColor.hex, size = 10.dp)
                     }
@@ -318,6 +322,8 @@ private fun ParentSelectorCard(
                         text = variant.label,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                 }
@@ -336,12 +342,18 @@ private fun ParentSelectorCard(
                 )
             }
 
-            AcnhOutlinedButton(
-                onClick = onClick,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.heightIn(min = 42.dp),
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
             ) {
-                Text(stringResource(R.string.flowers_change_parent))
+                Text(
+                    text = stringResource(R.string.flowers_change_parent),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
             }
         }
     }
@@ -389,10 +401,11 @@ private fun ColorOutcomeCard(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(
+                            modifier = Modifier.weight(1f),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
@@ -401,6 +414,8 @@ private fun ColorOutcomeCard(
                                 text = flowerTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
 
@@ -409,6 +424,8 @@ private fun ColorOutcomeCard(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
 

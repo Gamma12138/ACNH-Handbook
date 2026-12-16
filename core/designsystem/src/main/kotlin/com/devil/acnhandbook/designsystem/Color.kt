@@ -7,9 +7,37 @@ import androidx.compose.ui.graphics.Color
 /**
  * Material Design 3 color roles derived from the handbook's brand green (#37664d).
  *
- * Dynamic color is intentionally not used so the brand palette stays identical on every device.
+ * Used by default in Material Design 3 mode when Dynamic Color is disabled, and as the semantic
+ * palette foundation across both design languages.
  */
 internal val BrandGreen = Color(0xFF37664D)
+
+data class AcnhSemanticColors(
+    val positive: Color,
+    val positiveContainer: Color,
+    val onPositiveContainer: Color,
+    val caution: Color,
+    val cautionContainer: Color,
+    val onCautionContainer: Color,
+)
+
+val LightAcnhSemanticColors = AcnhSemanticColors(
+    positive = Color(0xFF2E6B47),
+    positiveContainer = Color(0xFFB9F0CE),
+    onPositiveContainer = Color(0xFF002114),
+    caution = Color(0xFFBA1A1A),
+    cautionContainer = Color(0xFFFFDAD6),
+    onCautionContainer = Color(0xFF410002),
+)
+
+val DarkAcnhSemanticColors = AcnhSemanticColors(
+    positive = Color(0xFF8BD8A8),
+    positiveContainer = Color(0xFF1B4B34),
+    onPositiveContainer = Color(0xFFB9F0CE),
+    caution = Color(0xFFFFB4AB),
+    cautionContainer = Color(0xFF7A1C19),
+    onCautionContainer = Color(0xFFFFDAD6),
+)
 
 val LightColors = lightColorScheme(
     primary = BrandGreen,

@@ -108,6 +108,7 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
         surfaceContainer = Color(0xFF1C1C1E),
         surfaceContainerHigh = Color(0xFF2C2C2E),
         surfaceContainerHighest = Color(0xFF3A3A3C),
+        outline = Color(0xFF787D79),
         onSurfaceVariantSummary = Color(0xFFB5B9B6),
         onBackgroundVariant = Color(0xFFB5B9B6),
         onSecondaryContainer = Color(0xFFB5B9B6),
@@ -159,41 +160,44 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
             val miuixIndication = LocalIndication.current
             val miuixShapes = rememberMiuixShapes()
             val baseScheme = if (darkTheme) DarkColors else LightColors
-            val bridgedScheme = baseScheme.copy(
-                primary = mc.primary,
-                onPrimary = mc.onPrimary,
-                primaryContainer = mc.primaryContainer,
-                onPrimaryContainer = mc.onPrimaryContainer,
-                // Preserve baseScheme's semantic secondary palette instead of leaking Miuix's
-                // neutral button gray (`mc.secondary`) into M3 accent slots.
-                secondary = baseScheme.secondary,
-                onSecondary = baseScheme.onSecondary,
-                secondaryContainer = baseScheme.secondaryContainer,
-                onSecondaryContainer = baseScheme.onSecondaryContainer,
-                tertiary = mc.primaryVariant,
-                onTertiary = mc.onPrimaryVariant,
-                tertiaryContainer = mc.tertiaryContainer,
-                onTertiaryContainer = mc.onTertiaryContainer,
-                error = mc.error,
-                onError = mc.onError,
-                errorContainer = mc.errorContainer,
-                onErrorContainer = mc.onErrorContainer,
-                // In Miuix, `surface` is the HyperOS page canvas (#F7F7F7 light / #000000 dark)
-                // and `surfaceContainer` is the elevated card surface (#FFFFFF light / #1C1C1E dark).
-                background = mc.surface,
-                onBackground = mc.onSurface,
-                surface = mc.surface,
-                onSurface = mc.onSurface,
-                surfaceVariant = mc.surfaceContainerHighest,
-                onSurfaceVariant = mc.onSurfaceVariantSummary,
-                surfaceContainerLowest = mc.surfaceContainer,
-                surfaceContainerLow = mc.surfaceContainer,
-                surfaceContainer = mc.surfaceContainer,
-                surfaceContainerHigh = mc.surfaceContainerHigh,
-                surfaceContainerHighest = mc.surfaceContainerHighest,
-                outline = mc.outline,
-                outlineVariant = mc.dividerLine,
-            )
+            val bridgedScheme = remember(darkTheme, mc) {
+                baseScheme.copy(
+                    primary = mc.primary,
+                    onPrimary = mc.onPrimary,
+                    primaryContainer = mc.primaryContainer,
+                    onPrimaryContainer = mc.onPrimaryContainer,
+                    // Preserve baseScheme's semantic secondary palette instead of leaking Miuix's
+                    // neutral button gray (`mc.secondary`) into M3 accent slots.
+                    secondary = baseScheme.secondary,
+                    onSecondary = baseScheme.onSecondary,
+                    secondaryContainer = baseScheme.secondaryContainer,
+                    onSecondaryContainer = baseScheme.onSecondaryContainer,
+                    tertiary = mc.primaryVariant,
+                    onTertiary = mc.onPrimaryVariant,
+                    tertiaryContainer = mc.tertiaryContainer,
+                    onTertiaryContainer = mc.onTertiaryContainer,
+                    error = mc.error,
+                    onError = mc.onError,
+                    errorContainer = mc.errorContainer,
+                    onErrorContainer = mc.onErrorContainer,
+                    // In Miuix, `surface` is the HyperOS page canvas (#F7F7F7 light / #000000 dark)
+                    // and `surfaceContainer` is the elevated card surface (#FFFFFF light / #1C1C1E dark).
+                    background = mc.surface,
+                    onBackground = mc.onSurface,
+                    surface = mc.surface,
+                    onSurface = mc.onSurface,
+                    surfaceVariant = if (darkTheme) mc.surfaceContainerHighest else Color(0xFFD2D8D5),
+                    onSurfaceVariant = mc.onSurfaceVariantSummary,
+                    surfaceContainerLowest = if (darkTheme) Color(0xFF141416) else Color(0xFFFFFFFF),
+                    surfaceContainerLow = if (darkTheme) Color(0xFF19191B) else Color(0xFFF3F5F4),
+                    surfaceContainer = mc.surfaceContainer,
+                    surfaceContainerHigh = mc.surfaceContainerHigh,
+                    surfaceContainerHighest = mc.surfaceContainerHighest,
+                    outline = mc.outline,
+                    outlineVariant = mc.dividerLine,
+                )
+            }
+            val semanticColors = if (darkTheme) DarkAcnhSemanticColors else LightAcnhSemanticColors
             MaterialTheme(
                 colorScheme = bridgedScheme,
                 motionScheme = MotionScheme.standard(),
@@ -201,6 +205,8 @@ object MiuixStyleRenderer : AcnhStyleRenderer {
                 shapes = miuixShapes,
             ) {
                 CompositionLocalProvider(
+                    LocalAcnhDarkTheme provides darkTheme,
+                    LocalAcnhSemanticColors provides semanticColors,
                     LocalContentColor provides bridgedScheme.onBackground,
                     top.yukonga.miuix.kmp.theme.LocalContentColor provides mc.onSurface,
                     LocalIndication provides miuixIndication,
@@ -230,8 +236,6 @@ object AcnhStyleRegistry {
 }
 
 val LocalAppDesignStyle = staticCompositionLocalOf { AppDesignStyle.Material3 }
-val LocalAcnhStyleRenderer = staticCompositionLocalOf<AcnhStyleRenderer> { Material3StyleRenderer }
-val LocalDynamicColor = staticCompositionLocalOf { false }
 
 @Composable
 fun ThemeColorMode.resolveDarkTheme(): Boolean = when (this) {
@@ -261,8 +265,7 @@ fun AcnhAppThemeHost(
     }
     CompositionLocalProvider(
         LocalAppDesignStyle provides designStyle,
-        LocalAcnhStyleRenderer provides renderer,
-        LocalDynamicColor provides dynamicColor,
+        LocalAcnhDarkTheme provides isDark,
     ) {
         renderer.ThemeContainer(darkTheme = isDark, dynamicColor = dynamicColor) {
             preservedContent(isDark)

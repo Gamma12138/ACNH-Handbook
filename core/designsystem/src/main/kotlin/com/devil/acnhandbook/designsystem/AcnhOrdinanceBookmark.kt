@@ -62,7 +62,7 @@ fun AcnhOrdinanceBookmarkRibbon(
     onClick: (() -> Unit)? = null,
 ) {
     val labelRes = ordinance.bookmarkLabelRes() ?: return
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val isDark = LocalAcnhDarkTheme.current
     val ribbonColor = if (isDark) Color(0xFFDAB65C) else Color(0xFFF6D67E)
     val inkColor = Color(0xFF2B2006)
     val notchDepth: Dp = 4.5.dp
@@ -162,7 +162,7 @@ fun AcnhOrdinanceBookmarkTag(
     } else {
         ordinance.displayNameRes().takeIf { ordinance != IslandOrdinance.None }
     } ?: return
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val isDark = LocalAcnhDarkTheme.current
     val containerColor = if (isDark) Color(0xFF473A1A) else Color(0xFFF5E6BD)
     val contentColor = if (isDark) Color(0xFFF3D27A) else Color(0xFF5A4000)
     val haptic = LocalHapticFeedback.current
@@ -174,7 +174,7 @@ fun AcnhOrdinanceBookmarkTag(
             .then(
                 if (onClick != null) {
                     Modifier
-                        .heightIn(min = 40.dp)
+                        .heightIn(min = 48.dp)
                         .clearAndSetSemantics {
                             role = Role.Button
                             contentDescription = "$label, $switchCd"
@@ -252,9 +252,11 @@ fun AcnhOrdinancePickerSheet(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.ds_ordinance_picker_title),
     ) {
+        val dismissSheet = LocalAcnhSheetDismiss.current ?: onDismiss
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .acnhVerticalScroll()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
@@ -299,7 +301,7 @@ fun AcnhOrdinancePickerSheet(
                                 if (!selected) {
                                     onSelect(ordinance)
                                 }
-                                onDismiss()
+                                dismissSheet()
                             },
                         ),
                 ) {

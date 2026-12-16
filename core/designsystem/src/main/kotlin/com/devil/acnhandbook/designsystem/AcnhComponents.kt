@@ -48,6 +48,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.devil.acnhandbook.model.AppDesignStyle
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -74,7 +75,6 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -394,8 +394,8 @@ data class AcnhHeroPalette(
 @Composable
 fun rememberAcnhHeroPalette(): AcnhHeroPalette {
     val colorScheme = MaterialTheme.colorScheme
-    return remember(colorScheme) {
-        val isDark = colorScheme.surface.luminance() < 0.5f
+    val isDark = LocalAcnhDarkTheme.current
+    return remember(colorScheme, isDark) {
         val container = if (isDark) colorScheme.primaryContainer else colorScheme.primary
         val content = if (isDark) colorScheme.onPrimaryContainer else colorScheme.onPrimary
         AcnhHeroPalette(
@@ -530,16 +530,17 @@ fun AcnhStatusTag(
     tone: AcnhTagTone = AcnhTagTone.Neutral,
     large: Boolean = false,
 ) {
+    val semantic = LocalAcnhSemanticColors.current
     val containerColor = when (tone) {
         AcnhTagTone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHigh
-        AcnhTagTone.Positive -> MaterialTheme.colorScheme.primaryContainer
-        AcnhTagTone.Caution -> MaterialTheme.colorScheme.errorContainer
+        AcnhTagTone.Positive -> semantic.positiveContainer
+        AcnhTagTone.Caution -> semantic.cautionContainer
         AcnhTagTone.Accent -> MaterialTheme.colorScheme.secondaryContainer
     }
     val contentColor = when (tone) {
         AcnhTagTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
-        AcnhTagTone.Positive -> MaterialTheme.colorScheme.onPrimaryContainer
-        AcnhTagTone.Caution -> MaterialTheme.colorScheme.onErrorContainer
+        AcnhTagTone.Positive -> semantic.onPositiveContainer
+        AcnhTagTone.Caution -> semantic.onCautionContainer
         AcnhTagTone.Accent -> MaterialTheme.colorScheme.onSecondaryContainer
     }
     Surface(
@@ -562,122 +563,6 @@ fun AcnhStatusTag(
 }
 
 /**
- * Convenience hero header built on [AcnhHeroSurface] for pages with standard eyebrow, title,
- * subtitle, progress indicator, and trailing asset.
- */
-@Composable
-fun AcnhHeroHeader(
-    eyebrow: String,
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    badgeText: String? = null,
-    progressText: String? = null,
-    assetPath: String? = null,
-    action: (@Composable RowScope.() -> Unit)? = null,
-) {
-    AcnhHeroSurface(modifier = modifier) { palette ->
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = palette.pill,
-                    ) {
-                        Text(
-                            text = eyebrow,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.content,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (badgeText != null) {
-                        Surface(
-                            shape = MaterialTheme.shapes.extraSmall,
-                            color = palette.pill,
-                        ) {
-                            Text(
-                                text = badgeText,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.content,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.content,
-                )
-
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = palette.content.copy(alpha = 0.88f),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-
-                if (progressText != null || action != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (progressText != null) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = palette.pill,
-                                modifier = Modifier.weight(1f, fill = false),
-                            ) {
-                                Text(
-                                    text = progressText,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = palette.content,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                        if (action != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                content = action,
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (assetPath != null) {
-                AcnhAssetImage(
-                    assetPath = assetPath,
-                    contentDescription = null,
-                    modifier = Modifier.size(84.dp),
-                )
-            }
-        }
-    }
-}
-
-/**
  * Loads a bundled WebP asset under `core/data/src/main/assets/` using Coil 3 without requiring
  * network permissions.
  */
@@ -688,12 +573,12 @@ fun AcnhAssetImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
 ) {
-    val context = LocalContext.current
-    val request = remember(assetPath, context) {
+    val appContext = LocalContext.current.applicationContext
+    val request = remember(assetPath, appContext) {
         val normalized = assetPath.removePrefix("assets/").let {
             if (it.startsWith("images/")) it else "images/$it"
         }
-        ImageRequest.Builder(context)
+        ImageRequest.Builder(appContext)
             .data("file:///android_asset/$normalized")
             .crossfade(false)
             .build()
@@ -766,7 +651,7 @@ fun AcnhSwitch(
         top.yukonga.miuix.kmp.basic.Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            modifier = modifier,
+            modifier = modifier.minimumInteractiveComponentSize(),
             enabled = enabled,
         )
     } else {
@@ -889,20 +774,23 @@ fun AcnhCompactSlider(
     waveActive: Boolean = false,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        val rangeValid = state.trackRange.start < state.trackRange.endInclusive
+        val safeRange = if (rangeValid) state.trackRange else 0f..1f
+        val safeValue = if (rangeValid) state.value.coerceIn(safeRange.start, safeRange.endInclusive) else 0f
         Box(
             modifier = modifier.heightIn(min = 44.dp),
             contentAlignment = Alignment.Center,
         ) {
             top.yukonga.miuix.kmp.basic.Slider(
-                value = state.value,
+                value = safeValue,
                 onValueChange = { next ->
                     state.value = next
                     onValueChange(next)
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = enabled,
-                valueRange = state.trackRange,
-                steps = state.steps,
+                enabled = enabled && rangeValid,
+                valueRange = safeRange,
+                steps = if (rangeValid) state.steps else 0,
                 onValueChangeFinished = onValueChangeFinished,
                 height = 24.dp,
             )

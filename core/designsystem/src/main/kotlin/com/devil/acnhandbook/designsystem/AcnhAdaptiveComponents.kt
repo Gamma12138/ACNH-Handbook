@@ -3,8 +3,10 @@ package com.devil.acnhandbook.designsystem
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -21,9 +23,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,6 +53,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -65,8 +70,9 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.onLongClick as semanticsOnLongClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -144,24 +150,15 @@ fun AcnhCard(
         }
         val styledModifier = modifier
             .then(if (border != null) Modifier.border(border, resolvedShape) else Modifier)
-            .then(
-                if (longPressCallback != null) {
-                    Modifier.semantics {
-                        semanticsOnLongClick {
-                            longPressCallback()
-                            true
-                        }
-                    }
-                } else {
-                    Modifier
-                },
-            )
         val colors = MiuixCardDefaults.defaultColors(
             color = resolvedColor,
             contentColor = resolvedContentColor,
         )
         val themedContent: @Composable ColumnScope.() -> Unit = {
-            CompositionLocalProvider(LocalContentColor provides resolvedContentColor) {
+            CompositionLocalProvider(
+                LocalContentColor provides resolvedContentColor,
+                LocalAcnhElevatedContainer provides true,
+            ) {
                 content()
             }
         }
@@ -215,8 +212,11 @@ fun AcnhCard(
         ) {
             Column(
                 modifier = Modifier.padding(contentPadding),
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalAcnhElevatedContainer provides true) {
+                    content()
+                }
+            }
         }
     }
 }
@@ -298,6 +298,8 @@ fun AcnhOutlinedButton(
             colors = MiuixButtonDefaults.buttonColors(
                 color = MiuixTheme.colorScheme.secondary,
                 contentColor = MiuixTheme.colorScheme.onSurface,
+                disabledColor = MiuixTheme.colorScheme.secondary.copy(alpha = 0.55f),
+                disabledContentColor = MiuixTheme.colorScheme.disabledOnSurface,
             ),
             insideMargin = contentPadding,
         ) {
@@ -332,25 +334,88 @@ fun AcnhSegmentedTabs(
     leadingIcons: List<ImageVector?>? = null,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
-        MiuixTabRowWithContour(
-            tabs = options,
-            selectedTabIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0)),
-            onTabSelected = onSelect,
-            modifier = modifier,
-            minWidth = if (compact) 44.dp else 48.dp,
-            maxWidth = 220.dp,
-            height = if (compact) 38.dp else 44.dp,
-            cornerRadius = if (compact) 8.dp else 10.dp,
-            colors = TabRowDefaults.tabRowColors(
-                backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
-                selectedBackgroundColor = if (MiuixTheme.colorScheme.surface.luminance() < 0.5f) {
-                    MiuixTheme.colorScheme.surfaceContainerHighest
-                } else {
-                    MiuixTheme.colorScheme.surfaceContainer
-                },
-                selectedContentColor = MiuixTheme.colorScheme.primary,
-            ),
-        )
+        if (options.isEmpty()) return
+        val clampedIndex = selectedIndex.coerceIn(options.indices)
+        val isDark = LocalAcnhDarkTheme.current
+        val trackShape = miuixShape(if (compact) 10.dp else 12.dp)
+        val pillShape = miuixShape(if (compact) 8.dp else 10.dp)
+        val selectedBg = if (isDark) {
+            MiuixTheme.colorScheme.surfaceContainerHighest
+        } else {
+            MiuixTheme.colorScheme.surfaceContainer
+        }
+        val dense = compact || options.size >= 5
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = trackShape,
+            color = MiuixTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(3.dp)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                options.forEachIndexed { index, label ->
+                    val isSelected = clampedIndex == index
+                    val iconVector = leadingIcons?.getOrNull(index)
+                    val contentColor = if (isSelected) {
+                        MiuixTheme.colorScheme.primary
+                    } else {
+                        MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = if (compact) 38.dp else 44.dp)
+                            .clip(pillShape)
+                            .semantics {
+                                role = Role.Tab
+                                semanticsSelected = isSelected
+                            }
+                            .clickable(role = Role.Tab) {
+                                if (!isSelected) onSelect(index)
+                            },
+                        shape = pillShape,
+                        color = if (isSelected) selectedBg else Color.Transparent,
+                        contentColor = contentColor,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = if (dense) 4.dp else 8.dp,
+                                vertical = if (compact) 6.dp else 8.dp,
+                            ),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (iconVector != null && !compact) {
+                                Icon(
+                                    imageVector = iconVector,
+                                    contentDescription = null,
+                                    tint = contentColor,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(5.dp))
+                            }
+                            Text(
+                                text = label,
+                                style = if (dense) {
+                                    MaterialTheme.typography.labelMedium
+                                } else {
+                                    MaterialTheme.typography.labelLarge
+                                },
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = contentColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     } else {
         val dense = compact || options.size >= 5
         val buttonHeight = if (compact) 38.dp else 42.dp
@@ -424,25 +489,83 @@ fun AcnhSecondaryTabs(
 ) {
     if (options.isEmpty()) return
     val isMiuix = LocalAppDesignStyle.current == AppDesignStyle.Miuix
-    SecondaryTabRow(
-        selectedTabIndex = selectedIndex.coerceIn(options.indices),
-        containerColor = Color.Transparent,
-        modifier = if (isMiuix) modifier.padding(horizontal = horizontalPadding) else modifier,
-    ) {
-        options.forEachIndexed { index, label ->
-            Tab(
-                selected = selectedIndex == index,
-                onClick = { onSelect(index) },
-                selectedContentColor = MaterialTheme.colorScheme.primary,
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                text = {
-                    Text(
-                        text = label,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-            )
+    val clampedIndex = selectedIndex.coerceIn(options.indices)
+    if (isMiuix) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = horizontalPadding, vertical = 4.dp)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                options.forEachIndexed { index, label ->
+                    val isSelected = clampedIndex == index
+                    val pillShape = miuixShape(10.dp)
+                    val bgColor = if (isSelected) {
+                        MiuixTheme.colorScheme.primaryContainer
+                    } else {
+                        Color.Transparent
+                    }
+                    val fgColor = if (isSelected) {
+                        MiuixTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    }
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 38.dp)
+                            .clip(pillShape)
+                            .semantics {
+                                role = Role.Tab
+                                semanticsSelected = isSelected
+                            }
+                            .clickable(role = Role.Tab) { onSelect(index) },
+                        shape = pillShape,
+                        color = bgColor,
+                        contentColor = fgColor,
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = fgColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+            AcnhHorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+        }
+    } else {
+        SecondaryTabRow(
+            selectedTabIndex = clampedIndex,
+            containerColor = Color.Transparent,
+            modifier = modifier,
+        ) {
+            options.forEachIndexed { index, label ->
+                Tab(
+                    selected = clampedIndex == index,
+                    onClick = { onSelect(index) },
+                    selectedContentColor = MaterialTheme.colorScheme.primary,
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = {
+                        Text(
+                            text = label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                )
+            }
         }
     }
 }
@@ -469,12 +592,17 @@ fun AcnhModalBottomSheet(
             onDismissRequest = { visible = false },
             onDismissFinished = onDismissRequest,
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding(),
-                content = content,
-            )
+            CompositionLocalProvider(
+                LocalAcnhElevatedContainer provides true,
+                LocalAcnhSheetDismiss provides { visible = false },
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                    content = content,
+                )
+            }
         }
     } else {
         val sheetState = rememberAcnhModalSheetState()
@@ -485,18 +613,23 @@ fun AcnhModalBottomSheet(
             shape = MaterialTheme.shapes.extraLarge,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-            if (title != null) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 12.dp),
-                )
+            CompositionLocalProvider(
+                LocalAcnhElevatedContainer provides true,
+                LocalAcnhSheetDismiss provides onDismissRequest,
+            ) {
+                if (title != null) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 12.dp),
+                    )
+                }
+                content()
             }
-            content()
         }
     }
 }
@@ -535,7 +668,13 @@ fun AcnhAlertDialog(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (body != null) {
-                    body()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        content = body,
+                    )
                     Spacer(Modifier.height(16.dp))
                 }
                 Row(
@@ -579,7 +718,10 @@ fun AcnhAlertDialog(
             title = { Text(title) },
             text = if (summary != null || body != null) {
                 {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         if (summary != null) {
                             Text(summary)
                         }
@@ -627,7 +769,7 @@ fun AcnhCheckbox(
         MiuixCheckbox(
             state = ToggleableState(checked),
             onClick = onCheckedChange?.let { callback -> { callback(!checked) } },
-            modifier = modifier,
+            modifier = if (onCheckedChange != null) modifier.minimumInteractiveComponentSize() else modifier,
             enabled = enabled,
         )
     } else {

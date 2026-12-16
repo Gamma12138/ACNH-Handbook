@@ -8,7 +8,15 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+
+val LocalAcnhDarkTheme = staticCompositionLocalOf { false }
+val LocalAcnhSemanticColors = staticCompositionLocalOf { LightAcnhSemanticColors }
+val LocalAcnhElevatedContainer = compositionLocalOf { false }
+val LocalAcnhSheetDismiss = compositionLocalOf<(() -> Unit)?> { null }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -23,11 +31,17 @@ fun AcnhTheme(
     } else {
         if (darkTheme) DarkColors else LightColors
     }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = AcnhTypography,
-        shapes = AcnhShapes,
-        content = content,
-    )
+    val semanticColors = if (darkTheme) DarkAcnhSemanticColors else LightAcnhSemanticColors
+    CompositionLocalProvider(
+        LocalAcnhDarkTheme provides darkTheme,
+        LocalAcnhSemanticColors provides semanticColors,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            typography = AcnhTypography,
+            shapes = AcnhShapes,
+            content = content,
+        )
+    }
 }

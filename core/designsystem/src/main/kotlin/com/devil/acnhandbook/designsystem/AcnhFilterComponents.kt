@@ -1,8 +1,8 @@
 package com.devil.acnhandbook.designsystem
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -75,13 +75,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected as semanticsSelected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -121,6 +118,11 @@ fun AcnhSearchField(
     }
 
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        val searchBg = if (LocalAcnhElevatedContainer.current) {
+            MiuixTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MiuixTheme.colorScheme.surfaceContainer
+        }
         MiuixTextField(
             value = query,
             onValueChange = onQueryChange,
@@ -130,7 +132,7 @@ fun AcnhSearchField(
                 .testTag(AcnhTestTags.SEARCH_FIELD),
             insideMargin = DpSize(12.dp, 11.dp),
             labelColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            backgroundColor = MiuixTheme.colorScheme.surfaceContainer,
+            backgroundColor = searchBg,
             cornerRadius = 16.dp,
             label = placeholder,
             useLabelAsPlaceholder = true,
@@ -226,10 +228,15 @@ fun AcnhFilterChip(
     role: Role = Role.Checkbox,
 ) {
     if (LocalAppDesignStyle.current == AppDesignStyle.Miuix) {
+        val defaultUnselected = if (LocalAcnhElevatedContainer.current) {
+            MiuixTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MiuixTheme.colorScheme.surfaceContainer
+        }
         val containerColor = if (selected) {
             MiuixTheme.colorScheme.primaryContainer
         } else {
-            unselectedContainerColor ?: MiuixTheme.colorScheme.surfaceContainer
+            unselectedContainerColor ?: defaultUnselected
         }
         val contentColor = if (selected) {
             MiuixTheme.colorScheme.onPrimaryContainer
@@ -321,7 +328,6 @@ fun <T> AcnhDropdownFilterChip(
             },
         )
         if (isMiuix) {
-            BackHandler(enabled = expanded) { expanded = false }
             WindowListPopup(
                 show = expanded,
                 popupModifier = Modifier.padding(horizontal = 12.dp),
@@ -330,16 +336,19 @@ fun <T> AcnhDropdownFilterChip(
             ) {
                 ListPopupColumn {
                     options.forEachIndexed { index, (value, text) ->
-                        DropdownImpl(
-                            text = text,
-                            optionSize = options.size,
-                            isSelected = current == value,
-                            index = index,
-                            onSelectedIndexChange = { selectedIdx ->
-                                expanded = false
-                                onSelect(options[selectedIdx].first)
-                            },
-                        )
+                        val isSelectedOption = current == value
+                        Box(modifier = Modifier.semantics { semanticsSelected = isSelectedOption }) {
+                            DropdownImpl(
+                                text = text,
+                                optionSize = options.size,
+                                isSelected = isSelectedOption,
+                                index = index,
+                                onSelectedIndexChange = { selectedIdx ->
+                                    expanded = false
+                                    onSelect(options[selectedIdx].first)
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -352,7 +361,7 @@ fun <T> AcnhDropdownFilterChip(
                     val isSelectedOption = current == value
                     DropdownMenuItem(
                         text = { Text(text) },
-                        modifier = Modifier.semantics { this.selected = isSelectedOption },
+                        modifier = Modifier.semantics { semanticsSelected = isSelectedOption },
                         trailingIcon = if (isSelectedOption) {
                             {
                                 Icon(
@@ -739,7 +748,7 @@ fun AcnhBatchSelectionBar(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
@@ -759,8 +768,9 @@ fun AcnhBatchSelectionBar(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
-                            Spacer(Modifier.weight(1f))
                             if (selectedCount > 0 && !allVisibleSelected) {
                                 AcnhTextButton(
                                     onClick = onClearSelection,

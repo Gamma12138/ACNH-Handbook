@@ -59,9 +59,11 @@ class IslandersE2eTest {
         composeRule.waitUntilAtLeastOneExists(hasText("本周基础设置"), timeoutMillis = 5_000)
 
         composeRule.onNodeWithTag(AcnhTestTags.TURNIP_SUNDAY_INPUT)
-            .performScrollTo().performClick().performTextReplacement("96").performImeAction()
+            .performScrollTo().performClick().performTextReplacement("96")
+        composeRule.onNodeWithTag(AcnhTestTags.TURNIP_SUNDAY_INPUT).performImeAction()
         composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(0))
-            .assertIsFocused().performTextReplacement("77").performImeAction()
+            .assertIsFocused().performTextReplacement("77")
+        composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(0)).performImeAction()
         composeRule.onNodeWithTag(AcnhTestTags.turnipSlotInput(1)).assertIsFocused()
         composeRule.hideKeyboard()
         composeRule.onNodeWithTag(AcnhTestTags.TURNIP_SUNDAY_INPUT).assertTextContains("96")

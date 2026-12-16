@@ -35,6 +35,31 @@ class CookingE2eTest {
         .around(composeRule)
 
     @Test
+    fun ingredientLookupReturnsToOriginalPortionsAndPantry() {
+        composeRule.navigateToTab(AcnhDestination.Cooking)
+        composeRule.waitUntilAtLeastOneExists(hasText("冰箱反查"), timeoutMillis = 10_000)
+        composeRule.clickClickableText("冰箱反查")
+        composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("苹果"))
+        composeRule.clickClickableText("苹果")
+        composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("苹果果酱"))
+        composeRule.clickClickableText("苹果果酱")
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(AcnhTestTags.RECIPE_PORTION_INC), timeoutMillis = 5_000)
+        repeat(2) { composeRule.onNodeWithTag(AcnhTestTags.RECIPE_PORTION_INC).performClick() }
+        composeRule.waitUntilAtLeastOneExists(hasText("3 份"), timeoutMillis = 5_000)
+        val ingredient = hasText("苹果") and hasText("× 9") and hasClickAction()
+        composeRule.waitUntilAtLeastOneExists(ingredient, timeoutMillis = 5_000)
+        composeRule.onNode(ingredient).performScrollTo().performClick()
+        composeRule.waitUntilAtLeastOneExists(hasTestTag(AcnhTestTags.COOKING_GRID), timeoutMillis = 5_000)
+        composeRule.pressSystemBack()
+        composeRule.waitUntilAtLeastOneExists(hasText("3 份"), timeoutMillis = 5_000)
+        composeRule.pressSystemBack()
+        composeRule.waitUntilAtLeastOneExists(hasText("苹果果酱"), timeoutMillis = 5_000)
+        composeRule.pressSystemBack()
+        composeRule.navigateToTab(AcnhDestination.Cooking)
+        composeRule.onNode(verticalScrollListMatcher).performScrollToNode(hasText("清空 (1)"))
+    }
+
+    @Test
     fun recipesSearchDetailPortionsAtlasCrossLinkPantryMatchAndBatch() {
         composeRule.navigateToTab(AcnhDestination.Cooking)
         composeRule.waitUntilAtLeastOneExists(hasText("料理食谱"), timeoutMillis = 10_000)

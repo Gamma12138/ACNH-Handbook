@@ -88,4 +88,26 @@ class TurnipCalculatorTest {
         assertTrue(unknownBuy.isConsistent)
         assertEquals(TurnipPattern.Fluctuating, unknownBuy.patternForecasts.first().pattern)
     }
+
+    @Test
+    fun `exact upper bounds match 600 for buy 100 and 660 for buy 110`() {
+        val at100 = TurnipCalculator.forecast(TurnipWeekSave(sundayBuyPrice = 100))
+        val at110 = TurnipCalculator.forecast(TurnipWeekSave(sundayBuyPrice = 110))
+        val unknown = TurnipCalculator.forecast(TurnipWeekSave(sundayBuyPrice = null))
+        assertEquals(600, at100.potentialMaxPrice)
+        assertEquals(660, at110.potentialMaxPrice)
+        assertEquals(660, unknown.potentialMaxPrice)
+    }
+
+    @Test
+    fun `rejects flat non-dropping prices in decreasing pattern`() {
+        // In a decreasing week each slot drops 3%-5% of buy price, so 88 -> 88 -> 88 cannot be Decreasing.
+        val result = TurnipCalculator.forecast(
+            TurnipWeekSave(
+                sundayBuyPrice = 100,
+                prices = listOf(88, 88, 88, 88, 88, null, null, null, null, null, null, null),
+            ),
+        )
+        assertTrue(result.patternForecasts.none { it.pattern == TurnipPattern.Decreasing && it.probability > 0.0 })
+    }
 }

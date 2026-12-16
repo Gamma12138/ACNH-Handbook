@@ -112,6 +112,9 @@ object IslandersFilters {
                     return@filter false
                 }
             }
+            if (filters.photoFilter != ProgressFilter.All && !NpcPhotoSources.hasPhoto(row.id)) {
+                return@filter false
+            }
             matchesProgress(row.id, met, filters.metFilter) &&
                 matchesProgress(row.id, photos, filters.photoFilter)
         }

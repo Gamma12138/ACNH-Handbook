@@ -8,7 +8,6 @@ import com.devil.acnhandbook.model.ContentFiles
 import com.devil.acnhandbook.model.ContentManifest
 import com.devil.acnhandbook.model.localized
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,7 +23,7 @@ import kotlinx.coroutines.withContext
 
 interface ContentDataSource {
     val activeLocaleKey: StateFlow<String>
-        get() = MutableStateFlow(AppLanguage.ZhHans.overlayKey!!).asStateFlow()
+        get() = DEFAULT_LOCALE_FLOW
 
     fun setLocale(localeKey: String) = Unit
 
@@ -34,7 +33,14 @@ interface ContentDataSource {
 
     suspend fun loadCatalog(localeKey: String): ContentCatalog = loadCatalog()
 
+    suspend fun loadBaseCatalog(): ContentCatalog = loadCatalog()
+
     suspend fun loadManifest(): ContentManifest
+
+    companion object {
+        private val DEFAULT_LOCALE_FLOW: StateFlow<String> =
+            MutableStateFlow(AppLanguage.ZhHans.overlayKey!!).asStateFlow()
+    }
 }
 
 /**
@@ -60,7 +66,8 @@ class ContentRepository(
     @Volatile
     private var cachedManifest: ContentManifest? = null
 
-    private val localizedCatalogCache = ConcurrentHashMap<String, ContentCatalog>()
+    @Volatile
+    private var cachedLocalized: Pair<String, ContentCatalog>? = null
 
     override fun setLocale(localeKey: String) {
         val normalized = if (localeKey in ContentFiles.SUPPORTED_LOCALES) localeKey else "en"
@@ -76,17 +83,17 @@ class ContentRepository(
 
     override suspend fun loadCatalog(localeKey: String): ContentCatalog {
         val normalized = if (localeKey in ContentFiles.SUPPORTED_LOCALES) localeKey else "en"
-        localizedCatalogCache[normalized]?.let { return it }
+        cachedLocalized?.takeIf { it.first == normalized }?.let { return it.second }
         val base = loadBaseCatalog()
         return overlayMutex.withLock {
-            localizedCatalogCache[normalized]?.let { return@withLock it }
+            cachedLocalized?.takeIf { it.first == normalized }?.let { return@withLock it.second }
             val overlayPath = "${ContentFiles.DIRECTORY}/${ContentFiles.overlayPath(normalized)}"
             val rawOverlay = withContext(ioDispatcher) { readAsset(overlayPath) }
             val projected = withContext(decodeDispatcher) {
                 val overlay = ContentCodec.decodeOverlay(rawOverlay)
                 base.localized(overlay)
             }
-            localizedCatalogCache[normalized] = projected
+            cachedLocalized = normalized to projected
             projected
         }
     }
@@ -104,7 +111,7 @@ class ContentRepository(
         }
     }
 
-    private suspend fun loadBaseCatalog(): ContentCatalog {
+    override suspend fun loadBaseCatalog(): ContentCatalog {
         baseCatalog?.let { return it }
         return baseMutex.withLock {
             baseCatalog?.let { return@withLock it }

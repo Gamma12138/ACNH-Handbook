@@ -28,12 +28,16 @@ import com.devil.acnhandbook.model.AppDesignStyle
 import com.devil.acnhandbook.model.AppLanguage
 import com.devil.acnhandbook.model.IslandOrdinance
 import com.devil.acnhandbook.model.ThemeColorMode
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /**
  * Progress storage on top of DataStore. Every write is atomic and every read falls back to an empty
@@ -42,24 +46,27 @@ import kotlinx.coroutines.flow.map
 class ProgressRepository(
     private val dataStore: DataStore<Preferences>,
     private val knownIds: suspend () -> KnownIds,
+    private val decodeDispatcher: CoroutineDispatcher? = null,
 ) {
     private val preferences = dataStore.data
-        .catch { emit(emptyPreferences()) }
+        .catch { cause ->
+            if (cause is IOException) emit(emptyPreferences()) else throw cause
+        }
 
     val museum: Flow<MuseumSave> = decoded(ProgressKeys.museum, MuseumSave.empty()) { text ->
-        MuseumSaveCodec.parse(text, knownIds())
+        MuseumSaveCodec.parse(text, knownIds(), lenientIds = true)
     }
 
     val songs: Flow<MusicSave> = decoded(ProgressKeys.songs, MusicSave.empty()) { text ->
-        MusicSaveCodec.parse(text, knownIds())
+        MusicSaveCodec.parse(text, knownIds(), lenientIds = true)
     }
 
     val islanders: Flow<IslandersSave> = decoded(ProgressKeys.islanders, IslandersSave.empty()) { text ->
-        IslandersSaveCodec.parse(text, knownIds())
+        IslandersSaveCodec.parse(text, knownIds(), lenientIds = true)
     }
 
     val cooking: Flow<CookingSave> = decoded(ProgressKeys.cooking, CookingSave.empty()) { text ->
-        CookingSaveCodec.parse(text, knownIds())
+        CookingSaveCodec.parse(text, knownIds(), lenientIds = true)
     }
 
     val flowerProgress: Flow<FlowerProgressSave> = decoded(ProgressKeys.flowers, FlowerProgressSave.empty()) { text ->
@@ -123,7 +130,7 @@ class ProgressRepository(
             val raw = prefs[ProgressKeys.museum]
             val current = raw?.let {
                 try {
-                    MuseumSaveCodec.parse(it, known)
+                    MuseumSaveCodec.parse(it, known, lenientIds = true)
                 } catch (_: Throwable) {
                     MuseumSave.empty()
                 }
@@ -147,7 +154,7 @@ class ProgressRepository(
             val raw = prefs[ProgressKeys.songs]
             val current = raw?.let {
                 try {
-                    MusicSaveCodec.parse(it, known)
+                    MusicSaveCodec.parse(it, known, lenientIds = true)
                 } catch (_: Throwable) {
                     MusicSave.empty()
                 }
@@ -170,7 +177,7 @@ class ProgressRepository(
             val raw = prefs[ProgressKeys.islanders]
             val current = raw?.let {
                 try {
-                    IslandersSaveCodec.parse(it, known)
+                    IslandersSaveCodec.parse(it, known, lenientIds = true)
                 } catch (_: Throwable) {
                     IslandersSave.empty()
                 }
@@ -193,7 +200,7 @@ class ProgressRepository(
             val raw = prefs[ProgressKeys.cooking]
             val current = raw?.let {
                 try {
-                    CookingSaveCodec.parse(it, known)
+                    CookingSaveCodec.parse(it, known, lenientIds = true)
                 } catch (_: Throwable) {
                     CookingSave.empty()
                 }
@@ -327,7 +334,7 @@ class ProgressRepository(
         dataStore.edit { it[ProgressKeys.birthday] = BirthdaySaveCodec.encode(parsed) }
     }
 
-    suspend fun exportFullBundle(): String {
+    suspend fun exportFullBundle(): String = runOnDecode {
         val snapshot = preferences.first()
         val known = knownIds()
         val bundle = FullBackupBundle(
@@ -336,16 +343,16 @@ class ProgressRepository(
             friendshipMeter = (snapshot[ProgressKeys.friendshipMeter] ?: DEFAULT_FRIENDSHIP_METER_SCORE).coerceIn(0, 255),
             islandOrdinance = IslandOrdinance.fromWire(snapshot[ProgressKeys.islandOrdinance]),
             museum = decodeOrDefault(snapshot[ProgressKeys.museum], MuseumSave.empty()) {
-                MuseumSaveCodec.parse(it, known)
+                MuseumSaveCodec.parse(it, known, lenientIds = true)
             },
             songs = decodeOrDefault(snapshot[ProgressKeys.songs], MusicSave.empty()) {
-                MusicSaveCodec.parse(it, known)
+                MusicSaveCodec.parse(it, known, lenientIds = true)
             },
             islanders = decodeOrDefault(snapshot[ProgressKeys.islanders], IslandersSave.empty()) {
-                IslandersSaveCodec.parse(it, known)
+                IslandersSaveCodec.parse(it, known, lenientIds = true)
             },
             cooking = decodeOrDefault(snapshot[ProgressKeys.cooking], CookingSave.empty()) {
-                CookingSaveCodec.parse(it, known)
+                CookingSaveCodec.parse(it, known, lenientIds = true)
             },
             flowers = decodeOrDefault(snapshot[ProgressKeys.flowers], FlowerProgressSave.empty()) {
                 FlowerProgressSaveCodec.parse(it)
@@ -357,38 +364,42 @@ class ProgressRepository(
                 BirthdaySaveCodec.parse(it)
             },
         )
-        return FullBackupCodec.encode(bundle)
+        FullBackupCodec.encode(bundle)
     }
 
     suspend fun importFullBundle(text: String) {
-        val bundle = FullBackupCodec.parse(text, knownIds())
-        val encodedMuseum = MuseumSaveCodec.encode(bundle.museum)
-        val encodedSongs = MusicSaveCodec.encode(bundle.songs)
-        val encodedIslanders = IslandersSaveCodec.encode(bundle.islanders)
-        val encodedCooking = CookingSaveCodec.encode(bundle.cooking)
-        val encodedFlowers = bundle.flowers?.let { FlowerProgressSaveCodec.encode(it) }
-        val encodedTurnips = bundle.turnips?.let { TurnipWeekSaveCodec.encode(it) }
-        val encodedBirthday = bundle.birthday?.let { BirthdaySaveCodec.encode(it) }
+        val (bundle, encoded) = runOnDecode {
+            val parsed = FullBackupCodec.parse(text, knownIds())
+            parsed to EncodedFullBundle(
+                museum = MuseumSaveCodec.encode(parsed.museum),
+                songs = MusicSaveCodec.encode(parsed.songs),
+                islanders = IslandersSaveCodec.encode(parsed.islanders),
+                cooking = CookingSaveCodec.encode(parsed.cooking),
+                flowers = parsed.flowers?.let { FlowerProgressSaveCodec.encode(it) },
+                turnips = parsed.turnips?.let { TurnipWeekSaveCodec.encode(it) },
+                birthday = parsed.birthday?.let { BirthdaySaveCodec.encode(it) },
+            )
+        }
         dataStore.edit { prefs ->
             bundle.islandRating?.let { prefs[ProgressKeys.islandRating] = IslandRatingInputCodec.encode(it) }
             bundle.friendshipMeter?.let { prefs[ProgressKeys.friendshipMeter] = it }
             bundle.islandOrdinance?.let { prefs[ProgressKeys.islandOrdinance] = it.wire }
-            prefs[ProgressKeys.museum] = encodedMuseum
-            prefs[ProgressKeys.songs] = encodedSongs
-            prefs[ProgressKeys.islanders] = encodedIslanders
-            prefs[ProgressKeys.cooking] = encodedCooking
-            if (encodedFlowers != null) {
-                prefs[ProgressKeys.flowers] = encodedFlowers
+            prefs[ProgressKeys.museum] = encoded.museum
+            prefs[ProgressKeys.songs] = encoded.songs
+            prefs[ProgressKeys.islanders] = encoded.islanders
+            prefs[ProgressKeys.cooking] = encoded.cooking
+            if (encoded.flowers != null) {
+                prefs[ProgressKeys.flowers] = encoded.flowers
             } else {
                 prefs.remove(ProgressKeys.flowers)
             }
-            if (encodedTurnips != null) {
-                prefs[ProgressKeys.turnips] = encodedTurnips
+            if (encoded.turnips != null) {
+                prefs[ProgressKeys.turnips] = encoded.turnips
             } else {
                 prefs.remove(ProgressKeys.turnips)
             }
-            if (encodedBirthday != null) {
-                prefs[ProgressKeys.birthday] = encodedBirthday
+            if (encoded.birthday != null) {
+                prefs[ProgressKeys.birthday] = encoded.birthday
             } else {
                 prefs.remove(ProgressKeys.birthday)
             }
@@ -417,14 +428,31 @@ class ProgressRepository(
         transform: suspend (String) -> T,
     ): T {
         if (raw == null) return fallback
-        return try {
-            transform(raw)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Throwable) {
-            fallback
+        return runOnDecode {
+            try {
+                transform(raw)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                fallback
+            }
         }
     }
+
+    private suspend inline fun <T> runOnDecode(crossinline block: suspend () -> T): T {
+        val dispatcher = decodeDispatcher
+        return if (dispatcher != null) withContext(dispatcher) { block() } else block()
+    }
+
+    private data class EncodedFullBundle(
+        val museum: String,
+        val songs: String,
+        val islanders: String,
+        val cooking: String,
+        val flowers: String?,
+        val turnips: String?,
+        val birthday: String?,
+    )
 
     companion object {
         const val DEFAULT_FRIENDSHIP_METER_SCORE = 150

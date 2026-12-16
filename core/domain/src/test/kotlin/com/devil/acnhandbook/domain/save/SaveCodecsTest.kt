@@ -341,4 +341,37 @@ class FullBackupCodecTest {
             FullBackupCodec.parse(invalid, KNOWN)
         }
     }
+
+    @Test
+    fun `accepts explicit null optional fields in full backup and islanders`() {
+        val withNulls = """
+            {"version":1,"app":"Island Field Notes",
+             "museum":{"version":3,"hemisphere":"north","donated":{"critters":[],"artworks":[],"fossils":[]}},
+             "songs":{"version":1,"owned":[]},
+             "islanders":{"version":1,"met":{"villagers":[],"npcs":[],"archive":[]},"photos":{"villagers":[],"npcs":[],"archive":[]},"residents":null},
+             "cooking":null,"flowers":null,"turnips":null,"birthday":null,
+             "islandRating":null,"friendshipMeter":null,"islandOrdinance":null}
+        """.trimIndent()
+        val parsed = FullBackupCodec.parse(withNulls, KNOWN)
+        assertEquals(emptyList(), parsed.islanders.residents)
+        assertEquals(null, parsed.islandRating)
+        assertEquals(null, parsed.friendshipMeter)
+        assertEquals(null, parsed.islandOrdinance)
+    }
+
+    @Test
+    fun `encodes partial islanders maps with all three groups and lenient parse drops stale ids`() {
+        val partial = IslandersSave(
+            met = mapOf(IslandersGroup.Villagers to listOf("villager-cat15")),
+            photos = emptyMap(),
+        )
+        val encoded = IslandersSaveCodec.encode(partial)
+        val reparsed = IslandersSaveCodec.parse(encoded, KNOWN)
+        assertEquals(listOf("villager-cat15"), reparsed.metIds(IslandersGroup.Villagers))
+        assertEquals(emptyList(), reparsed.metIds(IslandersGroup.Npcs))
+        assertEquals(emptyList(), reparsed.metIds(IslandersGroup.Archive))
+
+        val lenient = MusicSaveCodec.parse("""{"version":1,"owned":["song-2405","obsolete-id"]}""", KNOWN, lenientIds = true)
+        assertEquals(listOf("song-2405"), lenient.owned)
+    }
 }

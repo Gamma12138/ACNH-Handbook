@@ -2,15 +2,20 @@ package com.devil.acnhandbook.data.store
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 
 const val PROGRESS_STORE_NAME = "acnh_progress"
 
-val Context.progressDataStore: DataStore<Preferences> by preferencesDataStore(name = PROGRESS_STORE_NAME)
+val Context.progressDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = PROGRESS_STORE_NAME,
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /**
  * The four synced progress keys plus UI helper preferences. Progress values are JSON strings in

@@ -28,11 +28,13 @@ dependencies {
 tasks.register<JavaExec>("verifyContent") {
     group = "verification"
     description = "Verifies manifest counts, IDs, images and cross references of the bundled content"
+    val assetsDir = rootProject.layout.projectDirectory.dir("core/data/src/main/assets")
+    inputs.dir(assetsDir)
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("com.devil.acnhandbook.contentsync.MainKt")
     args = listOf(
         "--verify",
         "--assets",
-        rootProject.layout.projectDirectory.dir("core/data/src/main/assets").asFile.absolutePath,
+        assetsDir.asFile.absolutePath,
     )
 }

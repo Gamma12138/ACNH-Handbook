@@ -33,8 +33,17 @@ sealed interface TurnipAdvice {
     data object Inconsistent : TurnipAdvice
     data object NoData : TurnipAdvice
     data object Decreasing : TurnipAdvice
-    data class LargeSpikePeak(val peakSlotIndex: Int, val potentialMax: Int) : TurnipAdvice
-    data class GuaranteedAndPeak(val guaranteedMin: Int, val peakSlotIndex: Int, val potentialMax: Int) : TurnipAdvice
+    data class LargeSpikePeak(
+        val peakSlotIndex: Int,
+        val potentialMax: Int,
+        val peakSlotEndIndex: Int = peakSlotIndex,
+    ) : TurnipAdvice
+    data class GuaranteedAndPeak(
+        val guaranteedMin: Int,
+        val peakSlotIndex: Int,
+        val potentialMax: Int,
+        val peakSlotEndIndex: Int = peakSlotIndex,
+    ) : TurnipAdvice
     data class Summary(val potentialMax: Int, val guaranteedMin: Int) : TurnipAdvice
 }
 
@@ -59,11 +68,20 @@ object TurnipCalculator {
     private const val MIN_BUY_PRICE = 90
     private const val MAX_BUY_PRICE = 110
 
+    private data class DecreasingSpan(
+        val range: IntRange,
+        val minDrop: Double,
+        val maxDrop: Double,
+    )
+
     private data class CandidateHypothesis(
         val pattern: TurnipPattern,
+        val buy: Int,
         val weight: Double,
         val mins: IntArray,
         val maxs: IntArray,
+        val decreasingSpans: List<DecreasingSpan>,
+        val smallSpikePeakStart: Int? = null,
     )
 
     fun forecast(save: TurnipWeekSave): TurnipForecastResult {
@@ -210,14 +228,15 @@ object TurnipCalculator {
         observedCount: Int,
     ): TurnipAdvice {
         if (observedCount == 0) return TurnipAdvice.NoData
-        val peakSlot = futurePeakSlots.firstOrNull()
+        val peakSlotStart = futurePeakSlots.firstOrNull()
+        val peakSlotEnd = futurePeakSlots.lastOrNull()
         return when {
             top.pattern == TurnipPattern.Decreasing && top.probability >= 0.85 ->
                 TurnipAdvice.Decreasing
-            top.pattern == TurnipPattern.LargeSpike && peakSlot != null ->
-                TurnipAdvice.LargeSpikePeak(peakSlot, potentialMax)
-            peakSlot != null ->
-                TurnipAdvice.GuaranteedAndPeak(guaranteedMin, peakSlot, potentialMax)
+            top.pattern == TurnipPattern.LargeSpike && peakSlotStart != null && peakSlotEnd != null ->
+                TurnipAdvice.LargeSpikePeak(peakSlotStart, potentialMax, peakSlotEnd)
+            peakSlotStart != null && peakSlotEnd != null ->
+                TurnipAdvice.GuaranteedAndPeak(guaranteedMin, peakSlotStart, potentialMax, peakSlotEnd)
             else ->
                 TurnipAdvice.Summary(potentialMax, guaranteedMin)
         }
@@ -264,40 +283,70 @@ object TurnipCalculator {
         val list = mutableListOf<CandidateHypothesis>()
 
         // Pattern 0: Fluctuating (5 phases: hi1, dec1, hi2, dec2, hi3 summing to 12, with dec=5, hi=7)
-        val fluctSplits = mutableListOf<IntArray>()
+        // Nested game RNG: P(dec1)=1/2, P(hi1)=1/7, P(hi3 | hi1)=1/(7 - hi1)
+        val fluctPrior = priors.getValue(TurnipPattern.Fluctuating) * buyWeight
         for (dec1 in 2..3) {
             val dec2 = 5 - dec1
             for (hi1 in 0..6) {
                 val remainHi = 7 - hi1
+                val splitWeight = fluctPrior / (2.0 * 7.0 * remainHi)
                 for (hi3 in 0 until remainHi) {
                     val hi2 = remainHi - hi3
-                    fluctSplits += intArrayOf(hi1, dec1, hi2, dec2, hi3)
+                    val (mins, maxs) = buildFluctuatingBounds(buy, hi1, dec1, hi2, dec2, hi3)
+                    val dec1Start = hi1
+                    val dec2Start = hi1 + dec1 + hi2
+                    val spans = listOf(
+                        DecreasingSpan(dec1Start until (dec1Start + dec1), 0.04, 0.10),
+                        DecreasingSpan(dec2Start until (dec2Start + dec2), 0.04, 0.10),
+                    )
+                    list += CandidateHypothesis(TurnipPattern.Fluctuating, buy, splitWeight, mins, maxs, spans)
                 }
             }
-        }
-        val fluctSplitWeight = (priors.getValue(TurnipPattern.Fluctuating) * buyWeight) / fluctSplits.size
-        for (s in fluctSplits) {
-            val (mins, maxs) = buildFluctuatingBounds(buy, s[0], s[1], s[2], s[3], s[4])
-            list += CandidateHypothesis(TurnipPattern.Fluctuating, fluctSplitWeight, mins, maxs)
         }
 
         // Pattern 1: Large Spike (peakStart in 1..7)
         val largeWeight = (priors.getValue(TurnipPattern.LargeSpike) * buyWeight) / 7.0
         for (peakStart in 1..7) {
             val (mins, maxs) = buildLargeSpikeBounds(buy, peakStart)
-            list += CandidateHypothesis(TurnipPattern.LargeSpike, largeWeight, mins, maxs)
+            val spans = if (peakStart >= 2) {
+                listOf(DecreasingSpan(0 until peakStart, 0.03, 0.05))
+            } else {
+                emptyList()
+            }
+            list += CandidateHypothesis(TurnipPattern.LargeSpike, buy, largeWeight, mins, maxs, spans)
         }
 
         // Pattern 2: Decreasing
         val decWeight = priors.getValue(TurnipPattern.Decreasing) * buyWeight
         val (dMins, dMaxs) = buildDecreasingBounds(buy)
-        list += CandidateHypothesis(TurnipPattern.Decreasing, decWeight, dMins, dMaxs)
+        list += CandidateHypothesis(
+            TurnipPattern.Decreasing,
+            buy,
+            decWeight,
+            dMins,
+            dMaxs,
+            listOf(DecreasingSpan(0 until TurnipWeekSave.SLOT_COUNT, 0.03, 0.05)),
+        )
 
         // Pattern 3: Small Spike (peakStart in 0..7)
         val smallWeight = (priors.getValue(TurnipPattern.SmallSpike) * buyWeight) / 8.0
         for (peakStart in 0..7) {
             val (mins, maxs) = buildSmallSpikeBounds(buy, peakStart)
-            list += CandidateHypothesis(TurnipPattern.SmallSpike, smallWeight, mins, maxs)
+            val spans = buildList {
+                if (peakStart >= 2) add(DecreasingSpan(0 until peakStart, 0.03, 0.05))
+                if (peakStart + 5 < TurnipWeekSave.SLOT_COUNT - 1) {
+                    add(DecreasingSpan((peakStart + 5) until TurnipWeekSave.SLOT_COUNT, 0.03, 0.05))
+                }
+            }
+            list += CandidateHypothesis(
+                TurnipPattern.SmallSpike,
+                buy,
+                smallWeight,
+                mins,
+                maxs,
+                spans,
+                smallSpikePeakStart = peakStart,
+            )
         }
 
         return list
@@ -410,17 +459,35 @@ object TurnipCalculator {
             val obs = observed[slot] ?: continue
             if (obs < hyp.mins[slot] || obs > hyp.maxs[slot]) return false
         }
-        if (hyp.pattern == TurnipPattern.Decreasing) {
-            var prevObs: Int? = null
-            for (slot in 0 until TurnipWeekSave.SLOT_COUNT) {
+        for (span in hyp.decreasingSpans) {
+            var prevSlot = -1
+            var prevObs = 0
+            for (slot in span.range) {
                 val obs = observed[slot] ?: continue
-                if (prevObs != null && obs > prevObs) return false
+                if (prevSlot >= 0) {
+                    val steps = slot - prevSlot
+                    val maxAllowed = ceil(prevObs - steps * span.minDrop * hyp.buy - 1e-6).toInt()
+                    val minAllowed = ceil((prevObs - 1.0) - steps * span.maxDrop * hyp.buy - 1e-6)
+                        .toInt()
+                        .coerceAtLeast(1)
+                    if (obs > maxAllowed || obs < minAllowed) return false
+                }
+                prevSlot = slot
                 prevObs = obs
+            }
+        }
+        hyp.smallSpikePeakStart?.let { peakStart ->
+            val peakObs = observed[peakStart + 3]
+            if (peakObs != null) {
+                val beforePeak = observed[peakStart + 2]
+                val afterPeak = observed[peakStart + 4]
+                if (beforePeak != null && beforePeak >= peakObs) return false
+                if (afterPeak != null && afterPeak >= peakObs) return false
             }
         }
         return true
     }
 
     private fun priceMin(rate: Double, buy: Int): Int = ceil(rate * buy - 1e-6).toInt().coerceAtLeast(1)
-    private fun priceMax(rate: Double, buy: Int): Int = ceil(rate * buy + 1e-6).toInt().coerceAtLeast(1)
+    private fun priceMax(rate: Double, buy: Int): Int = ceil(rate * buy - 1e-6).toInt().coerceAtLeast(1)
 }

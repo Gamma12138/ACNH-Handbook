@@ -9,6 +9,7 @@ import com.devil.acnhandbook.model.SongSpectrumCodec
 import com.devil.acnhandbook.model.localized
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.MessageDigest
 import java.util.Locale
 import kotlin.io.path.exists
 
@@ -27,6 +28,7 @@ internal fun verifyContent(assets: Path) {
     val catalog = ContentCodec.decodeCatalog(read)
 
     val problems = mutableListOf<String>()
+    problems += checkManifestHashes(manifest, contentDir)
     problems += checkCounts(catalog, manifest)
     problems += checkUniqueIds(catalog)
     problems += checkImages(catalog, assets)
@@ -45,6 +47,17 @@ internal fun verifyContent(assets: Path) {
     println("  artworks=${catalog.artworks.size} fossils=${catalog.fossils.size} songs=${catalog.songs.size}")
     println("  recipes=${catalog.cooking.recipes.size} ingredients=${catalog.cooking.ingredients.size}")
     println("  festivals=${catalog.eventGuide.festivals.size} flowerSpecies=${catalog.flowers.species.size}")
+}
+
+private fun checkManifestHashes(manifest: ContentManifest, contentDir: Path): List<String> {
+    val digest = MessageDigest.getInstance("SHA-256")
+    return manifest.files.mapNotNull { (fileName, expected) ->
+        val file = contentDir.resolve(fileName)
+        if (!file.exists()) return@mapNotNull "$fileName: listed in manifest but missing"
+        val actual = "sha256-" + digest.digest(Files.readAllBytes(file))
+            .joinToString("") { "%02x".format(Locale.US, it) }
+        if (actual != expected) "$fileName: sha256 mismatch (manifest=$expected, actual=$actual)" else null
+    }
 }
 
 private fun checkCounts(catalog: ContentCatalog, manifest: ContentManifest): List<String> {
@@ -111,6 +124,9 @@ private fun checkImages(catalog: ContentCatalog, assets: Path): List<String> {
     catalog.cooking.recipes.forEach { check(it.image) }
     catalog.cooking.ingredients.forEach { check(it.image) }
     catalog.cooking.plantIngredients.forEach { check(it.image) }
+    catalog.eventGuide.festivals.forEach { festival ->
+        festival.recipeGuide?.recipes?.forEach { check(it.image) }
+    }
 
     return if (missing.isEmpty()) emptyList() else listOf(
         "${missing.size} missing images, first: ${missing.take(5)}",

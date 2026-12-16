@@ -53,20 +53,25 @@ object DataModule {
     fun provideProgressRepository(
         @ApplicationContext context: Context,
         contentRepository: ContentDataSource,
-    ): ProgressRepository = ProgressRepository(
-        dataStore = context.progressDataStore,
-        knownIds = {
-            val catalog = contentRepository.loadCatalog()
-            KnownIds(
-                villagers = catalog.villagerIds,
-                npcs = catalog.npcIds,
-                archiveNpcs = catalog.archiveIds,
-                critters = catalog.critterIds,
-                artworks = catalog.artworkIds,
-                fossils = catalog.fossilIds,
-                songs = catalog.songIds,
-                recipes = catalog.recipeIds,
-            )
-        },
-    )
+    ): ProgressRepository {
+        var cachedKnownIds: KnownIds? = null
+        return ProgressRepository(
+            dataStore = context.progressDataStore,
+            knownIds = {
+                cachedKnownIds ?: contentRepository.loadBaseCatalog().let { catalog ->
+                    KnownIds(
+                        villagers = catalog.villagerIds,
+                        npcs = catalog.npcIds,
+                        archiveNpcs = catalog.archiveIds,
+                        critters = catalog.critterIds,
+                        artworks = catalog.artworkIds,
+                        fossils = catalog.fossilIds,
+                        songs = catalog.songIds,
+                        recipes = catalog.recipeIds,
+                    ).also { cachedKnownIds = it }
+                }
+            },
+            decodeDispatcher = kotlinx.coroutines.Dispatchers.Default,
+        )
+    }
 }

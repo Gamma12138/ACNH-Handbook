@@ -175,25 +175,77 @@ object CritterWindowPlanner {
     ): List<CritterTimeWindow> {
         // Candidates are sorted by coverage first, so a subset never improves the optimum.
         val maximal = mutableListOf<CritterTimeWindow>()
+        val maximalSets = mutableListOf<Set<String>>()
         for (window in candidates) {
-            if (maximal.none { it.critterIds.containsAll(window.critterIds) }) maximal += window
+            val idSet = window.critterIds.toHashSet()
+            if (maximalSets.none { it.containsAll(idSet) }) {
+                maximal += window
+                maximalSets += idSet
+            }
         }
-        val byId = maximal.flatMap { window -> window.critterIds.map { it to window } }
-            .groupBy({ it.first }, { it.second })
-        val memo = mutableMapOf<Set<String>, List<CritterTimeWindow>>()
+        val byId = HashMap<String, MutableList<Int>>()
+        maximalSets.forEachIndexed { idx, idSet ->
+            for (id in idSet) {
+                byId.getOrPut(id) { mutableListOf() }.add(idx)
+            }
+        }
+        if (byId.isEmpty()) return emptyList()
 
-        fun cover(remaining: Set<String>): List<CritterTimeWindow> {
-            if (remaining.isEmpty()) return emptyList()
-            return memo.getOrPut(remaining) {
-                val rarest = remaining.minBy { byId.getValue(it).size }
-                byId.getValue(rarest).map { window ->
-                    cover(remaining - window.critterIds.toSet()) + window
-                }.minBy { it.size }
+        // Greedy initial solution provides a tight upper bound for branch-and-bound pruning.
+        val greedyRemaining = byId.keys.toMutableSet()
+        val greedyPicked = mutableListOf<Int>()
+        while (greedyRemaining.isNotEmpty()) {
+            var bestIdx = -1
+            var bestGain = 0
+            for (idx in maximalSets.indices) {
+                val gain = maximalSets[idx].count { it in greedyRemaining }
+                if (gain > bestGain) {
+                    bestGain = gain
+                    bestIdx = idx
+                }
+            }
+            if (bestIdx < 0) break
+            greedyPicked += bestIdx
+            greedyRemaining.removeAll(maximalSets[bestIdx])
+        }
+
+        var bestIndices: List<Int> = greedyPicked.sorted()
+        var bestSize = bestIndices.size
+
+        fun isBetter(candidate: List<Int>, incumbent: List<Int>): Boolean {
+            if (candidate.size != incumbent.size) return candidate.size < incumbent.size
+            for (i in candidate.indices) {
+                if (candidate[i] != incumbent[i]) return candidate[i] < incumbent[i]
+            }
+            return false
+        }
+
+        val current = mutableListOf<Int>()
+        fun search(remaining: Set<String>) {
+            if (remaining.isEmpty()) {
+                val sortedCandidate = current.sorted()
+                if (isBetter(sortedCandidate, bestIndices)) {
+                    bestIndices = sortedCandidate
+                    bestSize = sortedCandidate.size
+                }
+                return
+            }
+            if (current.size >= bestSize) return
+            val rarest = remaining.minBy { byId.getValue(it).size }
+            for (windowIdx in byId.getValue(rarest)) {
+                val nextRemaining = remaining - maximalSets[windowIdx]
+                if (nextRemaining.size == remaining.size) continue
+                current.add(windowIdx)
+                search(nextRemaining)
+                current.removeAt(current.lastIndex)
             }
         }
 
+        search(byId.keys)
+
         val uncovered = byId.keys.toMutableSet()
-        return cover(byId.keys).sortedBy { maximal.indexOf(it) }.map { window ->
+        return bestIndices.map { idx ->
+            val window = maximal[idx]
             val newIds = window.critterIds.filter { uncovered.remove(it) }
             window.copy(
                 critterIds = newIds,

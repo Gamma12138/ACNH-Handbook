@@ -9,7 +9,6 @@ import com.devil.acnhandbook.model.SongSpectrumCodec
 import com.devil.acnhandbook.model.localized
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.MessageDigest
 import java.util.Locale
 import kotlin.io.path.exists
 
@@ -49,16 +48,13 @@ internal fun verifyContent(assets: Path) {
     println("  festivals=${catalog.eventGuide.festivals.size} flowerSpecies=${catalog.flowers.species.size}")
 }
 
-private fun checkManifestHashes(manifest: ContentManifest, contentDir: Path): List<String> {
-    val digest = MessageDigest.getInstance("SHA-256")
-    return manifest.files.mapNotNull { (fileName, expected) ->
+private fun checkManifestHashes(manifest: ContentManifest, contentDir: Path): List<String> =
+    manifest.files.mapNotNull { (fileName, expected) ->
         val file = contentDir.resolve(fileName)
         if (!file.exists()) return@mapNotNull "$fileName: listed in manifest but missing"
-        val actual = "sha256-" + digest.digest(Files.readAllBytes(file))
-            .joinToString("") { "%02x".format(Locale.US, it) }
+        val actual = "sha256-" + sha256(file)
         if (actual != expected) "$fileName: sha256 mismatch (manifest=$expected, actual=$actual)" else null
     }
-}
 
 private fun checkCounts(catalog: ContentCatalog, manifest: ContentManifest): List<String> {
     val actual = mapOf(

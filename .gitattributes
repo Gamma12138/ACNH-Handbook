@@ -1,0 +1,5 @@
+# Ensure consistent LF endings across Windows and Linux CI for hashed content assets and Unix scripts.
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+core/data/src/main/assets/content/**/*.json text eol=lf

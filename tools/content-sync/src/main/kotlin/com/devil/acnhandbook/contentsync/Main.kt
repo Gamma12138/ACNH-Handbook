@@ -4,6 +4,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import java.util.Locale
 import kotlin.io.path.extension
 import kotlin.io.path.name
 import kotlinx.serialization.json.Json
@@ -155,17 +156,22 @@ private fun recordCounts(fileName: String, element: JsonElement, counts: Mutable
 
 private fun readJson(path: Path): JsonElement = Json.parseToJsonElement(Files.readString(path))
 
-private fun sha256(path: Path): String {
+internal fun sha256(path: Path): String {
     val digest = MessageDigest.getInstance("SHA-256")
-    Files.newInputStream(path).use { input ->
-        val buffer = ByteArray(64 * 1024)
-        while (true) {
-            val read = input.read(buffer)
-            if (read <= 0) break
-            digest.update(buffer, 0, read)
+    val raw = Files.readAllBytes(path)
+    // Normalize CRLF to LF so content-manifest hashes are identical across Windows and Linux checkouts.
+    val normalized = ByteArray(raw.size)
+    var length = 0
+    var i = 0
+    while (i < raw.size) {
+        if (raw[i] == '\r'.code.toByte() && i + 1 < raw.size && raw[i + 1] == '\n'.code.toByte()) {
+            i++
+            continue
         }
+        normalized[length++] = raw[i++]
     }
-    return digest.digest().joinToString("") { "%02x".format(it) }
+    digest.update(normalized, 0, length)
+    return digest.digest().joinToString("") { "%02x".format(Locale.US, it) }
 }
 
 private data class Options(
